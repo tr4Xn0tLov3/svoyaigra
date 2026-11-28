@@ -3314,8 +3314,9 @@ input:focus, select:focus, textarea:focus {
   .category-target-last-shot, .category-target.target-last-shot { animation-name: targetShotImpactMobile; }
   @keyframes targetShotImpactMobile { 0% { transform: scale(1); } 24% { transform: scale(.94) rotate(-2deg); } 55% { transform: scale(1.04); } 100% { transform: scale(1); } }
   .category-select-actions { flex-direction: column; align-items: stretch; }
-  .category-action-buttons { display: grid; grid-template-columns: 1fr 1.3fr; }
+  .category-action-buttons { display: grid; grid-template-columns: 1fr 1fr; }
   .category-action-buttons .btn { padding-inline: 8px; }
+  .category-action-buttons #btn-confirm-categories { grid-column: 1 / -1; }
 }
 @media (prefers-reduced-motion: reduce) {
   .target-last-shot, .target-impact { animation: none !important; }
@@ -3548,11 +3549,9 @@ input:focus, select:focus, textarea:focus {
 }
 
 
-/* Score-steal coins animation */
-.score-steal-vfx { position:fixed; z-index:100000; inset:0; display:grid; place-items:center; overflow:hidden; pointer-events:none; animation:score-steal-vfx-in .22s ease-out both; }
-.score-steal-coins { position:absolute; width:min(100vw,960px); height:auto; max-height:55vh; object-fit:contain; mix-blend-mode:screen; filter:drop-shadow(0 0 16px rgba(255,190,28,.75)); }
-.score-steal-caption { position:relative; z-index:1; display:flex; flex-direction:column; align-items:center; gap:.35rem; padding:1rem 1.5rem; border:1px solid rgba(255,198,45,.6); border-radius:18px; color:#fff7d6; background:rgba(14,10,27,.78); box-shadow:0 0 36px rgba(255,173,20,.35); text-align:center; text-shadow:0 2px 8px #140a22; }
-.score-steal-caption strong { color:#ffd23f; font-size:clamp(1.15rem,3vw,2rem); }
-.score-steal-caption span { font-size:clamp(.95rem,2vw,1.25rem); }
-@keyframes score-steal-vfx-in { from { opacity:0; } to { opacity:1; } }
-@media (prefers-reduced-motion: reduce) { .score-steal-vfx { animation:none; } }
+/* Stolen coins travel along the line between the victim's and thief's avatars. */
+.score-steal-vfx { position:fixed; z-index:100000; inset:0; overflow:hidden; pointer-events:none; }
+.score-steal-coins { position:absolute; display:block; max-width:none; object-fit:fill; mix-blend-mode:screen; filter:drop-shadow(0 0 12px rgba(255,190,28,.72)); }
+.score-steal-amount { position:absolute; z-index:1; transform:translate(-50%,-50%); padding:.48rem .8rem; border:1px solid rgba(255,207,66,.72); border-radius:999px; color:#fff1b6; background:rgba(13,10,20,.82); box-shadow:0 0 22px rgba(255,173,20,.38); font:900 clamp(1rem,2.4vw,1.45rem) 'JetBrains Mono',monospace; white-space:nowrap; animation:score-steal-amount-pop 2.3s ease-out both; }
+@keyframes score-steal-amount-pop { 0% { opacity:0; transform:translate(-50%,0) scale(.68); } 18% { opacity:1; transform:translate(-50%,-50%) scale(1.08); } 34%,78% { opacity:1; transform:translate(-50%,-50%) scale(1); } 100% { opacity:0; transform:translate(-50%,-110%) scale(.96); } }
+@media (prefers-reduced-motion: reduce) { .score-steal-amount { animation:none; } }

@@ -2,7 +2,7 @@
 
 import { sound } from './audio.js';
 import { HostNetwork, PlayerNetwork, generateRoomCode, generateHostToken } from './network.js?v=host-recovery-20261128';
-import { GameEngine, AVATARS, COLORS, MODIFIER_CATALOG, SCORE_ZERO_VFX_DURATION_MS } from './state.js?v=leader-flame-cleanup-20261129';
+import { GameEngine, AVATARS, COLORS, MODIFIER_CATALOG, SCORE_ZERO_VFX_DURATION_MS } from './state.js?v=coin-flight-random-skip-20261129';
 import { PackBuilderModal } from './editor.js';
 
 function escapeHtml(str) {
@@ -702,24 +702,49 @@ class SvoyaIgraApp {
     if (eventKey === this.lastScoreStealVfxKey) return;
     this.lastScoreStealVfxKey = eventKey;
 
+    const stages = [...this.root.querySelectorAll('[data-avatar-stage]')];
+    const stageFor = (playerId) => stages.find((stage) => stage.dataset.playerId === String(playerId));
+    const thiefId = event.actorId || view.chooserId;
+    const fromStage = stageFor(event.targetId);
+    const toStage = stageFor(thiefId);
+    if (!fromStage || !toStage) return;
+
+    const avatarCenter = (stage) => {
+      const rect = stage.getBoundingClientRect();
+      return { x: rect.left + rect.width / 2, y: rect.top + rect.height * 0.43 };
+    };
+    const from = avatarCenter(fromStage);
+    const to = avatarCenter(toStage);
+    const dx = to.x - from.x;
+    const dy = to.y - from.y;
+    const distance = Math.hypot(dx, dy);
+    if (!Number.isFinite(distance) || distance < 1) return;
+    const midpoint = { x: (from.x + to.x) / 2, y: (from.y + to.y) / 2 };
+    const angle = Math.atan2(dy, dx);
+
     if (this.scoreStealVfxTimer) clearTimeout(this.scoreStealVfxTimer);
     this.scoreStealVfxOverlay?.remove();
     const overlay = document.createElement('div');
     overlay.className = 'score-steal-vfx';
     overlay.setAttribute('role', 'status');
-    overlay.setAttribute('aria-label', `Кража: ${formatScore(event.amount)} очков от ${event.targetName} к ${event.actorName}`);
+    overlay.setAttribute('aria-label', `Монеты летят от ${event.targetName} к ${event.actorName}: ${formatScore(event.amount)} очков`);
+
     const coins = document.createElement('img');
     coins.className = 'score-steal-coins';
     coins.src = `./packs/media/vfx/score-steal-coins.gif?steal=${encodeURIComponent(eventKey)}`;
     coins.alt = '';
-    const caption = document.createElement('div');
-    caption.className = 'score-steal-caption';
-    const title = document.createElement('strong');
-    title.textContent = `🧛 ${event.actorName} крадёт ${formatScore(event.amount)} очков`;
-    const detail = document.createElement('span');
-    detail.textContent = `${event.targetName} → ${event.actorName}`;
-    caption.append(title, detail);
-    overlay.append(coins, caption);
+    coins.style.left = `${midpoint.x}px`;
+    coins.style.top = `${midpoint.y}px`;
+    coins.style.width = `${distance}px`;
+    coins.style.height = `${distance / 3}px`;
+    coins.style.transform = `translate(-50%, -50%) rotate(${angle}rad)`;
+
+    const amount = document.createElement('div');
+    amount.className = 'score-steal-amount';
+    amount.textContent = `+${formatScore(event.amount)}`;
+    amount.style.left = `${to.x}px`;
+    amount.style.top = `${to.y - Math.max(54, toStage.getBoundingClientRect().height * 0.38)}px`;
+    overlay.append(coins, amount);
     document.body.appendChild(overlay);
     this.scoreStealVfxOverlay = overlay;
     this.scoreStealVfxTimer = setTimeout(() => {
@@ -1831,6 +1856,7 @@ class SvoyaIgraApp {
     const isMyShot = this.role === 'player' && !this.isSpectator && currentTurnId === this.playerId;
     const isHostShot = isHost && currentTurnId === '__host__';
     const canUndo = isHost && count > 0;
+    const canSkip = isHost && count < required;
     const canConfirm = isHost && count === required && this.categoryExplosions.size === 0;
     const turnCandidates = (selection.turnPlayerIds || []).map((id) => id === '__host__'
       ? { id, avatar: '🎙️', name: 'Ведущий' }
@@ -1909,6 +1935,7 @@ class SvoyaIgraApp {
           ${isHost ? `
             <div class="category-action-buttons">
               <button type="button" class="btn btn-secondary" id="btn-undo-category-shot" ${canUndo ? '' : 'disabled'}>↶ Отменить выстрел</button>
+              ${canSkip ? `<button type="button" class="btn btn-secondary" id="btn-skip-categories" title="Остальные темы будут выбраны случайно">⏭️ Пропустить · случайные темы</button>` : ''}
               <button type="button" class="btn btn-gold btn-lg" id="btn-confirm-categories" ${canConfirm ? '' : 'disabled'}>Начать раунд →</button>
             </div>
           ` : `<div class="muted-sm">${isMyShot ? 'Ваш ход — выберите мишень!' : 'Ожидаем своего хода…'}</div>`}
@@ -3213,6 +3240,9 @@ class SvoyaIgraApp {
     });
     document.getElementById('btn-undo-category-shot')?.addEventListener('click', () => {
       this.engine?.undoLastCategoryShot('__host__');
+    });
+    document.getElementById('btn-skip-categories')?.addEventListener('click', () => {
+      this.engine?.skipCategorySelection('__host__');
     });
     document.getElementById('btn-confirm-categories')?.addEventListener('click', () => {
       this.engine?.confirmCategorySelection('__host__');

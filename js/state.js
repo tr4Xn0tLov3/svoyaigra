@@ -546,6 +546,31 @@ export class GameEngine {
     this._emit();
   }
 
+  skipCategorySelection(actorId) {
+    const cs = this.state.categorySelection;
+    if (actorId !== '__host__' || this.state.phase !== 'category_select' || !cs) return false;
+    const themes = this.pack?.rounds?.[cs.roundIndex]?.themes || [];
+    const alreadySelected = new Set(cs.selectedThemeIndexes);
+    const remaining = themes.map((_, index) => index).filter((index) => !alreadySelected.has(index));
+    for (let i = remaining.length - 1; i > 0; i -= 1) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [remaining[i], remaining[j]] = [remaining[j], remaining[i]];
+    }
+    const needed = Math.max(0, cs.requiredCount - cs.selectedThemeIndexes.length);
+    cs.selectedThemeIndexes.push(...remaining.slice(0, needed));
+    if (!cs.starterPlayerId) cs.starterPlayerId = '__host__';
+    this.state.selectedThemeIndexesByRound[cs.roundIndex] = [...cs.selectedThemeIndexes];
+    this.state.lastCategoryStarterId = cs.starterPlayerId;
+    const roundName = this.pack?.rounds?.[cs.roundIndex]?.name || `Раунд ${cs.roundIndex + 1}`;
+    const chosenCount = cs.selectedThemeIndexes.length;
+    this.state.categorySelection = null;
+    this.state.phase = 'board';
+    this._banner(`${roundName} — выбор пропущен, ${chosenCount} тем выбраны случайно`, 'gold');
+    this._sound('roundStart');
+    this._emit();
+    return true;
+  }
+
   undoLastCategoryShot(actorId) {
     const cs = this.state.categorySelection;
     if (actorId !== '__host__' || this.state.phase !== 'category_select' || !cs || !cs.selectedThemeIndexes.length) return;
