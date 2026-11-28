@@ -175,6 +175,7 @@ class SvoyaIgraApp {
     this.localDodgePoint = null;
     this.runawayBuzzerFxOverlay = null;
     this.runawayBuzzerFxTimer = null;
+    this.lastMuteGagVfxKey = '';
 
     this.drafts = {
       joinCode: '',
@@ -427,6 +428,7 @@ class SvoyaIgraApp {
       this.localWipesDone = 0;
       this.localBuzzerDodges = 0;
       this.localDodgePoint = null;
+      this.lastMuteGagVfxKey = '';
       this._clearRunawayBuzzerFx();
       return;
     }
@@ -436,6 +438,7 @@ class SvoyaIgraApp {
       this.localWipesDone = 0;
       this.localBuzzerDodges = 0;
       this.localDodgePoint = null;
+      this.lastMuteGagVfxKey = '';
       this._clearRunawayBuzzerFx();
     }
   }
@@ -3183,9 +3186,17 @@ class SvoyaIgraApp {
     const isMutedMe = curse?.kind === 'mute_player' && curse.targetId === this.playerId;
 
     if (isMutedMe) {
+      const gagKey = `${this.view?.questionView?.questionKey || ''}:${curse.actorId || ''}:${curse.targetId || ''}`;
+      const isNewGag = this.lastMuteGagVfxKey !== gagKey;
+      this.lastMuteGagVfxKey = gagKey;
       return `
-        <div class="buzzer-btn locked gagged-buzzer" aria-disabled="true">
-          🤐 ВАМ ЗАКЛЕИЛИ РОТ! (${escapeHtml(curse.actorName)} отключил вашу кнопку на этот вопрос)
+        <div class="buzzer-btn locked gagged-buzzer ${isNewGag ? 'gagged-enter' : ''}" role="status" aria-disabled="true" aria-label="Кнопка ответа заглушена игроком ${escapeHtml(curse.actorName)}">
+          <span class="gagged-copy"><strong>ГОЛОС ЗАПЕЧАТАН</strong><small>${escapeHtml(curse.actorName)} повесил заглушку на вашу кнопку</small></span>
+          <span class="gag-seal-vfx" aria-hidden="true">
+            <i class="gag-aura"></i><i class="gag-ribbon ribbon-a"></i><i class="gag-ribbon ribbon-b"></i>
+            <i class="gag-impact-ring"></i><i class="gag-lock">🔒</i>
+            ${Array.from({ length: 8 }, (_, i) => `<i class="gag-spark" style="--gag-angle:${i * 45 + 12}deg;--gag-distance:${30 + (i % 3) * 12}px;--gag-delay:${360 + (i % 4) * 35}ms">✦</i>`).join('')}
+          </span>
         </div>
       `;
     }
