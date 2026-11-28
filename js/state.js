@@ -95,11 +95,11 @@ export const MODIFIER_CATALOG = {
   cursed_mark: {
     id: 'cursed_mark',
     icon: '💣',
-    badge: '💣 ЧЁРНАЯ МЕТКА (×2 / −2×)',
-    shortName: 'Чёрная метка (×2 за ответ / −2× за ошибку)',
-    title: 'Кому вручаем «Чёрную метку» двойных ставок?',
-    desc: 'Для помеченного игрока этот вопрос приносит ДВОЙНЫЕ очки (+2×), но за ошибку бьёт ДВОЙНЫМ штрафом (−2×)! Можно повесить на врага или рискнуть самому!',
-    cta: '💣 Повесить метку ×2!',
+    badge: '💣 ПРОКЛЯТАЯ МЕТКА (×2 / −2×)',
+    shortName: 'Проклятая метка (×2 за ответ / −2× за ошибку)',
+    title: 'На кого повесим проклятую метку двойных ставок?',
+    desc: 'Проклятая метка удваивает выигрыш (+2×), но и ошибка бьёт двойным штрафом (−2×). Можно повесить её на соперника или рискнуть самому!',
+    cta: '💣 Повесить проклятую метку ×2!',
     allowSelf: true,
     tone: 'amber'
   }
@@ -114,6 +114,7 @@ export class GameEngine {
     this.onSound = onSound || (() => {});
 
     this.pack = null;
+    this._cellPreviewTimeout = null;
     // Увеличенные комфортные таймеры и шкала камбэка (100 -> 500 -> 1000) по умолчанию!
     this.settings = {
       buzzMode: 'auto_delay',      // always preview before buzzing; auto_delay gives a longer reading pause
@@ -123,6 +124,7 @@ export class GameEngine {
       wrongPenalty: 'full',         // 'full' | 'half' | 'none'
       priceScaleMode: 'comeback',   // 'comeback' (Ур.1 от 100, Ур.2 от 500, Ур.3 от 1000) | 'pack'
       nothingPersonalMode: 'party', // 'party' (микс всех 7 пакостей!) | 'chaos' | 'pack_only' | '0'
+      modifiersPerRound: [],
       hintsMode: 'standard',        // 'standard' (по 3 игроку + ведущий) | 'generous' (по 6) | 'host_only' | 'off'
       falseStartLockSec: 3
     };
@@ -240,22 +242,33 @@ export class GameEngine {
       if (mode === '0' || mode === 'pack_only') return grid;
 
       let existingCount = 0;
+      const existingCells = [];
       const candidates = [];
       r.themes.forEach((t, tIdx) => {
         t.questions.forEach((q, qIdx) => {
           if (grid[tIdx][qIdx]) {
             existingCount += 1;
+            existingCells.push([tIdx, qIdx]);
           } else if (q.type === 'normal') {
             candidates.push([tIdx, qIdx]);
           }
         });
       });
 
-      let targetTotal = 5;
-      if (mode === 'chaos') targetTotal = 9;
-      else if (mode === '2') targetTotal = 2;
-      else if (mode === '4') targetTotal = 4;
-      else if (mode === 'auto' || mode === 'party') targetTotal = 5;
+      const configuredCounts = Array.isArray(this.settings.modifiersPerRound) ? this.settings.modifiersPerRound : [];
+      const fallbackCount = mode === 'chaos' ? 9 : mode === '2' ? 2 : mode === '4' ? 4 : 5;
+      const configuredCount = configuredCounts[this.pack.rounds.indexOf(r)];
+      const targetTotal = Math.max(0, Math.min(15, configuredCount === undefined || configuredCount === '' ? fallbackCount : Number(configuredCount) || 0));
+
+      for (let i = existingCells.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [existingCells[i], existingCells[j]] = [existingCells[j], existingCells[i]];
+      }
+      while (existingCount > targetTotal && existingCells.length) {
+        const [ti, qi] = existingCells.pop();
+        grid[ti][qi] = null;
+        existingCount -= 1;
+      }
 
       const targetExtra = Math.max(0, targetTotal - existingCount);
 
@@ -352,7 +365,7 @@ export class GameEngine {
     const prevNP = this.settings.nothingPersonalMode;
     const prevHints = this.settings.hintsMode;
     this.settings = { ...this.settings, ...partial };
-    if (partial.nothingPersonalMode !== undefined && partial.nothingPersonalMode !== prevNP && this.state.phase === 'lobby') {
+    if (((partial.nothingPersonalMode !== undefined && partial.nothingPersonalMode !== prevNP) || partial.modifiersPerRound !== undefined) && this.state.phase === 'lobby') {
       this._rebuildCellsAndModifiers();
     }
     if (partial.hintsMode !== undefined && partial.hintsMode !== prevHints && this.state.phase === 'lobby') {
@@ -638,13 +651,18 @@ export class GameEngine {
       modifier: cellModifier
     };
 
-    // Если на вопросе висит любой пакостный модификатор — сначала разыгрываем выбор жертвы!
-    if (cellModifier && MODIFIER_CATALOG[cellModifier]) {
-      this._enterModifierPhase(cellModifier);
-      return;
-    }
-
-    this._proceedToCellQuestion();
+    // Короткая пауза на табло: подсвечиваем выбранную ячейку, не показывая таймеров/индикаторов.
+    this._stopTimer();
+    this.state.phase = 'cell_preview';
+    const activeCell = this.state.activeCell;
+    this._emit();
+    clearTimeout(this._cellPreviewTimeout);
+    this._cellPreviewTimeout = setTimeout(() => {
+      if (this.state.phase !== 'cell_preview' || this.state.activeCell !== activeCell) return;
+      // Если на вопросе висит пакость — сначала разыгрываем выбор жертвы.
+      if (cellModifier && MODIFIER_CATALOG[cellModifier]) this._enterModifierPhase(cellModifier);
+      else this._proceedToCellQuestion();
+    }, 850);
   }
 
   // --- Весёлые пакостные модификаторы («Ничего личного», «Кляп», «Грязь», «Перевёртыш» и др.) ---
@@ -1909,6 +1927,7 @@ export class GameEngine {
               return {
                 cost: this._getEffectiveCellCost(s.roundIndex, qIdx, q.cost),
                 played: Boolean(s.playedCells[s.roundIndex]?.[tIdx]?.[qIdx]),
+                selected: s.phase === 'cell_preview' && s.activeCell?.roundIndex === s.roundIndex && s.activeCell?.themeIndex === tIdx && s.activeCell?.qIndex === qIdx,
                 hostHintType: isHost ? q.type : undefined,
                 hostHintModifier: isHost ? mod : undefined
               };
@@ -2038,7 +2057,15 @@ export class GameEngine {
       serverNow: Date.now(),
       roomCode: s.roomCode,
       phase: s.phase,
-      settings: this.settings,
+      settings: {
+        ...this.settings,
+        modifiersPerRound: (this.pack?.rounds || []).map((_, index) => {
+          const explicit = this.settings.modifiersPerRound?.[index];
+          if (explicit !== undefined && explicit !== '') return Math.max(0, Math.min(15, Number(explicit) || 0));
+          const mode = this.settings.nothingPersonalMode;
+          return mode === 'chaos' ? 9 : mode === '2' ? 2 : mode === '4' ? 4 : 5;
+        })
+      },
       categorySelection: s.categorySelection ? {
         roundIndex: s.categorySelection.roundIndex,
         roundName: this.pack?.rounds?.[s.categorySelection.roundIndex]?.name || `Раунд ${s.categorySelection.roundIndex + 1}`,

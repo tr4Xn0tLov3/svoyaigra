@@ -2,7 +2,7 @@
 
 import { sound } from './audio.js';
 import { HostNetwork, PlayerNetwork, generateRoomCode, generateHostToken } from './network.js?v=host-recovery-20261128';
-import { GameEngine, AVATARS, COLORS, MODIFIER_CATALOG, SCORE_ZERO_VFX_DURATION_MS } from './state.js?v=question-pause-v1';
+import { GameEngine, AVATARS, COLORS, MODIFIER_CATALOG, SCORE_ZERO_VFX_DURATION_MS } from './state.js?v=curse-round-count-cell-v2';
 import { PackBuilderModal } from './editor.js';
 
 function escapeHtml(str) {
@@ -2215,7 +2215,7 @@ class SvoyaIgraApp {
   _getStageTitle(v) {
     if (v.phase === 'lobby') return `Лобби · ${v.packMeta?.title || 'Ожидание'}`;
     if (v.phase === 'category_select') return `Выбор категорий · ${v.categorySelection?.roundName || 'Раунд'}`;
-    if (v.phase === 'board' || v.phase === 'question' || v.phase === 'cat_select' || v.phase === 'auction' || v.phase === 'nothing_personal') {
+    if (v.phase === 'board' || v.phase === 'cell_preview' || v.phase === 'question' || v.phase === 'cat_select' || v.phase === 'auction' || v.phase === 'nothing_personal') {
       return v.board?.name || 'Раунд';
     }
     if (v.phase.startsWith('final_')) return 'ФИНАЛЬНЫЙ РАУНД';
@@ -2230,6 +2230,7 @@ class SvoyaIgraApp {
       case 'category_select':
         return this._renderCategorySelectionStage(v);
       case 'board':
+      case 'cell_preview':
         return this._renderBoardStage(v);
       case 'nothing_personal':
         return this._renderNothingPersonalStage(v);
@@ -2310,8 +2311,8 @@ class SvoyaIgraApp {
                 <label>
                   <span>😈 Пакостные модификаторы</span>
                   <select id="set-np-mode">
-                    <option value="party" ${(v.settings.nothingPersonalMode === 'party' || v.settings.nothingPersonalMode === 'auto') ? 'selected' : ''}>🎉 Вечеринка! (все 7 пакостей — по 5 в раунд)</option>
-                    <option value="chaos" ${v.settings.nothingPersonalMode === 'chaos' ? 'selected' : ''}>🔥 Полный ХАОС! (по 9 пакостей в раунд)</option>
+                    <option value="party" ${(v.settings.nothingPersonalMode === 'party' || v.settings.nothingPersonalMode === 'auto') ? 'selected' : ''}>🎉 Вечеринка! (случайные пакости)</option>
+                    <option value="chaos" ${v.settings.nothingPersonalMode === 'chaos' ? 'selected' : ''}>🔥 Полный ХАОС! (случайные пакости)</option>
                     <option value="pack_only" ${v.settings.nothingPersonalMode === 'pack_only' ? 'selected' : ''}>📦 Только те, что прописаны в JSON</option>
                     <option value="0" ${v.settings.nothingPersonalMode === '0' ? 'selected' : ''}>🚫 Выключить пакости (классика)</option>
                   </select>
@@ -2364,6 +2365,21 @@ class SvoyaIgraApp {
                 </label>
               </div>
 
+              <div class="round-modifier-counts">
+                <strong>Количество пакостей по раундам</strong>
+                <div class="round-modifier-count-grid">
+                  ${Array.from({ length: v.packMeta?.roundsCount || 0 }, (_, roundIndex) => `
+                    <label>Уровень ${roundIndex + 1}
+                      <input type="number" min="0" max="15" step="1" inputmode="numeric" data-modifier-round="${roundIndex}"
+                        value="${v.settings.modifiersPerRound?.[roundIndex] ?? 5}"
+                        ${['pack_only', '0'].includes(v.settings.nothingPersonalMode) ? 'disabled' : ''}
+                        aria-label="Количество модификаторов в раунде ${roundIndex + 1}">
+                    </label>
+                  `).join('')}
+                </div>
+                <small>Задайте отдельно для каждого уровня: от 0 до 15 (режимы «Вечеринка» и «Хаос»). Прописанные в паке модификаторы входят в это общее количество; «Только из JSON» сохраняет содержимое пака без изменений.</small>
+              </div>
+
               <div class="modifiers-showcase-strip">
                 <span title="Обнулить счёт соперника в 0">🕶️ Ничего личного</span>
                 <span title="Отключить кнопку сопернику">🤐 Кляп</span>
@@ -2371,7 +2387,7 @@ class SvoyaIgraApp {
                 <span title="Заляпать экран — нужно тереть 8 раз">🧽 Грязь</span>
                 <span title="Кнопка упрыгивает 3 раза">🤡 Убегающая кнопка</span>
                 <span title="Украсть 25% баллов соперника">🧛 Грабёж</span>
-                <span title="+2× за ответ, −2× за ошибку">💣 Чёрная метка</span>
+                <span title="+2× за ответ, −2× за ошибку">💣 Проклятая метка</span>
               </div>
 
               <button class="btn btn-gold btn-lg full-w start-game-cta" id="btn-start-game">
@@ -2585,7 +2601,7 @@ class SvoyaIgraApp {
           ${b.themes.map((theme, tIdx) => `
             <div class="si-theme-cell">${escapeHtml(theme.name)}</div>
             ${theme.cells.map((cell, qIdx) => {
-              if (cell.played) {
+              if (cell.played && !cell.selected) {
                 return `<div class="si-price-cell played" aria-disabled="true"></div>`;
               }
               let secretIcons = '';
@@ -2599,8 +2615,8 @@ class SvoyaIgraApp {
               }
               return `
                 <button type="button"
-                  class="si-price-cell ${canClickCells ? 'clickable' : 'readonly'}"
-                  ${canClickCells ? `data-cell="${theme.themeIndex ?? tIdx}:${qIdx}"` : 'disabled'}>
+                  class="si-price-cell ${cell.selected ? 'selected-preview' : ''} ${canClickCells && !cell.selected ? 'clickable' : 'readonly'}"
+                  ${canClickCells && !cell.selected ? `data-cell="${theme.themeIndex ?? tIdx}:${qIdx}"` : 'disabled'}>
                   <span class="price-digits">${cell.cost}</span>
                   ${secretIcons ? `<span class="host-cell-secret" title="Секрет ячейки (видно только ведущему)">${secretIcons}</span>` : ''}
                 </button>
@@ -2845,7 +2861,6 @@ class SvoyaIgraApp {
     const curse = v.activeCurse;
     const isRevealed = rt.substate === 'revealed';
     const noOneAnswered = isRevealed && !rt.lastJudgment;
-    const isQuestionPreview = rt.substate === 'reading' || rt.substate === 'special_reading';
     const openingQuestion = this.lastAnimatedQuestionKey !== qv.questionKey;
     if (openingQuestion) this.lastAnimatedQuestionKey = qv.questionKey;
     const isCursedVictim = this.role === 'player' && !this.isSpectator
@@ -2876,7 +2891,7 @@ class SvoyaIgraApp {
 
     return `
       <div class="question-stage-layout">
-        <div class="question-card giant-question-window ${rt.substate === 'buzzing' ? 'buzz-ready-glow' : ''} ${isQuestionPreview ? 'question-previewing' : ''} ${openingQuestion ? 'question-opening' : ''} ${noOneAnswered ? 'no-answer-revealed' : ''}">
+        <div class="question-card giant-question-window ${rt.substate === 'buzzing' ? 'buzz-ready-glow' : ''} ${openingQuestion ? 'question-opening' : ''} ${noOneAnswered ? 'no-answer-revealed' : ''}">
           <div class="question-header">
             <div class="q-theme-title">
               ${badges.join('')}
@@ -2884,13 +2899,6 @@ class SvoyaIgraApp {
             </div>
             <div class="q-cost-badge">${formatScore(qv.effectiveCost)}</div>
           </div>
-
-          ${isQuestionPreview ? `
-            <div class="question-preview-indicator">
-              <span class="question-preview-dot" aria-hidden="true"></span>
-              <span>ПРЕДПРОСМОТР · ПРОЧИТАЙТЕ ВОПРОС, КНОПКА ПОКА ЗАКРЫТА</span>
-            </div>
-          ` : ''}
 
           ${isUpsideDownMe ? `
             <div class="curse-victim-alert">🙃 ПРОКЛЯТИЕ «ВВЕРХ ДНОМ» от ${escapeHtml(curse.actorName)}! Читайте вопрос вверх ногами!</div>
@@ -3085,12 +3093,7 @@ class SvoyaIgraApp {
   }
 
   _renderQuestionStatusBanner(v, qv, rt, responder) {
-    if (rt.substate === 'reading' || rt.substate === 'special_reading') {
-      const previewMessage = rt.substate === 'special_reading'
-        ? '👀 Пауза на просмотр: выбранный игрок начнет отвечать через мгновение.'
-        : (rt.readingReady ? '👀 Время просмотра закончилось — ждите открытия кнопки ведущим.' : '👀 Пауза на просмотр: прочитайте вопрос перед открытием кнопки.');
-      return `<div class="q-live-status reading">${previewMessage}</div>`;
-    }
+    if (rt.substate === 'reading' || rt.substate === 'special_reading') return '';
     if (rt.substate === 'buzzing') {
       return `
         <div class="q-live-status buzzing">
@@ -3638,12 +3641,12 @@ class SvoyaIgraApp {
             <div class="player-podium ${fireLeaderId === p.id ? 'leader-fire-active' : ''} ${isAnswering ? 'answering' : ''} ${isChooser ? 'choosing' : ''} ${wasJustZeroed || (activeCurseOnPlayer && !isAnswering) ? 'zeroed-flash' : ''} ${isMe ? 'me' : ''} ${!p.online ? 'offline' : ''}"
               data-player-id="${escapeHtml(p.id)}" style="--p-color: ${playerColor}">
               ${fireLeaderId === p.id ? '<span class="leader-fire-vfx-clip" aria-hidden="true"><img class="leader-fire-vfx" src="./packs/media/ui/leader-fire-vfx.gif?v=pin-2Zvlnhndc-20261127" alt=""></span>' : ''}
+              ${showCursedFire ? `<span class="curse-fire-vfx-clip" aria-hidden="true"><img class="curse-fire-vfx" src="${cursedFrameSrc}" alt=""></span>` : ''}
               <div class="podium-avatar-stage" data-avatar-stage data-player-id="${escapeHtml(p.id)}"
                 data-avatar="${escapeHtml(p.avatar || '')}" data-color="${playerColor}" data-score="${Number(p.score) || 0}"
                 data-answering="${isAnswering ? 'true' : 'false'}" data-rotatable="true">
                 <div class="podium-stage-glow" aria-hidden="true"></div>
                 ${isAnswering ? '<span class="podium-answering-indicator" aria-label="Игрок сейчас отвечает">🎙 ОТВЕЧАЕТ</span>' : ''}
-                ${showCursedFire ? `<span class="curse-fire-vfx-clip" aria-hidden="true"><img class="curse-fire-vfx" src="${cursedFrameSrc}" alt=""></span>` : ''}
                 ${showCursedAnswerVfx ? '<span class="curse-answer-vfx" aria-hidden="true"><i>✚</i><i>✦</i><i></i></span>' : ''}
                 ${avatarMarkup(p.avatar, 'avatar-3d-fallback')}
                 ${activeCurseOnPlayer?.kind === 'mud_screen' ? '<img class="curse-avatar-overlay" src="./packs/media/ui/mud-victim-red.gif" alt="" aria-hidden="true">' : ''}
@@ -3784,6 +3787,15 @@ class SvoyaIgraApp {
 
     document.getElementById('set-np-mode')?.addEventListener('change', (e) => {
       this.engine?.updateSettings({ nothingPersonalMode: e.target.value });
+    });
+    document.querySelectorAll('[data-modifier-round]').forEach((input) => {
+      input.addEventListener('change', () => {
+        const counts = [...(this.engine?.settings.modifiersPerRound || [])];
+        const roundIndex = Number(input.dataset.modifierRound);
+        const count = Math.max(0, Math.min(15, Math.floor(Number(input.value) || 0)));
+        counts[roundIndex] = count;
+        this.engine?.updateSettings({ modifiersPerRound: counts });
+      });
     });
     document.getElementById('set-price-scale')?.addEventListener('change', (e) => {
       this.engine?.updateSettings({ priceScaleMode: e.target.value });

@@ -1035,6 +1035,15 @@ input:focus, select:focus, textarea:focus {
   border-color: rgba(255, 255, 255, 0.05);
   box-shadow: inset 0 3px 10px rgba(0, 0, 0, 0.75);
 }
+.si-price-cell.selected-preview,
+.si-price-cell.selected-preview:disabled {
+  z-index:3; opacity:1; color:#fff4c2; border:2px solid #ffe17c;
+  background:radial-gradient(circle at 50% 45%,rgba(255,205,77,.42),rgba(103,67,14,.42) 70%),linear-gradient(160deg,#594512,#2c210d);
+  box-shadow:0 0 0 3px rgba(255,218,104,.22),0 0 24px rgba(255,194,56,.75),inset 0 0 18px rgba(255,232,149,.18);
+  text-shadow:0 0 15px rgba(255,227,139,.95),0 2px 8px #000;
+  animation:selected-cell-glow .72s ease-in-out infinite alternate;
+}
+@keyframes selected-cell-glow { from { box-shadow:0 0 0 2px rgba(255,218,104,.16),0 0 16px rgba(255,194,56,.55),inset 0 0 12px rgba(255,232,149,.12); } to { box-shadow:0 0 0 5px rgba(255,218,104,.36),0 0 34px rgba(255,194,56,.98),inset 0 0 22px rgba(255,232,149,.3); } }
 
 .host-cell-secret {
   position: absolute;
@@ -1821,6 +1830,14 @@ input:focus, select:focus, textarea:focus {
 }
 
 /* Эффекты пакостей внутри окна вопроса (Перевёртыш, Грязь, Витрина в лобби) */
+.round-modifier-counts { margin:0 0 16px; padding:12px 14px; border:1px solid rgba(92,145,210,.28); border-radius:12px; background:rgba(8,15,27,.58); }
+.round-modifier-counts > strong { display:block; margin-bottom:8px; color:#dce9ff; font-size:.9rem; }
+.round-modifier-count-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(110px,1fr)); gap:8px; }
+.round-modifier-count-grid label { display:grid; gap:5px; color:var(--text-muted); font-size:.76rem; font-weight:750; }
+.round-modifier-count-grid input { width:100%; min-width:0; }
+.round-modifier-counts small { display:block; margin-top:8px; color:var(--text-muted); font-size:.72rem; line-height:1.45; }
+@media (prefers-reduced-motion:reduce) { .si-price-cell.selected-preview { animation:none; box-shadow:0 0 0 4px rgba(255,218,104,.32),0 0 28px rgba(255,194,56,.9); } }
+
 .modifiers-showcase-strip {
   display: flex;
   flex-wrap: wrap;
@@ -3610,8 +3627,8 @@ input:focus, select:focus, textarea:focus {
 .podium-avatar-stage .online-dot { z-index:9; top:14px; right:14px; bottom:auto; left:auto; }
 .curse-target-marker { position:absolute; z-index:12; top:7%; left:50%; display:grid; width:38px; height:38px; place-items:center; transform:translate(-50%,-50%); border:2px solid #ffe4e6; border-radius:50%; color:#fff; background:radial-gradient(circle at 35% 30%,#fb7185,#be123c 72%); box-shadow:0 0 0 4px rgba(244,63,94,.23),0 0 22px rgba(244,63,94,.82); font-size:1.25rem; animation:curse-marker-pulse 1.15s ease-in-out infinite; pointer-events:none; }
 @keyframes curse-marker-pulse { 50% { box-shadow:0 0 0 7px rgba(244,63,94,.12),0 0 30px rgba(244,63,94,.95); transform:translate(-50%,-50%) scale(1.08); } }
-.curse-fire-vfx-clip { position:absolute; z-index:7; top:43%; left:50%; display:block; width:100%; max-width:220px; aspect-ratio:1; transform:translate(-50%,-50%); pointer-events:none; clip-path:circle(39% at 50% 50%); }
-.curse-fire-vfx { display:block; width:100%; height:100%; object-fit:contain; -webkit-mask-image:radial-gradient(circle closest-side at 50% 50%,transparent 0 34%,#000 37% 40%,transparent 44%); mask-image:radial-gradient(circle closest-side at 50% 50%,transparent 0 34%,#000 37% 40%,transparent 44%); }
+.player-podium .curse-fire-vfx-clip { position:absolute; z-index:1; top:calc(43% - 22px); left:50%; display:block; width:min(78%,190px); aspect-ratio:1; overflow:hidden; border-radius:50%; transform:translate(-50%,-50%); pointer-events:none; }
+.player-podium .curse-fire-vfx { display:block; width:100%; height:100%; object-fit:contain; transform:scale(1.5); -webkit-mask-image:radial-gradient(circle closest-side at 50% 50%,transparent 0 43%,#000 50%); mask-image:radial-gradient(circle closest-side at 50% 50%,transparent 0 43%,#000 50%); }
 .curse-answer-vfx { position:absolute; z-index:8; top:43%; left:50%; width:min(84%,190px); aspect-ratio:1; transform:translate(-50%,-50%); border-radius:50%; pointer-events:none; filter:drop-shadow(0 0 8px rgba(74,255,111,.9)); animation:curse-answer-arrive .34s cubic-bezier(.18,.9,.25,1.25) both; }
 .curse-answer-vfx::before { content:''; position:absolute; inset:4%; border:2px solid transparent; border-top-color:#9aff8d; border-right-color:rgba(60,255,112,.9); border-radius:50%; box-shadow:0 0 8px #51ff78,inset 0 0 12px rgba(33,255,96,.34); animation:curse-answer-orbit 1.5s linear infinite; }
 .curse-answer-vfx::after { content:''; position:absolute; inset:0; border-radius:50%; background:radial-gradient(circle at 19% 30%,#b5ff8f 0 2px,rgba(73,255,105,.62) 3px,transparent 9px),radial-gradient(circle at 76% 20%,#a9ff89 0 2px,rgba(73,255,105,.55) 3px,transparent 10px),radial-gradient(circle at 87% 69%,#b5ff8f 0 2px,rgba(73,255,105,.62) 3px,transparent 9px),radial-gradient(circle at 30% 87%,#a9ff89 0 2px,rgba(73,255,105,.55) 3px,transparent 10px); animation:curse-answer-sparks .9s ease-in-out infinite alternate; }
