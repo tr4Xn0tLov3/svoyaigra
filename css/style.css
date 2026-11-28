@@ -3568,4 +3568,4 @@ input:focus, select:focus, textarea:focus {
 }
 .score-steal-amount { position:absolute; z-index:1; transform:translate(-50%,-50%); padding:.48rem .8rem; border:1px solid rgba(255,207,66,.72); border-radius:999px; color:#fff1b6; background:rgba(13,10,20,.82); box-shadow:0 0 22px rgba(255,173,20,.38); font:900 clamp(1rem,2.4vw,1.45rem) 'JetBrains Mono',monospace; white-space:nowrap; animation:score-steal-amount-pop 2.3s ease-out both; }
 @keyframes score-steal-amount-pop { 0% { opacity:0; transform:translate(-50%,0) scale(.68); } 18% { opacity:1; transform:translate(-50%,-50%) scale(1.08); } 34%,78% { opacity:1; transform:translate(-50%,-50%) scale(1); } 100% { opacity:0; transform:translate(-50%,-110%) scale(.96); } }
-@media (prefers-reduced-motion: reduce) { .score-steal-wallet-flight { display:none; } .score-steal-amount { animation:none; } }
+@media (prefers-reduced-motion: reduce) { .score-steal-wallet-flight { opacity:1; animation:none; transform:translate(calc(-50% + var(--travel-x)),calc(-50% + var(--travel-y))) rotate(var(--flight-angle)) scale(.9); } .score-steal-amount { animation:none; } }

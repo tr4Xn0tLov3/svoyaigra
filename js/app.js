@@ -128,6 +128,9 @@ class SvoyaIgraApp {
     this.lastScoreStealVfxKey = '';
     this.scoreStealVfxOverlay = null;
     this.scoreStealVfxTimer = null;
+    this.scoreStealVfxRetryTimer = null;
+    this.scoreStealVfxRetryKey = '';
+    this.scoreStealVfxRetryCount = 0;
     this.scoreZeroVfxOverlay = null;
     this.scoreZeroVfxTimers = [];
     this.scoreZeroVfxBlobUrl = null;
@@ -705,14 +708,45 @@ class SvoyaIgraApp {
     if (!event || !Number.isFinite(Number(event.seq))) return;
     const eventKey = `${event.seq}:${event.ts || ''}`;
     if (eventKey === this.lastScoreStealVfxKey) return;
-    this.lastScoreStealVfxKey = eventKey;
+    if (this.scoreStealVfxRetryKey !== eventKey) {
+      if (this.scoreStealVfxRetryTimer) clearTimeout(this.scoreStealVfxRetryTimer);
+      this.scoreStealVfxRetryTimer = null;
+      this.scoreStealVfxRetryKey = eventKey;
+      this.scoreStealVfxRetryCount = 0;
+    }
 
     const stages = [...this.root.querySelectorAll('[data-avatar-stage]')];
     const stageFor = (playerId) => stages.find((stage) => stage.dataset.playerId === String(playerId));
     const thiefId = event.actorId || view.chooserId;
     const thiefStage = stageFor(thiefId);
     const victimStage = stageFor(event.targetId);
-    if (!thiefStage || !victimStage || thiefId === event.targetId) return;
+    if (thiefId === event.targetId) {
+      this.lastScoreStealVfxKey = eventKey;
+      return;
+    }
+    if (!thiefStage || !victimStage) {
+      if (this.scoreStealVfxRetryCount < 6) {
+        this.scoreStealVfxRetryCount += 1;
+        if (!this.scoreStealVfxRetryTimer) {
+          this.scoreStealVfxRetryTimer = setTimeout(() => {
+            this.scoreStealVfxRetryTimer = null;
+            if (this.scoreStealVfxRetryKey !== eventKey) return;
+            const latest = this.view?.scoreStealEvent;
+            if (latest && `${latest.seq}:${latest.ts || ''}` === eventKey) this._syncScoreStealVfx(this.view);
+          }, 80);
+        }
+      } else {
+        this.lastScoreStealVfxKey = eventKey;
+        this.scoreStealVfxRetryKey = '';
+        this.scoreStealVfxRetryCount = 0;
+      }
+      return;
+    }
+    if (this.scoreStealVfxRetryTimer) clearTimeout(this.scoreStealVfxRetryTimer);
+    this.scoreStealVfxRetryTimer = null;
+    this.scoreStealVfxRetryKey = '';
+    this.scoreStealVfxRetryCount = 0;
+    this.lastScoreStealVfxKey = eventKey;
 
     const getAvatarPoint = (stage) => {
       const rect = stage.getBoundingClientRect();
