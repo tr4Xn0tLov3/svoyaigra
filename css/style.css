@@ -3539,9 +3539,10 @@ input:focus, select:focus, textarea:focus {
   .profile-preview-3d-frame,.profile-preview-stage-shell,.profile-preview-3d-frame .profile-avatar-stage { min-height:285px; }
 }
 
-/* Keep the animated fire VFX inside the circular avatar outline, behind the 3D avatar. */
-.player-podium .leader-flame-vfx { position:absolute; z-index:1; top:calc(43% - 22px); left:50%; display:block; width:min(82%,220px); aspect-ratio:1; object-fit:contain; transform:translate(-50%,-50%); clip-path:circle(50% at 50% 50%); pointer-events:none; mix-blend-mode:screen; filter:brightness(1.04) saturate(1.08) drop-shadow(0 0 5px rgba(255,104,22,.24)); }
-@media (prefers-reduced-motion:reduce) { .player-podium .leader-flame-vfx { content:url('../packs/media/ui/leader-fire-top-still.png'); } }
+/* Circular viewport exactly matches the avatar rim; no flame/glow pixels can escape it. */
+.player-podium .leader-fire-vfx-clip { position:absolute; z-index:1; top:calc(43% - 22px); left:50%; display:block; width:min(82%,220px); aspect-ratio:1; overflow:hidden; border-radius:50%; transform:translate(-50%,-50%); pointer-events:none; }
+.player-podium .leader-fire-vfx { display:block; width:100%; height:100%; object-fit:contain; }
+@media (prefers-reduced-motion:reduce) { .player-podium .leader-fire-vfx { content:url('../packs/media/ui/leader-fire-vfx-still.png'); } }
 
 /* Score-zero punishment VFX: the bolt is anchored to the victim, then the fire fills the viewport. */
 .score-zero-vfx { position:fixed; z-index:99999; inset:0; overflow:hidden; pointer-events:none; }
