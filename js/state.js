@@ -116,7 +116,7 @@ export class GameEngine {
     this.pack = null;
     // Увеличенные комфортные таймеры и шкала камбэка (100 -> 500 -> 1000) по умолчанию!
     this.settings = {
-      buzzMode: 'immediate',        // 'immediate' | 'auto_delay' | 'host_manual'
+      buzzMode: 'auto_delay',      // always preview before buzzing; auto_delay gives a longer reading pause
       buzzTimeSec: 30,              // 30 секунд подумать и нажать кнопку
       answerTimeSec: 30,            // 30 секунд спокойно сформулировать ответ
       finalTimeSec: 60,             // 60 секунд в Финале
@@ -825,13 +825,16 @@ export class GameEngine {
       initialLocked.push(this.state.activeCurse.targetId);
     }
 
-    const startImmediately = mode === 'immediate';
+    const previewDelayMs = mode === 'auto_delay'
+      ? Math.min(6500, Math.max(3000, this.state.activeCell.question.text.split(/\s+/).length * 220))
+      : 2600;
     this.state.questionRuntime = {
-      substate: startImmediately ? 'buzzing' : 'reading',
+      substate: 'reading',
+      readingReady: false,
       specialKind: null,
       effectiveCost: nominalCost,
       displayTheme: themeName,
-      buzzOpenedAt: startImmediately ? Date.now() : null,
+      buzzOpenedAt: null,
       pausedBuzzMs: null,
       judgeAvailableAt: 0,
       activeResponderId: null,
@@ -847,21 +850,13 @@ export class GameEngine {
     };
 
     if (!skipOpenSound) this._sound('cellOpen');
-    if (startImmediately) {
-      this._startTimer('buzzing', this.settings.buzzTimeSec * 1000);
-    } else if (mode === 'auto_delay') {
-      const words = this.state.activeCell.question.text.split(/\s+/).length;
-      const delayMs = Math.min(6500, Math.max(3000, words * 220));
-      this._startTimer('reading', delayMs);
-    } else {
-      this._stopTimer();
-    }
+    this._startTimer('reading', previewDelayMs);
     this._emit();
   }
 
   unlockBuzzing() {
     if (this.state.phase !== 'question' || !this.state.questionRuntime) return;
-    if (this.state.questionRuntime.substate !== 'reading') return;
+    if (this.state.questionRuntime.substate !== 'reading' || this.state.questionRuntime.readingReady === false) return;
     this.state.questionRuntime.substate = 'buzzing';
     this.state.questionRuntime.buzzOpenedAt = Date.now();
     this._sound('buzzReady');
@@ -1123,13 +1118,14 @@ export class GameEngine {
     this.state.catState = null;
     this.state.auctionState = null;
     this.state.questionRuntime = {
-      substate: responderId ? 'special_answering' : 'revealed',
+      substate: responderId ? 'special_reading' : 'revealed',
+      readingReady: false,
       specialKind,
       effectiveCost: cost,
       displayTheme,
       buzzOpenedAt: null,
       pausedBuzzMs: null,
-      judgeAvailableAt: responderId ? Date.now() + 1500 : 0,
+      judgeAvailableAt: 0,
       activeResponderId: responderId,
       submittedText: null,
       lockedPlayerIds: [],
@@ -1143,12 +1139,11 @@ export class GameEngine {
     };
     if (!skipOpenSound) this._sound('cellOpen');
     if (responderId) {
-      this._startTimer('answering', (this.settings.answerTimeSec + 10) * 1000);
+      this._startTimer('reading', 2600);
     } else {
       this._stopTimer();
     }
     this._emit();
-    if (responderId) this._scheduleJudgeAvailability(this.state.questionRuntime);
   }
 
   // --- Нажатие кнопки (Buzzer) и ответ ---
@@ -1834,7 +1829,21 @@ export class GameEngine {
 
   _handleTimerExpired(kind) {
     if (kind === 'reading') {
-      this.unlockBuzzing();
+      const rt = this.state.questionRuntime;
+      if (this.state.phase !== 'question' || !['reading', 'special_reading'].includes(rt?.substate)) return;
+      rt.readingReady = true;
+      this._stopTimer();
+      if (rt.substate === 'special_reading') {
+        rt.substate = 'special_answering';
+        rt.judgeAvailableAt = Date.now() + 1500;
+        this._startTimer('answering', (this.settings.answerTimeSec + 10) * 1000);
+        this._emit();
+        this._scheduleJudgeAvailability(rt);
+      } else if (this.settings.buzzMode === 'host_manual') {
+        this._emit();
+      } else {
+        this.unlockBuzzing();
+      }
       return;
     }
     if (kind === 'buzzing') {
@@ -1960,6 +1969,7 @@ export class GameEngine {
         } : null,
         runtime: rt ? {
           substate: rt.substate,
+          readingReady: Boolean(rt.readingReady),
           specialKind: rt.specialKind,
           activeResponderId: rt.activeResponderId,
           submittedText: rt.submittedText,

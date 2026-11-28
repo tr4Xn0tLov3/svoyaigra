@@ -2,7 +2,7 @@
 
 import { sound } from './audio.js';
 import { HostNetwork, PlayerNetwork, generateRoomCode, generateHostToken } from './network.js?v=host-recovery-20261128';
-import { GameEngine, AVATARS, COLORS, MODIFIER_CATALOG, SCORE_ZERO_VFX_DURATION_MS } from './state.js?v=leader-fire-overlay-2Zvlnhndc-20261127';
+import { GameEngine, AVATARS, COLORS, MODIFIER_CATALOG, SCORE_ZERO_VFX_DURATION_MS } from './state.js?v=question-pause-v1';
 import { PackBuilderModal } from './editor.js';
 
 function escapeHtml(str) {
@@ -2338,9 +2338,9 @@ class SvoyaIgraApp {
                 <label>
                   <span>Режим кнопки ответа</span>
                   <select id="set-buzz-mode">
-                    <option value="immediate" ${v.settings.buzzMode === 'immediate' ? 'selected' : ''}>Сразу при открытии вопроса</option>
-                    <option value="auto_delay" ${v.settings.buzzMode === 'auto_delay' ? 'selected' : ''}>Через 3–5 сек чтения (+ фальстарт)</option>
-                    <option value="host_manual" ${v.settings.buzzMode === 'host_manual' ? 'selected' : ''}>По команде ведущего (+ фальстарт)</option>
+                    <option value="immediate" ${v.settings.buzzMode === 'immediate' ? 'selected' : ''}>Авто после короткого предпросмотра (2,6 сек)</option>
+                    <option value="auto_delay" ${v.settings.buzzMode === 'auto_delay' ? 'selected' : ''}>Авто после чтения (3–6,5 сек)</option>
+                    <option value="host_manual" ${v.settings.buzzMode === 'host_manual' ? 'selected' : ''}>Ведущий открывает после 2,6 сек предпросмотра</option>
                   </select>
                 </label>
 
@@ -2845,6 +2845,7 @@ class SvoyaIgraApp {
     const curse = v.activeCurse;
     const isRevealed = rt.substate === 'revealed';
     const noOneAnswered = isRevealed && !rt.lastJudgment;
+    const isQuestionPreview = rt.substate === 'reading' || rt.substate === 'special_reading';
     const openingQuestion = this.lastAnimatedQuestionKey !== qv.questionKey;
     if (openingQuestion) this.lastAnimatedQuestionKey = qv.questionKey;
     const isCursedVictim = this.role === 'player' && !this.isSpectator
@@ -2875,7 +2876,7 @@ class SvoyaIgraApp {
 
     return `
       <div class="question-stage-layout">
-        <div class="question-card giant-question-window ${rt.substate === 'buzzing' ? 'buzz-ready-glow' : ''} ${openingQuestion ? 'question-opening' : ''} ${noOneAnswered ? 'no-answer-revealed' : ''}">
+        <div class="question-card giant-question-window ${rt.substate === 'buzzing' ? 'buzz-ready-glow' : ''} ${isQuestionPreview ? 'question-previewing' : ''} ${openingQuestion ? 'question-opening' : ''} ${noOneAnswered ? 'no-answer-revealed' : ''}">
           <div class="question-header">
             <div class="q-theme-title">
               ${badges.join('')}
@@ -2883,6 +2884,13 @@ class SvoyaIgraApp {
             </div>
             <div class="q-cost-badge">${formatScore(qv.effectiveCost)}</div>
           </div>
+
+          ${isQuestionPreview ? `
+            <div class="question-preview-indicator">
+              <span class="question-preview-dot" aria-hidden="true"></span>
+              <span>ПРЕДПРОСМОТР · ПРОЧИТАЙТЕ ВОПРОС, КНОПКА ПОКА ЗАКРЫТА</span>
+            </div>
+          ` : ''}
 
           ${isUpsideDownMe ? `
             <div class="curse-victim-alert">🙃 ПРОКЛЯТИЕ «ВВЕРХ ДНОМ» от ${escapeHtml(curse.actorName)}! Читайте вопрос вверх ногами!</div>
@@ -3077,8 +3085,11 @@ class SvoyaIgraApp {
   }
 
   _renderQuestionStatusBanner(v, qv, rt, responder) {
-    if (rt.substate === 'reading') {
-      return `<div class="q-live-status reading">🎙️ Читаем вопрос — подождите сигнала рамки!</div>`;
+    if (rt.substate === 'reading' || rt.substate === 'special_reading') {
+      const previewMessage = rt.substate === 'special_reading'
+        ? '👀 Пауза на просмотр: выбранный игрок начнет отвечать через мгновение.'
+        : (rt.readingReady ? '👀 Время просмотра закончилось — ждите открытия кнопки ведущим.' : '👀 Пауза на просмотр: прочитайте вопрос перед открытием кнопки.');
+      return `<div class="q-live-status reading">${previewMessage}</div>`;
     }
     if (rt.substate === 'buzzing') {
       return `
@@ -3145,7 +3156,9 @@ class SvoyaIgraApp {
 
         <div class="host-judge-buttons">
           ${rt.substate === 'reading' ? `
-            <button class="btn btn-gold btn-lg" id="btn-host-unlock">🔓 Открыть кнопку (Пробел)</button>
+            <button class="btn btn-gold btn-lg" id="btn-host-unlock" ${rt.readingReady ? '' : 'disabled'}>
+              ${rt.readingReady ? '🔓 Открыть кнопку (Пробел)' : '👀 Игроки читают вопрос…'}
+            </button>
           ` : ''}
 
           ${(rt.substate === 'answering' || rt.substate === 'special_answering') ? `
@@ -3196,6 +3209,9 @@ class SvoyaIgraApp {
       `;
     }
 
+    if (rt.substate === 'special_reading') {
+      return `<div class="player-passive-note">👀 Прочитайте вопрос — выбранный игрок начнет отвечать после паузы.</div>`;
+    }
     if (rt.specialKind) {
       return `<div class="player-passive-note">Сейчас на спецвопрос отвечает выбранный игрок.</div>`;
     }
@@ -3626,6 +3642,7 @@ class SvoyaIgraApp {
                 data-avatar="${escapeHtml(p.avatar || '')}" data-color="${playerColor}" data-score="${Number(p.score) || 0}"
                 data-answering="${isAnswering ? 'true' : 'false'}" data-rotatable="true">
                 <div class="podium-stage-glow" aria-hidden="true"></div>
+                ${isAnswering ? '<span class="podium-answering-indicator" aria-label="Игрок сейчас отвечает">🎙 ОТВЕЧАЕТ</span>' : ''}
                 ${showCursedFire ? `<span class="curse-fire-vfx-clip" aria-hidden="true"><img class="curse-fire-vfx" src="${cursedFrameSrc}" alt=""></span>` : ''}
                 ${showCursedAnswerVfx ? '<span class="curse-answer-vfx" aria-hidden="true"><i>✚</i><i>✦</i><i></i></span>' : ''}
                 ${avatarMarkup(p.avatar, 'avatar-3d-fallback')}
