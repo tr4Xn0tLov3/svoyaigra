@@ -1754,7 +1754,7 @@ class SvoyaIgraApp {
       return;
     }
     if (!this.avatarStageManagerPromise) {
-      this.avatarStageManagerPromise = import('./avatars3d.js?v=round-avatar-20261128')
+      this.avatarStageManagerPromise = import('./avatars3d.js?v=podium-compact-v1')
         .then(({ AvatarStageManager }) => {
           this.avatarStageManager = new AvatarStageManager();
           return this.avatarStageManager;

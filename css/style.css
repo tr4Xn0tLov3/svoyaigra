@@ -2327,7 +2327,7 @@ input:focus, select:focus, textarea:focus {
 .players-top-dock {
   background: linear-gradient(180deg, #111c30, #0b1324);
   border-bottom: 1.5px solid rgba(92, 145, 210, 0.25);
-  padding: 10px 18px;
+  padding: 6px 14px;
 }
 
 .empty-podiums-hint {
@@ -3561,24 +3561,24 @@ input:focus, select:focus, textarea:focus {
 
 /* One shared Three.js canvas renders every standing player avatar in its own viewport. */
 .podiums-row {
-  position:relative; display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));
-  align-items:stretch; gap:14px; width:100%; max-width:1360px; margin:0 auto; isolation:isolate;
+  position:relative; display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),220px));
+  justify-content:center; align-items:stretch; gap:9px; width:100%; max-width:1150px; margin:0 auto; isolation:isolate;
 }
 .player-avatars-canvas { position:absolute; inset:0; z-index:2; display:block; width:100%; height:100%; pointer-events:none; }
 .player-avatars-canvas.avatar-3d-unavailable { display:none; }
 .player-podium {
-  position:relative; display:block; min-width:0; max-width:none; min-height:330px; overflow:hidden; padding:0;
-  border:2px solid var(--p-color,#83b5f1); border-left-width:5px; border-radius:18px;
+  position:relative; display:block; min-width:0; max-width:none; min-height:278px; overflow:hidden; padding:0;
+  border:2px solid var(--p-color,#83b5f1); border-left-width:5px; border-radius:16px;
   background:radial-gradient(ellipse at 50% 38%,rgba(68,105,151,.28),transparent 60%),linear-gradient(155deg,#17243a,#0c1422 80%);
   box-shadow:0 14px 36px rgba(0,0,0,.28); transition:transform .22s ease,border-color .18s ease,box-shadow .18s ease;
 }
 .player-podium::before { content:''; position:absolute; inset:0; z-index:0; pointer-events:none; background:radial-gradient(ellipse at 50% 92%,color-mix(in srgb,var(--p-color) 20%,transparent),transparent 48%); }
-.podium-avatar-stage { position:absolute; z-index:3; inset:0 0 52px; min-height:250px; pointer-events:none; }
+.podium-avatar-stage { position:absolute; z-index:3; inset:0 0 48px; min-height:210px; pointer-events:none; }
 .podium-stage-glow { position:absolute; left:50%; bottom:3%; width:74%; height:42%; transform:translateX(-50%); border-radius:50%; background:radial-gradient(ellipse,rgba(95,145,211,.15),transparent 70%); }
-.avatar-3d-fallback { position:absolute; z-index:4; left:50%; top:43%; width:88px; height:88px; transform:translate(-50%,-50%); border:3px solid var(--p-color); border-radius:50%; box-shadow:0 0 28px color-mix(in srgb,var(--p-color) 38%,transparent); transition:opacity .2s ease; }
+.avatar-3d-fallback { position:absolute; z-index:4; left:50%; top:43%; width:78px; height:78px; transform:translate(-50%,-50%); border:3px solid var(--p-color); border-radius:50%; box-shadow:0 0 28px color-mix(in srgb,var(--p-color) 38%,transparent); transition:opacity .2s ease; }
 .podium-avatar-stage.avatar-3d-ready .avatar-3d-fallback { opacity:0; }
 .podium-avatar-stage.avatar-3d-ready::after {
-  content:''; position:absolute; z-index:8; left:50%; top:43%; width:min(82%,220px); aspect-ratio:1;
+  content:''; position:absolute; z-index:8; left:50%; top:43%; width:min(78%,190px); aspect-ratio:1;
   box-sizing:border-box; transform:translate(-50%,-50%); border:3px solid var(--p-color,var(--profile-accent,#f5c451));
   border-radius:50%; pointer-events:none;
 }
@@ -3600,31 +3600,31 @@ input:focus, select:focus, textarea:focus {
 .player-podium.zeroed-flash { border-color:var(--p-color); box-shadow:0 0 0 2px rgba(244,63,94,.78),0 0 30px rgba(244,63,94,.24); }
 .player-podium.offline { opacity:.65; }
 @media (max-width:700px) {
-  .players-top-dock { position:relative; overflow:hidden; padding:8px 10px 10px; }
-  .players-top-dock::after { content:'Листайте игроков ↔'; position:absolute; z-index:4; top:12px; right:16px; color:#aebed6; font-size:.68rem; font-weight:750; pointer-events:none; }
+  .players-top-dock { position:relative; overflow:hidden; padding:5px 8px 7px; }
+  .players-top-dock::after { content:'Листайте игроков ↔'; position:absolute; z-index:4; top:8px; right:12px; color:#aebed6; font-size:.68rem; font-weight:750; pointer-events:none; }
   .podiums-row {
-    display:grid; grid-template-columns:none; grid-auto-flow:column; grid-auto-columns:minmax(190px,38vw);
-    justify-content:start; gap:10px; overflow-x:auto; overscroll-behavior-inline:contain;
-    padding:108px 4px 12px; margin:0 -4px; scroll-snap-type:x mandatory; scrollbar-width:thin;
+    display:grid; grid-template-columns:none; grid-auto-flow:column; grid-auto-columns:minmax(175px,34vw);
+    justify-content:start; gap:8px; overflow-x:auto; overscroll-behavior-inline:contain;
+    padding:76px 4px 9px; margin:0 -4px; scroll-snap-type:x mandatory; scrollbar-width:thin;
     -webkit-overflow-scrolling:touch; touch-action:pan-x pan-y;
   }
-  .player-podium { min-width:0; min-height:300px; scroll-snap-align:start; }
-  .podium-avatar-stage { min-height:225px; }
+  .player-podium { min-width:0; min-height:238px; scroll-snap-align:start; }
+  .podium-avatar-stage { min-height:190px; }
   .podium-info-overlay { right:8px; bottom:8px; left:10px; }
   .player-podium .podium-name { font-size:.78rem; }
   .player-podium .podium-score-card { min-width:78px; padding:6px 7px; }
 }
 @media (max-width:430px) {
-  .players-top-dock { position:relative; overflow:hidden; padding:8px 10px 10px; }
-  .players-top-dock::after { content:'Листайте игроков ↔'; position:absolute; z-index:4; top:12px; right:16px; color:#aebed6; font-size:.68rem; font-weight:750; pointer-events:none; }
+  .players-top-dock { position:relative; overflow:hidden; padding:5px 8px 7px; }
+  .players-top-dock::after { content:'Листайте игроков ↔'; position:absolute; z-index:4; top:8px; right:12px; color:#aebed6; font-size:.68rem; font-weight:750; pointer-events:none; }
   .podiums-row {
-    display:grid; grid-template-columns:none; grid-auto-flow:column; grid-auto-columns:minmax(220px,78vw);
-    justify-content:start; gap:10px; overflow-x:auto; overscroll-behavior-inline:contain;
-    padding:108px 4px 12px; margin:0 -4px; scroll-snap-type:x mandatory; scrollbar-width:thin;
+    display:grid; grid-template-columns:none; grid-auto-flow:column; grid-auto-columns:minmax(200px,72vw);
+    justify-content:start; gap:8px; overflow-x:auto; overscroll-behavior-inline:contain;
+    padding:76px 4px 9px; margin:0 -4px; scroll-snap-type:x mandatory; scrollbar-width:thin;
     -webkit-overflow-scrolling:touch; touch-action:pan-x pan-y;
   }
-  .player-podium { min-width:0; min-height:270px; scroll-snap-align:start; }
-  .podium-avatar-stage { min-height:218px; }
+  .player-podium { min-width:0; min-height:222px; scroll-snap-align:start; }
+  .podium-avatar-stage { min-height:178px; }
   .podium-info-overlay { right:8px; bottom:8px; left:9px; }
   .player-podium .podium-score-card { min-width:72px; padding:5px 6px; }
   .game-menu-art, .game-menu-art img { min-height:230px; }
@@ -3647,7 +3647,7 @@ input:focus, select:focus, textarea:focus {
 }
 
 /* Match the avatar rim exactly; keep the fire behind the shared 3D avatar canvas and the still outline. */
-.player-podium .leader-fire-vfx-clip { position:absolute; z-index:1; top:calc(43% - 22px); left:50%; display:block; width:min(82%,220px); aspect-ratio:1; overflow:hidden; border-radius:50%; transform:translate(-50%,-50%); pointer-events:none; }
+.player-podium .leader-fire-vfx-clip { position:absolute; z-index:1; top:calc(43% - 22px); left:50%; display:block; width:min(78%,190px); aspect-ratio:1; overflow:hidden; border-radius:50%; transform:translate(-50%,-50%); pointer-events:none; }
 .player-podium .leader-fire-vfx { display:block; width:100%; height:100%; object-fit:contain; transform:scale(1.5); -webkit-mask-image:radial-gradient(circle closest-side at 50% 50%,transparent 0 43%,#000 50%); mask-image:radial-gradient(circle closest-side at 50% 50%,transparent 0 43%,#000 50%); }
 @media (prefers-reduced-motion:reduce) { .player-podium .leader-fire-vfx { content:url('../packs/media/ui/leader-fire-vfx-still.png?v=pin-2Zvlnhndc-20261127'); } }
 

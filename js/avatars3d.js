@@ -88,7 +88,7 @@ export class AvatarStageManager {
     for(const stage of this.row.querySelectorAll('[data-avatar-stage]')){
       const model=this.models.get(stage.dataset.playerId);if(!model)continue;if(model.avatar.texture?.userData?.ready)stage.classList.add('avatar-3d-ready');const rect=stage.getBoundingClientRect();
       const x=Math.round(rect.left-rowRect.left),top=Math.round(rect.top-rowRect.top),w=Math.max(1,Math.round(rect.width)),h=Math.max(1,Math.round(rect.height));
-      const circleSize=Math.min(w*.82,h*.82,220),circleX=x+w*.5,circleY=top+h*(stage.classList.contains('profile-avatar-stage') ? .55 : .43),circleRadius=circleSize*.5;
+      const circleSize=stage.classList.contains('profile-avatar-stage')?Math.min(w*.82,h*.82,220):Math.min(w*.78,h*.78,190),circleX=x+w*.5,circleY=top+h*(stage.classList.contains('profile-avatar-stage') ? .55 : .43),circleRadius=circleSize*.5;
       avatarMasks.push(`radial-gradient(circle ${circleRadius}px at ${circleX}px ${circleY}px, #fff calc(${circleRadius}px - 1px), transparent ${circleRadius}px)`);
       if(rect.bottom<0||rect.top>window.innerHeight||rect.width<8||rect.height<8)continue;const y=height-top-h;
       this.renderer.setViewport(x,y,w,h);this.renderer.setScissor(x,y,w,h);model.camera.aspect=w/h;model.camera.updateProjectionMatrix();
