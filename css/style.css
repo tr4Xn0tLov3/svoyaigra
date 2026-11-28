@@ -3623,7 +3623,8 @@ input:focus, select:focus, textarea:focus {
   box-sizing:border-box; transform:translate(-50%,-50%); border:3px solid var(--p-color,var(--profile-accent,#f5c451));
   border-radius:50%; pointer-events:none;
 }
-.profile-avatar-stage.avatar-3d-ready::after { top:55%; }
+/* In the editor preview the square frame already communicates the accent; don't draw a second circle over the character. */
+.profile-preview-3d-frame .profile-avatar-stage.avatar-3d-ready::after { display:none; }
 .podium-avatar-stage .online-dot { z-index:9; top:14px; right:14px; bottom:auto; left:auto; }
 .curse-target-marker { position:absolute; z-index:12; top:7%; left:50%; display:grid; width:38px; height:38px; place-items:center; transform:translate(-50%,-50%); border:2px solid #ffe4e6; border-radius:50%; color:#fff; background:radial-gradient(circle at 35% 30%,#fb7185,#be123c 72%); box-shadow:0 0 0 4px rgba(244,63,94,.23),0 0 22px rgba(244,63,94,.82); font-size:1.25rem; animation:curse-marker-pulse 1.15s ease-in-out infinite; pointer-events:none; }
 @keyframes curse-marker-pulse { 50% { box-shadow:0 0 0 7px rgba(244,63,94,.12),0 0 30px rgba(244,63,94,.95); transform:translate(-50%,-50%) scale(1.08); } }
