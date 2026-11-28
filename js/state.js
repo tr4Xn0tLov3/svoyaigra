@@ -2068,7 +2068,10 @@ export class GameEngine {
       scoreStealEvent: s.scoreStealEvent,
       board: currentRoundBoard,
       modifierState: s.modifierState,
-      activeCurse: s.activeCurse,
+      activeCurse: s.activeCurse ? {
+        ...s.activeCurse,
+        targetForViewer: viewerId !== '__host__' && String(s.activeCurse.targetId) === String(viewerId)
+      } : null,
       catState: s.catState,
       auctionState: s.auctionState,
       questionView,

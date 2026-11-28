@@ -2,7 +2,7 @@
 
 import { sound } from './audio.js';
 import { HostNetwork, PlayerNetwork, generateRoomCode, generateHostToken } from './network.js?v=host-recovery-20261128';
-import { GameEngine, AVATARS, COLORS, MODIFIER_CATALOG, SCORE_ZERO_VFX_DURATION_MS } from './state.js?v=coin-flight-random-skip-20261129';
+import { GameEngine, AVATARS, COLORS, MODIFIER_CATALOG, SCORE_ZERO_VFX_DURATION_MS } from './state.js?v=sponge-target-marker-20261129';
 import { PackBuilderModal } from './editor.js';
 
 function escapeHtml(str) {
@@ -2298,7 +2298,9 @@ class SvoyaIgraApp {
     const noOneAnswered = isRevealed && !rt.lastJudgment;
     const openingQuestion = this.lastAnimatedQuestionKey !== qv.questionKey;
     if (openingQuestion) this.lastAnimatedQuestionKey = qv.questionKey;
-    const isCursedVictim = this.role === 'player' && !this.isSpectator && curse?.targetId === this.playerId && !isRevealed;
+    const isCursedVictim = this.role === 'player' && !this.isSpectator
+      && (curse?.targetForViewer === true || String(curse?.targetId || '') === String(this.playerId))
+      && !isRevealed;
 
     const isUpsideDownMe = isCursedVictim && curse.kind === 'upside_down';
     const mudWipesRequired = curse?.wipesRequired || 8;
@@ -3066,6 +3068,7 @@ class SvoyaIgraApp {
                 <div class="podium-stage-glow" aria-hidden="true"></div>
                 ${avatarMarkup(p.avatar, 'avatar-3d-fallback')}
                 <span class="online-dot ${p.online ? 'on' : 'off'}" title="${p.online ? 'Онлайн' : 'Оффлайн'}"></span>
+                ${curseIcon ? `<span class="curse-target-marker" title="${escapeHtml(MODIFIER_CATALOG[activeCurseOnPlayer.kind]?.shortName || 'Модификатор')}">${escapeHtml(curseIcon)}</span>` : ''}
               </div>
               ${fireLeaderId === p.id ? '<img class="leader-flame-top" src="./packs/media/ui/leader-fire-top.gif" alt="" aria-hidden="true" title="Огненная дуга лидера">' : ''}
               <div class="podium-info-overlay">
@@ -3080,7 +3083,6 @@ class SvoyaIgraApp {
                     ${showHintsCount ? `<span class="hints-left-pill" title="Осталось подсказок: 💡${p.hints?.clue || 0} · 🔤${p.hints?.letters || 0} · 🛡️${p.hints?.shield || 0}">💡${totalHintsLeft}</span>` : ''}
                     ${hasShieldOnQ ? `<span class="hints-left-pill shield-on" title="Страховка от минуса активна на этом вопросе">🛡️</span>` : ''}
                     ${wasJustZeroed ? `<span class="zeroed-pill">💥!</span>` : ''}
-                    ${curseIcon ? `<span class="zeroed-pill" title="Под действием модификатора">${curseIcon}</span>` : ''}
                     ${isLocked ? `<span class="miss-badge" title="Кнопка заблокирована / уже отвечал">✕</span>` : ''}
                   </div>
                 </div>
