@@ -73,7 +73,7 @@
           "questions": [
             { "cost": 1000, "text": "Вопрос за 1000", "answer": "Ответ" },
             { "cost": 2000, "text": "Вопрос за 2000", "answer": "Ответ" },
-            { "cost": 3000, "modifier": "cursed_mark", "text": "Вопрос за 3000 + Чёрная метка ×2", "answer": "Ответ" },
+            { "cost": 3000, "modifier": "cursed_mark", "text": "Вопрос за 3000 + Проклятая метка ×2", "answer": "Ответ" },
             { "cost": 4000, "text": "Вопрос за 4000", "answer": "Ответ" },
             { "cost": 5000, "text": "Вопрос за 5000", "answer": "Ответ" }
           ]

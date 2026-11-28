@@ -798,7 +798,7 @@ export class GameEngine {
           actorId,
           actorName
         };
-        const whoText = victim.id === actorId ? `рискнул сам` : `повесил Чёрную метку на ${victim.name}`;
+        const whoText = victim.id === actorId ? `рискнул сам` : `повесил проклятую метку на ${victim.name}`;
         this._banner(`💣 ${actorName} ${whoText}: +2× за верный ответ, −2× за ошибку!`, 'red');
       }
 
