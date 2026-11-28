@@ -2,7 +2,7 @@
 
 import { sound } from './audio.js';
 import { HostNetwork, PlayerNetwork, generateRoomCode, generateHostToken } from './network.js?v=host-recovery-20261128';
-import { GameEngine, AVATARS, COLORS, MODIFIER_CATALOG, SCORE_ZERO_VFX_DURATION_MS } from './state.js?v=mud-screen-fix-20261129';
+import { GameEngine, AVATARS, COLORS, MODIFIER_CATALOG, SCORE_ZERO_VFX_DURATION_MS } from './state.js?v=character-editor-20261129';
 import { PackBuilderModal } from './editor.js';
 
 function escapeHtml(str) {
@@ -26,6 +26,22 @@ const AVATAR_META = {
   './packs/media/avatars/animal-rabbit.jpg': { name: 'Кролик', glyph: '🐰' },
   './packs/media/avatars/animal-penguin.jpg': { name: 'Пингвин', glyph: '🐧' },
   './packs/media/avatars/animal-shark.jpg': { name: 'Акула', glyph: '🦈' }
+};
+
+
+const CHARACTER_PROFILES = {
+  './packs/media/avatars/animal-cat.jpg': { name: 'Барсук Петрович', bio: 'Ночной инспектор холодильника. Собирает улики в виде пустых упаковок и не признаёт вины без адвоката.' },
+  './packs/media/avatars/animal-fox.jpg': { name: 'Веста', bio: 'Следопыт северных лесов. Спокойно читает следы, замечает детали и никогда не делает выводов раньше времени.' },
+  './packs/media/avatars/animal-hyena.jpg': { name: 'Хохотун', bio: 'Комик и переговорщик. Умеет рассмешить даже очередь в поликлинике, но шутки про его причёску считает личным вызовом.' },
+  './packs/media/avatars/animal-gorilla.jpg': { name: 'Оскар Тихий', bio: 'Хранитель горной библиотеки. Говорит мало, запоминает много и всегда готов помочь тем, кто ищет верный путь.' },
+  './packs/media/avatars/animal-eagle.jpg': { name: 'Аэро', bio: 'Пилот спасательной службы. Видит ситуацию целиком и прилетает на помощь раньше, чем кто-либо успеет запаниковать.' },
+  './packs/media/avatars/animal-monkey.jpg': { name: 'Бобо Шумов', bio: 'Изобретатель, каскадёр и чемпион по случайному нажатию красных кнопок. Уверен, что план сработает со второй попытки.' },
+  './packs/media/avatars/animal-goat.jpg': { name: 'Сэр Козмо', bio: 'Горный философ. Поднимается выше всех, чтобы подумать о важном, а потом забывает, зачем вообще туда шёл.' },
+  './packs/media/avatars/animal-pig.jpg': { name: 'Профессор Хрюмов', bio: 'Учёный-гурман. Исследует вкус, аромат и загадку исчезновения последнего пирожка со стола.' },
+  './packs/media/avatars/animal-elephant.jpg': { name: 'Элла', bio: 'Архивариус саванны. Помнит каждую историю своего стада и бережно хранит рассказы о дальних путешествиях.' },
+  './packs/media/avatars/animal-rabbit.jpg': { name: 'Пломбир', bio: 'Курьер экспресс-доставки. Утверждает, что бегает быстро не из-за дедлайна, а потому что так веселее.' },
+  './packs/media/avatars/animal-penguin.jpg': { name: 'Арктик', bio: 'Полярный метеоролог и исследователь. Ведёт дневник экспедиций, уважает точные наблюдения и горячий чай.' },
+  './packs/media/avatars/animal-shark.jpg': { name: 'Марина Глубина', bio: 'Исследовательница океана. Изучает подводные течения и знает: даже в самой мутной воде можно найти направление.' }
 };
 
 function avatarGlyph(avatar) {
@@ -63,11 +79,27 @@ class SvoyaIgraApp {
 
     const savedAvatar = localStorage.getItem('si_player_avatar');
     const savedColor = localStorage.getItem('si_player_color');
+    const currentAvatar = AVATARS.includes(savedAvatar) ? savedAvatar : AVATARS[Math.floor(Math.random() * AVATARS.length)];
+    let storedCharacterProfiles = {};
+    try { storedCharacterProfiles = JSON.parse(localStorage.getItem('si_character_profiles') || '{}') || {}; } catch (_) {}
+    const legacyName = localStorage.getItem('si_player_name') || '';
+    this.characterProfiles = Object.fromEntries(AVATARS.map((avatar) => {
+      const defaults = CHARACTER_PROFILES[avatar] || { name: 'Игрок', bio: '' };
+      const stored = storedCharacterProfiles[avatar] || {};
+      return [avatar, {
+        name: String(stored.name || (avatar === currentAvatar && legacyName) || defaults.name).slice(0, 22),
+        bio: String(Object.prototype.hasOwnProperty.call(stored, 'bio') ? stored.bio : ((avatar === currentAvatar && localStorage.getItem('si_player_bio')) || defaults.bio)).slice(0, 320)
+      }];
+    }));
+    const currentCharacter = this.characterProfiles[currentAvatar];
     this.profile = {
-      name: localStorage.getItem('si_player_name') || '',
-      avatar: AVATARS.includes(savedAvatar) ? savedAvatar : AVATARS[Math.floor(Math.random() * AVATARS.length)],
+      name: currentCharacter.name,
+      bio: currentCharacter.bio,
+      avatar: currentAvatar,
       color: /^#[0-9a-f]{6}$/i.test(savedColor || '') ? savedColor : COLORS[Math.floor(Math.random() * COLORS.length)]
     };
+    this.profileEditingDrafts = null;
+    this.profileEditorOrigin = null;
     this.homeView = 'menu';
     this.homeReturnView = 'menu';
 
@@ -196,6 +228,7 @@ class SvoyaIgraApp {
         if (parsed.roomCode && (!roomParam || roomParam === parsed.roomCode)) {
           this.profile.name = parsed.name || this.profile.name;
           this.profile.avatar = AVATARS.includes(parsed.avatar) ? parsed.avatar : this.profile.avatar;
+          this.profile.bio = String(parsed.bio || this.profile.bio || '');
           this.profile.color = parsed.color || this.profile.color;
           this.isSpectator = Boolean(parsed.isSpectator);
           this._joinRoomAsPlayer(parsed.roomCode);
@@ -781,6 +814,7 @@ class SvoyaIgraApp {
       case 'JOIN':
         this.engine.handlePlayerJoin(playerId, {
           name: msg.name,
+          bio: msg.bio,
           avatar: msg.avatar,
           color: msg.color,
           isSpectator: msg.isSpectator
@@ -844,14 +878,18 @@ class SvoyaIgraApp {
     }
 
     sound.init();
+    this.characterProfiles[this.profile.avatar] = { name: this.profile.name.trim(), bio: this.profile.bio || '' };
+    localStorage.setItem('si_character_profiles', JSON.stringify(this.characterProfiles));
     localStorage.setItem('si_player_name', this.profile.name.trim());
     localStorage.setItem('si_player_avatar', this.profile.avatar);
     localStorage.setItem('si_player_color', this.profile.color);
+    localStorage.setItem('si_player_bio', this.profile.bio || '');
     localStorage.removeItem('si_player_frame');
 
     sessionStorage.setItem('si_active_player_session', JSON.stringify({
       roomCode: code,
       name: this.profile.name.trim(),
+      bio: this.profile.bio || '',
       avatar: this.profile.avatar,
       color: this.profile.color,
       isSpectator: this.isSpectator
@@ -873,6 +911,7 @@ class SvoyaIgraApp {
     this.playerNet.start();
     this.playerNet.sendHello({
       name: this.profile.name.trim() || 'Зритель',
+      bio: this.profile.bio || '',
       avatar: this.profile.avatar,
       color: this.profile.color,
       isSpectator: this.isSpectator
@@ -1226,6 +1265,48 @@ class SvoyaIgraApp {
     });
   }
 
+  _openProfileEditor() {
+    this.homeReturnView = 'menu';
+    this.profileEditorOrigin = { ...this.profile };
+    this.profileEditingDrafts = JSON.parse(JSON.stringify(this.characterProfiles));
+    this.homeView = 'settings';
+    this.render();
+  }
+
+  _getProfileDraft(avatar) {
+    return this.profileEditingDrafts?.[avatar] || this.characterProfiles[avatar] || CHARACTER_PROFILES[avatar] || { name: 'Игрок', bio: '' };
+  }
+
+  _updateActiveCharacterDraft() {
+    if (!this.profileEditingDrafts) return;
+    this.profileEditingDrafts[this.profile.avatar] = {
+      name: String(this.profile.name || '').slice(0, 22),
+      bio: String(this.profile.bio || '').slice(0, 320)
+    };
+  }
+
+  _returnFromProfileEditor(saveChanges) {
+    const origin = 'menu';
+    if (saveChanges) {
+      this._updateActiveCharacterDraft();
+      this.characterProfiles = { ...this.characterProfiles, ...this.profileEditingDrafts };
+      localStorage.setItem('si_character_profiles', JSON.stringify(this.characterProfiles));
+      localStorage.setItem('si_player_name', this.profile.name.trim());
+      localStorage.setItem('si_player_avatar', this.profile.avatar);
+      localStorage.setItem('si_player_color', this.profile.color);
+      localStorage.setItem('si_player_bio', this.profile.bio || '');
+      this.profileEditorOrigin = null;
+      this.profileEditingDrafts = null;
+    } else {
+      if (this.profileEditorOrigin) this.profile = { ...this.profileEditorOrigin };
+      this.profileEditorOrigin = null;
+      this.profileEditingDrafts = null;
+    }
+    this.homeView = origin;
+    this.homeReturnView = 'menu';
+    this.render();
+  }
+
   // --- 1. Главный экран ---
 
   _renderHomeScreen() {
@@ -1281,7 +1362,7 @@ class SvoyaIgraApp {
           </div>
           <div class="hero-orbit orbit-one">🦝</div><div class="hero-orbit orbit-two">🐧</div><div class="hero-orbit orbit-three">🎯</div>
         </section>
-        <footer class="home-footer"><div class="rules-pills"><span>🎙️ Ведущий создаёт комнату</span><span>📲 Игроки заходят по ссылке или коду</span><span>🎨 Свой аватар, ник и цвет рамки</span></div></footer>
+        <footer class="home-footer"><div class="rules-pills"><span>🎙️ Ведущий создаёт комнату</span><span>📲 Игроки заходят по ссылке или коду</span><span>🎭 Имя, биография и аватар героя</span></div></footer>
       `;
     } else if (view === 'role') {
       content = `
@@ -1298,20 +1379,21 @@ class SvoyaIgraApp {
     } else if (view === 'settings') {
       content = `
         <section class="home-flow-panel glass-panel profile-settings-panel">
-          <button class="btn btn-ghost btn-sm home-back-button" id="btn-profile-back">← Назад</button>
-          <div class="panel-tag">🎨 ПЕРСОНАЛИЗАЦИЯ</div><h2>Настройки профиля</h2>
-          <p class="panel-desc">Эти данные сохраняются в этом браузере и подставляются, когда вы входите как игрок.</p>
+          <button class="btn btn-ghost btn-sm home-back-button" id="btn-profile-back">← На главную</button>
+          <div class="panel-tag">🎭 РЕДАКТОР ПЕРСОНАЖА</div><h2>Выбери героя и его историю</h2>
+          <p class="panel-desc">У каждого персонажа своё имя и биография. Изменения применятся после нажатия «Сохранить».</p>
           <div class="profile-editor-layout">
             <div class="profile-editor-controls">
-              <label class="profile-name-field"><span>Никнейм</span><input type="text" maxlength="20" id="inp-profile-name" data-keep-focus="profileName" placeholder="Например, Капитан Хаос" value="${escapeHtml(this.profile.name)}"></label>
+              <label class="profile-name-field"><span>Имя персонажа</span><input type="text" maxlength="22" id="inp-profile-name" data-keep-focus="profileName" placeholder="Имя вашего героя" value="${escapeHtml(this.profile.name)}"></label>
+              <label class="profile-name-field"><span>История / биография</span><textarea rows="4" maxlength="320" id="inp-profile-bio" data-keep-focus="profileBio" placeholder="Кто этот персонаж? Чем он известен?">${escapeHtml(this.profile.bio || '')}</textarea></label>
               <div><span class="field-label">Аватар</span><div class="avatar-picker profile-avatar-picker">
-                ${AVATARS.map((av) => `<button type="button" class="avatar-btn ${selectedAvatar === av ? 'selected' : ''}" data-pick-avatar="${escapeHtml(av)}" aria-label="${AVATAR_META[av]?.name || 'Аватар'}" title="${AVATAR_META[av]?.name || 'Аватар'}">${avatarMarkup(av, 'avatar-picker-image')}</button>`).join('')}
+                ${AVATARS.map((av) => { const character = this._getProfileDraft(av); return `<button type="button" class="avatar-btn ${selectedAvatar === av ? 'selected' : ''}" data-pick-avatar="${escapeHtml(av)}" aria-label="${escapeHtml(character.name)}" title="${escapeHtml(character.name)}">${avatarMarkup(av, 'avatar-picker-image')}<span class="avatar-character-name">${escapeHtml(character.name)}</span></button>`; }).join('')}
               </div></div>
               <div class="profile-color-control"><div><span class="field-label">Цвет рамки</span><div class="profile-color-swatches">${COLORS.map((color) => `<button type="button" class="profile-color-swatch ${safeColor.toLowerCase() === color.toLowerCase() ? 'selected' : ''}" data-profile-color="${color}" style="--swatch-color:${color}" aria-label="Цвет ${color}" title="${color}"></button>`).join('')}</div></div>
                 <label class="custom-color-label">Свой цвет<input type="color" id="inp-profile-color" value="${safeColor}" aria-label="Выбрать свой цвет рамки"></label></div>
-              <button class="btn btn-gold btn-lg" id="btn-profile-done">Готово</button>
+              <div class="profile-editor-actions"><button class="btn btn-ghost" id="btn-profile-cancel">Отмена</button><button class="btn btn-gold btn-lg" id="btn-profile-save">💾 Сохранить</button></div>
             </div>
-            <aside class="profile-preview-pane"><span class="field-label">ПРЕДПРОСМОТР · ТАК ВАС УВИДЯТ</span>${profilePreview}<div class="profile-preview-caption">Потяни фигурку, чтобы осмотреть её со всех сторон. Цвет рамки обновляется сразу.</div></aside>
+            <aside class="profile-preview-pane"><span class="field-label">ПЕРСОНАЖ · ПРЕДПРОСМОТР</span>${profilePreview}<div class="character-lore-preview"><strong id="profile-character-preview-name">${escapeHtml(this.profile.name)}</strong><p id="profile-character-preview-bio">${escapeHtml(this.profile.bio || '')}</p></div><div class="profile-preview-caption">Потяни фигурку, чтобы осмотреть её со всех сторон. Цвет рамки обновится после сохранения.</div></aside>
           </div>
         </section>
       `;
@@ -1325,7 +1407,7 @@ class SvoyaIgraApp {
             <label><span>Код комнаты</span><input type="text" maxlength="8" class="code-input" id="inp-join-code" data-keep-focus="joinCode" placeholder="K7M4P" value="${escapeHtml(this.drafts.joinCode)}"></label>
             <label class="checkbox-row"><input type="checkbox" id="chk-spectator" ${this.isSpectator ? 'checked' : ''}><span>Зайти просто посмотреть (зритель)</span></label>
             <button class="btn btn-primary btn-lg full-w" id="btn-join-room">🚀 Влететь в комнату</button>
-          </div><div class="player-profile-summary">${profilePreview}<button class="btn btn-secondary full-w" id="btn-player-profile">✏️ Изменить профиль</button><p class="muted-sm">${this.profile.name.trim() ? 'Профиль готов к игре.' : 'Сначала укажите никнейм в настройках.'}</p></div></div>
+          </div><div class="player-profile-summary">${profilePreview}<div class="character-summary"><strong>${escapeHtml(this.profile.name)}</strong><p>${escapeHtml(this.profile.bio || '')}</p></div><button class="btn btn-secondary full-w" id="btn-player-profile">✏️ Редактор персонажа</button><p class="muted-sm">Персонаж будет показан в игре с этим именем.</p></div></div>
         </section>
       `;
     } else {
@@ -1341,7 +1423,7 @@ class SvoyaIgraApp {
             return `<button type="button" class="pack-card ${isSel ? 'selected' : ''}" data-select-pack="${escapeHtml(pk.id)}"><span class="pack-card-top"><strong>${escapeHtml(pk.title)}</strong><span class="pack-badge">${escapeHtml(pk.duration || '30 мин')}</span></span><span class="pack-desc">${escapeHtml(pk.description || '')}</span><span class="pack-meta-row"><span>📊 ${escapeHtml(pk.difficulty || 'Лёгкая')}</span><span>❓ Вопросов: ${pk.questionsCount || '—'}</span></span></button>`;
           }).join('')}</div>
           ${(this.customUploadedPack?.rules || this.selectedPackMeta?.rules) ? `<div class="readonly-rules-summary pack-rules-note"><strong>📖 Как играть в этот пак</strong><div>${escapeHtml(this.customUploadedPack?.rules || this.selectedPackMeta?.rules)}</div></div>` : ''}
-          <div class="host-profile-row">${profilePreview}<button class="btn btn-secondary" id="btn-host-profile">✏️ Профиль игрока</button></div>
+          <div class="host-profile-row">${profilePreview}<div class="character-summary"><strong>${escapeHtml(this.profile.name)}</strong><p>${escapeHtml(this.profile.bio || '')}</p><button class="btn btn-secondary" id="btn-host-profile">✏️ Редактор персонажа</button></div></div>
           <button class="btn btn-gold btn-lg full-w" id="btn-create-room">✨ Создать комнату и получить ссылку</button>
         </section>
       `;
@@ -1357,20 +1439,23 @@ class SvoyaIgraApp {
       this.render();
     });
     document.getElementById('btn-open-profile')?.addEventListener('click', () => {
-      this.homeReturnView = this.homeView || 'menu';
-      this.homeView = 'settings'; this.render();
+      this._openProfileEditor();
     });
     document.getElementById('btn-player-profile')?.addEventListener('click', () => {
-      this.homeReturnView = 'player'; this.homeView = 'settings'; this.render();
+      this._openProfileEditor();
     });
     document.getElementById('btn-host-profile')?.addEventListener('click', () => {
-      this.homeReturnView = 'host'; this.homeView = 'settings'; this.render();
+      this._openProfileEditor();
     });
-    document.getElementById('btn-profile-back')?.addEventListener('click', () => {
-      this.homeView = this.homeReturnView || 'menu'; this.render();
-    });
-    document.getElementById('btn-profile-done')?.addEventListener('click', () => {
-      this.homeView = this.homeReturnView || 'menu'; this.render();
+    document.getElementById('btn-profile-back')?.addEventListener('click', () => this._returnFromProfileEditor(false));
+    document.getElementById('btn-profile-cancel')?.addEventListener('click', () => this._returnFromProfileEditor(false));
+    document.getElementById('btn-profile-save')?.addEventListener('click', () => {
+      if (!this.profile.name.trim()) {
+        document.getElementById('inp-profile-name')?.focus();
+        this._toast('У персонажа должно быть имя.', 'red');
+        return;
+      }
+      this._returnFromProfileEditor(true);
     });
     document.getElementById('btn-menu-play')?.addEventListener('click', () => {
       this.homeView = 'role'; this.render();
@@ -1395,19 +1480,36 @@ class SvoyaIgraApp {
     const profileName = document.getElementById('inp-profile-name');
     profileName?.addEventListener('input', () => {
       this.profile.name = profileName.value;
-      localStorage.setItem('si_player_name', this.profile.name);
+      this._updateActiveCharacterDraft();
+      const previewName = document.getElementById('profile-character-preview-name');
+      if (previewName) previewName.textContent = this.profile.name;
+      document.querySelectorAll('[data-pick-avatar]').forEach((button) => {
+        if (button.dataset.pickAvatar === this.profile.avatar) {
+          const label = button.querySelector('.avatar-character-name');
+          if (label) label.textContent = this.profile.name;
+        }
+      });
+    });
+    const profileBio = document.getElementById('inp-profile-bio');
+    profileBio?.addEventListener('input', () => {
+      this.profile.bio = profileBio.value;
+      this._updateActiveCharacterDraft();
+      const previewBio = document.getElementById('profile-character-preview-bio');
+      if (previewBio) previewBio.textContent = this.profile.bio;
     });
     document.querySelectorAll('[data-pick-avatar]').forEach((button) => {
       button.addEventListener('click', () => {
+        this._updateActiveCharacterDraft();
         this.profile.avatar = button.dataset.pickAvatar;
-        localStorage.setItem('si_player_avatar', this.profile.avatar);
+        const character = this._getProfileDraft(this.profile.avatar);
+        this.profile.name = character.name;
+        this.profile.bio = character.bio;
         this.render();
       });
     });
     const applyProfileColor = (color) => {
       if (!/^#[0-9a-f]{6}$/i.test(color || '')) return;
       this.profile.color = color;
-      localStorage.setItem('si_player_color', color);
       document.querySelectorAll('.profile-preview-frame').forEach((node) => node.style.setProperty('--profile-accent', color));
       document.querySelectorAll('[data-player-id="profile-preview"]').forEach((node) => { node.dataset.color = color; });
       if (document.querySelector('[data-player-id="profile-preview"]')) this._syncPlayerAvatarStages();
@@ -2930,7 +3032,7 @@ class SvoyaIgraApp {
           const playerColor = /^#[0-9a-f]{6}$/i.test(p.color || '') ? p.color : '#f5c451';
           return `
             <div class="player-podium ${fireLeaderId === p.id ? 'leader-fire-active' : ''} ${isAnswering ? 'answering' : ''} ${isChooser ? 'choosing' : ''} ${wasJustZeroed || activeCurseOnPlayer ? 'zeroed-flash' : ''} ${isMe ? 'me' : ''} ${!p.online ? 'offline' : ''}"
-              style="--p-color: ${playerColor}">
+              style="--p-color: ${playerColor}" title="${escapeHtml(p.bio || p.name)}">
               <div class="podium-avatar-stage" data-avatar-stage data-player-id="${escapeHtml(p.id)}"
                 data-avatar="${escapeHtml(p.avatar || '')}" data-color="${playerColor}" data-score="${Number(p.score) || 0}"
                 data-answering="${isAnswering ? 'true' : 'false'}" data-rotatable="true">

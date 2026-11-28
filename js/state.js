@@ -365,7 +365,7 @@ export class GameEngine {
 
   // --- Управление игроками ---
 
-  handlePlayerJoin(playerId, { name, avatar, color, isSpectator }) {
+  handlePlayerJoin(playerId, { name, bio, avatar, color, isSpectator }) {
     if (isSpectator) {
       this._emit();
       return;
@@ -376,6 +376,7 @@ export class GameEngine {
       existing.online = true;
       if (this.state.phase === 'lobby') {
         existing.name = cleanName;
+        existing.bio = String(bio || '').trim().slice(0, 320);
         if (avatar) existing.avatar = avatar;
         if (color) existing.color = color;
       }
@@ -384,6 +385,7 @@ export class GameEngine {
       existing = {
         id: playerId,
         name: cleanName,
+        bio: String(bio || '').trim().slice(0, 320),
         avatar: avatar || AVATARS[idx % AVATARS.length],
         color: color || COLORS[idx % COLORS.length],
         score: 0,
