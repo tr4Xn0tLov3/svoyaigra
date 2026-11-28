@@ -3613,6 +3613,10 @@ class SvoyaIgraApp {
     const runnerUpScore = standings[1]?.score ?? 0;
     // Fire is a playful badge for a clear lead, not just being one point ahead.
     const fireLeaderId = leader && leader.score > 0 && leader.score - runnerUpScore >= 1000 ? leader.id : null;
+    const reduceMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    const cursedFrameSrc = reduceMotion
+      ? './packs/media/ui/cursed-mark-frame-still.png?v=cursed-frame-v2'
+      : './packs/media/ui/cursed-mark-frame.webp?v=cursed-frame-v2';
     return `
       <div class="podiums-row">
         ${v.players.map((p) => {
@@ -3638,7 +3642,7 @@ class SvoyaIgraApp {
                 data-avatar="${escapeHtml(p.avatar || '')}" data-color="${playerColor}" data-score="${Number(p.score) || 0}"
                 data-answering="${isAnswering ? 'true' : 'false'}" data-rotatable="true">
                 <div class="podium-stage-glow" aria-hidden="true"></div>
-                ${showCursedFire ? '<span class="curse-fire-vfx" aria-hidden="true"></span>' : ''}
+                ${showCursedFire ? `<span class="curse-fire-vfx-clip" aria-hidden="true"><img class="curse-fire-vfx" src="${cursedFrameSrc}" alt=""></span>` : ''}
                 ${showCursedAnswerVfx ? '<span class="curse-answer-vfx" aria-hidden="true"><i>✚</i><i>✦</i><i></i></span>' : ''}
                 ${avatarMarkup(p.avatar, 'avatar-3d-fallback')}
                 ${activeCurseOnPlayer?.kind === 'mud_screen' ? '<img class="curse-avatar-overlay" src="./packs/media/ui/mud-victim-red.gif" alt="" aria-hidden="true">' : ''}
