@@ -1151,8 +1151,7 @@ class SvoyaIgraApp {
     const eventKey = `${event.seq}:${event.ts || ''}`;
     if (eventKey === this.lastZeroOutVfxKey) return;
     this.lastZeroOutVfxKey = eventKey;
-    // `ts` is stamped by the host device; wall clocks on player devices can differ
-    // by several seconds. Trust the live pending state instead of comparing clocks.
+    // Use the replicated event on every screen; don't compare host and client clocks.
     if (view.phase !== 'nothing_personal' || !view.modifierState?.resolving
       || view.modifierState.targetId !== event.targetId) return;
 
@@ -1161,66 +1160,51 @@ class SvoyaIgraApp {
     this.scoreZeroVfxOverlay?.remove();
     if (this.scoreZeroVfxBlobUrl) URL.revokeObjectURL(this.scoreZeroVfxBlobUrl);
     this.scoreZeroVfxBlobUrl = null;
-    this.scoreZeroBlastAssetPromise ||= fetch(new URL('../packs/media/vfx/score-zero-blast.gif', import.meta.url))
-      .then((response) => response.ok ? response.blob() : null)
-      .catch(() => null);
-    const blastAssetPromise = this.scoreZeroBlastAssetPromise;
 
-    const victimStage = [...this.root.querySelectorAll('[data-avatar-stage]')]
-      .find((stage) => stage.dataset.playerId === event.targetId);
-    const targetRect = victimStage?.getBoundingClientRect();
-    const targetX = targetRect ? targetRect.left + targetRect.width * 0.5 : window.innerWidth * 0.56;
-    const targetY = targetRect ? targetRect.top + targetRect.height * 0.43 : window.innerHeight * 0.45;
-    const flightWidth = Math.min(Math.max(window.innerWidth * 1.6, 600), 1900);
-    const flightHeight = flightWidth * 628 / 1500;
-    const impactX = 0.60;
-    const impactY = 0.43;
-
+    const reduceMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
     const overlay = document.createElement('div');
     overlay.className = 'score-zero-vfx';
     overlay.setAttribute('aria-hidden', 'true');
-    const projectile = document.createElement('img');
-    projectile.className = 'score-zero-projectile';
-    projectile.alt = '';
-    projectile.src = `./packs/media/vfx/score-zero-projectile.gif?shot=${encodeURIComponent(eventKey)}`;
-    projectile.style.width = `${flightWidth}px`;
-    projectile.style.left = `${targetX - flightWidth * impactX}px`;
-    projectile.style.top = `${targetY - flightHeight * impactY}px`;
-    overlay.appendChild(projectile);
+    const blast = document.createElement('img');
+    blast.className = 'score-zero-blast';
+    blast.alt = '';
+    blast.decoding = 'async';
+    overlay.appendChild(blast);
     document.body.appendChild(overlay);
     this.scoreZeroVfxOverlay = overlay;
 
-    const safetyTimer = setTimeout(() => {
+    const finish = () => {
       if (this.scoreZeroVfxOverlay !== overlay) return;
       this.scoreZeroVfxOverlay = null;
+      for (const timer of this.scoreZeroVfxTimers) clearTimeout(timer);
+      this.scoreZeroVfxTimers = [];
       if (this.scoreZeroVfxBlobUrl) URL.revokeObjectURL(this.scoreZeroVfxBlobUrl);
       this.scoreZeroVfxBlobUrl = null;
       overlay.remove();
-    }, 7000);
-    const impactTimer = setTimeout(() => {
+    };
+    blast.onload = () => {
       if (this.scoreZeroVfxOverlay !== overlay || !overlay.isConnected) return;
-      blastAssetPromise.then((assetBlob) => {
-        if (this.scoreZeroVfxOverlay !== overlay || !overlay.isConnected) return;
-        clearTimeout(safetyTimer);
-        overlay.classList.add('is-impact');
-        const blast = document.createElement('img');
-        blast.className = 'score-zero-blast';
-        blast.alt = '';
-        this.scoreZeroVfxBlobUrl = assetBlob && typeof URL.createObjectURL === 'function'
-          ? URL.createObjectURL(assetBlob)
-          : null;
-        blast.src = this.scoreZeroVfxBlobUrl || './packs/media/vfx/score-zero-blast.gif';
-        overlay.replaceChildren(blast);
-        const clearTimer = setTimeout(() => {
-          if (this.scoreZeroVfxOverlay === overlay) this.scoreZeroVfxOverlay = null;
-          if (this.scoreZeroVfxBlobUrl) URL.revokeObjectURL(this.scoreZeroVfxBlobUrl);
-          this.scoreZeroVfxBlobUrl = null;
-          overlay.remove();
-        }, 1120);
-        this.scoreZeroVfxTimers.push(clearTimer);
-      });
-    }, 660);
-    this.scoreZeroVfxTimers.push(impactTimer, safetyTimer);
+      overlay.classList.add('is-active');
+      this.scoreZeroVfxTimers.push(setTimeout(finish, reduceMotion ? 1500 : 3100));
+    };
+    blast.onerror = finish;
+    const safetyTimer = setTimeout(finish, 7000);
+    this.scoreZeroVfxTimers.push(safetyTimer);
+
+    if (reduceMotion) {
+      blast.src = './packs/media/vfx/score-zero-impact-still.webp?v=score-zero-v2';
+      return;
+    }
+    this.scoreZeroBlastAssetPromise ||= fetch(new URL('../packs/media/vfx/score-zero-impact.webp?v=score-zero-v2', import.meta.url))
+      .then((response) => response.ok ? response.blob() : null)
+      .catch(() => null);
+    this.scoreZeroBlastAssetPromise.then((assetBlob) => {
+      if (this.scoreZeroVfxOverlay !== overlay || !overlay.isConnected) return;
+      this.scoreZeroVfxBlobUrl = assetBlob && typeof URL.createObjectURL === 'function'
+        ? URL.createObjectURL(assetBlob)
+        : null;
+      blast.src = this.scoreZeroVfxBlobUrl || './packs/media/vfx/score-zero-impact.webp?v=score-zero-v2';
+    });
   }
 
   _handlePlayerActionOnHost(playerId, msg) {
@@ -2633,8 +2617,8 @@ class SvoyaIgraApp {
   _renderNothingPersonalStage(v) {
     const ms = v.modifierState;
     if (!ms) return '';
-    if (ms.kind === 'nothing_personal') {
-      this.scoreZeroBlastAssetPromise ||= fetch(new URL('../packs/media/vfx/score-zero-blast.gif', import.meta.url))
+    if (ms.kind === 'nothing_personal' && !window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) {
+      this.scoreZeroBlastAssetPromise ||= fetch(new URL('../packs/media/vfx/score-zero-impact.webp?v=score-zero-v2', import.meta.url))
         .then((response) => response.ok ? response.blob() : null)
         .catch(() => null);
     }
