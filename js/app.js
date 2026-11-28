@@ -2,7 +2,7 @@
 
 import { sound } from './audio.js';
 import { HostNetwork, PlayerNetwork, generateRoomCode, generateHostToken } from './network.js?v=host-recovery-20261128';
-import { GameEngine, AVATARS, COLORS, MODIFIER_CATALOG, SCORE_ZERO_VFX_DURATION_MS } from './state.js?v=mud-mobile-gif-20261127';
+import { GameEngine, AVATARS, COLORS, MODIFIER_CATALOG, SCORE_ZERO_VFX_DURATION_MS } from './state.js?v=mud-gif-avatar-only-20261127';
 import { PackBuilderModal } from './editor.js';
 
 function escapeHtml(str) {
@@ -3207,7 +3207,7 @@ class SvoyaIgraApp {
                 ${activeCurseOnPlayer?.kind === 'mud_screen' ? '<img class="curse-avatar-overlay" src="./packs/media/ui/mud-victim-red.gif" alt="" aria-hidden="true">' : ''}
                 ${fireLeaderId === p.id ? '<img class="leader-flame-top" src="./packs/media/ui/leader-fire-top.gif" alt="" aria-hidden="true">' : ''}
                 <span class="online-dot ${p.online ? 'on' : 'off'}" title="${p.online ? 'Онлайн' : 'Оффлайн'}"></span>
-                ${curseIcon ? `<span class="curse-target-marker" title="${escapeHtml(MODIFIER_CATALOG[activeCurseOnPlayer.kind]?.shortName || 'Модификатор')}">${escapeHtml(curseIcon)}</span>` : ''}
+                ${curseIcon && activeCurseOnPlayer?.kind !== 'mud_screen' ? `<span class="curse-target-marker" title="${escapeHtml(MODIFIER_CATALOG[activeCurseOnPlayer.kind]?.shortName || 'Модификатор')}">${escapeHtml(curseIcon)}</span>` : ''}
               </div>
               <div class="podium-info-overlay">
                 <div class="podium-name">
