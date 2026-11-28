@@ -84,10 +84,12 @@ export class AvatarStageManager {
     this.lastFrame=now; const rowRect=this.row.getBoundingClientRect(),width=Math.max(1,Math.round(rowRect.width)),height=Math.max(1,Math.round(rowRect.height));
     if(this.lastWidth!==width||this.lastHeight!==height){this.renderer.setSize(width,height,false);this.lastWidth=width;this.lastHeight=height;}
     this.canvas.style.width=`${width}px`;this.canvas.style.height=`${height}px`;this.renderer.setScissorTest(false);this.renderer.clear(true,true,true);this.renderer.setScissorTest(true);
-    const time=now*.001;
+    const time=now*.001,avatarMasks=[];
     for(const stage of this.row.querySelectorAll('[data-avatar-stage]')){
       const model=this.models.get(stage.dataset.playerId);if(!model)continue;if(model.avatar.texture?.userData?.ready)stage.classList.add('avatar-3d-ready');const rect=stage.getBoundingClientRect();
       const x=Math.round(rect.left-rowRect.left),top=Math.round(rect.top-rowRect.top),w=Math.max(1,Math.round(rect.width)),h=Math.max(1,Math.round(rect.height));
+      const circleSize=Math.min(w*.82,h*.82,220),circleX=x+w*.5,circleY=top+h*(stage.classList.contains('profile-avatar-stage') ? .55 : .43),circleRadius=circleSize*.5;
+      avatarMasks.push(`radial-gradient(circle ${circleRadius}px at ${circleX}px ${circleY}px, #fff calc(${circleRadius}px - 1px), transparent ${circleRadius}px)`);
       if(rect.bottom<0||rect.top>window.innerHeight||rect.width<8||rect.height<8)continue;const y=height-top-h;
       this.renderer.setViewport(x,y,w,h);this.renderer.setScissor(x,y,w,h);model.camera.aspect=w/h;model.camera.updateProjectionMatrix();
       const dx=(this.pointer.x-(rect.left+rect.width*.5))/(window.innerWidth*.48),dy=(this.pointer.y-(rect.top+rect.height*.5))/(window.innerHeight*.48);
@@ -103,6 +105,10 @@ export class AvatarStageManager {
       if(model.avatar.tail)model.avatar.tail.rotation.y=Math.sin(time*2.4+model.phase)*.20;
       this.renderer.render(model.scene,model.camera);
     }
+    const maskImage=avatarMasks.length?avatarMasks.join(','):'none';
+    this.canvas.style.maskImage=maskImage;this.canvas.style.webkitMaskImage=maskImage;
+    this.canvas.style.maskRepeat='no-repeat';this.canvas.style.webkitMaskRepeat='no-repeat';
+    this.canvas.style.maskComposite='add';this.canvas.style.webkitMaskComposite='source-over';
     this.renderer.setScissorTest(false);
   }
 }

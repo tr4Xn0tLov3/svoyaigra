@@ -111,9 +111,20 @@ export class HostNetwork {
       }
       this._handleIncoming(packet);
     });
-    socket.addEventListener('close', () => {
+    socket.addEventListener('close', (event) => {
       if (this.destroyed || this.socket !== socket) return;
       this.socket = null;
+      if (event.code === 4001) {
+        // The same room was explicitly resumed from another tab; don't let the old
+        // tab continually take ownership back from the newly restored host.
+        this.destroyed = true;
+        clearInterval(this.heartbeatTimer);
+        clearTimeout(this.reconnectTimer);
+        window.removeEventListener('offline', this._onNetworkOffline);
+        window.removeEventListener('online', this._onNetworkOnline);
+        this.onStatusChange({ mode: 'replaced', text: 'Комната ведущего открыта в другой вкладке' });
+        return;
+      }
       this.onStatusChange({ mode: 'reconnecting', text: 'Переподключение к игровому серверу…' });
       this._scheduleReconnect();
     });

@@ -1,7 +1,7 @@
 // Главный контроллер интерфейса «Своя Игра Онлайн» (Ведущий + Игрок + Зритель)
 
 import { sound } from './audio.js';
-import { HostNetwork, PlayerNetwork, generateRoomCode, generateHostToken } from './network.js';
+import { HostNetwork, PlayerNetwork, generateRoomCode, generateHostToken } from './network.js?v=host-recovery-20261128';
 import { GameEngine, AVATARS, COLORS, MODIFIER_CATALOG, SCORE_ZERO_VFX_DURATION_MS } from './state.js?v=profile-color-only-20261128';
 import { PackBuilderModal } from './editor.js';
 
@@ -166,7 +166,7 @@ class SvoyaIgraApp {
 
     // Refreshing the host tab restores its last engine snapshot and reconnects
     // with the same room code instead of silently starting a new game.
-    if (sessionStorage.getItem('si_host_room_active') === '1') {
+    if (sessionStorage.getItem('si_host_room_active') === '1' && !params.get('fresh')) {
       try {
         const backup = JSON.parse(localStorage.getItem('si_host_room_backup') || 'null');
         const backupIsFresh = backup?.roomCode && backup?.hostToken && backup?.pack && backup?.state
@@ -583,6 +583,31 @@ class SvoyaIgraApp {
     this._onHostEngineChange();
   }
 
+  _getHostRecoveryBackup() {
+    try {
+      const backup = JSON.parse(localStorage.getItem('si_host_room_backup') || 'null');
+      const ageMs = Date.now() - Number(backup?.savedAt);
+      return backup?.roomCode && backup?.hostToken && backup?.pack && backup?.state
+        && Number.isFinite(ageMs) && ageMs >= 0 && ageMs < 12 * 60 * 60 * 1000
+        ? backup : null;
+    } catch { return null; }
+  }
+
+  async _resumeHostRoom() {
+    const backup = this._getHostRecoveryBackup();
+    if (!backup) {
+      this._toast('Сохранённая комната не найдена или устарела.', 'red');
+      this.render();
+      return;
+    }
+    try {
+      await this._createHostRoom(backup);
+    } catch (err) {
+      console.warn('Не удалось восстановить комнату ведущего:', err);
+      this._toast('Не удалось восстановить комнату: ' + (err?.message || 'ошибка'), 'red');
+    }
+  }
+
   _saveHostBackup() {
     if (this.role !== 'host' || !this.engine?.pack) return;
     try {
@@ -639,8 +664,10 @@ class SvoyaIgraApp {
     const eventKey = `${event.seq}:${event.ts || ''}`;
     if (eventKey === this.lastZeroOutVfxKey) return;
     this.lastZeroOutVfxKey = eventKey;
-    const ageMs = Date.now() - Number(event.ts || 0);
-    if (ageMs < -1000 || ageMs > 5000) return;
+    // `ts` is stamped by the host device; wall clocks on player devices can differ
+    // by several seconds. Trust the live pending state instead of comparing clocks.
+    if (view.phase !== 'nothing_personal' || !view.modifierState?.resolving
+      || view.modifierState.targetId !== event.targetId) return;
 
     for (const timer of this.scoreZeroVfxTimers) clearTimeout(timer);
     this.scoreZeroVfxTimers = [];
@@ -1109,7 +1136,7 @@ class SvoyaIgraApp {
       return;
     }
     if (!this.avatarStageManagerPromise) {
-      this.avatarStageManagerPromise = import('./avatars3d.js?v=portrait-relief-20261128')
+      this.avatarStageManagerPromise = import('./avatars3d.js?v=round-avatar-20261128')
         .then(({ AvatarStageManager }) => {
           this.avatarStageManager = new AvatarStageManager();
           return this.avatarStageManager;
@@ -1189,7 +1216,9 @@ class SvoyaIgraApp {
     let content = '';
 
     if (view === 'menu') {
+      const recovery = this._getHostRecoveryBackup();
       content = `
+        ${recovery ? `<section class="host-recovery-callout"><div><strong>🎙️ Комната ведущего сохранена</strong><span>Код ${escapeHtml(recovery.roomCode)} · можно восстановить в этом браузере</span></div><button class="btn btn-secondary" id="btn-resume-host-room">↩ Вернуться в комнату</button></section>` : ''}
         <section class="game-menu-hero glass-panel">
           <div class="game-menu-copy">
             <div class="panel-tag">🎮 ВЫБЕРИ СВОЮ РОЛЬ</div>
@@ -1303,6 +1332,7 @@ class SvoyaIgraApp {
     document.getElementById('btn-menu-play')?.addEventListener('click', () => {
       this.homeView = 'role'; this.render();
     });
+    document.getElementById('btn-resume-host-room')?.addEventListener('click', () => this._resumeHostRoom());
     document.querySelectorAll('[data-home-view]').forEach((button) => {
       button.addEventListener('click', () => {
         this.homeView = button.dataset.homeView;
