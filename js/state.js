@@ -166,6 +166,7 @@ export class GameEngine {
 
       lastZeroedPlayerId: null,
       zeroOutEvent: null,
+      scoreStealEvent: null,
       pendingZeroOut: null,
       eventBanner: null,
       soundSeq: 0,
@@ -334,6 +335,7 @@ export class GameEngine {
       author: raw.author || 'Автор не указан',
       difficulty: raw.difficulty || 'Средняя',
       description: raw.description || '',
+      rules: String(raw.rules || ''),
       rounds,
       final
     };
@@ -637,6 +639,17 @@ export class GameEngine {
     this.resolveNothingPersonal(callerId, targetPlayerId);
   }
 
+  wipeMudScreen(playerId) {
+    const curse = this.state.activeCurse;
+    if (this.state.phase !== 'question' || curse?.kind !== 'mud_screen' || curse.targetId !== playerId) return false;
+    const required = Math.max(1, Number(curse.wipesRequired) || 8);
+    const done = Math.max(0, Number(curse.wipesDone) || 0);
+    if (done >= required) return false;
+    curse.wipesDone = done + 1;
+    this._emit();
+    return true;
+  }
+
   resolveNothingPersonal(callerId, targetPlayerId) {
     if (this.state.phase !== 'nothing_personal' || !this.state.modifierState || this.state.pendingZeroOut) return;
     const { kind, actorId } = this.state.modifierState;
@@ -682,11 +695,17 @@ export class GameEngine {
           ? Math.max(minSteal, Math.round((victim.score * 0.25) / 50) * 50)
           : minSteal;
         const actualTaken = victim.score > 0 ? Math.min(victim.score, amount) : amount;
+        const stealSeq = (this.state.scoreStealEvent?.seq || 0) + 1;
         victim.score -= actualTaken;
         if (actor && actor.id !== victim.id) {
           actor.score += actualTaken;
         }
         this.state.lastZeroedPlayerId = victim.id;
+        this.state.scoreStealEvent = {
+          seq: stealSeq, ts: Date.now(), amount: actualTaken,
+          actorId: actorId || null, targetId: victim.id,
+          actorName, targetName: victim.name
+        };
         this._banner(`🧛 Грабёж! ${actorName} утащил ${actualTaken} очков у игрока ${victim.name}!`, 'red');
       } else if (kind === 'mute_player') {
         this.state.activeCurse = {
@@ -713,7 +732,8 @@ export class GameEngine {
           targetName: victim.name,
           actorId,
           actorName,
-          wipesRequired: 8
+          wipesRequired: 8,
+          wipesDone: 0
         };
         this._banner(`🧽 Грязь в экран! Игроку ${victim.name} придётся оттирать экран 8 раз!`, 'emerald');
       } else if (kind === 'runaway_buzzer') {
@@ -1986,6 +2006,7 @@ export class GameEngine {
       categorySelection: s.categorySelection ? {
         roundIndex: s.categorySelection.roundIndex,
         roundName: this.pack?.rounds?.[s.categorySelection.roundIndex]?.name || `Раунд ${s.categorySelection.roundIndex + 1}`,
+        rules: this.pack?.rules || '',
         requiredCount: s.categorySelection.requiredCount,
         selectedThemeIndexes: [...s.categorySelection.selectedThemeIndexes],
         lastShotThemeIndex: s.categorySelection.lastShotThemeIndex,
@@ -2017,6 +2038,7 @@ export class GameEngine {
       chooserId: s.chooserId,
       lastZeroedPlayerId: s.lastZeroedPlayerId,
       zeroOutEvent: s.zeroOutEvent,
+      scoreStealEvent: s.scoreStealEvent,
       board: currentRoundBoard,
       modifierState: s.modifierState,
       activeCurse: s.activeCurse,

@@ -3520,10 +3520,10 @@ input:focus, select:focus, textarea:focus {
   .profile-preview-3d-frame,.profile-preview-stage-shell,.profile-preview-3d-frame .profile-avatar-stage { min-height:285px; }
 }
 
-/* The supplied fire GIF sits only on the upper arc; the 3D portrait stays untouched. */
+/* Place the leader's fire arc around the avatar's top edge instead of across its face. */
 .player-podium.leader-fire-active { overflow:visible; }
-.player-podium .leader-flame-top { position:absolute; z-index:10; top:calc(36% - 175px); left:50%; display:block; width:150px; height:175px; object-fit:contain; transform:translateX(-50%); pointer-events:none; filter:drop-shadow(0 0 8px rgba(255,104,22,.45)); }
-@media (max-width:700px) { .player-podium .leader-flame-top { top:calc(36% - 170px); width:146px; height:170px; } }
+.player-podium .leader-flame-top { position:absolute; z-index:10; top:calc(43% - 267px); left:50%; display:block; width:150px; height:175px; object-fit:contain; transform:translateX(-50%); pointer-events:none; filter:drop-shadow(0 0 8px rgba(255,104,22,.45)); }
+@media (max-width:700px) { .player-podium .leader-flame-top { top:calc(43% - 263px); width:146px; height:170px; } }
 @media (prefers-reduced-motion:reduce) {
   .player-podium .leader-flame-top { content:url('../packs/media/ui/leader-fire-top-still.png'); }
 }
@@ -3537,3 +3537,13 @@ input:focus, select:focus, textarea:focus {
   .score-zero-projectile { display:none; }
   .score-zero-blast { content:url('../packs/media/vfx/score-zero-blast-still.png'); animation:none; opacity:1; }
 }
+
+
+/* Score-steal coins animation */
+.score-steal-vfx { position:fixed; z-index:100000; inset:0; display:grid; place-items:center; overflow:hidden; pointer-events:none; animation:score-steal-vfx-in .22s ease-out both; }
+.score-steal-coins { position:absolute; width:min(100vw,960px); height:auto; max-height:55vh; object-fit:contain; mix-blend-mode:screen; filter:drop-shadow(0 0 16px rgba(255,190,28,.75)); }
+.score-steal-caption { position:relative; z-index:1; display:flex; flex-direction:column; align-items:center; gap:.35rem; padding:1rem 1.5rem; border:1px solid rgba(255,198,45,.6); border-radius:18px; color:#fff7d6; background:rgba(14,10,27,.78); box-shadow:0 0 36px rgba(255,173,20,.35); text-align:center; text-shadow:0 2px 8px #140a22; }
+.score-steal-caption strong { color:#ffd23f; font-size:clamp(1.15rem,3vw,2rem); }
+.score-steal-caption span { font-size:clamp(.95rem,2vw,1.25rem); }
+@keyframes score-steal-vfx-in { from { opacity:0; } to { opacity:1; } }
+@media (prefers-reduced-motion: reduce) { .score-steal-vfx { animation:none; } }

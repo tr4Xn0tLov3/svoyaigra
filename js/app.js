@@ -2,7 +2,7 @@
 
 import { sound } from './audio.js';
 import { HostNetwork, PlayerNetwork, generateRoomCode, generateHostToken } from './network.js?v=host-recovery-20261128';
-import { GameEngine, AVATARS, COLORS, MODIFIER_CATALOG, SCORE_ZERO_VFX_DURATION_MS } from './state.js?v=profile-color-only-20261128';
+import { GameEngine, AVATARS, COLORS, MODIFIER_CATALOG, SCORE_ZERO_VFX_DURATION_MS } from './state.js?v=mud-screen-fix-20261129';
 import { PackBuilderModal } from './editor.js';
 
 function escapeHtml(str) {
@@ -88,6 +88,9 @@ class SvoyaIgraApp {
     this.lastBannerTs = 0;
     this.lastAnimatedQuestionKey = null;
     this.lastZeroOutVfxKey = '';
+    this.lastScoreStealVfxKey = '';
+    this.scoreStealVfxOverlay = null;
+    this.scoreStealVfxTimer = null;
     this.scoreZeroVfxOverlay = null;
     this.scoreZeroVfxTimers = [];
     this.scoreZeroVfxBlobUrl = null;
@@ -656,6 +659,41 @@ class SvoyaIgraApp {
 
     this.render();
     this._syncScoreZeroVfx(this.view);
+    this._syncScoreStealVfx(this.view);
+  }
+
+  _syncScoreStealVfx(view) {
+    const event = view?.scoreStealEvent;
+    if (!event || !Number.isFinite(Number(event.seq))) return;
+    const eventKey = `${event.seq}:${event.ts || ''}`;
+    if (eventKey === this.lastScoreStealVfxKey) return;
+    this.lastScoreStealVfxKey = eventKey;
+
+    if (this.scoreStealVfxTimer) clearTimeout(this.scoreStealVfxTimer);
+    this.scoreStealVfxOverlay?.remove();
+    const overlay = document.createElement('div');
+    overlay.className = 'score-steal-vfx';
+    overlay.setAttribute('role', 'status');
+    overlay.setAttribute('aria-label', `Кража: ${formatScore(event.amount)} очков от ${event.targetName} к ${event.actorName}`);
+    const coins = document.createElement('img');
+    coins.className = 'score-steal-coins';
+    coins.src = `./packs/media/vfx/score-steal-coins.gif?steal=${encodeURIComponent(eventKey)}`;
+    coins.alt = '';
+    const caption = document.createElement('div');
+    caption.className = 'score-steal-caption';
+    const title = document.createElement('strong');
+    title.textContent = `🧛 ${event.actorName} крадёт ${formatScore(event.amount)} очков`;
+    const detail = document.createElement('span');
+    detail.textContent = `${event.targetName} → ${event.actorName}`;
+    caption.append(title, detail);
+    overlay.append(coins, caption);
+    document.body.appendChild(overlay);
+    this.scoreStealVfxOverlay = overlay;
+    this.scoreStealVfxTimer = setTimeout(() => {
+      if (this.scoreStealVfxOverlay === overlay) this.scoreStealVfxOverlay = null;
+      this.scoreStealVfxTimer = null;
+      overlay.remove();
+    }, 3600);
   }
 
   _syncScoreZeroVfx(view) {
@@ -756,6 +794,9 @@ class SvoyaIgraApp {
         break;
       case 'RESOLVE_NOTHING_PERSONAL':
         this.engine.resolveNothingPersonal(playerId, msg.targetId);
+        break;
+      case 'WIPE_MUD_SCREEN':
+        this.engine.wipeMudScreen(playerId);
         break;
       case 'BUZZ':
         this.engine.handleBuzz(playerId);
@@ -871,6 +912,7 @@ class SvoyaIgraApp {
 
     this.render();
     this._syncScoreZeroVfx(this.view);
+    this._syncScoreStealVfx(this.view);
   }
 
   _leaveRoom() {
@@ -1298,6 +1340,7 @@ class SvoyaIgraApp {
             const isSel = !this.customUploadedPack && this.selectedPackMeta?.id === pk.id;
             return `<button type="button" class="pack-card ${isSel ? 'selected' : ''}" data-select-pack="${escapeHtml(pk.id)}"><span class="pack-card-top"><strong>${escapeHtml(pk.title)}</strong><span class="pack-badge">${escapeHtml(pk.duration || '30 мин')}</span></span><span class="pack-desc">${escapeHtml(pk.description || '')}</span><span class="pack-meta-row"><span>📊 ${escapeHtml(pk.difficulty || 'Лёгкая')}</span><span>❓ Вопросов: ${pk.questionsCount || '—'}</span></span></button>`;
           }).join('')}</div>
+          ${(this.customUploadedPack?.rules || this.selectedPackMeta?.rules) ? `<div class="readonly-rules-summary pack-rules-note"><strong>📖 Как играть в этот пак</strong><div>${escapeHtml(this.customUploadedPack?.rules || this.selectedPackMeta?.rules)}</div></div>` : ''}
           <div class="host-profile-row">${profilePreview}<button class="btn btn-secondary" id="btn-host-profile">✏️ Профиль игрока</button></div>
           <button class="btn btn-gold btn-lg full-w" id="btn-create-room">✨ Создать комнату и получить ссылку</button>
         </section>
@@ -1703,6 +1746,7 @@ class SvoyaIgraApp {
             <div class="panel-tag">🎯 ПОДГОТОВКА ${escapeHtml(selection.roundName)}</div>
             <h2>Выстрели по ${required} категориям</h2>
             <p>${turnCaption} На табло ${selection.themes.length} тем — нужно выбрать ${required}. ${isHost ? 'Игроки и ведущий стреляют по очереди; промах не меняет порядок.' : ''}</p>
+            ${selection.rules ? `<div class="readonly-rules-summary pack-rules-note"><strong>📖 Правила этого пака</strong><div>${escapeHtml(selection.rules)}</div></div>` : ''}
             ${isHost ? `
               <div class="category-starter-picker">
                 <label for="sel-category-starter">Первый стрелок:</label>
@@ -2130,7 +2174,7 @@ class SvoyaIgraApp {
     const isUpsideDownMe = isCursedVictim && curse.kind === 'upside_down';
     const mudWipesRequired = curse?.wipesRequired || 8;
     const mudWipesLeft = (isCursedVictim && curse.kind === 'mud_screen')
-      ? Math.max(0, mudWipesRequired - this.localWipesDone)
+      ? Math.max(0, mudWipesRequired - (Number(curse.wipesDone) || 0))
       : 0;
 
     const badges = [];
@@ -3153,8 +3197,7 @@ class SvoyaIgraApp {
     document.getElementById('btn-wipe-mud')?.addEventListener('click', () => {
       sound.init();
       sound.playWipeSqueak();
-      this.localWipesDone += 1;
-      this.render();
+      this.playerNet?.send({ action: 'WIPE_MUD_SCREEN' });
     });
 
     // Кнопка ответа игрока (с учётом «🤡 Убегающей кнопки»!)

@@ -1,5 +1,5 @@
 // Встроенный визуальный конструктор JSON-паков для репозитория GitHub
-import { MODIFIER_CATALOG, MODIFIER_IDS, getComebackBaseUnit } from './state.js?v=profile-color-only-20261128';
+import { MODIFIER_CATALOG, MODIFIER_IDS, getComebackBaseUnit } from './state.js?v=mud-screen-fix-20261129';
 
 function makeEmptyTheme(name, rIdx) {
   const base = getComebackBaseUnit(rIdx);
@@ -15,6 +15,8 @@ function makeEmptyTheme(name, rIdx) {
       image: '',
       answerImage: '',
       audio: '',
+      video: '',
+      answerVideo: '',
       answer: '',
       comment: ''
     }))
@@ -28,6 +30,7 @@ function createDefaultDraftPack() {
     author: 'Компания друзей',
     difficulty: 'Лёгкая / Для компании',
     description: 'Собственный пакет на 3 уровня (от 100, от 500 и камбэк от 1000 очков).',
+    rules: '',
     rounds: [
       {
         name: 'Уровень 1 (от 100)',
@@ -107,6 +110,7 @@ export class PackBuilderModal {
       author: (this.draft.author || 'Автор').trim(),
       difficulty: (this.draft.difficulty || 'Средняя').trim(),
       description: (this.draft.description || '').trim(),
+      rules: (this.draft.rules || '').trim(),
       rounds: this.draft.rounds.map((r) => ({
         name: r.name,
         themes: r.themes.map((t) => ({
@@ -126,6 +130,12 @@ export class PackBuilderModal {
             if (q.image) item.image = q.image;
             if (q.answerImage) item.answerImage = q.answerImage;
             if (q.audio) item.audio = q.audio;
+            if (q.video) item.video = q.video;
+            if (q.videoEmbedUrl) item.videoEmbedUrl = q.videoEmbedUrl;
+            if (q.videoSourceUrl) item.videoSourceUrl = q.videoSourceUrl;
+            if (q.videoCredit) item.videoCredit = q.videoCredit;
+            if (q.answerVideo) item.answerVideo = q.answerVideo;
+            if (q.audioType) item.audioType = q.audioType;
             if (q.hint) item.hint = q.hint;
             if (q.comment) item.comment = q.comment;
             return item;
@@ -169,7 +179,8 @@ export class PackBuilderModal {
       roundsCount: d.rounds.length,
       questionsCount: d.rounds.reduce((acc, r) => acc + r.themes.reduce((a, t) => a + t.questions.length, 0), 0) + (d.final?.themes?.length || 0),
       tags: ['Свой пак'],
-      description: d.description || ''
+      description: d.description || '',
+      rules: d.rules || ''
     }, null, 2);
 
     this.modalEl.innerHTML = `
@@ -198,6 +209,10 @@ export class PackBuilderModal {
           <label>
             <span>Сложность</span>
             <input type="text" data-meta="difficulty" value="${escapeHtml(d.difficulty)}">
+          </label>
+          <label class="full-span">
+            <span>Правила и подсказка при выборе пака (необязательно)</span>
+            <textarea rows="2" data-meta="rules" placeholder="Например: отвечайте вдумчиво; в открытых заданиях ведущий принимает убедительные варианты.">${escapeHtml(d.rules || '')}</textarea>
           </label>
         </div>
 
@@ -351,14 +366,29 @@ export class PackBuilderModal {
           <label>
             <span>Ссылка на картинку / мем (URL или ./packs/media/...)</span>
             <input type="text" data-q-field="image" value="${escapeHtml(q.image)}" placeholder="https://... или ./packs/media/images/...">
+            <input type="file" data-media-upload="image" accept="image/*,.jpg,.jpeg,.png,.gif,.webp">
           </label>
           <label>
             <span>Картинка в ответе (напр. разрез для «Торт ли это?»)</span>
             <input type="text" data-q-field="answerImage" value="${escapeHtml(q.answerImage || '')}" placeholder="Необязательно: ./packs/media/images/...">
+            <input type="file" data-media-upload="answerImage" accept="image/*,.jpg,.jpeg,.png,.gif,.webp">
           </label>
           <label class="full-span">
-            <span>Ссылка на аудио .m4a/.mp3/.ogg (или выберите трек ниже)</span>
-            <input type="text" data-q-field="audio" value="${escapeHtml(q.audio)}" placeholder="./packs/media/audio/tracks/... или https://...">
+            <span>Аудио (URL или локальный файл)</span>
+            <input type="text" data-q-field="audio" value="${escapeHtml(q.audio)}" placeholder="./packs/media/audio/... или https://...">
+            <input type="file" data-media-upload="audio" accept="audio/*,.mp3,.m4a,.aac,.ogg,.opus,.wav,.flac">
+            <small class="muted-sm">Локальный файл встроится в JSON-пак. Популярные форматы: MP3, M4A/AAC, OGG, WAV.</small>
+          </label>
+          <label class="full-span">
+            <span>Видео в вопросе (URL или локальный файл)</span>
+            <input type="text" data-q-field="video" value="${escapeHtml(q.video || '')}" placeholder="./packs/media/video/... или https://...">
+            <input type="file" data-media-upload="video" accept="video/*,.mp4,.webm,.mov,.m4v,.ogv">
+            <small class="muted-sm">Локальный ролик встроится в JSON. Для воспроизведения в браузерах надёжнее MP4 (H.264) или WebM.</small>
+          </label>
+          <label class="full-span">
+            <span>Видео-ответ / продолжение (необязательно)</span>
+            <input type="text" data-q-field="answerVideo" value="${escapeHtml(q.answerVideo || '')}" placeholder="URL или ./packs/media/video/...">
+            <input type="file" data-media-upload="answerVideo" accept="video/*,.mp4,.webm,.mov,.m4v,.ogv">
           </label>
 
           <div class="full-span open-music-finder">
@@ -558,6 +588,29 @@ export class PackBuilderModal {
         if (field === 'type' || field === 'cost' || field === 'modifier') {
           this.render();
         }
+      });
+    });
+
+    root.querySelectorAll('[data-media-upload]').forEach((input) => {
+      input.addEventListener('change', () => {
+        const file = input.files?.[0];
+        const eq = this.editingQuestion;
+        if (!file || !eq) return;
+        if (file.size > 50 * 1024 * 1024) {
+          alert('Файл больше 50 МБ. Уменьшите/перекодируйте его или используйте ссылку на медиа.');
+          input.value = '';
+          return;
+        }
+        const field = input.dataset.mediaUpload;
+        const reader = new FileReader();
+        reader.onerror = () => alert(`Не удалось прочитать файл «${file.name}». Попробуйте другой файл или браузер.`);
+        reader.onload = () => {
+          const q = this.draft.rounds[eq.rIdx]?.themes[eq.tIdx]?.questions[eq.qIdx];
+          if (!q) return;
+          q[field] = String(reader.result || '');
+          this.render();
+        };
+        reader.readAsDataURL(file);
       });
     });
 
