@@ -1728,52 +1728,17 @@ input:focus, select:focus, textarea:focus {
   border-radius: 12px;
 }
 
-.mud-splat-overlay {
-  position: absolute;
-  inset: -8px;
-  overflow: hidden;
-  isolation: isolate;
-  background: radial-gradient(ellipse at 15% 20%,rgba(70,38,17,.55),transparent 24%),radial-gradient(ellipse at 85% 75%,rgba(42,25,14,.58),transparent 26%),radial-gradient(ellipse at 50% 50%,rgba(131,78,35,.38),rgba(35,22,14,.68));
-  border: 2px solid rgba(191,128,64,.88);
-  border-radius: 18px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 12px;
-  padding: 20px;
-  text-align: center;
-  z-index: 8;
-  box-shadow: inset 0 0 42px rgba(26,15,8,.5);
-  backdrop-filter: blur(2px);
-  -webkit-backdrop-filter: blur(2px);
-}
-.mud-splat-overlay::before,
-.mud-splat-overlay::after {
-  content:'';
-  position:absolute;
-  z-index:-1;
-  width:clamp(100px,24vw,260px);
-  aspect-ratio:1;
-  border-radius:43% 57% 62% 38% / 48% 39% 61% 52%;
-  background:radial-gradient(ellipse at 45% 42%,rgba(93,52,25,.9) 0 28%,rgba(112,65,31,.78) 32% 46%,rgba(71,41,22,.56) 53%,transparent 72%);
-  filter:drop-shadow(0 5px 8px rgba(18,10,5,.45));
-  pointer-events:none;
-}
-.mud-splat-overlay::before { top:-42%; left:-8%; transform:rotate(-22deg); }
-.mud-splat-overlay::after { right:-7%; bottom:-44%; transform:rotate(19deg); }
-.mud-splat-title {
-  font-size: 1.45rem;
-  font-weight: 900;
-  color: #fff0cf;
-  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.85);
-}
-.mud-splat-overlay p { max-width:620px; color:#fff4df; font-weight:750; text-shadow:0 2px 8px rgba(0,0,0,.9); }
-.mud-wipe-btn {
-  position:relative;
-  z-index:1;
-  box-shadow: 0 10px 30px rgba(121, 70, 31, 0.65);
-}
+.mud-vfx-overlay { position:fixed; z-index:99998; inset:0; overflow:hidden; background:#10131c; touch-action:none; }
+.mud-vfx-transition,.mud-vfx-canvas { position:absolute; inset:0; display:block; width:100%; height:100%; object-fit:cover; touch-action:none; }
+.mud-vfx-transition { pointer-events:none; }
+.mud-vfx-canvas { cursor:crosshair; }
+.mud-vfx-transition[hidden],.mud-vfx-canvas[hidden] { display:none; }
+.mud-vfx-hold-source { display:none !important; }
+.mud-vfx-hud { position:absolute; z-index:2; top:calc(12px + env(safe-area-inset-top)); left:50%; display:flex; flex-direction:column; gap:4px; width:max-content; max-width:calc(100vw - 24px); padding:10px 16px; transform:translateX(-50%); border:1px solid rgba(255,255,255,.65); border-radius:18px; background:rgba(26,20,18,.78); color:#fff; text-align:center; font-size:clamp(.78rem,3.5vw,1rem); box-shadow:0 8px 26px rgba(0,0,0,.3); pointer-events:none; }
+.mud-vfx-hud strong { color:#fff2cf; }
+.mud-vfx-hud span { color:#fff; font-size:.86em; }
+.curse-avatar-overlay { position:absolute; z-index:6; top:43%; left:50%; display:block; width:min(82%,220px); aspect-ratio:1; object-fit:cover; transform:translate(-50%,-50%); border:0; border-radius:50%; pointer-events:none; }
+@media (max-width:700px) { .curse-avatar-overlay { width:min(78%,190px); } }
 
 .special-event-card.np-theme.tone-violet {
   border-color: rgba(168, 85, 247, 0.72);
@@ -3526,16 +3491,33 @@ input:focus, select:focus, textarea:focus {
 .player-podium.zeroed-flash { border-color:var(--p-color); box-shadow:0 0 0 2px rgba(244,63,94,.78),0 0 30px rgba(244,63,94,.24); }
 .player-podium.offline { opacity:.65; }
 @media (max-width:700px) {
-  .podiums-row { grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr)); gap:10px; }
-  .player-podium { min-height:300px; }
+  .players-top-dock { position:relative; overflow:hidden; padding:8px 10px 10px; }
+  .players-top-dock::after { content:'Листайте игроков ↔'; position:absolute; z-index:4; top:12px; right:16px; color:#aebed6; font-size:.68rem; font-weight:750; pointer-events:none; }
+  .podiums-row {
+    display:grid; grid-template-columns:none; grid-auto-flow:column; grid-auto-columns:minmax(190px,38vw);
+    justify-content:start; gap:10px; overflow-x:auto; overscroll-behavior-inline:contain;
+    padding:108px 4px 12px; margin:0 -4px; scroll-snap-type:x mandatory; scrollbar-width:thin;
+    -webkit-overflow-scrolling:touch; touch-action:pan-x pan-y;
+  }
+  .player-podium { min-width:0; min-height:300px; scroll-snap-align:start; }
   .podium-avatar-stage { min-height:225px; }
   .podium-info-overlay { right:8px; bottom:8px; left:10px; }
   .player-podium .podium-name { font-size:.78rem; }
   .player-podium .podium-score-card { min-width:78px; padding:6px 7px; }
 }
 @media (max-width:430px) {
-  .podiums-row { grid-template-columns:1fr; }
-  .player-podium { min-height:320px; }
+  .players-top-dock { position:relative; overflow:hidden; padding:8px 10px 10px; }
+  .players-top-dock::after { content:'Листайте игроков ↔'; position:absolute; z-index:4; top:12px; right:16px; color:#aebed6; font-size:.68rem; font-weight:750; pointer-events:none; }
+  .podiums-row {
+    display:grid; grid-template-columns:none; grid-auto-flow:column; grid-auto-columns:minmax(220px,78vw);
+    justify-content:start; gap:10px; overflow-x:auto; overscroll-behavior-inline:contain;
+    padding:108px 4px 12px; margin:0 -4px; scroll-snap-type:x mandatory; scrollbar-width:thin;
+    -webkit-overflow-scrolling:touch; touch-action:pan-x pan-y;
+  }
+  .player-podium { min-width:0; min-height:270px; scroll-snap-align:start; }
+  .podium-avatar-stage { min-height:218px; }
+  .podium-info-overlay { right:8px; bottom:8px; left:9px; }
+  .player-podium .podium-score-card { min-width:72px; padding:5px 6px; }
   .game-menu-art, .game-menu-art img { min-height:230px; }
 }
 
@@ -3555,12 +3537,12 @@ input:focus, select:focus, textarea:focus {
   .profile-preview-3d-frame,.profile-preview-stage-shell,.profile-preview-3d-frame .profile-avatar-stage { min-height:285px; }
 }
 
-/* Anchor the flame to the avatar stage, not the podium card: it must track the avatar at every card height. */
+/* Anchor the original animated flame to the avatar stage, not the podium card. */
 .player-podium.leader-fire-active { overflow:visible; }
-.podium-avatar-stage .leader-flame-top { position:absolute; z-index:7; top:calc(43% - 100px); left:50%; display:block; width:min(76%,164px); height:52px; object-fit:fill; transform:translateX(-50%); pointer-events:none; background:transparent; border:0; outline:0; filter:drop-shadow(0 0 8px rgba(255,104,22,.65)); }
-@media (max-width:700px) { .podium-avatar-stage .leader-flame-top { top:calc(43% - 94px); width:min(78%,156px); height:49px; } }
+.podium-avatar-stage .leader-flame-top { position:absolute; z-index:7; top:calc(43% - 250px); left:50%; display:block; width:136px; height:159px; object-fit:contain; transform:translateX(-50%); pointer-events:none; background:transparent; border:0; outline:0; mix-blend-mode:screen; filter:brightness(1.08) saturate(1.12) drop-shadow(0 0 8px rgba(255,104,22,.42)); }
+@media (max-width:700px) { .podium-avatar-stage .leader-flame-top { top:calc(43% - 194px); width:90px; height:105px; } }
 @media (prefers-reduced-motion:reduce) {
-  .podium-avatar-stage .leader-flame-top { animation:none; }
+  .podium-avatar-stage .leader-flame-top { content:url('../packs/media/ui/leader-fire-top-still.png'); }
 }
 
 /* Score-zero punishment VFX: the bolt is anchored to the victim, then the fire fills the viewport. */

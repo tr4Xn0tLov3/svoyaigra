@@ -2,7 +2,7 @@
 
 import { sound } from './audio.js';
 import { HostNetwork, PlayerNetwork, generateRoomCode, generateHostToken } from './network.js?v=host-recovery-20261128';
-import { GameEngine, AVATARS, COLORS, MODIFIER_CATALOG, SCORE_ZERO_VFX_DURATION_MS } from './state.js?v=sponge-flame-overlay-20261127';
+import { GameEngine, AVATARS, COLORS, MODIFIER_CATALOG, SCORE_ZERO_VFX_DURATION_MS } from './state.js?v=mud-mobile-gif-20261127';
 import { PackBuilderModal } from './editor.js';
 
 function escapeHtml(str) {
@@ -119,6 +119,10 @@ class SvoyaIgraApp {
     this.lastPlayedSoundSeq = 0;
     this.lastBannerTs = 0;
     this.lastAnimatedQuestionKey = null;
+    this.mudOverlayKey = null;
+    this.mudWipeSnapshot = null;
+    this.mudTransitionStartedAt = 0;
+    this.mudTransitionTimer = null;
     this.lastZeroOutVfxKey = '';
     this.lastScoreStealVfxKey = '';
     this.scoreStealVfxOverlay = null;
@@ -1223,6 +1227,7 @@ class SvoyaIgraApp {
 
     this._animateScoreValues();
     this._syncPlayerAvatarStages();
+    this._syncMudOverlay();
 
     if (activeDataKey) {
       const restored = this.root.querySelector(`[data-keep-focus="${activeDataKey}"]`);
@@ -1233,6 +1238,125 @@ class SvoyaIgraApp {
         }
       }
     }
+  }
+
+  _syncMudOverlay() {
+    const overlay = this.root?.querySelector('.mud-vfx-overlay');
+    if (this.mudTransitionTimer) clearTimeout(this.mudTransitionTimer);
+    this.mudTransitionTimer = null;
+    if (!overlay) {
+      this.mudOverlayKey = null;
+      this.mudWipeSnapshot = null;
+      this.mudTransitionStartedAt = 0;
+      if (this.mudResizeHandler) window.removeEventListener('resize', this.mudResizeHandler);
+      this.mudResizeHandler = null;
+      return;
+    }
+
+    const key = overlay.dataset.mudKey;
+    if (key !== this.mudOverlayKey) {
+      this.mudOverlayKey = key;
+      this.mudWipeSnapshot = null;
+      this.mudTransitionStartedAt = Date.now();
+    }
+    const done = Number(overlay.dataset.wipesDone) || 0;
+    const intro = overlay.querySelector('.mud-vfx-transition');
+    const canvas = overlay.querySelector('.mud-vfx-canvas');
+    const hold = overlay.querySelector('.mud-vfx-hold-source');
+    const remaining = Math.max(0, 2300 - (Date.now() - this.mudTransitionStartedAt));
+    if (remaining > 0) {
+      intro.hidden = false;
+      canvas.hidden = true;
+      this.mudTransitionTimer = setTimeout(() => {
+        this.mudTransitionTimer = null;
+        if (this.mudOverlayKey === key) this.render();
+      }, remaining + 20);
+      return;
+    }
+
+    intro.hidden = true;
+    canvas.hidden = false;
+    const drawHold = () => {
+      if (!hold.complete || !hold.naturalWidth) return;
+      const dpr = Math.min(2, window.devicePixelRatio || 1);
+      const width = Math.max(1, window.innerWidth);
+      const height = Math.max(1, window.innerHeight);
+      canvas.width = Math.round(width * dpr);
+      canvas.height = Math.round(height * dpr);
+      const ctx = canvas.getContext('2d');
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      const scale = Math.max(width / hold.naturalWidth, height / hold.naturalHeight);
+      const drawWidth = hold.naturalWidth * scale;
+      const drawHeight = hold.naturalHeight * scale;
+      ctx.globalCompositeOperation = 'source-over';
+      ctx.clearRect(0, 0, width, height);
+      ctx.drawImage(hold, (width - drawWidth) / 2, (height - drawHeight) / 2, drawWidth, drawHeight);
+      const snapshot = this.mudWipeSnapshot;
+      if (snapshot?.key === key && snapshot.done === done && snapshot.dataUrl) {
+        const savedCanvas = new Image();
+        savedCanvas.onload = () => {
+          if (!canvas.isConnected || this.mudOverlayKey !== key) return;
+          ctx.clearRect(0, 0, width, height);
+          ctx.drawImage(savedCanvas, 0, 0, width, height);
+        };
+        savedCanvas.src = snapshot.dataUrl;
+      } else if (snapshot && (snapshot.key !== key || snapshot.done !== done)) {
+        this.mudWipeSnapshot = null;
+      }
+    };
+    if (hold.complete) drawHold();
+    else hold.addEventListener('load', drawHold, { once: true });
+    if (this.mudResizeHandler) window.removeEventListener('resize', this.mudResizeHandler);
+    this.mudResizeHandler = () => {
+      try { this.mudWipeSnapshot = { key, done, dataUrl: canvas.toDataURL('image/png') }; } catch (_) {}
+      drawHold();
+    };
+    window.addEventListener('resize', this.mudResizeHandler, { passive: true });
+
+    if (canvas.dataset.wipeBound === 'true') return;
+    canvas.dataset.wipeBound = 'true';
+    const ctx = canvas.getContext('2d');
+    let lastPoint = null;
+    let moved = 0;
+    canvas.addEventListener('pointerdown', (event) => {
+      if (event.button !== undefined && event.button !== 0) return;
+      lastPoint = { x: event.clientX, y: event.clientY };
+      moved = 0;
+      try { canvas.setPointerCapture(event.pointerId); } catch (_) {}
+      ctx.globalCompositeOperation = 'destination-out';
+      ctx.lineWidth = Math.max(54, Math.min(window.innerWidth, window.innerHeight) * 0.14);
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+      ctx.beginPath();
+      ctx.moveTo(lastPoint.x, lastPoint.y);
+      ctx.lineTo(lastPoint.x + 0.1, lastPoint.y + 0.1);
+      ctx.stroke();
+      event.preventDefault();
+    });
+    canvas.addEventListener('pointermove', (event) => {
+      if (!lastPoint) return;
+      const next = { x: event.clientX, y: event.clientY };
+      moved += Math.hypot(next.x - lastPoint.x, next.y - lastPoint.y);
+      ctx.beginPath();
+      ctx.moveTo(lastPoint.x, lastPoint.y);
+      ctx.lineTo(next.x, next.y);
+      ctx.stroke();
+      lastPoint = next;
+      event.preventDefault();
+    });
+    canvas.addEventListener('pointerup', (event) => {
+      if (!lastPoint) return;
+      lastPoint = null;
+      try { canvas.releasePointerCapture(event.pointerId); } catch (_) {}
+      if (moved >= 24) {
+        try { this.mudWipeSnapshot = { key, done, dataUrl: canvas.toDataURL('image/png') }; } catch (_) {}
+        sound.init();
+        sound.playWipeSqueak();
+        this.playerNet?.send({ action: 'WIPE_MUD_SCREEN' });
+      }
+      event.preventDefault();
+    });
+    canvas.addEventListener('pointercancel', () => { lastPoint = null; });
   }
 
   _syncPlayerAvatarStages() {
@@ -1659,6 +1783,28 @@ class SvoyaIgraApp {
             <span class="lightbox-hint">Нажмите в любое место, чтобы закрыть</span>
           </div>
         ` : ''}
+        ${this._renderMudOverlay(v)}
+      </div>
+    `;
+  }
+
+  _renderMudOverlay(v) {
+    if (this.role !== 'player' || this.isSpectator || v?.phase !== 'question' || !v.questionView || v.questionView.runtime?.substate === 'revealed') return '';
+    const curse = v.activeCurse;
+    const isTarget = curse?.kind === 'mud_screen'
+      && (curse.targetForViewer === true || String(curse.targetId || '') === String(this.playerId));
+    if (!isTarget) return '';
+    const required = Math.max(1, Number(curse.wipesRequired) || 8);
+    const done = Math.max(0, Number(curse.wipesDone) || 0);
+    const left = Math.max(0, required - done);
+    if (!left) return '';
+    const key = `${curse.kind}:${curse.targetId}:${v.questionView.questionKey || v.questionView.themeName}:${v.questionView.nominalCost}`;
+    return `
+      <div class="mud-vfx-overlay" data-mud-key="${escapeHtml(key)}" data-wipes-done="${done}" role="dialog" aria-label="Экран заляпан грязью">
+        <img class="mud-vfx-transition" src="./packs/media/ui/mud-screen-transition.gif" alt="" aria-hidden="true">
+        <img class="mud-vfx-hold-source" src="./packs/media/ui/mud-wipe-hold.png" alt="" aria-hidden="true">
+        <canvas class="mud-vfx-canvas" aria-label="Проведите пальцем или мышью, чтобы протереть экран"></canvas>
+        <div class="mud-vfx-hud"><strong>🧽 ЭКРАН ЗАЛЯПАН ГРЯЗЬЮ</strong><span>Проведи пальцем или мышью · осталось протираний: <b>${left}</b></span></div>
       </div>
     `;
   }
@@ -2395,15 +2541,6 @@ class SvoyaIgraApp {
               <div class="q-text">${escapeHtml(qv.text)}</div>
             </div>
 
-            ${mudWipesLeft > 0 ? `
-              <div class="mud-splat-overlay">
-                <div class="mud-splat-title">🧽 ВАШ ЭКРАН ЗАЛЯПАЛИ ГРЯЗЬЮ!</div>
-                <p>Быстрее жмите кнопку ниже, чтобы протереть стекло и увидеть вопрос!</p>
-                <button type="button" class="btn btn-gold btn-lg mud-wipe-btn" id="btn-wipe-mud">
-                  🧽 ОТТЕРЕТЬ ЭКРАН! (осталось раз: ${mudWipesLeft})
-                </button>
-              </div>
-            ` : ''}
           </div>
 
           ${this._renderQuestionHintsZone(v, qv, rt)}
@@ -3067,7 +3204,8 @@ class SvoyaIgraApp {
                 data-answering="${isAnswering ? 'true' : 'false'}" data-rotatable="true">
                 <div class="podium-stage-glow" aria-hidden="true"></div>
                 ${avatarMarkup(p.avatar, 'avatar-3d-fallback')}
-                ${fireLeaderId === p.id ? '<img class="leader-flame-top" src="./packs/media/ui/leader-fire-arc.svg" alt="" aria-hidden="true">' : ''}
+                ${activeCurseOnPlayer?.kind === 'mud_screen' ? '<img class="curse-avatar-overlay" src="./packs/media/ui/mud-victim-red.gif" alt="" aria-hidden="true">' : ''}
+                ${fireLeaderId === p.id ? '<img class="leader-flame-top" src="./packs/media/ui/leader-fire-top.gif" alt="" aria-hidden="true">' : ''}
                 <span class="online-dot ${p.online ? 'on' : 'off'}" title="${p.online ? 'Онлайн' : 'Оффлайн'}"></span>
                 ${curseIcon ? `<span class="curse-target-marker" title="${escapeHtml(MODIFIER_CATALOG[activeCurseOnPlayer.kind]?.shortName || 'Модификатор')}">${escapeHtml(curseIcon)}</span>` : ''}
               </div>
@@ -3325,13 +3463,6 @@ class SvoyaIgraApp {
       const pid = document.getElementById('sel-force-auc-player')?.value;
       const stake = Number(document.getElementById('inp-force-auc-stake')?.value);
       if (pid) this.engine?.hostForceAuction(pid, stake);
-    });
-
-    // Протирание экрана при пакости «🧽 Грязь в экран»
-    document.getElementById('btn-wipe-mud')?.addEventListener('click', () => {
-      sound.init();
-      sound.playWipeSqueak();
-      this.playerNet?.send({ action: 'WIPE_MUD_SCREEN' });
     });
 
     // Кнопка ответа игрока (с учётом «🤡 Убегающей кнопки»!)
