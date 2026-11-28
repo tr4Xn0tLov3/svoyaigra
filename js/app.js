@@ -1196,10 +1196,10 @@ class SvoyaIgraApp {
     this.scoreZeroVfxTimers.push(safetyTimer);
 
     if (reduceMotion) {
-      blast.src = './packs/media/vfx/score-zero-impact-still.webp?v=score-zero-v2';
+      blast.src = './packs/media/vfx/score-zero-impact-still.webp?v=score-zero-v3';
       return;
     }
-    this.scoreZeroBlastAssetPromise ||= fetch(new URL('../packs/media/vfx/score-zero-impact.webp?v=score-zero-v2', import.meta.url))
+    this.scoreZeroBlastAssetPromise ||= fetch(new URL('../packs/media/vfx/score-zero-impact.webp?v=score-zero-v3', import.meta.url))
       .then((response) => response.ok ? response.blob() : null)
       .catch(() => null);
     this.scoreZeroBlastAssetPromise.then((assetBlob) => {
@@ -1207,7 +1207,7 @@ class SvoyaIgraApp {
       this.scoreZeroVfxBlobUrl = assetBlob && typeof URL.createObjectURL === 'function'
         ? URL.createObjectURL(assetBlob)
         : null;
-      blast.src = this.scoreZeroVfxBlobUrl || './packs/media/vfx/score-zero-impact.webp?v=score-zero-v2';
+      blast.src = this.scoreZeroVfxBlobUrl || './packs/media/vfx/score-zero-impact.webp?v=score-zero-v3';
     });
   }
 
@@ -2638,7 +2638,7 @@ class SvoyaIgraApp {
     const ms = v.modifierState;
     if (!ms) return '';
     if (ms.kind === 'nothing_personal' && !window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) {
-      this.scoreZeroBlastAssetPromise ||= fetch(new URL('../packs/media/vfx/score-zero-impact.webp?v=score-zero-v2', import.meta.url))
+      this.scoreZeroBlastAssetPromise ||= fetch(new URL('../packs/media/vfx/score-zero-impact.webp?v=score-zero-v3', import.meta.url))
         .then((response) => response.ok ? response.blob() : null)
         .catch(() => null);
     }
