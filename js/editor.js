@@ -1,5 +1,5 @@
 // Встроенный визуальный конструктор JSON-паков для репозитория GitHub
-import { MODIFIER_CATALOG, MODIFIER_IDS, getComebackBaseUnit } from './state.js?v=character-editor-20261129';
+import { MODIFIER_CATALOG, MODIFIER_IDS, getComebackBaseUnit } from './state.js?v=leader-flame-cleanup-20261129';
 
 function makeEmptyTheme(name, rIdx) {
   const base = getComebackBaseUnit(rIdx);

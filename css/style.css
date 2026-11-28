@@ -3529,10 +3529,10 @@ input:focus, select:focus, textarea:focus {
   .profile-preview-3d-frame,.profile-preview-stage-shell,.profile-preview-3d-frame .profile-avatar-stage { min-height:285px; }
 }
 
-/* Place the leader's fire arc around the avatar's top edge instead of across its face. */
+/* Blend the transparent fire arc into the scene so no dark image bounds show around it. */
 .player-podium.leader-fire-active { overflow:visible; }
-.player-podium .leader-flame-top { position:absolute; z-index:10; top:calc(43% - 267px); left:50%; display:block; width:150px; height:175px; object-fit:contain; transform:translateX(-50%); pointer-events:none; filter:drop-shadow(0 0 8px rgba(255,104,22,.45)); }
-@media (max-width:700px) { .player-podium .leader-flame-top { top:calc(43% - 263px); width:146px; height:170px; } }
+.player-podium .leader-flame-top { position:absolute; z-index:10; top:calc(43% - 256px); left:50%; display:block; width:136px; height:159px; object-fit:contain; transform:translateX(-50%); pointer-events:none; background:transparent; border:0; outline:0; mix-blend-mode:screen; filter:brightness(1.08) saturate(1.12) drop-shadow(0 0 8px rgba(255,104,22,.38)); }
+@media (max-width:700px) { .player-podium .leader-flame-top { top:calc(43% - 252px); width:132px; height:154px; } }
 @media (prefers-reduced-motion:reduce) {
   .player-podium .leader-flame-top { content:url('../packs/media/ui/leader-fire-top-still.png'); }
 }
