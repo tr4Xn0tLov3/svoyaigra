@@ -1728,7 +1728,7 @@ input:focus, select:focus, textarea:focus {
   border-radius: 12px;
 }
 
-.mud-vfx-overlay { position:fixed; z-index:99998; inset:0; overflow:hidden; background:#10131c; touch-action:none; }
+.mud-vfx-overlay { position:fixed; z-index:99998; inset:0; overflow:hidden; background:transparent; touch-action:none; }
 .mud-vfx-transition,.mud-vfx-canvas { position:absolute; inset:0; display:block; width:100%; height:100%; object-fit:cover; touch-action:none; }
 .mud-vfx-transition { pointer-events:none; }
 .mud-vfx-canvas { cursor:crosshair; }
@@ -3539,8 +3539,8 @@ input:focus, select:focus, textarea:focus {
 
 /* Anchor the original animated flame to the avatar stage, not the podium card. */
 .player-podium.leader-fire-active { overflow:visible; }
-.podium-avatar-stage .leader-flame-top { position:absolute; z-index:7; top:calc(43% - 250px); left:50%; display:block; width:136px; height:159px; object-fit:contain; transform:translateX(-50%); pointer-events:none; background:transparent; border:0; outline:0; mix-blend-mode:screen; filter:brightness(1.08) saturate(1.12) drop-shadow(0 0 8px rgba(255,104,22,.42)); }
-@media (max-width:700px) { .podium-avatar-stage .leader-flame-top { top:calc(43% - 194px); width:90px; height:105px; } }
+.podium-avatar-stage .leader-flame-top { position:absolute; z-index:7; top:calc(43% - 180px); left:50%; display:block; width:136px; height:159px; object-fit:contain; transform:translateX(-50%); pointer-events:none; background:transparent; border:0; outline:0; mix-blend-mode:screen; filter:brightness(1.08) saturate(1.12) drop-shadow(0 0 8px rgba(255,104,22,.42)); }
+@media (max-width:700px) { .podium-avatar-stage .leader-flame-top { top:calc(43% - 150px); width:90px; height:105px; } }
 @media (prefers-reduced-motion:reduce) {
   .podium-avatar-stage .leader-flame-top { content:url('../packs/media/ui/leader-fire-top-still.png'); }
 }
