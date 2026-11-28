@@ -2,7 +2,7 @@
 
 import { sound } from './audio.js';
 import { HostNetwork, PlayerNetwork, generateRoomCode, generateHostToken } from './network.js?v=host-recovery-20261128';
-import { GameEngine, AVATARS, COLORS, MODIFIER_CATALOG, SCORE_ZERO_VFX_DURATION_MS } from './state.js?v=sponge-target-marker-20261129';
+import { GameEngine, AVATARS, COLORS, MODIFIER_CATALOG, SCORE_ZERO_VFX_DURATION_MS } from './state.js?v=remove-bio-tooltip-20261129';
 import { PackBuilderModal } from './editor.js';
 
 function escapeHtml(str) {
@@ -3061,7 +3061,7 @@ class SvoyaIgraApp {
           const playerColor = /^#[0-9a-f]{6}$/i.test(p.color || '') ? p.color : '#f5c451';
           return `
             <div class="player-podium ${fireLeaderId === p.id ? 'leader-fire-active' : ''} ${isAnswering ? 'answering' : ''} ${isChooser ? 'choosing' : ''} ${wasJustZeroed || activeCurseOnPlayer ? 'zeroed-flash' : ''} ${isMe ? 'me' : ''} ${!p.online ? 'offline' : ''}"
-              style="--p-color: ${playerColor}" title="${escapeHtml(p.bio || p.name)}">
+              style="--p-color: ${playerColor}">
               <div class="podium-avatar-stage" data-avatar-stage data-player-id="${escapeHtml(p.id)}"
                 data-avatar="${escapeHtml(p.avatar || '')}" data-color="${playerColor}" data-score="${Number(p.score) || 0}"
                 data-answering="${isAnswering ? 'true' : 'false'}" data-rotatable="true">

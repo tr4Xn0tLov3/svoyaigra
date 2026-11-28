@@ -1,5 +1,5 @@
 // Встроенный визуальный конструктор JSON-паков для репозитория GitHub
-import { MODIFIER_CATALOG, MODIFIER_IDS, getComebackBaseUnit } from './state.js?v=sponge-target-marker-20261129';
+import { MODIFIER_CATALOG, MODIFIER_IDS, getComebackBaseUnit } from './state.js?v=remove-bio-tooltip-20261129';
 
 function makeEmptyTheme(name, rIdx) {
   const base = getComebackBaseUnit(rIdx);
