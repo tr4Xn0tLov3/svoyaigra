@@ -710,53 +710,75 @@ class SvoyaIgraApp {
     const stages = [...this.root.querySelectorAll('[data-avatar-stage]')];
     const stageFor = (playerId) => stages.find((stage) => stage.dataset.playerId === String(playerId));
     const thiefId = event.actorId || view.chooserId;
-    const fromStage = stageFor(event.targetId);
-    const toStage = stageFor(thiefId);
-    if (!fromStage || !toStage) return;
+    const thiefStage = stageFor(thiefId);
+    const victimStage = stageFor(event.targetId);
+    if (!thiefStage || !victimStage || thiefId === event.targetId) return;
 
-    const avatarCenter = (stage) => {
+    const getAvatarPoint = (stage) => {
       const rect = stage.getBoundingClientRect();
-      return { x: rect.left + rect.width / 2, y: rect.top + rect.height * 0.43 };
+      const diameter = Math.min(rect.width * 0.82, 220);
+      return {
+        x: rect.left + rect.width / 2,
+        y: rect.top + rect.height * 0.43,
+        radius: diameter / 2,
+        rect
+      };
     };
-    const from = avatarCenter(fromStage);
-    const to = avatarCenter(toStage);
-    const dx = to.x - from.x;
-    const dy = to.y - from.y;
-    const distance = Math.hypot(dx, dy);
-    if (!Number.isFinite(distance) || distance < 1) return;
-    const midpoint = { x: (from.x + to.x) / 2, y: (from.y + to.y) / 2 };
-    const angle = Math.atan2(dy, dx);
+    const thief = getAvatarPoint(thiefStage);
+    const victim = getAvatarPoint(victimStage);
+    const centerDx = victim.x - thief.x;
+    const centerDy = victim.y - thief.y;
+    const centerDistance = Math.hypot(centerDx, centerDy);
+    if (!Number.isFinite(centerDistance) || centerDistance < 1) return;
+    const ux = centerDx / centerDistance;
+    const uy = centerDy / centerDistance;
+    const thiefOffset = Math.min(thief.radius * 0.82, centerDistance * 0.28);
+    const victimOffset = Math.min(victim.radius * 0.82, centerDistance * 0.28);
+    const from = { x: thief.x + ux * thiefOffset, y: thief.y + uy * thiefOffset };
+    const to = { x: victim.x - ux * victimOffset, y: victim.y - uy * victimOffset };
+    const travelX = to.x - from.x;
+    const travelY = to.y - from.y;
+    const angle = Math.atan2(travelY, travelX);
+    const spriteSize = Math.max(128, Math.min(210, Math.min(thief.rect.width, victim.rect.width) * 0.68));
 
     if (this.scoreStealVfxTimer) clearTimeout(this.scoreStealVfxTimer);
     this.scoreStealVfxOverlay?.remove();
     const overlay = document.createElement('div');
     overlay.className = 'score-steal-vfx';
     overlay.setAttribute('role', 'status');
-    overlay.setAttribute('aria-label', `Монеты летят от ${event.targetName} к ${event.actorName}: ${formatScore(event.amount)} очков`);
+    overlay.setAttribute('aria-label', `Кража: ${event.actorName} тянется к бумажнику ${event.targetName}; ${formatScore(event.amount)} очков`);
 
-    const coins = document.createElement('img');
-    coins.className = 'score-steal-coins';
-    coins.src = `./packs/media/vfx/score-steal-coins.gif?steal=${encodeURIComponent(eventKey)}`;
-    coins.alt = '';
-    coins.style.left = `${midpoint.x}px`;
-    coins.style.top = `${midpoint.y}px`;
-    coins.style.width = `${distance}px`;
-    coins.style.height = `${distance / 3}px`;
-    coins.style.transform = `translate(-50%, -50%) rotate(${angle}rad)`;
+    const flight = document.createElement('div');
+    flight.className = 'score-steal-wallet-flight';
+    flight.style.left = `${from.x}px`;
+    flight.style.top = `${from.y}px`;
+    flight.style.width = `${spriteSize}px`;
+    flight.style.height = `${spriteSize}px`;
+    flight.style.setProperty('--travel-x', `${travelX}px`);
+    flight.style.setProperty('--travel-y', `${travelY}px`);
+    flight.style.setProperty('--flight-angle', `${angle}rad`);
+
+    const wallet = document.createElement('img');
+    wallet.className = 'score-steal-wallet';
+    wallet.src = `./packs/media/vfx/score-steal-wallet.gif?steal=${encodeURIComponent(eventKey)}`;
+    wallet.alt = '';
+    wallet.draggable = false;
+    if (travelX < 0) wallet.style.transform = 'scaleX(-1)';
+    flight.appendChild(wallet);
 
     const amount = document.createElement('div');
     amount.className = 'score-steal-amount';
     amount.textContent = `+${formatScore(event.amount)}`;
-    amount.style.left = `${to.x}px`;
-    amount.style.top = `${to.y - Math.max(54, toStage.getBoundingClientRect().height * 0.38)}px`;
-    overlay.append(coins, amount);
+    amount.style.left = `${thief.x}px`;
+    amount.style.top = `${thief.y - Math.max(54, thief.rect.height * 0.38)}px`;
+    overlay.append(flight, amount);
     document.body.appendChild(overlay);
     this.scoreStealVfxOverlay = overlay;
     this.scoreStealVfxTimer = setTimeout(() => {
       if (this.scoreStealVfxOverlay === overlay) this.scoreStealVfxOverlay = null;
       this.scoreStealVfxTimer = null;
       overlay.remove();
-    }, 3600);
+    }, 2600);
   }
 
   _syncScoreZeroVfx(view) {
