@@ -666,13 +666,12 @@ export class GameEngine {
     this.resolveNothingPersonal(callerId, targetPlayerId);
   }
 
-  wipeMudScreen(playerId) {
+  wipeMudScreen(playerId, erasedPercent) {
     const curse = this.state.activeCurse;
     if (this.state.phase !== 'question' || curse?.kind !== 'mud_screen' || curse.targetId !== playerId) return false;
-    const required = Math.max(1, Number(curse.wipesRequired) || 8);
-    const done = Math.max(0, Number(curse.wipesDone) || 0);
-    if (done >= required) return false;
-    curse.wipesDone = done + 1;
+    if (!Number.isFinite(Number(erasedPercent)) || Number(erasedPercent) < 80) return false;
+    this.state.activeCurse = null;
+    this._banner('🧽 Экран очищен! Вопрос снова виден полностью.', 'emerald');
     this._emit();
     return true;
   }

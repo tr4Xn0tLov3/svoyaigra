@@ -2,7 +2,7 @@
 
 import { sound } from './audio.js';
 import { HostNetwork, PlayerNetwork, generateRoomCode, generateHostToken } from './network.js?v=host-recovery-20261128';
-import { GameEngine, AVATARS, COLORS, MODIFIER_CATALOG, SCORE_ZERO_VFX_DURATION_MS } from './state.js?v=mud-wipe-transparent-flame-20261127';
+import { GameEngine, AVATARS, COLORS, MODIFIER_CATALOG, SCORE_ZERO_VFX_DURATION_MS } from './state.js?v=mud-area-progress-20261127';
 import { PackBuilderModal } from './editor.js';
 
 function escapeHtml(str) {
@@ -121,6 +121,7 @@ class SvoyaIgraApp {
     this.lastAnimatedQuestionKey = null;
     this.mudOverlayKey = null;
     this.mudWipeSnapshot = null;
+    this.mudCompletionSentKey = null;
     this.mudTransitionStartedAt = 0;
     this.mudTransitionTimer = null;
     this.lastZeroOutVfxKey = '';
@@ -859,7 +860,7 @@ class SvoyaIgraApp {
         this.engine.resolveNothingPersonal(playerId, msg.targetId);
         break;
       case 'WIPE_MUD_SCREEN':
-        this.engine.wipeMudScreen(playerId);
+        this.engine.wipeMudScreen(playerId, Number(msg.erasedPercent));
         break;
       case 'BUZZ':
         this.engine.handleBuzz(playerId);
@@ -1247,6 +1248,7 @@ class SvoyaIgraApp {
     if (!overlay) {
       this.mudOverlayKey = null;
       this.mudWipeSnapshot = null;
+      this.mudCompletionSentKey = null;
       this.mudTransitionStartedAt = 0;
       if (this.mudResizeHandler) window.removeEventListener('resize', this.mudResizeHandler);
       this.mudResizeHandler = null;
@@ -1257,12 +1259,35 @@ class SvoyaIgraApp {
     if (key !== this.mudOverlayKey) {
       this.mudOverlayKey = key;
       this.mudWipeSnapshot = null;
+      this.mudCompletionSentKey = null;
       this.mudTransitionStartedAt = Date.now();
     }
     const done = Number(overlay.dataset.wipesDone) || 0;
     const intro = overlay.querySelector('.mud-vfx-transition');
     const canvas = overlay.querySelector('.mud-vfx-canvas');
     const hold = overlay.querySelector('.mud-vfx-hold-source');
+    const updateProgress = (percent) => {
+      const value = Math.max(0, Math.min(100, Math.round(percent)));
+      const label = overlay.querySelector('.mud-progress-percent');
+      const bar = overlay.querySelector('.mud-progress-track');
+      if (label) label.textContent = `${value}%`;
+      if (bar) {
+        bar.setAttribute('aria-valuenow', String(value));
+        const fill = bar.querySelector('i');
+        if (fill) fill.style.width = `${value}%`;
+      }
+    };
+    const measureProgress = () => {
+      const sample = document.createElement('canvas');
+      sample.width = 64;
+      sample.height = 64;
+      const sampleCtx = sample.getContext('2d', { willReadFrequently: true });
+      sampleCtx.drawImage(canvas, 0, 0, 64, 64);
+      const pixels = sampleCtx.getImageData(0, 0, 64, 64).data;
+      let cleared = 0;
+      for (let i = 3; i < pixels.length; i += 4) if (pixels[i] < 24) cleared++;
+      return Math.round((cleared / 4096) * 100);
+    };
     const remaining = Math.max(0, 2300 - (Date.now() - this.mudTransitionStartedAt));
     if (remaining > 0) {
       intro.hidden = false;
@@ -1276,6 +1301,7 @@ class SvoyaIgraApp {
 
     intro.hidden = true;
     canvas.hidden = false;
+    canvas.style.pointerEvents = 'none';
     const drawHold = () => {
       if (!hold.complete || !hold.naturalWidth) return;
       const dpr = Math.min(2, window.devicePixelRatio || 1);
@@ -1291,13 +1317,21 @@ class SvoyaIgraApp {
       ctx.globalCompositeOperation = 'source-over';
       ctx.clearRect(0, 0, width, height);
       ctx.drawImage(hold, (width - drawWidth) / 2, (height - drawHeight) / 2, drawWidth, drawHeight);
+      canvas.style.pointerEvents = this.mudCompletionSentKey === key ? 'none' : 'auto';
+      updateProgress(0);
       const snapshot = this.mudWipeSnapshot;
       if (snapshot?.key === key && snapshot.done === done && snapshot.dataUrl) {
         const savedCanvas = new Image();
+        canvas.style.pointerEvents = 'none';
         savedCanvas.onload = () => {
           if (!canvas.isConnected || this.mudOverlayKey !== key) return;
           ctx.clearRect(0, 0, width, height);
           ctx.drawImage(savedCanvas, 0, 0, width, height);
+          updateProgress(measureProgress());
+          if (this.mudCompletionSentKey !== key) canvas.style.pointerEvents = 'auto';
+        };
+        savedCanvas.onerror = () => {
+          if (this.mudCompletionSentKey !== key) canvas.style.pointerEvents = 'auto';
         };
         savedCanvas.src = snapshot.dataUrl;
       } else if (snapshot && (snapshot.key !== key || snapshot.done !== done)) {
@@ -1317,11 +1351,9 @@ class SvoyaIgraApp {
     canvas.dataset.wipeBound = 'true';
     const ctx = canvas.getContext('2d');
     let lastPoint = null;
-    let moved = 0;
     canvas.addEventListener('pointerdown', (event) => {
       if (event.button !== undefined && event.button !== 0) return;
       lastPoint = { x: event.clientX, y: event.clientY };
-      moved = 0;
       try { canvas.setPointerCapture(event.pointerId); } catch (_) {}
       ctx.globalCompositeOperation = 'destination-out';
       ctx.lineWidth = Math.max(54, Math.min(window.innerWidth, window.innerHeight) * 0.14);
@@ -1336,7 +1368,6 @@ class SvoyaIgraApp {
     canvas.addEventListener('pointermove', (event) => {
       if (!lastPoint) return;
       const next = { x: event.clientX, y: event.clientY };
-      moved += Math.hypot(next.x - lastPoint.x, next.y - lastPoint.y);
       ctx.beginPath();
       ctx.moveTo(lastPoint.x, lastPoint.y);
       ctx.lineTo(next.x, next.y);
@@ -1348,11 +1379,15 @@ class SvoyaIgraApp {
       if (!lastPoint) return;
       lastPoint = null;
       try { canvas.releasePointerCapture(event.pointerId); } catch (_) {}
-      if (moved >= 24) {
-        try { this.mudWipeSnapshot = { key, done, dataUrl: canvas.toDataURL('image/png') }; } catch (_) {}
-        sound.init();
-        sound.playWipeSqueak();
-        this.playerNet?.send({ action: 'WIPE_MUD_SCREEN' });
+      const percent = measureProgress();
+      updateProgress(percent);
+      try { this.mudWipeSnapshot = { key, done, dataUrl: canvas.toDataURL('image/png') }; } catch (_) {}
+      sound.init();
+      sound.playWipeSqueak();
+      if (percent >= 80 && this.mudCompletionSentKey !== key) {
+        this.mudCompletionSentKey = key;
+        canvas.style.pointerEvents = 'none';
+        this.playerNet?.send({ action: 'WIPE_MUD_SCREEN', erasedPercent: percent });
       }
       event.preventDefault();
     });
@@ -1794,17 +1829,14 @@ class SvoyaIgraApp {
     const isTarget = curse?.kind === 'mud_screen'
       && (curse.targetForViewer === true || String(curse.targetId || '') === String(this.playerId));
     if (!isTarget) return '';
-    const required = Math.max(1, Number(curse.wipesRequired) || 8);
     const done = Math.max(0, Number(curse.wipesDone) || 0);
-    const left = Math.max(0, required - done);
-    if (!left) return '';
     const key = `${curse.kind}:${curse.targetId}:${v.questionView.questionKey || v.questionView.themeName}:${v.questionView.nominalCost}`;
     return `
       <div class="mud-vfx-overlay" data-mud-key="${escapeHtml(key)}" data-wipes-done="${done}" role="dialog" aria-label="Экран заляпан грязью">
         <img class="mud-vfx-transition" src="./packs/media/ui/mud-screen-transition.gif" alt="" aria-hidden="true">
         <img class="mud-vfx-hold-source" src="./packs/media/ui/mud-wipe-hold.png" alt="" aria-hidden="true">
         <canvas class="mud-vfx-canvas" aria-label="Проведите пальцем или мышью, чтобы протереть экран"></canvas>
-        <div class="mud-vfx-hud"><strong>🧽 ЭКРАН ЗАЛЯПАН ГРЯЗЬЮ</strong><span>Проведи пальцем или мышью · осталось протираний: <b>${left}</b></span></div>
+        <div class="mud-vfx-hud"><strong>🧽 ОТТИРАЙ ЭКРАН</strong><span>Очисти не менее 80% · открыто: <b class="mud-progress-percent">0%</b></span><div class="mud-progress-track" role="progressbar" aria-label="Очищенная область" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i></i></div></div>
       </div>
     `;
   }

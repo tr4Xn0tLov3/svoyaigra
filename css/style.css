@@ -1737,6 +1737,8 @@ input:focus, select:focus, textarea:focus {
 .mud-vfx-hud { position:absolute; z-index:2; top:calc(12px + env(safe-area-inset-top)); left:50%; display:flex; flex-direction:column; gap:4px; width:max-content; max-width:calc(100vw - 24px); padding:10px 16px; transform:translateX(-50%); border:1px solid rgba(255,255,255,.65); border-radius:18px; background:rgba(26,20,18,.78); color:#fff; text-align:center; font-size:clamp(.78rem,3.5vw,1rem); box-shadow:0 8px 26px rgba(0,0,0,.3); pointer-events:none; }
 .mud-vfx-hud strong { color:#fff2cf; }
 .mud-vfx-hud span { color:#fff; font-size:.86em; }
+.mud-progress-track { display:block; height:7px; overflow:hidden; border-radius:999px; background:rgba(255,255,255,.24); }
+.mud-progress-track i { display:block; width:0; height:100%; border-radius:inherit; background:linear-gradient(90deg,#ff9d3a,#fff0a6); transition:width .12s linear; }
 .curse-avatar-overlay { position:absolute; z-index:6; top:43%; left:50%; display:block; width:min(82%,220px); aspect-ratio:1; object-fit:cover; transform:translate(-50%,-50%); border:0; border-radius:50%; pointer-events:none; }
 @media (max-width:700px) { .curse-avatar-overlay { width:min(78%,190px); } }
 
