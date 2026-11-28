@@ -2,7 +2,7 @@
 
 import { sound } from './audio.js';
 import { HostNetwork, PlayerNetwork, generateRoomCode, generateHostToken } from './network.js?v=host-recovery-20261128';
-import { GameEngine, AVATARS, COLORS, MODIFIER_CATALOG, SCORE_ZERO_VFX_DURATION_MS } from './state.js?v=remove-bio-tooltip-20261129';
+import { GameEngine, AVATARS, COLORS, MODIFIER_CATALOG, SCORE_ZERO_VFX_DURATION_MS } from './state.js?v=sponge-flame-overlay-20261127';
 import { PackBuilderModal } from './editor.js';
 
 function escapeHtml(str) {
@@ -3067,10 +3067,10 @@ class SvoyaIgraApp {
                 data-answering="${isAnswering ? 'true' : 'false'}" data-rotatable="true">
                 <div class="podium-stage-glow" aria-hidden="true"></div>
                 ${avatarMarkup(p.avatar, 'avatar-3d-fallback')}
+                ${fireLeaderId === p.id ? '<img class="leader-flame-top" src="./packs/media/ui/leader-fire-arc.svg" alt="" aria-hidden="true">' : ''}
                 <span class="online-dot ${p.online ? 'on' : 'off'}" title="${p.online ? 'Онлайн' : 'Оффлайн'}"></span>
                 ${curseIcon ? `<span class="curse-target-marker" title="${escapeHtml(MODIFIER_CATALOG[activeCurseOnPlayer.kind]?.shortName || 'Модификатор')}">${escapeHtml(curseIcon)}</span>` : ''}
               </div>
-              ${fireLeaderId === p.id ? '<img class="leader-flame-top" src="./packs/media/ui/leader-fire-top.gif" alt="" aria-hidden="true" title="Огненная дуга лидера">' : ''}
               <div class="podium-info-overlay">
                 <div class="podium-name">
                   ${isChooser ? `<span class="chooser-crown" title="Выбирает вопрос">👑</span> ` : ''}
