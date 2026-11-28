@@ -1708,6 +1708,7 @@ input:focus, select:focus, textarea:focus {
 .buzzer-btn.runaway-returned {
   animation-duration: 660ms;
 }
+.buzzer-btn.runaway-jumped.runaway-waapi { animation: none; }
 @keyframes runaway-screen-leap {
   0% { left: var(--runaway-from-x); top: var(--runaway-from-y); width: var(--runaway-from-width); transform: translate(-50%,-50%) scale(1) rotate(0); filter:brightness(1); }
   12% { width: var(--runaway-width); transform: translate(-50%,-50%) scale(.84,.94) rotate(-7deg); filter:brightness(1.25); }
@@ -1742,7 +1743,14 @@ input:focus, select:focus, textarea:focus {
   .buzzer-btn.runaway-jumped { width: min(var(--runaway-width), calc(100vw - 32px)); min-height: 88px; padding: 14px 12px; font-size: .92rem; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .buzzer-btn.runaway-jumped,.runaway-trail-glow,.runaway-trail-line,.runaway-trail-dash,.runaway-fx-ring,.runaway-fx-puff,.runaway-fx-spark,.runaway-fx-ray { animation-duration: 1ms !important; }
+  .buzzer-btn.runaway-jumped { animation:none !important; left:var(--runaway-x); top:var(--runaway-y); width:min(var(--runaway-width),calc(100vw - 32px)); transform:translate(-50%,-50%); }
+  .runaway-trail-glow { animation:none; opacity:.22; }
+  .runaway-trail-line { animation:none; opacity:.72; }
+  .runaway-trail-dash { animation:none; opacity:.55; }
+  .runaway-fx-ring { animation:none; opacity:.78; transform:translate(-50%,-50%) scale(2.7); }
+  .runaway-fx-puff { animation:none; opacity:.45; transform:translate(-50%,-50%) scale(1.15,.85); }
+  .runaway-fx-spark { animation:none; opacity:.8; transform:translate(-50%,-50%) rotate(var(--spark-angle)) translateX(var(--spark-distance)) scale(.8); }
+  .runaway-fx-ray { animation:none; opacity:.72; transform:rotate(var(--ray-angle)) scaleX(.85); }
 }
 
 /* Эффекты пакостей внутри окна вопроса (Перевёртыш, Грязь, Витрина в лобби) */
@@ -3632,5 +3640,6 @@ input:focus, select:focus, textarea:focus {
 @media (max-width:600px) { .score-steal-amount { padding:.34rem .55rem; font-size:clamp(.78rem,3.4vw,1rem); } }
 @media (prefers-reduced-motion: reduce) {
   .score-steal-dash,.score-steal-ring,.score-steal-ray,.score-steal-glint,.score-steal-amount { animation:none !important; }
+  .score-steal-stream.reduced-motion > path { opacity:.72 !important; }
   .score-steal-amount { opacity:1; }
 }

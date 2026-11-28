@@ -507,6 +507,19 @@ class SvoyaIgraApp {
         this._playRunawayBuzzerFx(from, to, this.localBuzzerDodges);
         sound.playClownDodge();
         this.render();
+        const jumpedButton = this.root?.querySelector('#btn-big-buzzer.runaway-jumped');
+        const reduceMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches || false;
+        if (jumpedButton?.animate && !reduceMotion) {
+          jumpedButton.classList.add('runaway-waapi');
+          jumpedButton.animate([
+            { left: `${from.x}px`, top: `${from.y}px`, width: `${buttonRect?.width || targetButtonWidth}px`, transform: 'translate(-50%,-50%) scale(1) rotate(0)', filter: 'brightness(1)' },
+            { offset: .12, transform: 'translate(-50%,-50%) scale(.84,.94) rotate(-7deg)', filter: 'brightness(1.25)' },
+            { offset: .54, left: `${mid.x}px`, top: `${mid.y}px`, width: `${targetButtonWidth}px`, transform: 'translate(-50%,-50%) scale(.92,1.08) rotate(7deg)', filter: 'brightness(1.15)' },
+            { offset: .78, left: `${to.x}px`, top: `${to.y}px`, transform: 'translate(-50%,-50%) scale(1.08,.78) rotate(-3deg)', filter: 'brightness(1.3)' },
+            { offset: .88, left: `${to.x}px`, top: `${to.y}px`, transform: 'translate(-50%,-50%) scale(.94,1.08) rotate(2deg)', filter: 'brightness(1.05)' },
+            { left: `${to.x}px`, top: `${to.y}px`, width: `${targetButtonWidth}px`, transform: 'translate(-50%,-50%) scale(1) rotate(0)', filter: 'brightness(1)' }
+          ], { duration: 720, easing: 'cubic-bezier(.16,.76,.22,1)', fill: 'forwards' });
+        }
         return;
       }
     }
@@ -956,6 +969,7 @@ class SvoyaIgraApp {
     const svgNS = 'http://www.w3.org/2000/svg';
     const svg = document.createElementNS(svgNS, 'svg');
     svg.classList.add('score-steal-stream');
+    if (reduceMotion) svg.classList.add('reduced-motion');
     svg.setAttribute('viewBox', `0 0 ${window.innerWidth} ${window.innerHeight}`);
     svg.setAttribute('preserveAspectRatio', 'none');
     svg.setAttribute('aria-hidden', 'true');
@@ -1050,7 +1064,10 @@ class SvoyaIgraApp {
         addSvg('text', { x: 0, y: radius * .36, 'text-anchor': 'middle', fill: '#99621d', 'font-size': radius * .92, 'font-weight': 1000 }, coin).textContent = '✦';
       });
     } else {
-      addSvg('circle', { cx: from.x + travelX * 0.5, cy: from.y + travelY * 0.5, r: 6, fill: '#fff1ae' });
+      const staticLoot = addSvg('g', { transform: `translate(${from.x + travelX * 0.5} ${from.y + travelY * 0.5})` });
+      addSvg('circle', { cx: 0, cy: 0, r: 13, fill: `url(#${coinGradientId})`, stroke: '#fff1b1', 'stroke-width': 1.5 }, staticLoot);
+      addSvg('text', { x: 0, y: 4, 'text-anchor': 'middle', fill: '#98621d', 'font-size': 12, 'font-weight': 1000 }, staticLoot).textContent = '✦';
+      [-18, 18].forEach((offset) => addSvg('circle', { cx: from.x + travelX * .5 + offset, cy: from.y + travelY * .5 - 12, r: 3.5, fill: '#fff1ae' }));
     }
 
     const sourceMark = addSvg('path', { d: `M ${from.x} ${from.y - 8} v 16 M ${from.x - 8} ${from.y} h 16`, class: 'score-steal-glint' });
@@ -3823,20 +3840,12 @@ class SvoyaIgraApp {
       if (pid) this.engine?.hostForceAuction(pid, stake);
     });
 
-    // Кнопка ответа игрока (с учётом «🤡 Убегающей кнопки»!)
+    // Native click fires once on both touch and mouse; avoid pointerdown+click double-firing.
     const buzzerBtn = document.getElementById('btn-big-buzzer');
-    if (buzzerBtn) {
-      let triggered = false;
-      const fireBuzz = (e) => {
-        e.preventDefault();
-        if (triggered) return;
-        triggered = true;
-        this._handlePlayerBuzzAttempt();
-        setTimeout(() => { triggered = false; }, 180);
-      };
-      buzzerBtn.addEventListener('pointerdown', fireBuzz);
-      buzzerBtn.addEventListener('click', fireBuzz);
-    }
+    buzzerBtn?.addEventListener('click', (event) => {
+      event.preventDefault();
+      this._handlePlayerBuzzAttempt();
+    });
 
     const pAnsInp = document.getElementById('inp-player-answer');
     pAnsInp?.addEventListener('input', () => {
