@@ -2,7 +2,7 @@
 
 import { sound } from './audio.js';
 import { HostNetwork, PlayerNetwork, generateRoomCode, generateHostToken } from './network.js?v=host-recovery-20261128';
-import { GameEngine, AVATARS, COLORS, MODIFIER_CATALOG, SCORE_ZERO_VFX_DURATION_MS } from './state.js?v=pinterest-fire-ring-behind-avatar-20261127';
+import { GameEngine, AVATARS, COLORS, MODIFIER_CATALOG, SCORE_ZERO_VFX_DURATION_MS } from './state.js?v=contained-fire-vfx-behind-avatar-20261128';
 import { PackBuilderModal } from './editor.js';
 
 function escapeHtml(str) {
@@ -3231,7 +3231,7 @@ class SvoyaIgraApp {
           return `
             <div class="player-podium ${fireLeaderId === p.id ? 'leader-fire-active' : ''} ${isAnswering ? 'answering' : ''} ${isChooser ? 'choosing' : ''} ${wasJustZeroed || activeCurseOnPlayer ? 'zeroed-flash' : ''} ${isMe ? 'me' : ''} ${!p.online ? 'offline' : ''}"
               style="--p-color: ${playerColor}">
-              ${fireLeaderId === p.id ? '<img class="leader-flame-ring" src="./packs/media/ui/leader-fire-ring.png" alt="" aria-hidden="true">' : ''}
+              ${fireLeaderId === p.id ? '<img class="leader-fire-vfx" src="./packs/media/ui/leader-fire-top.gif" alt="" aria-hidden="true">' : ''}
               <div class="podium-avatar-stage" data-avatar-stage data-player-id="${escapeHtml(p.id)}"
                 data-avatar="${escapeHtml(p.avatar || '')}" data-color="${playerColor}" data-score="${Number(p.score) || 0}"
                 data-answering="${isAnswering ? 'true' : 'false'}" data-rotatable="true">
