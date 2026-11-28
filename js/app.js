@@ -172,7 +172,9 @@ class SvoyaIgraApp {
     this.curseQuestionKey = null;
     this.localWipesDone = 0;
     this.localBuzzerDodges = 0;
-    this.localDodgeOffset = { x: 0, y: 0 };
+    this.localDodgePoint = null;
+    this.runawayBuzzerFxOverlay = null;
+    this.runawayBuzzerFxTimer = null;
 
     this.drafts = {
       joinCode: '',
@@ -424,15 +426,17 @@ class SvoyaIgraApp {
       this.curseQuestionKey = null;
       this.localWipesDone = 0;
       this.localBuzzerDodges = 0;
-      this.localDodgeOffset = { x: 0, y: 0 };
+      this.localDodgePoint = null;
+      this._clearRunawayBuzzerFx();
       return;
     }
-    const key = `${v.questionView.themeName}::${v.questionView.nominalCost}`;
+    const key = v.questionView.questionKey || `${v.questionView.themeName}::${v.questionView.nominalCost}`;
     if (this.curseQuestionKey !== key) {
       this.curseQuestionKey = key;
       this.localWipesDone = 0;
       this.localBuzzerDodges = 0;
-      this.localDodgeOffset = { x: 0, y: 0 };
+      this.localDodgePoint = null;
+      this._clearRunawayBuzzerFx();
     }
   }
 
@@ -442,14 +446,65 @@ class SvoyaIgraApp {
     const curse = this.view.activeCurse;
     const sub = this.view.questionView?.runtime?.substate;
 
-    // Если на игроке висит «🤡 Убегающая кнопка» — первые N раз она выскальзывает из-под пальца!
+    // On a runaway-buzzer curse, make three dramatic hops across the player's game area.
     if (curse?.kind === 'runaway_buzzer' && curse.targetId === this.playerId && sub === 'buzzing') {
       const required = curse.dodgesCount || 3;
       if (this.localBuzzerDodges < required) {
+        const button = this.root?.querySelector('#btn-big-buzzer');
+        const buttonRect = button?.getBoundingClientRect();
+        const shellRect = this.root?.querySelector('.studio-shell')?.getBoundingClientRect();
+        const zoneRect = this.root?.querySelector('.buzzer-zone')?.getBoundingClientRect();
+        const width = window.innerWidth;
+        const height = window.innerHeight;
+        const from = buttonRect
+          ? { x: buttonRect.left + buttonRect.width / 2, y: buttonRect.top + buttonRect.height / 2 }
+          : { x: width / 2, y: height * 0.72 };
+        const isFinalDodge = this.localBuzzerDodges + 1 >= required;
+        const minButtonWidth = width < 640 ? 264 : 370;
+        const targetButtonWidth = Math.min(minButtonWidth, width - 32);
+        let to;
+
+        if (isFinalDodge && zoneRect) {
+          // The last fake-out lands back on its home spot, ready for a real answer.
+          to = { x: zoneRect.left + zoneRect.width / 2, y: zoneRect.top + zoneRect.height / 2 };
+        } else {
+          const areaTop = Math.max(72, (shellRect?.top ?? 0) + 82);
+          const areaBottom = Math.min(height - 76, shellRect?.bottom ?? height - 20);
+          const minX = Math.min(targetButtonWidth / 2 + 12, width / 2);
+          const maxX = Math.max(width - targetButtonWidth / 2 - 12, minX);
+          const minY = Math.min(areaTop + 56, height / 2);
+          const maxY = Math.max(areaBottom - 56, minY);
+          const minHop = Math.min(250, Math.min(width, height) * 0.34);
+          let best = { x: width / 2, y: height * 0.55, distance: -1 };
+          for (let i = 0; i < 18; i += 1) {
+            const candidate = {
+              x: minX + Math.random() * Math.max(0, maxX - minX),
+              y: minY + Math.random() * Math.max(0, maxY - minY)
+            };
+            candidate.distance = Math.hypot(candidate.x - from.x, candidate.y - from.y);
+            if (candidate.distance > best.distance) best = candidate;
+            if (candidate.distance >= minHop) { best = candidate; break; }
+          }
+          to = { x: best.x, y: best.y };
+        }
+
+        const dx = to.x - from.x;
+        const dy = to.y - from.y;
+        const distance = Math.max(1, Math.hypot(dx, dy));
+        const normal = { x: -dy / distance, y: dx / distance };
+        const bendSign = dx >= 0 ? -1 : 1;
+        const bend = Math.max(32, Math.min(116, distance * 0.14)) * bendSign;
+        const mid = {
+          x: (from.x + to.x) / 2 + normal.x * bend,
+          y: (from.y + to.y) / 2 + normal.y * bend
+        };
         this.localBuzzerDodges += 1;
-        const dx = (Math.random() > 0.5 ? 1 : -1) * (55 + Math.floor(Math.random() * 75));
-        const dy = (Math.random() > 0.5 ? 1 : -1) * (14 + Math.floor(Math.random() * 24));
-        this.localDodgeOffset = { x: dx, y: dy };
+        this.localDodgePoint = {
+          fromX: from.x, fromY: from.y, midX: mid.x, midY: mid.y,
+          x: to.x, y: to.y, seq: this.localBuzzerDodges,
+          width: targetButtonWidth, fromWidth: buttonRect?.width || targetButtonWidth
+        };
+        this._playRunawayBuzzerFx(from, to, this.localBuzzerDodges);
         sound.playClownDodge();
         this.render();
         return;
@@ -457,6 +512,109 @@ class SvoyaIgraApp {
     }
 
     this.playerNet?.send({ action: 'BUZZ' });
+  }
+
+  _clearRunawayBuzzerFx() {
+    if (this.runawayBuzzerFxTimer) clearTimeout(this.runawayBuzzerFxTimer);
+    this.runawayBuzzerFxTimer = null;
+    this.runawayBuzzerFxOverlay?.remove();
+    this.runawayBuzzerFxOverlay = null;
+  }
+
+  _playRunawayBuzzerFx(from, to, sequence) {
+    this._clearRunawayBuzzerFx();
+    const reduceMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches || false;
+    const overlay = document.createElement('div');
+    overlay.className = 'runaway-fx-overlay';
+    overlay.setAttribute('aria-hidden', 'true');
+    const svgNS = 'http://www.w3.org/2000/svg';
+    const svg = document.createElementNS(svgNS, 'svg');
+    svg.classList.add('runaway-fx-trails');
+    svg.setAttribute('viewBox', `0 0 ${window.innerWidth} ${window.innerHeight}`);
+    svg.setAttribute('preserveAspectRatio', 'none');
+    const addSvg = (tag, attrs = {}, parent = svg) => {
+      const node = document.createElementNS(svgNS, tag);
+      Object.entries(attrs).forEach(([name, value]) => node.setAttribute(name, String(value)));
+      parent.appendChild(node);
+      return node;
+    };
+    const defs = addSvg('defs');
+    const id = `runaway-fx-${Date.now()}-${sequence}`;
+    const gradient = addSvg('linearGradient', { id, x1: from.x, y1: from.y, x2: to.x, y2: to.y, gradientUnits: 'userSpaceOnUse' }, defs);
+    [['0%', '#75baff', '.08'], ['30%', '#fff1ad', '1'], ['66%', '#ffd05b', '.95'], ['100%', '#85dfff', '.12']].forEach(([offset, color, opacity]) => {
+      addSvg('stop', { offset, 'stop-color': color, 'stop-opacity': opacity }, gradient);
+    });
+    const dx = to.x - from.x;
+    const dy = to.y - from.y;
+    const distance = Math.max(1, Math.hypot(dx, dy));
+    const normal = { x: -dy / distance, y: dx / distance };
+    const bendSign = dx >= 0 ? -1 : 1;
+    const curve = (extra) => {
+      const bend = (Math.max(28, Math.min(102, distance * 0.12)) + extra) * bendSign;
+      const c1 = { x: from.x + dx * .28 + normal.x * bend, y: from.y + dy * .28 + normal.y * bend };
+      const c2 = { x: from.x + dx * .72 + normal.x * bend, y: from.y + dy * .72 + normal.y * bend };
+      return `M ${from.x} ${from.y} C ${c1.x} ${c1.y}, ${c2.x} ${c2.y}, ${to.x} ${to.y}`;
+    };
+    const paths = [curve(0), curve(23), curve(-19)];
+    paths.forEach((d, index) => {
+      addSvg('path', { d, fill: 'none', stroke: `url(#${id})`, 'stroke-width': index ? 5 : 11, 'stroke-linecap': 'round', opacity: index ? '.16' : '.26', class: 'runaway-trail-glow' });
+      addSvg('path', { d, fill: 'none', stroke: `url(#${id})`, 'stroke-width': index ? 1.4 : 2.2, 'stroke-linecap': 'round', opacity: index ? '.42' : '.8', class: 'runaway-trail-line' });
+    });
+    if (!reduceMotion) {
+      paths.slice(0, 2).forEach((d, index) => addSvg('path', {
+        d, fill: 'none', stroke: `url(#${id})`, 'stroke-width': index ? 2 : 3,
+        'stroke-linecap': 'round', 'stroke-dasharray': index ? '1 18' : '2 15',
+        class: `runaway-trail-dash${index ? ' alt' : ''}`
+      }));
+      for (let i = 0; i < 7; i += 1) {
+        const orb = addSvg('circle', { r: i % 3 === 0 ? 4.2 : 2.7, fill: i % 2 ? '#ffd66a' : '#fff2bd', class: 'runaway-trail-orb' });
+        addSvg('animateMotion', { dur: `${.48 + i * .025}s`, begin: `${i * .055}s`, fill: 'freeze', path: paths[i % 3] }, orb);
+      }
+    }
+    overlay.appendChild(svg);
+
+    const addBurst = (point, kind, delay) => {
+      const burst = document.createElement('span');
+      burst.className = `runaway-fx-burst ${kind}`;
+      burst.style.left = `${point.x}px`;
+      burst.style.top = `${point.y}px`;
+      burst.style.setProperty('--burst-delay', `${delay}ms`);
+      const ring = document.createElement('i');
+      ring.className = 'runaway-fx-ring';
+      burst.appendChild(ring);
+      const puff = document.createElement('i');
+      puff.className = 'runaway-fx-puff';
+      burst.appendChild(puff);
+      if (!reduceMotion) {
+        for (let i = 0; i < 10; i += 1) {
+          const angle = (360 / 10) * i + (sequence * 19);
+          const spark = document.createElement('i');
+          spark.className = `runaway-fx-spark${i % 3 === 0 ? ' bright' : ''}`;
+          spark.style.setProperty('--spark-angle', `${angle}deg`);
+          spark.style.setProperty('--spark-distance', `${30 + (i % 4) * 11}px`);
+          spark.style.animationDelay = `${delay + (i % 4) * 18}ms`;
+          burst.appendChild(spark);
+        }
+        for (let i = 0; i < 8; i += 1) {
+          const ray = document.createElement('i');
+          ray.className = 'runaway-fx-ray';
+          ray.style.setProperty('--ray-angle', `${i * 45 + sequence * 13}deg`);
+          ray.style.setProperty('--ray-length', `${22 + (i % 3) * 8}px`);
+          ray.style.animationDelay = `${delay + (i % 3) * 24}ms`;
+          burst.appendChild(ray);
+        }
+      }
+      overlay.appendChild(burst);
+    };
+    addBurst(from, 'takeoff', 0);
+    addBurst(to, 'landing', 500);
+    document.body.appendChild(overlay);
+    this.runawayBuzzerFxOverlay = overlay;
+    this.runawayBuzzerFxTimer = setTimeout(() => {
+      if (this.runawayBuzzerFxOverlay === overlay) this.runawayBuzzerFxOverlay = null;
+      this.runawayBuzzerFxTimer = null;
+      overlay.remove();
+    }, 1150);
   }
 
   _syncQuestionAudio(v) {
@@ -3016,14 +3174,18 @@ class SvoyaIgraApp {
     const someoneElseAnswering = rt.substate === 'answering';
     const isRunawayMe = curse?.kind === 'runaway_buzzer' && curse.targetId === this.playerId && rt.substate === 'buzzing';
     const dodgesLeft = isRunawayMe ? Math.max(0, (curse.dodgesCount || 3) - this.localBuzzerDodges) : 0;
-    const dodgeStyle = (isRunawayMe && this.localBuzzerDodges > 0 && dodgesLeft > 0)
-      ? `style="transform: translate(${this.localDodgeOffset.x}px, ${this.localDodgeOffset.y}px) scale(0.92);"`
+    const hasJumped = Boolean(isRunawayMe && this.localBuzzerDodges > 0 && this.localDodgePoint);
+    const point = hasJumped ? this.localDodgePoint : null;
+    const dodgeStyle = point
+      ? `style="--runaway-from-x:${point.fromX}px;--runaway-from-y:${point.fromY}px;--runaway-mid-x:${point.midX}px;--runaway-mid-y:${point.midY}px;--runaway-x:${point.x}px;--runaway-y:${point.y}px;--runaway-width:${point.width}px;--runaway-from-width:${point.fromWidth}px;"`
       : '';
+    const jumpClass = hasJumped ? `runaway-jumped${dodgesLeft === 0 ? ' runaway-returned' : ''}` : '';
+    const zoneClass = dodgesLeft > 0 || hasJumped ? 'runaway-zone' : '';
 
     return `
-      <div class="buzzer-zone ${dodgesLeft > 0 ? 'runaway-zone' : ''}">
+      <div class="buzzer-zone ${zoneClass}">
         <button type="button" id="btn-big-buzzer" ${dodgeStyle}
-          class="buzzer-btn ${waitingRead ? 'armed-wait' : someoneElseAnswering ? 'late-try' : 'ready'} ${dodgesLeft > 0 ? 'runaway-active' : ''}">
+          class="buzzer-btn ${waitingRead ? 'armed-wait' : someoneElseAnswering ? 'late-try' : 'ready'} ${dodgesLeft > 0 ? 'runaway-active' : ''} ${jumpClass}">
           <span class="buzzer-main-text">
             ${waitingRead
               ? 'ЖДИТЕ РАМКУ…'

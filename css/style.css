@@ -1680,13 +1680,69 @@ input:focus, select:focus, textarea:focus {
   font-size: 1.05rem;
 }
 .buzzer-zone.runaway-zone {
+  position: relative;
+  min-height: 152px;
   padding: 20px 0;
   overflow: visible;
 }
 .buzzer-btn.runaway-active {
   border-style: dashed;
-  border-color: #a6c9ff;
-  transition: transform 0.14s cubic-bezier(0.34, 1.56, 0.64, 1);
+  border-color: #c8e1ff;
+  box-shadow: 0 0 0 5px rgba(103, 175, 255, .13), 0 0 34px rgba(73, 155, 255, .48), 0 12px 36px rgba(80, 136, 212, .42);
+  transition: none;
+}
+.buzzer-btn.runaway-jumped {
+  position: fixed;
+  z-index: 100003;
+  left: var(--runaway-x);
+  top: var(--runaway-y);
+  width: min(var(--runaway-width), calc(100vw - 32px));
+  max-width: none;
+  min-height: 96px;
+  margin: 0;
+  transform: translate(-50%, -50%);
+  transform-origin: center;
+  animation: runaway-screen-leap 720ms cubic-bezier(.16,.76,.22,1) both;
+  will-change: left, top, width, transform, filter;
+}
+.buzzer-btn.runaway-returned {
+  animation-duration: 660ms;
+}
+@keyframes runaway-screen-leap {
+  0% { left: var(--runaway-from-x); top: var(--runaway-from-y); width: var(--runaway-from-width); transform: translate(-50%,-50%) scale(1) rotate(0); filter:brightness(1); }
+  12% { width: var(--runaway-width); transform: translate(-50%,-50%) scale(.84,.94) rotate(-7deg); filter:brightness(1.25); }
+  54% { left: var(--runaway-mid-x); top: var(--runaway-mid-y); width: var(--runaway-width); transform: translate(-50%,-50%) scale(.92,1.08) rotate(7deg); filter:brightness(1.15); }
+  78% { left: var(--runaway-x); top: var(--runaway-y); width: var(--runaway-width); transform: translate(-50%,-50%) scale(1.08,.78) rotate(-3deg); filter:brightness(1.3); }
+  88% { left: var(--runaway-x); top: var(--runaway-y); width: var(--runaway-width); transform: translate(-50%,-50%) scale(.94,1.08) rotate(2deg); filter:brightness(1.05); }
+  100% { left: var(--runaway-x); top: var(--runaway-y); width: var(--runaway-width); transform: translate(-50%,-50%) scale(1) rotate(0); filter:brightness(1); }
+}
+
+/* Original 2D game-VFX treatment: curved speed ribbons, takeoff dust and a landing burst. */
+.runaway-fx-overlay { position: fixed; z-index: 100002; inset: 0; overflow: visible; pointer-events: none; }
+.runaway-fx-trails { position: absolute; inset: 0; display: block; width: 100vw; height: 100vh; overflow: visible; }
+.runaway-trail-glow { filter: drop-shadow(0 0 10px rgba(255,196,86,.9)); animation: runaway-trail-fade 720ms ease-out both; }
+.runaway-trail-line { filter: drop-shadow(0 0 5px rgba(255,224,132,.9)); animation: runaway-trail-fade 680ms ease-out both; }
+.runaway-trail-dash { filter: drop-shadow(0 0 7px rgba(255,226,147,.95)); animation: runaway-trail-dash 640ms linear both; }
+.runaway-trail-dash.alt { animation-delay: 55ms; }
+.runaway-trail-orb { filter: drop-shadow(0 0 6px rgba(255,226,147,.95)); }
+@keyframes runaway-trail-fade { 0% { opacity: .05; } 18% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes runaway-trail-dash { to { stroke-dashoffset: -96; opacity: 0; } }
+.runaway-fx-burst { position: absolute; width: 0; height: 0; animation-delay: var(--burst-delay,0ms); }
+.runaway-fx-ring { position: absolute; left: 0; top: 0; display: block; width: 18px; height: 18px; border: 2px solid rgba(255,238,174,.96); border-radius: 50%; transform: translate(-50%,-50%); filter: drop-shadow(0 0 8px rgba(255,195,74,.95)); animation: runaway-ring-pop 630ms cubic-bezier(.12,.72,.22,1) var(--burst-delay,0ms) both; }
+@keyframes runaway-ring-pop { 0% { opacity: .95; transform: translate(-50%,-50%) scale(.18); } 100% { opacity: 0; transform: translate(-50%,-50%) scale(5.2); } }
+.runaway-fx-puff { position: absolute; left: 0; top: 0; display: block; width: 112px; height: 48px; border-radius: 50%; background: radial-gradient(ellipse,rgba(255,238,185,.55),rgba(255,190,74,.22) 38%,transparent 72%); transform: translate(-50%,-50%) scale(.2); filter: blur(2px); animation: runaway-dust-puff 590ms ease-out var(--burst-delay,0ms) both; }
+.runaway-fx-burst.takeoff .runaway-fx-puff { background: radial-gradient(ellipse,rgba(225,245,255,.48),rgba(95,174,255,.24) 38%,transparent 72%); }
+@keyframes runaway-dust-puff { 0% { opacity: 0; transform: translate(-50%,-50%) scale(.22,.35); } 22% { opacity: .9; } 100% { opacity: 0; transform: translate(-50%,-50%) scale(1.65,1.05); } }
+.runaway-fx-spark { position: absolute; left: 0; top: 0; display: block; width: 7px; height: 7px; border-radius: 50%; background: radial-gradient(circle,#fffbd9 0 18%,#ffd15e 52%,rgba(255,160,42,.1) 100%); box-shadow: 0 0 10px rgba(255,211,98,.95); transform: translate(-50%,-50%) rotate(var(--spark-angle)) translateX(0) scale(.25); animation: runaway-spark-flight 620ms cubic-bezier(.12,.68,.2,1) both; }
+.runaway-fx-spark.bright { width: 10px; height: 10px; background: radial-gradient(circle,#fff 0 18%,#c9eeff 48%,rgba(101,178,255,.15) 100%); box-shadow: 0 0 14px rgba(130,202,255,.95); }
+@keyframes runaway-spark-flight { 0% { opacity: 0; transform: translate(-50%,-50%) rotate(var(--spark-angle)) translateX(0) scale(.2); } 18% { opacity: 1; } 100% { opacity: 0; transform: translate(-50%,-50%) rotate(var(--spark-angle)) translateX(var(--spark-distance)) scale(.1); } }
+.runaway-fx-ray { position: absolute; left: 0; top: 0; display: block; width: var(--ray-length); height: 2px; border-radius: 2px; background: linear-gradient(90deg,rgba(255,255,255,.95),rgba(255,206,91,.75),transparent); box-shadow: 0 0 7px rgba(255,200,84,.75); transform: rotate(var(--ray-angle)) scaleX(.1); transform-origin: 0 50%; animation: runaway-ray-flash 420ms ease-out both; }
+@keyframes runaway-ray-flash { 0% { opacity: 0; transform: rotate(var(--ray-angle)) scaleX(.1); } 25% { opacity: 1; } 100% { opacity: 0; transform: rotate(var(--ray-angle)) scaleX(1.25); } }
+@media (max-width: 640px) {
+  .buzzer-btn.runaway-jumped { width: min(var(--runaway-width), calc(100vw - 32px)); min-height: 88px; padding: 14px 12px; font-size: .92rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .buzzer-btn.runaway-jumped,.runaway-trail-glow,.runaway-trail-line,.runaway-trail-dash,.runaway-fx-ring,.runaway-fx-puff,.runaway-fx-spark,.runaway-fx-ray { animation-duration: 1ms !important; }
 }
 
 /* Эффекты пакостей внутри окна вопроса (Перевёртыш, Грязь, Витрина в лобби) */
