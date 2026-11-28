@@ -872,6 +872,8 @@ class SvoyaIgraApp {
     this.render();
     this._syncScoreZeroVfx(this.view);
     this._syncScoreStealVfx(this.view);
+    // Host layouts can finish measuring avatar podiums one frame after the state render.
+    requestAnimationFrame(() => this._syncScoreStealVfx(this.view));
   }
 
   _syncScoreStealVfx(view) {
@@ -887,7 +889,13 @@ class SvoyaIgraApp {
     }
 
     const stages = [...(this.root?.querySelectorAll('[data-avatar-stage]') || [])];
-    const stageFor = (playerId) => stages.find((stage) => stage.dataset.playerId === String(playerId));
+    const podiums = [...(this.root?.querySelectorAll('.player-podium[data-player-id]') || [])];
+    const stageFor = (playerId) => {
+      const avatarStage = stages.find((stage) => stage.dataset.playerId === String(playerId));
+      const avatarRect = avatarStage?.getBoundingClientRect();
+      if (avatarRect?.width > 0 && avatarRect?.height > 0) return avatarStage;
+      return podiums.find((podium) => podium.dataset.playerId === String(playerId));
+    };
     const thiefId = event.actorId || view.chooserId;
     const thiefStage = stageFor(thiefId);
     const victimStage = stageFor(event.targetId);
@@ -896,7 +904,7 @@ class SvoyaIgraApp {
       return;
     }
     if (!thiefStage || !victimStage) {
-      if (this.scoreStealVfxRetryCount < 8) {
+      if (this.scoreStealVfxRetryCount < 20) {
         this.scoreStealVfxRetryCount += 1;
         if (!this.scoreStealVfxRetryTimer) {
           this.scoreStealVfxRetryTimer = setTimeout(() => {
@@ -919,7 +927,10 @@ class SvoyaIgraApp {
     this.scoreStealVfxRetryCount = 0;
 
     const getAvatarPoint = (stage) => {
-      const rect = stage.getBoundingClientRect();
+      const anchor = stage.matches?.('[data-avatar-stage]')
+        ? stage
+        : (stage.querySelector?.('[data-avatar-stage], .podium-avatar-stage') || stage);
+      const rect = anchor.getBoundingClientRect();
       const diameter = Math.min(rect.width * 0.82, 220);
       return {
         x: rect.left + rect.width / 2,
@@ -3573,7 +3584,7 @@ class SvoyaIgraApp {
           const playerColor = /^#[0-9a-f]{6}$/i.test(p.color || '') ? p.color : '#f5c451';
           return `
             <div class="player-podium ${fireLeaderId === p.id ? 'leader-fire-active' : ''} ${isAnswering ? 'answering' : ''} ${isChooser ? 'choosing' : ''} ${wasJustZeroed || activeCurseOnPlayer ? 'zeroed-flash' : ''} ${isMe ? 'me' : ''} ${!p.online ? 'offline' : ''}"
-              style="--p-color: ${playerColor}">
+              data-player-id="${escapeHtml(p.id)}" style="--p-color: ${playerColor}">
               ${fireLeaderId === p.id ? '<span class="leader-fire-vfx-clip" aria-hidden="true"><img class="leader-fire-vfx" src="./packs/media/ui/leader-fire-vfx.gif?v=pin-2Zvlnhndc-20261127" alt=""></span>' : ''}
               <div class="podium-avatar-stage" data-avatar-stage data-player-id="${escapeHtml(p.id)}"
                 data-avatar="${escapeHtml(p.avatar || '')}" data-color="${playerColor}" data-score="${Number(p.score) || 0}"
