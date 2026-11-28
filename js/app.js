@@ -125,6 +125,7 @@ class SvoyaIgraApp {
     this.mudTransitionStartedAt = 0;
     this.mudTransitionTimer = null;
     this.lastZeroOutVfxKey = '';
+    this.lastWrongAnswerVfxKey = '';
     this.lastScoreStealVfxKey = '';
     this.scoreStealVfxOverlay = null;
     this.scoreStealVfxTimer = null;
@@ -873,6 +874,7 @@ class SvoyaIgraApp {
     }
 
     this.render();
+    this._syncWrongAnswerVfx(this.view);
     this._syncScoreZeroVfx(this.view);
     this._syncScoreStealVfx(this.view);
     // Host layouts can finish measuring avatar podiums one frame after the state render.
@@ -1112,6 +1114,37 @@ class SvoyaIgraApp {
     }, 2450);
   }
 
+  _syncWrongAnswerVfx(view) {
+    const question = view?.questionView;
+    const judgment = question?.runtime?.lastJudgment;
+    if (view?.phase !== 'question' || !judgment || judgment.correct || !judgment.playerId) return;
+
+    const questionKey = question.questionKey || `${question.themeName || ''}:${question.nominalCost || ''}`;
+    const eventKey = `${questionKey}:${judgment.playerId}:${judgment.delta}:${judgment.shieldSaved ? 'shield' : 'plain'}`;
+    if (eventKey === this.lastWrongAnswerVfxKey) return;
+    this.lastWrongAnswerVfxKey = eventKey;
+
+    const stage = [...(this.root?.querySelectorAll('[data-avatar-stage]') || [])]
+      .find((node) => node.dataset.playerId === String(judgment.playerId));
+    if (!stage) return;
+
+    const overlay = document.createElement('div');
+    overlay.className = 'wrong-answer-vfx';
+    overlay.setAttribute('aria-hidden', 'true');
+    overlay.innerHTML = `<svg class="wrong-vfx-skull" viewBox="0 0 240 240" focusable="false" aria-hidden="true">
+      <path class="wrong-vfx-flame" d="M120 18 134 42 157 28 159 57 187 51 178 78 207 84 188 106 215 123 183 136 197 164 166 162 156 193 134 174 119 207 105 176 82 196 77 164 46 170 60 141 30 127 58 108 36 85 67 78 60 48 89 59 94 30 111 48Z"/>
+      <circle class="wrong-vfx-orbit" cx="120" cy="120" r="91"/>
+      <path class="wrong-vfx-face" d="M120 61c-31 0-53 23-53 54 0 22 11 39 28 48v20h50v-20c17-9 28-26 28-48 0-31-22-54-53-54Z"/>
+      <path class="wrong-vfx-jaw" d="M92 164h56v21c0 7-5 12-12 12h-32c-7 0-12-5-12-12Z"/>
+      <ellipse class="wrong-vfx-eye" cx="99" cy="119" rx="12" ry="17"/><ellipse class="wrong-vfx-eye" cx="141" cy="119" rx="12" ry="17"/>
+      <path class="wrong-vfx-nose" d="m120 128-8 14h16Z"/>
+      <path class="wrong-vfx-teeth" d="M102 170v18m12-18v19m12-19v19m12-19v18"/>
+      <g class="wrong-vfx-sparks"><path d="m44 67 9 18 18 8-18 8-9 18-8-18-18-8 18-8Zm150 71 6 12 13 6-13 6-6 13-6-13-13-6 13-6Z"/><circle cx="55" cy="157" r="4"/><circle cx="187" cy="58" r="3"/></g>
+    </svg>`;
+    stage.appendChild(overlay);
+    setTimeout(() => overlay.remove(), 1280);
+  }
+
   _syncScoreZeroVfx(view) {
     const event = view?.zeroOutEvent;
     if (!event || !Number.isFinite(Number(event.seq))) return;
@@ -1333,6 +1366,7 @@ class SvoyaIgraApp {
     }
 
     this.render();
+    this._syncWrongAnswerVfx(this.view);
     this._syncScoreZeroVfx(this.view);
     this._syncScoreStealVfx(this.view);
   }

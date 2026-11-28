@@ -3707,3 +3707,19 @@ input:focus, select:focus, textarea:focus {
   .score-steal-stream.reduced-motion > path { opacity:.72 !important; }
   .score-steal-amount { opacity:1; }
 }
+
+/* Brief red skull burst on the avatar that just gave a wrong answer. */
+.wrong-answer-vfx { position:absolute; z-index:13; inset:0; display:grid; place-items:center; overflow:visible; pointer-events:none; animation:wrong-vfx-fade 1.24s ease-out both; }
+.wrong-vfx-skull { display:block; width:min(92%,198px); height:auto; overflow:visible; filter:drop-shadow(0 0 12px rgba(255,24,57,.84)) drop-shadow(0 0 28px rgba(232,17,48,.55)); animation:wrong-vfx-pop 1.2s cubic-bezier(.16,.82,.25,1) both; }
+.wrong-vfx-flame { fill:rgba(255,37,62,.18); stroke:#ff334f; stroke-width:4; stroke-linejoin:round; opacity:.88; animation:wrong-vfx-flare .42s ease-in-out infinite alternate; }
+.wrong-vfx-orbit { fill:none; stroke:#ff6678; stroke-width:2; stroke-dasharray:18 9 3 11; stroke-linecap:round; opacity:.9; transform-box:fill-box; transform-origin:center; animation:wrong-vfx-orbit 1.25s linear infinite; }
+.wrong-vfx-face,.wrong-vfx-jaw { fill:#ff425b; stroke:#ffd3d9; stroke-width:2.4; stroke-linejoin:round; }
+.wrong-vfx-eye,.wrong-vfx-nose { fill:#681020; }
+.wrong-vfx-teeth { fill:none; stroke:#ffe3e6; stroke-width:2.5; stroke-linecap:round; }
+.wrong-vfx-sparks { fill:#ffb2bd; stroke:#ff4660; stroke-width:1.5; filter:drop-shadow(0 0 5px #ff173e); transform-box:fill-box; transform-origin:center; animation:wrong-vfx-sparks .58s ease-out infinite alternate; }
+@keyframes wrong-vfx-pop { 0% { opacity:0; transform:scale(.34) rotate(-18deg); } 18% { opacity:1; transform:scale(1.18) rotate(6deg); } 42% { transform:scale(.98) rotate(-3deg); } 100% { opacity:.8; transform:scale(1.08) rotate(0); } }
+@keyframes wrong-vfx-fade { 0%,65% { opacity:1; } 100% { opacity:0; } }
+@keyframes wrong-vfx-flare { from { opacity:.58; transform:scale(.96); } to { opacity:1; transform:scale(1.04); } }
+@keyframes wrong-vfx-orbit { to { rotate:360deg; } }
+@keyframes wrong-vfx-sparks { from { opacity:.35; scale:.74; } to { opacity:1; scale:1.16; } }
+@media (prefers-reduced-motion:reduce) { .wrong-answer-vfx,.wrong-vfx-skull,.wrong-vfx-flame,.wrong-vfx-orbit,.wrong-vfx-sparks { animation:none !important; } }
