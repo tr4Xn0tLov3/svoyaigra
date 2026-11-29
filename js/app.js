@@ -288,21 +288,25 @@ class SvoyaIgraApp {
     const packId = pack.id || 'custom-pack';
     const musicHistoryKey = `bb_music_rotation:${packId}:all-rounds`;
     const usedMusicThisGame = new Set();
-    const getMusicId = (question) => String(question.rotationId || question.musicId || question.audio || question.text || '');
+    // Track identity is shared by alternate snippets, instrumental versions and reversed audio.
+    // A 0–6s cut and a 6–12s cut must not count as two different songs.
+    const getMusicId = (question) => String(question.rotationGroup || question.rotationId || question.musicId || question.audio || question.text || '');
+    const isMusicQuestion = (question) => Boolean(question.audio)
+      && !['voice', 'sfx'].includes(String(question.audioType || '').toLowerCase());
     const musicThemes = (pack.rounds || []).flatMap((round) => (round.themes || []).filter((theme) => {
       const pool = theme.questionPool;
-      return Array.isArray(pool) && pool.length > (theme.questions?.length || 5) && pool.every((question) => Boolean(question.audio));
+      return Array.isArray(pool) && pool.length > (theme.questions?.length || 5) && pool.every(isMusicQuestion);
     }));
     const musicCycleIds = new Set(musicThemes.flatMap((theme) => theme.questionPool.map(getMusicId)));
-    const musicTargetCount = musicThemes.reduce((sum, theme) => sum + (theme.questions?.length || 5), 0);
     let previousMusicIds = [];
     try {
       const savedMusic = JSON.parse(localStorage.getItem(musicHistoryKey) || '{}');
       previousMusicIds = Array.isArray(savedMusic.ids) ? savedMusic.ids : [];
     } catch (_) {}
-    // Start a fresh music cycle only after there are too few unused tracks to
-    // fill every music board in this game. This prevents repeats until the pool cycles.
-    if ([...musicCycleIds].filter((id) => !previousMusicIds.includes(id)).length < musicTargetCount) {
+    // Keep the remaining fresh songs for the next game too. Start a new cycle only
+    // when every distinct song has appeared; otherwise the final unused tracks were
+    // discarded early whenever they could not fill a whole game by themselves.
+    if ([...musicCycleIds].every((id) => previousMusicIds.includes(id))) {
       previousMusicIds = [];
     }
     pack.rounds?.forEach((round, roundIndex) => {
@@ -312,8 +316,8 @@ class SvoyaIgraApp {
         const count = theme.questions?.length || 5;
         const storageKey = `bb_question_rotation:${packId}:${roundIndex}:${themeIndex}`;
         const legacyMusicStorageKey = `bb_music_rotation:${packId}:${roundIndex}:${themeIndex}`;
-        const getId = (question) => String(question.rotationId || question.musicId || question.audio || question.text || '');
-        const isMusicPool = pool.length > count && pool.every((question) => Boolean(question.audio));
+        const getId = (question) => String(question.rotationGroup || question.rotationId || question.musicId || question.audio || question.text || '');
+        const isMusicPool = pool.length > count && pool.every(isMusicQuestion);
         let previousIds = [];
         if (isMusicPool) {
           previousIds = previousMusicIds;
@@ -339,7 +343,15 @@ class SvoyaIgraApp {
             if (isMusicPool) {
               const freshGroupKeys = groupKeys.filter((key) => groupMap.get(key).some((question) =>
                 !previousIds.includes(getId(question)) && !usedMusicThisGame.has(getId(question))));
-              const availableGroupKeys = freshGroupKeys.length >= count ? freshGroupKeys : groupKeys;
+              const unusedThisGameKeys = groupKeys.filter((key) => !usedMusicThisGame.has(getId(groupMap.get(key)[0])));
+              // Prefer tracks not heard in earlier games, then fill with older tracks if
+              // the remaining fresh set is smaller than this board. Never repeat a song
+              // within the same game while another distinct song is available.
+              const freshSet = new Set(freshGroupKeys);
+              const availableGroupKeys = [
+                ...freshGroupKeys,
+                ...unusedThisGameKeys.filter((key) => !freshSet.has(key))
+              ];
               chosenGroupKeys = availableGroupKeys.slice();
               for (let i = chosenGroupKeys.length - 1; i > 0; i -= 1) {
                 const j = Math.floor(Math.random() * (i + 1));
