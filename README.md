@@ -1,6 +1,6 @@
 # ◆ Своя Игра Онлайн
 
-Сетевая веб-версия классической телевикторины **«Своя игра»** для компании друзей. Интерфейс и паки вопросов публикуются как статический сайт на GitHub Pages; активный WebSocket-релей комнат размещён на Render (`server/`, URL — в `js/config.js`). В репозитории также сохранена альтернативная реализация Cloudflare Worker с Durable Object (`cloudflare-worker/`). Ведущая вкладка сохраняет резервную копию игрового состояния в браузере, чтобы восстановиться после обычного обновления страницы.
+Сетевая веб-версия классической телевикторины **«Своя игра»** для компании друзей. Интерфейс и паки вопросов публикуются как статический сайт на GitHub Pages; активный WebSocket-релей комнат размещён на Amvera (URL — в `js/config.js`). В репозитории также сохранены Render-релей (`server/`) и альтернативная реализация Cloudflare Worker с Durable Object (`cloudflare-worker/`). Ведущая вкладка сохраняет резервную копию игрового состояния в браузере, чтобы восстановиться после обычного обновления страницы.
 
 ---
 
@@ -28,7 +28,7 @@
 
 ## 🛰️ WebSocket-релей для комнат
 
-GitHub Pages публикует только сайт и не запускает серверную логику. Сейчас сайт использует Render-релей из `server/`; его адрес указан в `js/config.js`, а автодеплой сервиса описан в `render.yaml`. Проверка доступности: `https://svoyaigra-tr4xn0tlov3.onrender.com/health`. В `cloudflare-worker/` хранится альтернативный Durable Object relay; он пригодится, если понадобится перенести комнаты на Cloudflare.
+GitHub Pages публикует только сайт и не запускает серверную логику. Сейчас сайт использует Amvera-релей `wss://igra-smurfrubyy.msk1.amvera.tech/ws`; health-check: `https://igra-smurfrubyy.msk1.amvera.tech/health`. Обмен сообщениями игрок↔ведущий и восстановление состояния после переподключения проверены. Альтернативный Render-релей описан в `render.yaml` (`https://svoyaigra-tr4xn0tlov3.onrender.com/health`), а в `cloudflare-worker/` хранится реализация для Cloudflare Durable Objects.
 
 1. Загрузите папку `cloudflare-worker/` в корень репозитория.
 2. В Cloudflare откройте **Workers & Pages → Create application → Connect to Git** и выберите GitHub-репозиторий `svoyaigra` и ветку `main`.
