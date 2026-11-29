@@ -2,7 +2,7 @@
 
 import { sound } from './audio.js';
 import { HostNetwork, PlayerNetwork, generateRoomCode, generateHostToken } from './network.js?v=host-recovery-20261128';
-import { GameEngine, AVATARS, COLORS, MODIFIER_CATALOG, SCORE_ZERO_VFX_DURATION_MS } from './state.js?v=category-skip-choice-v1';
+import { GameEngine, AVATARS, COLORS, MODIFIER_CATALOG, SCORE_ZERO_VFX_DURATION_MS } from './state.js?v=subtopic-slider-v1';
 import { PackBuilderModal } from './editor.js';
 import { REALTIME_WS_URL } from './config.js';
 
@@ -2786,11 +2786,10 @@ class SvoyaIgraApp {
 
             ${isHost ? `
               <div class="settings-grid">
-                <label>
+                <label class="subtopic-slider-setting">
                   <span>🎯 Подтем на раунд (максимум)</span>
-                  <select id="set-subtopics-per-round">
-                    ${Array.from({ length: 15 }, (_, i) => i + 1).map((count) => `<option value="${count}" ${subtopicsPerRound === count ? 'selected' : ''}>${count} ${count === 1 ? 'подтема' : count < 5 ? 'подтемы' : 'подтем'}</option>`).join('')}
-                  </select>
+                  <input type="range" class="subtopic-count-range" id="set-subtopics-per-round" min="1" max="15" step="1" value="${subtopicsPerRound}" aria-label="Максимум подтем в каждом раунде">
+                  <small>Сейчас: <output id="subtopics-per-round-value">${subtopicsPerRound}</output> из 15. Боезапас на всю партию рассчитан от этого лимита.</small>
                 </label>
                 <label>
                   <span>😈 Пакостные модификаторы</span>
@@ -4322,6 +4321,10 @@ class SvoyaIgraApp {
       }
     });
 
+    document.getElementById('set-subtopics-per-round')?.addEventListener('input', (e) => {
+      const output = document.getElementById('subtopics-per-round-value');
+      if (output) output.textContent = String(e.target.value);
+    });
     document.getElementById('set-subtopics-per-round')?.addEventListener('change', (e) => {
       this.engine?.updateSettings({ subtopicsPerRound: Number(e.target.value) });
     });

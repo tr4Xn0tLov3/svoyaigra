@@ -951,6 +951,17 @@ input:focus, select:focus, textarea:focus {
   color: var(--text-muted);
   margin-bottom: 5px;
 }
+.subtopic-slider-setting { grid-column: 1 / -1; }
+.subtopic-count-range {
+  width: 100%;
+  margin: 7px 0 2px;
+  padding: 0;
+  accent-color: var(--gold);
+  cursor: pointer;
+}
+.subtopic-count-range:focus { margin: 7px 0 2px; padding: 0; box-shadow: none; }
+.subtopic-slider-setting small { display: block; color: var(--text-muted); font-size: 0.78rem; }
+.subtopic-slider-setting output { color: var(--gold); font-weight: 900; font-size: 0.95rem; }
 
 .readonly-rules-summary {
   display: flex;
