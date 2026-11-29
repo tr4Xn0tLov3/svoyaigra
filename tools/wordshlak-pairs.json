@@ -260,8 +260,8 @@
     "image": "./packs/media/images/wordshlak/hybrid-1-24.jpg",
     "theme": 1,
     "special": false,
-    "difficulty": "standard",
-    "status": "pending"
+    "difficulty": "pro",
+    "status": "ready"
   },
   {
     "left": "коза",
@@ -382,7 +382,7 @@
     "theme": 1,
     "special": false,
     "difficulty": "standard",
-    "status": "pending"
+    "status": "ready"
   },
   {
     "left": "морж",
@@ -393,7 +393,7 @@
     "theme": 1,
     "special": false,
     "difficulty": "standard",
-    "status": "pending"
+    "status": "ready"
   },
   {
     "left": "нерпа",
@@ -514,7 +514,7 @@
     "theme": 1,
     "special": false,
     "difficulty": "standard",
-    "status": "pending"
+    "status": "ready"
   },
   {
     "left": "пингвин",
@@ -932,7 +932,7 @@
     "theme": 2,
     "special": false,
     "difficulty": "standard",
-    "status": "pending"
+    "status": "ready"
   },
   {
     "left": "улитка",
@@ -1009,7 +1009,7 @@
     "theme": 2,
     "special": false,
     "difficulty": "standard",
-    "status": "pending"
+    "status": "ready"
   },
   {
     "left": "утконос",
@@ -1163,7 +1163,7 @@
     "theme": 2,
     "special": false,
     "difficulty": "standard",
-    "status": "pending"
+    "status": "ready"
   },
   {
     "left": "мангуст",
@@ -1317,6 +1317,6 @@
     "theme": 2,
     "special": false,
     "difficulty": "standard",
-    "status": "pending"
+    "status": "ready"
   }
 ]
