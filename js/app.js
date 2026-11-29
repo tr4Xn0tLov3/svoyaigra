@@ -2,7 +2,7 @@
 
 import { sound } from './audio.js';
 import { HostNetwork, PlayerNetwork, generateRoomCode, generateHostToken } from './network.js?v=host-recovery-20261128';
-import { GameEngine, AVATARS, COLORS, MODIFIER_CATALOG, SCORE_ZERO_VFX_DURATION_MS } from './state.js?v=subtopics-roulette-budget-v1';
+import { GameEngine, AVATARS, COLORS, MODIFIER_CATALOG, SCORE_ZERO_VFX_DURATION_MS } from './state.js?v=category-skip-choice-v1';
 import { PackBuilderModal } from './editor.js';
 import { REALTIME_WS_URL } from './config.js';
 
@@ -121,6 +121,7 @@ class SvoyaIgraApp {
     this.netStatus = { connected: false, mode: 'idle', text: '' };
     this.chatMessages = [];
     this.chatOpen = true;
+    this.categorySkipChoiceOpen = false;
 
     this.view = null;
     this.timerSync = { kind: '', durationMs: 0, remainingMs: 0, running: false, syncedAt: 0 };
@@ -2909,6 +2910,7 @@ class SvoyaIgraApp {
     const shotsTotal = Number(selection.ammoTotalByPlayer?.[myId]) || 0;
     const canUndo = isHost && count > 0;
     const canStart = isHost && count >= 1;
+    const canSkip = isHost && count < required;
     const shooterRows = (selection.turnPlayerIds || []).map((id) => {
       const player = id === '__host__' ? { id, name: 'Ведущий', avatar: '🎙️' } : v.players.find((p) => p.id === id);
       if (!player) return '';
@@ -2977,10 +2979,24 @@ class SvoyaIgraApp {
           ${isHost ? `
             <div class="category-action-buttons">
               <button type="button" class="btn btn-secondary" id="btn-undo-category-shot" ${canUndo ? '' : 'disabled'}>↶ Отменить последний выстрел</button>
+              ${canSkip ? '<button type="button" class="btn btn-secondary" id="btn-skip-category-select">⏭️ Пропустить</button>' : ''}
               <button type="button" class="btn btn-gold btn-lg" id="btn-confirm-categories" ${canStart ? '' : 'disabled'}>Начать раунд${count ? ` · ${count} ${count === 1 ? 'подтема' : count < 5 ? 'подтемы' : 'подтем'}` : ''} →</button>
             </div>
           ` : `<div class="muted-sm">${shotsLeft ? 'Нажмите на свободную тему, чтобы выбрать её самому.' : 'Ваши патроны на эту игру израсходованы.'}</div>`}
         </footer>
+        ${isHost && this.categorySkipChoiceOpen ? `
+          <div class="modal-backdrop" id="category-skip-backdrop">
+            <section class="modal-card" role="dialog" aria-modal="true" aria-labelledby="category-skip-title">
+              <div class="modal-header"><h3 id="category-skip-title">⏭️ Пропустить выбор подтем?</h3></div>
+              <p class="muted-sm">Выбрано ${count} из ${required}. Можно сыграть только выбранные подтемы или случайно добрать остальные до лимита.</p>
+              <div class="btn-row wrap">
+                <button type="button" class="btn btn-secondary" id="btn-skip-selected" ${count ? '' : 'disabled'}>Начать только с выбранными (${count})</button>
+                <button type="button" class="btn btn-gold" id="btn-skip-all">Начать со всеми (${required})</button>
+                <button type="button" class="btn btn-ghost" id="btn-skip-cancel">Вернуться к выбору</button>
+              </div>
+            </section>
+          </div>
+        ` : ''}
       </section>
     `;
   }
@@ -4353,6 +4369,22 @@ class SvoyaIgraApp {
     });
     document.getElementById('btn-undo-category-shot')?.addEventListener('click', () => {
       this.engine?.undoLastCategoryShot('__host__');
+    });
+    document.getElementById('btn-skip-category-select')?.addEventListener('click', () => {
+      this.categorySkipChoiceOpen = true;
+      this.render();
+    });
+    document.getElementById('btn-skip-cancel')?.addEventListener('click', () => {
+      this.categorySkipChoiceOpen = false;
+      this.render();
+    });
+    document.getElementById('btn-skip-selected')?.addEventListener('click', () => {
+      this.categorySkipChoiceOpen = false;
+      this.engine?.confirmCategorySelection('__host__');
+    });
+    document.getElementById('btn-skip-all')?.addEventListener('click', () => {
+      this.categorySkipChoiceOpen = false;
+      this.engine?.skipCategorySelection('__host__');
     });
     document.getElementById('btn-confirm-categories')?.addEventListener('click', () => {
       this.engine?.confirmCategorySelection('__host__');

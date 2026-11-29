@@ -110,6 +110,22 @@ test('lobby category cap controls the total party ammo budget', (t) => {
   assert.equal(engine.state.categoryAmmoTotalByPlayer.p1 + engine.state.categoryAmmoTotalByPlayer.p2, 44);
 });
 
+test('skip fills to the configured subtopic limit only when the host chooses “all”', (t) => {
+  const engine = makeEngine(2);
+  t.after(() => { engine._stopTimer(); clearInterval(engine._tickInterval); });
+  const selection = engine.state.categorySelection;
+  const first = selection.candidateThemeIndexes[0];
+  engine.shootCategory('p1', first);
+  assert.equal(selection.selectedThemeIndexes.length, 1);
+  assert.equal(engine.skipCategorySelection('p1'), false, 'players cannot skip or decide the round');
+  assert.equal(engine.skipCategorySelection('__host__'), true);
+  assert.equal(engine.state.phase, 'board');
+  const played = engine.state.selectedThemeIndexesByRound[0];
+  assert.equal(played.length, 5);
+  assert.ok(played.includes(first));
+  assert.equal(new Set(played).size, 5);
+});
+
 test('players can start with one or more selected subtopics; ammo persists and host has one shot total', (t) => {
   const engine = makeEngine(2);
   t.after(() => { engine._stopTimer(); clearInterval(engine._tickInterval); });

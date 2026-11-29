@@ -677,6 +677,29 @@ export class GameEngine {
     this._emit();
   }
 
+  skipCategorySelection(actorId) {
+    const cs = this.state.categorySelection;
+    if (actorId !== '__host__' || this.state.phase !== 'category_select' || !cs) return false;
+    const themes = this.pack?.rounds?.[cs.roundIndex]?.themes || [];
+    const selected = new Set(cs.selectedThemeIndexes);
+    const candidates = (cs.candidateThemeIndexes || themes.map((_, index) => index))
+      .filter((index) => !selected.has(index));
+    for (let i = candidates.length - 1; i > 0; i -= 1) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [candidates[i], candidates[j]] = [candidates[j], candidates[i]];
+    }
+    const filled = [...cs.selectedThemeIndexes, ...candidates.slice(0, Math.max(0, cs.requiredCount - selected.size))];
+    if (!filled.length) return false;
+    this.state.selectedThemeIndexesByRound[cs.roundIndex] = filled;
+    const roundName = this.pack?.rounds?.[cs.roundIndex]?.name || `Раунд ${cs.roundIndex + 1}`;
+    this.state.categorySelection = null;
+    this.state.phase = 'board';
+    this._banner(`${roundName} — пропуск выбора: все ${filled.length} подтем добавлены на табло`, 'gold');
+    this._sound('roundStart');
+    this._emit();
+    return true;
+  }
+
   undoLastCategoryShot(actorId) {
     const cs = this.state.categorySelection;
     if (actorId !== '__host__' || this.state.phase !== 'category_select' || !cs || !cs.selectedThemeIndexes.length) return;
