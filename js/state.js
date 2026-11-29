@@ -144,6 +144,8 @@ export class GameEngine {
       phase: 'lobby',
       roundIndex: 0,
       categorySelection: null,
+      categoryAmmoTotalByPlayer: {},
+      categoryAmmoUsedByPlayer: {},
       lastCategoryStarterId: null,
       selectedThemeIndexesByRound: [],
       playedCells: [],
@@ -436,6 +438,14 @@ export class GameEngine {
         const hostIndex = cs.turnPlayerIds.indexOf('__host__');
         cs.turnPlayerIds.splice(hostIndex < 0 ? cs.turnPlayerIds.length : hostIndex, 0, playerId);
       }
+      this.state.categoryAmmoTotalByPlayer ||= {};
+      this.state.categoryAmmoUsedByPlayer ||= {};
+      this.state.categoryAmmoTotalByPlayer[playerId] ??= 0;
+      this.state.categoryAmmoUsedByPlayer[playerId] ??= 0;
+      cs.ammoTotalByPlayer ||= {};
+      cs.ammoTotalByPlayer[playerId] = 0;
+      cs.shotsByPlayer ||= {};
+      cs.shotsByPlayer[playerId] = 0;
     }
     this._emit();
   }
@@ -450,7 +460,26 @@ export class GameEngine {
 
   removePlayer(playerId) {
     this.privateNothingPersonalShields.delete(playerId);
+    const ammoTotal = this.state.categoryAmmoTotalByPlayer || {};
+    const ammoUsed = this.state.categoryAmmoUsedByPlayer || {};
+    const unused = Math.max(0, (Number(ammoTotal[playerId]) || 0) - (Number(ammoUsed[playerId]) || 0));
+    delete ammoTotal[playerId];
+    delete ammoUsed[playerId];
     this.state.players = this.state.players.filter((p) => p.id !== playerId);
+    if (this.state.categorySelection) {
+      const cs = this.state.categorySelection;
+      cs.turnPlayerIds = (cs.turnPlayerIds || []).filter((id) => id !== playerId);
+      delete cs.shotsByPlayer?.[playerId];
+    }
+    // Return unspent ammunition to current players, keeping total game budget intact.
+    for (let bullet = 0; bullet < unused && this.state.players.length; bullet += 1) {
+      const recipient = [...this.state.players].sort((a, b) => {
+        const leftA = (Number(ammoTotal[a.id]) || 0) - (Number(ammoUsed[a.id]) || 0);
+        const leftB = (Number(ammoTotal[b.id]) || 0) - (Number(ammoUsed[b.id]) || 0);
+        return leftA - leftB;
+      })[0];
+      ammoTotal[recipient.id] = (Number(ammoTotal[recipient.id]) || 0) + 1;
+    }
     if (this.state.chooserId === playerId) {
       this.state.chooserId = this.state.players[0]?.id || null;
     }
@@ -474,12 +503,35 @@ export class GameEngine {
 
   // --- Старт и ход игры ---
 
+  _allocateCategoryAmmo() {
+    const playerIds = this.state.players.filter((player) => !player.isSpectator).map((player) => player.id);
+    const totalPlayerShots = 14; // 15 total category slots across 3 rounds, less the host's one shot.
+    const totals = { __host__: 1 };
+    const used = { __host__: 0 };
+    const shuffled = [...playerIds];
+    for (let i = shuffled.length - 1; i > 0; i -= 1) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+    }
+    if (shuffled.length) {
+      const base = Math.floor(totalPlayerShots / shuffled.length);
+      const remainder = totalPlayerShots % shuffled.length;
+      shuffled.forEach((id, index) => {
+        totals[id] = base + (index < remainder ? 1 : 0);
+        used[id] = 0;
+      });
+    }
+    this.state.categoryAmmoTotalByPlayer = totals;
+    this.state.categoryAmmoUsedByPlayer = used;
+  }
+
   startGame() {
     if (!this.pack) return;
     this.state.roundIndex = 0;
     this.privateNothingPersonalShields.clear();
     this.state.lastCategoryStarterId = null;
     this.state.selectedThemeIndexesByRound = [];
+    this._allocateCategoryAmmo();
     this._rebuildCellsAndModifiers();
 
     for (const p of this.state.players) {
@@ -511,19 +563,19 @@ export class GameEngine {
     this.state.finalState = null;
     this.state.lastZeroedPlayerId = null;
     this._stopTimer();
-    this._banner(`${this.pack.rounds[0].name}: выберите 10 тем из 12`, 'gold');
+    this._banner(`${this.pack.rounds[0].name}: игроки выбирают 5 тем из 15`, 'gold');
     this._emit();
   }
 
   _beginCategorySelection(roundIndex) {
     const round = this.pack?.rounds?.[roundIndex];
     if (!round) return;
-    // A round may contain fewer than 12 themes; supplement its target list with
+    // A round may contain fewer than 15 themes; supplement its target list with
     // distinct themes from the same pack. Copies become real board columns in this round.
     const existing = new Set(round.themes.map((theme) => theme.name));
     const catalog = this.pack.rounds.flatMap((candidate) => candidate.themes);
     for (const theme of catalog) {
-      if (round.themes.length >= 12) break;
+      if (round.themes.length >= 15) break;
       if (existing.has(theme.name)) continue;
       existing.add(theme.name);
       const copy = JSON.parse(JSON.stringify(theme));
@@ -553,27 +605,35 @@ export class GameEngine {
       [candidateThemeIndexes[i], candidateThemeIndexes[j]] = [candidateThemeIndexes[j], candidateThemeIndexes[i]];
     }
     // Keep specifically featured categories in the draw pool, then fill the remaining slots randomly.
-    // This lets packs mark must-see categories without changing the 12-theme selection rule.
+    // This lets packs mark must-see categories without changing the 15-theme selection rule.
     const priorityThemeIndexes = themes
       .map((theme, index) => theme.candidatePriority ? index : -1)
-      .filter((index) => index >= 0);
+      .filter((index) => index >= 0)
+      .slice(0, 15);
     const priorityThemeSet = new Set(priorityThemeIndexes);
     candidateThemeIndexes = [
       ...priorityThemeIndexes,
       ...candidateThemeIndexes
         .filter((index) => !priorityThemeSet.has(index))
-        .slice(0, Math.max(0, 12 - priorityThemeIndexes.length))
+        .slice(0, Math.max(0, 15 - priorityThemeIndexes.length))
     ].sort((a, b) => a - b);
-    const shooters = [...this.state.players.filter((p) => !p.isSpectator).map((p) => p.id), '__host__'];
-    const priorShots = Object.fromEntries(shooters.map((id) => [id, 0]));
+    const playerIds = this.state.players.filter((p) => !p.isSpectator).map((p) => p.id);
+    const shooters = [...playerIds, '__host__'];
+    this.state.categoryAmmoTotalByPlayer ||= { __host__: 1 };
+    this.state.categoryAmmoUsedByPlayer ||= { __host__: 0 };
+    for (const id of playerIds) {
+      this.state.categoryAmmoTotalByPlayer[id] ??= 0; // Late joiners join the game, but not the frozen starting ammo allocation.
+      this.state.categoryAmmoUsedByPlayer[id] ??= 0;
+    }
+    const shotsByPlayer = Object.fromEntries(shooters.map((id) => [id, Number(this.state.categoryAmmoUsedByPlayer[id]) || 0]));
     this.state.roundIndex = roundIndex;
     this.state.categorySelection = {
       roundIndex,
       selectedThemeIndexes: [],
       candidateThemeIndexes,
-      requiredCount: 10,
-      maxShotsPerPlayer: 5,
-      shotsByPlayer: priorShots,
+      requiredCount: 5,
+      shotsByPlayer,
+      ammoTotalByPlayer: Object.fromEntries(shooters.map((id) => [id, Number(this.state.categoryAmmoTotalByPlayer[id]) || 0])),
       shotActorIds: [],
       lastShotThemeIndex: null,
       shotSeq: 0,
@@ -594,11 +654,13 @@ export class GameEngine {
     if (!(cs.turnPlayerIds || []).includes(actorId)) return;
     if (!(cs.candidateThemeIndexes || themes.map((_, index) => index)).includes(target)) return;
     cs.shotsByPlayer ||= Object.fromEntries((cs.turnPlayerIds || []).map((id) => [id, 0]));
-    const shots = Number(cs.shotsByPlayer[actorId]) || 0;
-    if (shots >= (cs.maxShotsPerPlayer || 5)) return;
+    const ammoTotal = Number(this.state.categoryAmmoTotalByPlayer?.[actorId]) || 0;
+    const ammoUsed = Number(this.state.categoryAmmoUsedByPlayer?.[actorId]) || 0;
+    if (ammoUsed >= ammoTotal) return;
     if (cs.selectedThemeIndexes.includes(target) || cs.selectedThemeIndexes.length >= cs.requiredCount) return;
     cs.selectedThemeIndexes.push(target);
-    cs.shotsByPlayer[actorId] = shots + 1;
+    this.state.categoryAmmoUsedByPlayer[actorId] = ammoUsed + 1;
+    cs.shotsByPlayer[actorId] = ammoUsed + 1;
     cs.shotActorIds ||= [];
     cs.shotActorIds.push(actorId);
     cs.lastShotThemeIndex = target;
@@ -607,36 +669,15 @@ export class GameEngine {
     this._emit();
   }
 
-  skipCategorySelection(actorId) {
-    const cs = this.state.categorySelection;
-    if (actorId !== '__host__' || this.state.phase !== 'category_select' || !cs) return false;
-    const themes = this.pack?.rounds?.[cs.roundIndex]?.themes || [];
-    const alreadySelected = new Set(cs.selectedThemeIndexes);
-    const candidates = cs.candidateThemeIndexes || themes.map((_, index) => index);
-    const remaining = candidates.filter((index) => !alreadySelected.has(index));
-    for (let i = remaining.length - 1; i > 0; i -= 1) {
-      const j = Math.floor(Math.random() * (i + 1));
-      [remaining[i], remaining[j]] = [remaining[j], remaining[i]];
-    }
-    const needed = Math.max(0, cs.requiredCount - cs.selectedThemeIndexes.length);
-    cs.selectedThemeIndexes.push(...remaining.slice(0, needed));
-    this.state.selectedThemeIndexesByRound[cs.roundIndex] = [...cs.selectedThemeIndexes];
-    const roundName = this.pack?.rounds?.[cs.roundIndex]?.name || `Раунд ${cs.roundIndex + 1}`;
-    const chosenCount = cs.selectedThemeIndexes.length;
-    this.state.categorySelection = null;
-    this.state.phase = 'board';
-    this._banner(`${roundName} — выбор пропущен, ${chosenCount} тем выбраны случайно`, 'gold');
-    this._sound('roundStart');
-    this._emit();
-    return true;
-  }
-
   undoLastCategoryShot(actorId) {
     const cs = this.state.categorySelection;
     if (actorId !== '__host__' || this.state.phase !== 'category_select' || !cs || !cs.selectedThemeIndexes.length) return;
     cs.selectedThemeIndexes.pop();
     const shooterId = cs.shotActorIds?.pop();
-    if (shooterId) cs.shotsByPlayer[shooterId] = Math.max(0, (Number(cs.shotsByPlayer[shooterId]) || 0) - 1);
+    if (shooterId) {
+      this.state.categoryAmmoUsedByPlayer[shooterId] = Math.max(0, (Number(this.state.categoryAmmoUsedByPlayer[shooterId]) || 0) - 1);
+      cs.shotsByPlayer[shooterId] = this.state.categoryAmmoUsedByPlayer[shooterId];
+    }
     cs.lastShotThemeIndex = cs.selectedThemeIndexes.at(-1) ?? null;
     cs.shotSeq += 1;
     this._emit();
@@ -645,12 +686,12 @@ export class GameEngine {
   confirmCategorySelection(actorId) {
     const cs = this.state.categorySelection;
     if (actorId !== '__host__' || this.state.phase !== 'category_select' || !cs) return;
-    if (cs.selectedThemeIndexes.length !== cs.requiredCount) return;
+    if (cs.selectedThemeIndexes.length < 1 || cs.selectedThemeIndexes.length > cs.requiredCount) return;
     this.state.selectedThemeIndexesByRound[cs.roundIndex] = [...cs.selectedThemeIndexes];
     const roundName = this.pack?.rounds?.[cs.roundIndex]?.name || `Раунд ${cs.roundIndex + 1}`;
     this.state.categorySelection = null;
     this.state.phase = 'board';
-    this._banner(`${roundName} — выбрано ${cs.requiredCount} категорий, погнали!`, 'gold');
+    this._banner(`${roundName} — играем с ${cs.selectedThemeIndexes.length} категориями!`, 'gold');
     this._sound('roundStart');
     this._emit();
   }
@@ -661,6 +702,8 @@ export class GameEngine {
     this.state.categorySelection = null;
     this.state.lastCategoryStarterId = null;
     this.state.selectedThemeIndexesByRound = [];
+    this.state.categoryAmmoTotalByPlayer = {};
+    this.state.categoryAmmoUsedByPlayer = {};
     this.state.activeCell = null;
     this.state.modifierState = null;
     this.state.activeCurse = null;
@@ -746,7 +789,8 @@ export class GameEngine {
     if (this.state.phase !== 'nothing_personal' || !this.state.modifierState || this.state.pendingZeroOut) return;
     const { kind, actorId } = this.state.modifierState;
     const meta = MODIFIER_CATALOG[kind] || MODIFIER_CATALOG.nothing_personal;
-    if (callerId !== '__host__' && callerId !== actorId) return;
+    // Modifier targets are chosen only by the active player, never by the host.
+    if (!actorId || callerId !== actorId) return;
 
     const actor = this.state.players.find((p) => p.id === actorId);
     const actorName = actor ? actor.name : 'Ведущий';
@@ -754,7 +798,7 @@ export class GameEngine {
     if (targetPlayerId && targetPlayerId !== '__spare__') {
       const victim = this.state.players.find((p) => p.id === targetPlayerId);
       if (!victim) return;
-      if (!meta.allowSelf && victim.id === actorId && callerId !== '__host__' && this.state.players.length >= 2) {
+      if (!meta.allowSelf && victim.id === actorId && this.state.players.length >= 2) {
         return;
       }
 
@@ -1640,7 +1684,7 @@ export class GameEngine {
       }
       this._beginCategorySelection(nextRoundIndex);
       const nextRoundName = this.pack.rounds[nextRoundIndex].name;
-      this._banner(`${nextRoundName}: ведущий выбирает ${Math.min(6, this.pack.rounds[nextRoundIndex].themes.length)} категорий`, 'gold');
+      this._banner(`${nextRoundName}: игроки выбирают 5 тем из 15`, 'gold');
       this._emit();
       return;
     }
@@ -2160,8 +2204,10 @@ export class GameEngine {
         lastShotThemeIndex: s.categorySelection.lastShotThemeIndex,
         shotSeq: s.categorySelection.shotSeq,
         turnPlayerIds: [...(s.categorySelection.turnPlayerIds || [])],
-        maxShotsPerPlayer: s.categorySelection.maxShotsPerPlayer || 5,
         shotsByPlayer: { ...(s.categorySelection.shotsByPlayer || {}) },
+        ammoTotalByPlayer: Object.fromEntries((s.categorySelection.turnPlayerIds || []).map((id) => [id, Number(s.categoryAmmoTotalByPlayer?.[id]) || 0])),
+        ammoUsedByPlayer: Object.fromEntries((s.categorySelection.turnPlayerIds || []).map((id) => [id, Number(s.categoryAmmoUsedByPlayer?.[id]) || 0])),
+        ammoRemainingByPlayer: Object.fromEntries((s.categorySelection.turnPlayerIds || []).map((id) => [id, Math.max(0, (Number(s.categoryAmmoTotalByPlayer?.[id]) || 0) - (Number(s.categoryAmmoUsedByPlayer?.[id]) || 0))])),
         themes: (s.categorySelection.candidateThemeIndexes || (this.pack?.rounds?.[s.categorySelection.roundIndex]?.themes || []).map((_, index) => index))
           .map((themeIndex) => {
             const theme = this.pack?.rounds?.[s.categorySelection.roundIndex]?.themes?.[themeIndex];

@@ -2,7 +2,7 @@
 
 import { sound } from './audio.js';
 import { HostNetwork, PlayerNetwork, generateRoomCode, generateHostToken } from './network.js?v=host-recovery-20261128';
-import { GameEngine, AVATARS, COLORS, MODIFIER_CATALOG, SCORE_ZERO_VFX_DURATION_MS } from './state.js?v=cursed-mark-label-fix-v8';
+import { GameEngine, AVATARS, COLORS, MODIFIER_CATALOG, SCORE_ZERO_VFX_DURATION_MS } from './state.js?v=modifier-choice-player-v1';
 import { PackBuilderModal } from './editor.js';
 import { REALTIME_WS_URL } from './config.js';
 
@@ -2316,10 +2316,10 @@ class SvoyaIgraApp {
           <div class="game-menu-side">
             <div class="game-menu-art" aria-hidden="true">
               <img src="./packs/media/images/absurd/job-capybara-hr.jpg" alt="">
-              <div class="game-menu-art-badge">КОМАНДА ХАОСА <span>★ 12 тем на выбор · 10 попаданий</span></div>
+              <div class="game-menu-art-badge">КОМАНДА ХАОСА <span>★ 15 тем на выбор · 5 попаданий</span></div>
             </div>
             <div class="menu-feature-list">
-              <span>🎯 12 тем на выбор — выбрать 10</span><span>🔫 По 5 выстрелов каждому</span><span>📱 Друзья играют со своих устройств</span>
+              <span>🎯 15 тем на выбор — выбрать 5</span><span>🔫 По 5 выстрелов каждому</span><span>📱 Друзья играют со своих устройств</span>
             </div>
           </div>
           <div class="hero-orbit orbit-one">🦝</div><div class="hero-orbit orbit-two">🐧</div><div class="hero-orbit orbit-three">🎯</div>
@@ -2890,16 +2890,16 @@ class SvoyaIgraApp {
     const required = selection.requiredCount;
     const isShooter = this.role === 'host' || (this.role === 'player' && !this.isSpectator);
     const myId = this.role === 'host' ? '__host__' : this.playerId;
-    const shotsUsed = Number(selection.shotsByPlayer?.[myId]) || 0;
-    const shotsLeft = Math.max(0, (selection.maxShotsPerPlayer || 5) - shotsUsed);
+    const shotsLeft = Number(selection.ammoRemainingByPlayer?.[myId]) || 0;
+    const shotsTotal = Number(selection.ammoTotalByPlayer?.[myId]) || 0;
     const canUndo = isHost && count > 0;
-    const canSkip = isHost && count < required;
-    const canConfirm = isHost && count === required && this.categoryExplosions.size === 0;
+    const canStart = isHost && count >= 1;
     const shooterRows = (selection.turnPlayerIds || []).map((id) => {
       const player = id === '__host__' ? { id, name: 'Ведущий', avatar: '🎙️' } : v.players.find((p) => p.id === id);
       if (!player) return '';
-      const remaining = Math.max(0, (selection.maxShotsPerPlayer || 5) - (Number(selection.shotsByPlayer?.[id]) || 0));
-      return `<span class="magazine-chip ${remaining === 0 ? 'empty' : ''}">${escapeHtml(avatarGlyph(player.avatar))} ${escapeHtml(player.name)} <b>${'●'.repeat(remaining)}${'○'.repeat(5 - remaining)}</b></span>`;
+      const remaining = Number(selection.ammoRemainingByPlayer?.[id]) || 0;
+      const total = Number(selection.ammoTotalByPlayer?.[id]) || 0;
+      return `<span class="magazine-chip ${remaining === 0 ? 'empty' : ''}">${escapeHtml(avatarGlyph(player.avatar))} ${escapeHtml(player.name)} <b>${remaining}/${total}</b></span>`;
     }).join('');
 
     return `
@@ -2908,7 +2908,7 @@ class SvoyaIgraApp {
           <div>
             <div class="panel-tag">🎯 ПОДГОТОВКА ${escapeHtml(selection.roundName)}</div>
             <h2>Выберите ${required} тем из ${selection.themes.length}</h2>
-            <p>Никакой очереди: стреляйте, когда удобно. У каждого своя обойма на 5 выстрелов; у вас осталось ${shotsLeft}.</p>
+            <p>Выбирают сами игроки. Обойма рассчитана на все 3 раунда и не обновляется между ними. У вас осталось ${shotsLeft} из ${shotsTotal} патронов.</p>
             <div class="category-magazines">${shooterRows}</div>
             ${selection.rules ? `<div class="readonly-rules-summary pack-rules-note"><strong>📖 Правила этого пака</strong><div>${escapeHtml(selection.rules)}</div></div>` : ''}
           </div>
@@ -2958,14 +2958,13 @@ class SvoyaIgraApp {
         </div>
 
         <footer class="category-select-actions">
-          <div class="category-select-note">${count < required ? `Осталось выбрать: ${required - count}` : '10 тем готовы к игре!'}</div>
+          <div class="category-select-note">${count === 0 ? 'Выберите хотя бы одну категорию, чтобы начать.' : `Выбрано ${count} из 5 · можно начать в любой момент.`}</div>
           ${isHost ? `
             <div class="category-action-buttons">
-              <button type="button" class="btn btn-secondary" id="btn-undo-category-shot" ${canUndo ? '' : 'disabled'}>↶ Отменить выстрел</button>
-              ${canSkip ? `<button type="button" class="btn btn-secondary" id="btn-skip-categories" title="Остальные темы будут выбраны случайно">⏭️ Пропустить · случайные темы</button>` : ''}
-              <button type="button" class="btn btn-gold btn-lg" id="btn-confirm-categories" ${canConfirm ? '' : 'disabled'}>Начать раунд →</button>
+              <button type="button" class="btn btn-secondary" id="btn-undo-category-shot" ${canUndo ? '' : 'disabled'}>↶ Отменить последний выстрел</button>
+              <button type="button" class="btn btn-gold btn-lg" id="btn-confirm-categories" ${canStart ? '' : 'disabled'}>Начать раунд${count ? ` · ${count} ${count === 1 ? 'категория' : count < 5 ? 'категории' : 'категорий'}` : ''} →</button>
             </div>
-          ` : `<div class="muted-sm">${shotsLeft ? 'Можно стрелять в любую свободную мишень.' : 'Ваша обойма пуста — ждите остальных игроков.'}</div>`}
+          ` : `<div class="muted-sm">${shotsLeft ? 'Нажмите на свободную тему, чтобы выбрать её самому.' : 'Ваши патроны на эту игру израсходованы.'}</div>`}
         </footer>
       </section>
     `;
@@ -3101,10 +3100,9 @@ class SvoyaIgraApp {
         .catch(() => null);
     }
     const meta = MODIFIER_CATALOG[ms.kind] || MODIFIER_CATALOG.nothing_personal;
-    const isHost = this.role === 'host';
     const actor = v.players.find((p) => p.id === ms.actorId);
     const isMyChoice = this.role === 'player' && !this.isSpectator && ms.actorId === this.playerId;
-    const canDecide = (isHost || isMyChoice) && !ms.resolving;
+    const canDecide = isMyChoice && !ms.resolving;
 
     const targetList = meta.allowSelf
       ? v.players
@@ -3140,6 +3138,7 @@ class SvoyaIgraApp {
 
     return `
       <div class="special-event-card np-theme tone-${escapeHtml(meta.tone || 'crimson')}">
+        <div class="panel-tag">🎲 МОДИФИКАТОР ВОПРОСА</div>
         <div class="np-badge">${escapeHtml(meta.badge)}</div>
         <h2>${escapeHtml(meta.title)}</h2>
         <p class="special-sub">
@@ -4337,13 +4336,9 @@ class SvoyaIgraApp {
     document.getElementById('btn-undo-category-shot')?.addEventListener('click', () => {
       this.engine?.undoLastCategoryShot('__host__');
     });
-    document.getElementById('btn-skip-categories')?.addEventListener('click', () => {
-      this.engine?.skipCategorySelection('__host__');
-    });
     document.getElementById('btn-confirm-categories')?.addEventListener('click', () => {
       this.engine?.confirmCategorySelection('__host__');
     });
-
     // Выбор ячейки на табло
     document.querySelectorAll('[data-cell]').forEach((btn) => {
       btn.addEventListener('click', () => {

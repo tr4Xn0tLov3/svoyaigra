@@ -8,11 +8,10 @@ import { GameEngine } from '../js/state.js';
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const pack = JSON.parse(fs.readFileSync(path.join(root, 'packs/friends-party.json'), 'utf8'));
 
-function makeEngine() {
+function makeEngine(playerCount = 2) {
   const engine = new GameEngine({ roomCode: 'TEST', onChange() {}, onSound() {} });
   engine.setPack(pack);
-  engine.handlePlayerJoin('p1', { name: 'Игрок 1' });
-  engine.handlePlayerJoin('p2', { name: 'Игрок 2' });
+  for (let i = 1; i <= playerCount; i += 1) engine.handlePlayerJoin(`p${i}`, { name: `Игрок ${i}` });
   engine.startGame();
   return engine;
 }
@@ -74,12 +73,58 @@ test('friends-party has exactly 50 complete voice cards and 50 frame/video meme 
   assert.deepEqual(shlak.map((theme) => theme.questionPool.length), [31, 42]);
 });
 
-test('category selection offers 12 random options while still requiring 10', (t) => {
-  const engine = makeEngine();
+test('category selection offers 15 random options, takes 5, and budgets 14 player shots plus one host shot', (t) => {
+  const engine = makeEngine(4);
   t.after(() => { engine._stopTimer(); clearInterval(engine._tickInterval); });
-  assert.equal(engine.state.categorySelection.requiredCount, 10);
-  assert.equal(engine.state.categorySelection.candidateThemeIndexes.length, 12);
-  assert.equal(new Set(engine.state.categorySelection.candidateThemeIndexes).size, 12);
+  const selection = engine.state.categorySelection;
+  assert.equal(selection.requiredCount, 5);
+  assert.equal(selection.candidateThemeIndexes.length, 15);
+  assert.equal(new Set(selection.candidateThemeIndexes).size, 15);
+  assert.equal(engine.state.categoryAmmoTotalByPlayer.__host__, 1);
+  const playerBudgets = Object.entries(engine.state.categoryAmmoTotalByPlayer)
+    .filter(([id]) => id !== '__host__').map(([, count]) => count).sort((a, b) => a - b);
+  assert.deepEqual(playerBudgets, [3, 3, 4, 4]);
+  assert.equal(playerBudgets.reduce((sum, count) => sum + count, 0), 14);
+});
+
+test('players can start with one or more of up to five categories; ammo persists and host has one shot total', (t) => {
+  const engine = makeEngine(2);
+  t.after(() => { engine._stopTimer(); clearInterval(engine._tickInterval); });
+  let selection = engine.state.categorySelection;
+  const p1Budget = engine.state.categoryAmmoTotalByPlayer.p1;
+  assert.equal(p1Budget, 7);
+  for (const target of selection.candidateThemeIndexes.slice(0, 5)) engine.shootCategory('p1', target);
+  assert.equal(selection.selectedThemeIndexes.length, 5);
+  assert.equal(selection.autoStartAt, undefined);
+  assert.equal(engine.state.categoryAmmoUsedByPlayer.p1, 5);
+  assert.equal(engine.state.phase, 'category_select');
+  engine.undoLastCategoryShot('__host__');
+  assert.equal(selection.selectedThemeIndexes.length, 4);
+  engine.shootCategory('p1', selection.candidateThemeIndexes[5]);
+  assert.equal(engine.state.phase, 'category_select');
+  engine.confirmCategorySelection('__host__');
+  assert.equal(engine.state.phase, 'board');
+  assert.equal(engine.state.selectedThemeIndexesByRound[0].length, 5);
+  assert.equal(engine.state.categoryAmmoTotalByPlayer.p1 - engine.state.categoryAmmoUsedByPlayer.p1, 2);
+
+  engine._beginCategorySelection(1);
+  selection = engine.state.categorySelection;
+  assert.equal(selection.requiredCount, 5);
+  assert.equal(engine.state.categoryAmmoTotalByPlayer.p1 - engine.state.categoryAmmoUsedByPlayer.p1, 2);
+  const hostTarget = selection.candidateThemeIndexes[0];
+  engine.shootCategory('__host__', hostTarget);
+  engine.shootCategory('__host__', selection.candidateThemeIndexes[1]);
+  assert.equal(engine.state.categoryAmmoUsedByPlayer.__host__, 1);
+  assert.equal(engine.state.categoryAmmoTotalByPlayer.__host__ - engine.state.categoryAmmoUsedByPlayer.__host__, 0);
+  engine._beginCategorySelection(2);
+  assert.equal(engine.state.categoryAmmoUsedByPlayer.__host__, 1);
+  assert.equal(engine.state.categoryAmmoTotalByPlayer.__host__, 1);
+  selection = engine.state.categorySelection;
+  engine.shootCategory('p2', selection.candidateThemeIndexes[0]);
+  assert.equal(selection.selectedThemeIndexes.length, 1);
+  engine.confirmCategorySelection('__host__');
+  assert.equal(engine.state.phase, 'board');
+  assert.equal(engine.state.selectedThemeIndexesByRound[2].length, 1);
 });
 
 test('Nothing Personal shield is private, consumes immediately, scores a wrong answer, and blocks next attack', (t) => {
@@ -101,9 +146,29 @@ test('Nothing Personal shield is private, consumes immediately, scores a wrong a
   engine.state.phase = 'nothing_personal';
   engine.state.modifierState = { kind: 'nothing_personal', actorId: 'p2' };
   engine.resolveNothingPersonal('__host__', 'p1');
+  assert.equal(p1.score, 700, 'the host cannot choose a modifier target');
+  engine.resolveNothingPersonal('p2', 'p1');
   assert.equal(p1.score, 700);
   assert.equal(engine.privateNothingPersonalShields.has('p1'), false);
   assert.equal(engine.state.pendingZeroOut, null);
+});
+
+test('all question modifiers route their target choice to the active player, even when the host opens the question', (t) => {
+  const engine = makeEngine();
+  t.after(() => { engine._stopTimer(); clearInterval(engine._tickInterval); });
+  setQuestion(engine);
+  engine.state.chooserId = 'p1';
+  engine._enterModifierPhase('mute_player');
+  assert.equal(engine.state.modifierState.actorId, 'p1');
+
+  engine.resolveNothingPersonal('__host__', 'p2');
+  assert.equal(engine.state.phase, 'nothing_personal');
+  assert.equal(engine.state.activeCurse, null);
+
+  engine.resolveNothingPersonal('p1', 'p2');
+  assert.equal(engine.state.phase, 'question');
+  assert.equal(engine.state.activeCurse.kind, 'mute_player');
+  assert.equal(engine.state.activeCurse.targetId, 'p2');
 });
 
 test('ordinary shield still prevents the usual wrong-answer penalty', (t) => {
