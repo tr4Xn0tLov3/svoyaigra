@@ -147,6 +147,7 @@ export class GameEngine {
       categorySelection: null,
       categoryAmmoTotalByPlayer: {},
       categoryAmmoUsedByPlayer: {},
+      categoryAmmoDistributed: false,
       lastCategoryStarterId: null,
       selectedThemeIndexesByRound: [],
       playedCells: [],
@@ -220,6 +221,11 @@ export class GameEngine {
 
   setPack(packData) {
     this.pack = this._normalizePack(packData);
+    if (this.state.phase === 'lobby') {
+      this.state.categoryAmmoDistributed = false;
+      this.state.categoryAmmoTotalByPlayer = {};
+      this.state.categoryAmmoUsedByPlayer = {};
+    }
     this._rebuildCellsAndModifiers();
     this._emit();
   }
@@ -375,6 +381,9 @@ export class GameEngine {
     this.settings = { ...this.settings, ...partial };
     if (partial.subtopicsPerRound !== undefined) {
       this.settings.subtopicsPerRound = Math.max(1, Math.min(15, Math.floor(Number(partial.subtopicsPerRound) || 1)));
+      this.state.categoryAmmoDistributed = false;
+      this.state.categoryAmmoTotalByPlayer = {};
+      this.state.categoryAmmoUsedByPlayer = {};
     }
     if (((partial.nothingPersonalMode !== undefined && partial.nothingPersonalMode !== prevNP) || partial.modifiersPerRound !== undefined) && this.state.phase === 'lobby') {
       this._rebuildCellsAndModifiers();
@@ -429,6 +438,11 @@ export class GameEngine {
         }
       };
       this.state.players.push(existing);
+      if (this.state.phase === 'lobby') {
+        this.state.categoryAmmoDistributed = false;
+        this.state.categoryAmmoTotalByPlayer = {};
+        this.state.categoryAmmoUsedByPlayer = {};
+      }
     }
 
     if (!this.state.chooserId && this.state.players.length > 0) {
@@ -485,6 +499,11 @@ export class GameEngine {
       })[0];
       ammoTotal[recipient.id] = (Number(ammoTotal[recipient.id]) || 0) + 1;
     }
+    if (this.state.phase === 'lobby') {
+      this.state.categoryAmmoDistributed = false;
+      this.state.categoryAmmoTotalByPlayer = {};
+      this.state.categoryAmmoUsedByPlayer = {};
+    }
     if (this.state.chooserId === playerId) {
       this.state.chooserId = this.state.players[0]?.id || null;
     }
@@ -530,6 +549,17 @@ export class GameEngine {
     }
     this.state.categoryAmmoTotalByPlayer = totals;
     this.state.categoryAmmoUsedByPlayer = used;
+    this.state.categoryAmmoDistributed = true;
+  }
+
+  distributeCategoryAmmo(actorId) {
+    if (actorId !== '__host__' || this.state.phase !== 'lobby' || !this.pack) return false;
+    if (!this.state.players.some((player) => !player.isSpectator)) return false;
+    this._allocateCategoryAmmo();
+    const playerShots = this.state.players.reduce((sum, player) => sum + (Number(this.state.categoryAmmoTotalByPlayer[player.id]) || 0), 0);
+    this._banner(`🔫 Патроны розданы: ведущему ${this.state.categoryAmmoTotalByPlayer.__host__ || 0}, игрокам ${playerShots}`, 'gold');
+    this._emit();
+    return true;
   }
 
   startGame() {
@@ -539,7 +569,7 @@ export class GameEngine {
     this.state.lastCategoryStarterId = null;
     this.state.selectedThemeIndexesByRound = [];
     this.state.cursedMark = null;
-    this._allocateCategoryAmmo();
+    if (!this.state.categoryAmmoDistributed) this._allocateCategoryAmmo();
     this._rebuildCellsAndModifiers();
 
     for (const p of this.state.players) {
@@ -735,6 +765,7 @@ export class GameEngine {
     this.state.selectedThemeIndexesByRound = [];
     this.state.categoryAmmoTotalByPlayer = {};
     this.state.categoryAmmoUsedByPlayer = {};
+    this.state.categoryAmmoDistributed = false;
     this.state.cursedMark = null;
     this.state.activeCell = null;
     this.state.modifierState = null;
@@ -2234,6 +2265,8 @@ export class GameEngine {
           return mode === 'chaos' ? 9 : mode === '2' ? 2 : mode === '4' ? 4 : 5;
         })
       },
+      categoryAmmoDistributed: Boolean(s.categoryAmmoDistributed),
+      categoryAmmoTotalByPlayer: { ...(s.categoryAmmoTotalByPlayer || {}) },
       categorySelection: s.categorySelection ? {
         roundIndex: s.categorySelection.roundIndex,
         roundName: this.pack?.rounds?.[s.categorySelection.roundIndex]?.name || `Раунд ${s.categorySelection.roundIndex + 1}`,

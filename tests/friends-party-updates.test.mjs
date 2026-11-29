@@ -93,8 +93,13 @@ test('lobby category cap controls the total party ammo budget', (t) => {
   engine.handlePlayerJoin('p1', { name: 'Игрок 1' });
   engine.handlePlayerJoin('p2', { name: 'Игрок 2' });
   engine.updateSettings({ subtopicsPerRound: 2 });
-  engine.startGame();
   t.after(() => { engine._stopTimer(); clearInterval(engine._tickInterval); });
+  assert.equal(engine.distributeCategoryAmmo('p1'), false);
+  assert.equal(engine.distributeCategoryAmmo('__host__'), true);
+  assert.equal(engine.state.categoryAmmoDistributed, true);
+  const distributedBeforeStart = { ...engine.state.categoryAmmoTotalByPlayer };
+  engine.startGame();
+  assert.deepEqual(engine.state.categoryAmmoTotalByPlayer, distributedBeforeStart);
   assert.equal(engine.state.categorySelection.requiredCount, 2);
   assert.equal(engine.state.categoryAmmoTotalByPlayer.__host__, 1);
   assert.equal(engine.state.categoryAmmoTotalByPlayer.p1 + engine.state.categoryAmmoTotalByPlayer.p2, 5);
@@ -103,11 +108,24 @@ test('lobby category cap controls the total party ammo budget', (t) => {
     [2, 3]
   );
 
+  engine.resetToLobby();
   engine.updateSettings({ subtopicsPerRound: 15 });
+  assert.equal(engine.distributeCategoryAmmo('__host__'), true);
   engine.startGame();
   assert.equal(engine.state.categorySelection.requiredCount, 15);
   assert.equal(engine.state.categoryAmmoTotalByPlayer.__host__, 1);
   assert.equal(engine.state.categoryAmmoTotalByPlayer.p1 + engine.state.categoryAmmoTotalByPlayer.p2, 44);
+});
+
+test('with one player, a one-subtopic-per-round limit gives the player two shots and host one', (t) => {
+  const engine = new GameEngine({ roomCode: 'TEST', onChange() {}, onSound() {} });
+  engine.setPack(pack);
+  engine.handlePlayerJoin('p1', { name: 'Игрок 1' });
+  engine.updateSettings({ subtopicsPerRound: 1 });
+  t.after(() => { engine._stopTimer(); clearInterval(engine._tickInterval); });
+  assert.equal(engine.distributeCategoryAmmo('__host__'), true);
+  assert.equal(engine.state.categoryAmmoTotalByPlayer.__host__, 1);
+  assert.equal(engine.state.categoryAmmoTotalByPlayer.p1, 2);
 });
 
 test('skip fills to the configured subtopic limit only when the host chooses “all”', (t) => {

@@ -962,6 +962,14 @@ input:focus, select:focus, textarea:focus {
 .subtopic-count-range:focus { margin: 7px 0 2px; padding: 0; box-shadow: none; }
 .subtopic-slider-setting small { display: block; color: var(--text-muted); font-size: 0.78rem; }
 .subtopic-slider-setting output { color: var(--gold); font-weight: 900; font-size: 0.95rem; }
+.category-ammo-distribution-control {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 9px 14px;
+  margin: -8px 0 18px;
+}
+.category-ammo-distribution-control .ammo-distribution-result { color: #a7f3d0; font-weight: 700; }
 
 .readonly-rules-summary {
   display: flex;

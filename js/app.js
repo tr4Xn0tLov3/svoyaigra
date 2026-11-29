@@ -2,7 +2,7 @@
 
 import { sound } from './audio.js';
 import { HostNetwork, PlayerNetwork, generateRoomCode, generateHostToken } from './network.js?v=host-recovery-20261128';
-import { GameEngine, AVATARS, COLORS, MODIFIER_CATALOG, SCORE_ZERO_VFX_DURATION_MS } from './state.js?v=subtopic-slider-v1';
+import { GameEngine, AVATARS, COLORS, MODIFIER_CATALOG, SCORE_ZERO_VFX_DURATION_MS } from './state.js?v=ammo-distribution-confirm-v1';
 import { PackBuilderModal } from './editor.js';
 import { REALTIME_WS_URL } from './config.js';
 
@@ -2738,6 +2738,12 @@ class SvoyaIgraApp {
     const maxCategoryShots = subtopicsPerRound * roundCount;
     const playerShotBudget = Math.max(0, maxCategoryShots - Math.min(1, maxCategoryShots));
     const participantCount = v.players.filter((player) => !player.isSpectator).length;
+    const ammoDistributed = Boolean(v.categoryAmmoDistributed);
+    const hostAmmo = Number(v.categoryAmmoTotalByPlayer?.__host__) || 0;
+    const ammoRoster = v.players
+      .filter((player) => !player.isSpectator)
+      .map((player) => `${escapeHtml(player.name)} — ${Number(v.categoryAmmoTotalByPlayer?.[player.id]) || 0}`)
+      .join(' · ');
 
     return `
       <div class="lobby-stage-card">
@@ -2851,6 +2857,14 @@ class SvoyaIgraApp {
               <p class="muted-sm category-ammo-lobby-note">
                 Боезапас на выбор подтем: до ${maxCategoryShots} выстрелов на партию (${subtopicsPerRound} × ${roundCount} раундов); ведущему — ${Math.min(1, maxCategoryShots)}, игрокам — ${playerShotBudget}${participantCount ? ` распределятся между ${participantCount} ${participantCount === 1 ? 'игроком' : 'игроками'} поровну, остаток случайно` : ' — распределятся поровну после входа игроков'}.
               </p>
+              <div class="category-ammo-distribution-control">
+                <button type="button" class="btn ${ammoDistributed ? 'btn-secondary' : 'btn-gold'}" id="btn-distribute-ammo" ${participantCount ? '' : 'disabled'}>
+                  ${ammoDistributed ? '🔄 Перераздать патроны' : '🔫 Раздать патроны'}
+                </button>
+                ${ammoDistributed
+                  ? `<small class="ammo-distribution-result">Распределено: ведущий — ${hostAmmo}; ${ammoRoster || 'нет игроков'}.</small>`
+                  : `<small class="muted-sm">Выберите лимит и игроков, затем нажмите, чтобы зафиксировать боезапас.</small>`}
+              </div>
 
               <div class="round-modifier-counts">
                 <strong>Количество пакостей по раундам</strong>
@@ -4327,6 +4341,9 @@ class SvoyaIgraApp {
     });
     document.getElementById('set-subtopics-per-round')?.addEventListener('change', (e) => {
       this.engine?.updateSettings({ subtopicsPerRound: Number(e.target.value) });
+    });
+    document.getElementById('btn-distribute-ammo')?.addEventListener('click', () => {
+      this.engine?.distributeCategoryAmmo('__host__');
     });
     document.getElementById('set-np-mode')?.addEventListener('change', (e) => {
       this.engine?.updateSettings({ nothingPersonalMode: e.target.value });
