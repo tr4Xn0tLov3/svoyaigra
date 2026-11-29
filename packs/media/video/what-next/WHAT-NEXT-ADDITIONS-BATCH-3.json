@@ -1,0 +1,14 @@
+[
+  {
+    "id": "pool-pocket",
+    "source": "https://www.pexels.com/video/pool-ball-falling-into-pocket-6254173/",
+    "credit": "Tima Miroshnichenko · Pexels",
+    "questionVideo": "./packs/media/video/what-next/what-next-pool-pocket.webm",
+    "answerVideo": "./packs/media/video/what-next/what-next-pool-pocket-answer.webm",
+    "questionStill": "./packs/media/images/what-next/what-next-pool-pocket-tension.jpg",
+    "cutSeconds": 1.6,
+    "durationSeconds": 7.2,
+    "questionBytes": 54886,
+    "answerBytes": 158241
+  }
+]

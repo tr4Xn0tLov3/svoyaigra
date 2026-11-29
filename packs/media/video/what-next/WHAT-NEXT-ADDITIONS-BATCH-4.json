@@ -1,0 +1,14 @@
+[
+  {
+    "id": "cheer-stunt",
+    "source": "https://www.pexels.com/video/accident-while-practicing-7339543/",
+    "credit": "cottonbro studio · Pexels",
+    "questionVideo": "./packs/media/video/what-next/what-next-cheer-stunt.webm",
+    "answerVideo": "./packs/media/video/what-next/what-next-cheer-stunt-answer.webm",
+    "questionStill": "./packs/media/images/what-next/what-next-cheer-stunt-tension.jpg",
+    "cutSeconds": 5.6,
+    "durationSeconds": 17.52,
+    "questionBytes": 577577,
+    "answerBytes": 2335403
+  }
+]
