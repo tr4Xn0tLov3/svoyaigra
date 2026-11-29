@@ -379,6 +379,29 @@ input:focus, select:focus, textarea:focus {
   gap: 10px;
 }
 
+.site-online-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 34px;
+  padding: 6px 11px;
+  border: 1px solid rgba(92, 145, 210, 0.3);
+  border-radius: 999px;
+  color: var(--text-muted);
+  background: rgba(16, 29, 49, 0.86);
+  font-size: 0.78rem;
+  font-weight: 800;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.site-online-pill.connected {
+  color: #b8ffd7;
+  border-color: rgba(80, 220, 151, 0.45);
+  background: rgba(24, 87, 62, 0.22);
+}
+
 .home-grid {
   display: grid;
   grid-template-columns: 1fr 1.25fr;

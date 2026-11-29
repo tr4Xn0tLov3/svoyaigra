@@ -6,6 +6,8 @@ const HEARTBEAT_MS = 25_000;
 const ROOM_TTL_MS = 6 * 60 * 60 * 1000;
 const rooms = new Map();
 const deezerPreviewCache = new Map();
+const presenceVisitors = new Map();
+const presenceConnections = new Set();
 
 function previewExpiry(url) {
   const match = String(url || '').match(/exp=(\d{9,})/);
@@ -80,7 +82,7 @@ const server = http.createServer(async (req, res) => {
   }
   if (url.pathname === '/' || url.pathname === '/health') {
     res.writeHead(200, { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' });
-    res.end(JSON.stringify({ ok: true, service: 'svoya-igra-realtime', rooms: rooms.size }));
+    res.end(JSON.stringify({ ok: true, service: 'svoya-igra-realtime', rooms: rooms.size, online: presenceVisitors.size }));
     return;
   }
   res.writeHead(404, { 'content-type': 'text/plain; charset=utf-8' });
@@ -107,8 +109,27 @@ function closeWith(ws, code, reason) {
   try { ws.close(code, reason); } catch { /* already closed */ }
 }
 
+function broadcastOnlineCount() {
+  const packet = { type: 'ONLINE_COUNT', count: presenceVisitors.size };
+  for (const client of presenceConnections) send(client, packet);
+}
+
 server.on('upgrade', (req, socket, head) => {
   const url = new URL(req.url || '/', `http://${req.headers.host || 'localhost'}`);
+  if (url.pathname === '/ws' && url.searchParams.get('presence') === '1') {
+    const visitorId = url.searchParams.get('visitor') || '';
+    if (!/^[a-zA-Z0-9_-]{8,80}$/.test(visitorId)) {
+      socket.write('HTTP/1.1 400 Bad Request\r\nConnection: close\r\n\r\n');
+      socket.destroy();
+      return;
+    }
+    wss.handleUpgrade(req, socket, head, (ws) => {
+      ws.role = 'presence';
+      ws.visitorId = visitorId;
+      wss.emit('connection', ws, req);
+    });
+    return;
+  }
   const roomCode = (url.searchParams.get('room') || '').trim().toUpperCase();
   const role = url.searchParams.get('role');
   const playerId = url.searchParams.get('pid') || '';
@@ -132,10 +153,34 @@ server.on('upgrade', (req, socket, head) => {
 });
 
 wss.on('connection', (ws) => {
-  const room = getRoom(ws.roomCode);
   ws.isAlive = true;
   ws.on('pong', () => { ws.isAlive = true; });
 
+  if (ws.role === 'presence') {
+    let visitorSockets = presenceVisitors.get(ws.visitorId);
+    const isNewVisitor = !visitorSockets;
+    if (!visitorSockets) {
+      visitorSockets = new Set();
+      presenceVisitors.set(ws.visitorId, visitorSockets);
+    }
+    visitorSockets.add(ws);
+    presenceConnections.add(ws);
+    send(ws, { type: 'ONLINE_COUNT', count: presenceVisitors.size });
+    if (isNewVisitor) broadcastOnlineCount();
+    ws.on('close', () => {
+      presenceConnections.delete(ws);
+      const currentSockets = presenceVisitors.get(ws.visitorId);
+      currentSockets?.delete(ws);
+      if (currentSockets && currentSockets.size === 0) {
+        presenceVisitors.delete(ws.visitorId);
+        broadcastOnlineCount();
+      }
+    });
+    ws.on('error', () => {});
+    return;
+  }
+
+  const room = getRoom(ws.roomCode);
   if (ws.role === 'host') {
     if (room.hostToken && room.hostToken !== ws.hostToken) {
       closeWith(ws, 4003, 'Invalid host token');

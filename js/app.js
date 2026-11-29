@@ -76,6 +76,12 @@ class SvoyaIgraApp {
     this.root = document.getElementById('app');
     this.role = null; // null | 'host' | 'player'
     this.playerId = getTabPlayerId();
+    this.sitePresenceId = this._getSitePresenceId();
+    this.siteOnlineCount = null;
+    this.sitePresenceState = 'connecting';
+    this.sitePresenceSocket = null;
+    this.sitePresenceReconnectTimer = null;
+    this.sitePresenceRetryMs = 1000;
     this.isSpectator = false;
 
     const savedAvatar = localStorage.getItem('si_player_avatar');
@@ -214,7 +220,72 @@ class SvoyaIgraApp {
     document.addEventListener('visibilitychange', () => {
       if (document.visibilityState === 'hidden') this._saveHostBackup();
     });
+    this._startSitePresence();
+    window.addEventListener('online', () => this._startSitePresence());
     this._init();
+  }
+
+  _getSitePresenceId() {
+    const key = 'si_site_presence_id';
+    try {
+      const saved = localStorage.getItem(key);
+      if (/^[a-zA-Z0-9_-]{8,80}$/.test(saved || '')) return saved;
+      const created = window.crypto?.randomUUID?.() || `v_${Math.random().toString(36).slice(2)}_${Date.now().toString(36)}`;
+      localStorage.setItem(key, created);
+      return created;
+    } catch (_) {
+      return `v_${Math.random().toString(36).slice(2)}_${Date.now().toString(36)}`;
+    }
+  }
+
+  _startSitePresence() {
+    if (!window.WebSocket || (this.sitePresenceSocket && this.sitePresenceSocket.readyState < WebSocket.CLOSING)) return;
+    clearTimeout(this.sitePresenceReconnectTimer);
+    try {
+      const url = new URL(REALTIME_WS_URL, window.location.href);
+      url.searchParams.set('presence', '1');
+      url.searchParams.set('visitor', this.sitePresenceId);
+      const socket = new WebSocket(url.toString());
+      this.sitePresenceSocket = socket;
+      socket.addEventListener('message', (event) => {
+        let packet;
+        try { packet = JSON.parse(event.data); } catch (_) { return; }
+        if (packet?.type !== 'ONLINE_COUNT' || !Number.isFinite(Number(packet.count))) return;
+        this.siteOnlineCount = Math.max(0, Math.floor(Number(packet.count)));
+        this.sitePresenceState = 'online';
+        this.sitePresenceRetryMs = 1000;
+        this._updateSiteOnlineBadge();
+      });
+      socket.addEventListener('close', () => {
+        if (this.sitePresenceSocket !== socket) return;
+        this.sitePresenceSocket = null;
+        this.siteOnlineCount = null;
+        this.sitePresenceState = 'offline';
+        this._updateSiteOnlineBadge();
+        const delay = this.sitePresenceRetryMs;
+        this.sitePresenceRetryMs = Math.min(30000, Math.round(delay * 1.8));
+        this.sitePresenceReconnectTimer = setTimeout(() => this._startSitePresence(), delay);
+      });
+      socket.addEventListener('error', () => {
+        this.sitePresenceState = 'offline';
+        this._updateSiteOnlineBadge();
+      });
+    } catch (_) {
+      this.sitePresenceState = 'offline';
+      this._updateSiteOnlineBadge();
+    }
+  }
+
+  _updateSiteOnlineBadge() {
+    const text = this.siteOnlineCount === null ? '👥 Онлайн: —' : `👥 Онлайн: ${this.siteOnlineCount}`;
+    const title = this.sitePresenceState === 'online'
+      ? 'Число уникальных браузеров с открытым сайтом; обновляется в реальном времени.'
+      : 'Онлайн-счётчик временно не подключён.';
+    document.querySelectorAll('[data-site-online]').forEach((badge) => {
+      badge.textContent = text;
+      badge.title = title;
+      badge.classList.toggle('connected', this.sitePresenceState === 'online');
+    });
   }
 
   async _init() {
@@ -1933,6 +2004,7 @@ class SvoyaIgraApp {
     this._animateScoreValues();
     this._syncPlayerAvatarStages();
     this._syncMudOverlay();
+    this._updateSiteOnlineBadge();
 
     if (activeDataKey) {
       const restored = this.root.querySelector(`[data-keep-focus="${activeDataKey}"]`);
@@ -2220,6 +2292,7 @@ class SvoyaIgraApp {
             <p class="subtitle">Викторина, где здравый смысл — необязательный участник</p></div>
         </div>
         <div class="topbar-actions">
+          <span class="site-online-pill" data-site-online aria-live="polite" title="Счётчик активных посетителей">👥 Онлайн: —</span>
           <button class="btn btn-ghost btn-sm" id="btn-open-profile">⚙️ Настройки</button>
           <button class="btn-icon" id="btn-mute-home" title="Звук">${sound.muted ? '🔇' : '🔊'}</button>
         </div>
@@ -2518,6 +2591,7 @@ class SvoyaIgraApp {
           <div class="spinner-ring"></div>
           <h2>Подключение к комнате <code>${escapeHtml(this.playerNet?.roomCode || '')}</code>…</h2>
           <p class="muted-sm">${escapeHtml(this.netStatus.text || 'Ищем ведущего…')}<br>Проверьте, что ведущий открыл комнату с кодом ${escapeHtml(this.playerNet?.roomCode || '')}.</p>
+          <span class="site-online-pill" data-site-online aria-live="polite" title="Счётчик активных посетителей">👥 Онлайн: —</span>
           <button class="btn btn-ghost" id="btn-cancel-connect">← На главную</button>
         </div>
       `;
@@ -2548,6 +2622,7 @@ class SvoyaIgraApp {
           </div>
 
           <div class="topbar-right">
+            <span class="site-online-pill" data-site-online aria-live="polite" title="Счётчик активных посетителей">👥 Онлайн: —</span>
             ${isHost ? `<button class="btn btn-sm btn-secondary" id="btn-host-tools">⚙️ Пульт</button>` : ''}
             <button class="btn-icon" id="btn-mute-room" title="Вкл/выкл звук">${sound.muted ? '🔇' : '🔊'}</button>
             <button class="btn-icon danger-hover" id="btn-leave-room" title="Выйти из комнаты">🚪</button>
