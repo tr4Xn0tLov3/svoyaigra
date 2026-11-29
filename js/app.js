@@ -145,11 +145,22 @@ class SvoyaIgraApp {
     this.qAudioPausedByBuzz = false;
     this.qAudioClipStart = 0;
     this.qAudioClipSeconds = 0;
+    this.qAudioLoading = false;
+    this.qAudioError = '';
+    this.qAudioPlayRequested = false;
     this.qAudioVolume = 0.85;
     this.qAudio.volume = this.qAudioVolume;
     this.qAudio.addEventListener('play', () => this._updateAudioUiBadge(true));
     this.qAudio.addEventListener('pause', () => this._updateAudioUiBadge(false));
     this.qAudio.addEventListener('ended', () => this._updateAudioUiBadge(false));
+    this.qAudio.addEventListener('canplay', () => {
+      this.qAudioLoading = false;
+      this._setQuestionAudioStatus('');
+    });
+    this.qAudio.addEventListener('error', () => {
+      this.qAudioLoading = false;
+      this._setQuestionAudioStatus('Не удалось загрузить аудио. Нажмите «Сначала» или попробуйте ещё раз.');
+    });
     this.qAudio.addEventListener('timeupdate', () => this._updateAudioProgressUi());
     this.qAudio.addEventListener('loadedmetadata', () => {
       if (this.qAudioClipStart > 0 && Math.abs(this.qAudio.currentTime - this.qAudioClipStart) > 0.5) {
@@ -729,32 +740,54 @@ class SvoyaIgraApp {
   _resolveDeezerPreview(trackId) {
     const id = String(trackId || '').trim();
     if (!/^\d+$/.test(id)) return Promise.reject(new Error('Invalid Deezer track ID'));
+    const now = Date.now();
     const cached = this.deezerPreviewCache.get(id);
-    if (cached && cached.expiresAt > Date.now()) return cached.promise;
+    if (cached && cached.expiresAt > now) return cached.promise;
     this.deezerPreviewCache.delete(id);
+
+    // Reuse the short-lived signed URL within this tab to reduce unnecessary Deezer API calls.
+    const storageKey = `bb_deezer_preview_${id}`;
+    try {
+      const stored = JSON.parse(sessionStorage.getItem(storageKey) || 'null');
+      if (stored?.url && stored.expiresAt > now) return Promise.resolve(stored.url);
+    } catch (_) { /* Storage may be disabled in private browsing. */ }
+
     const promise = new Promise((resolve, reject) => {
-      const callbackName = `__bbDeezer_${Date.now()}_${Math.random().toString(36).slice(2)}`;
-      const script = document.createElement('script');
-      const cleanup = () => {
-        delete window[callbackName];
-        script.remove();
-        clearTimeout(timer);
+      let attempt = 0;
+      const request = () => {
+        const callbackName = `__bbDeezer_${Date.now()}_${Math.random().toString(36).slice(2)}`;
+        const script = document.createElement('script');
+        let timer;
+        const cleanup = () => {
+          delete window[callbackName];
+          script.remove();
+          clearTimeout(timer);
+        };
+        timer = setTimeout(() => {
+          cleanup();
+          reject(new Error('Deezer preview lookup timed out'));
+        }, 12000);
+        window[callbackName] = (data) => {
+          cleanup();
+          if (data?.preview) {
+            try { sessionStorage.setItem(storageKey, JSON.stringify({ url: data.preview, expiresAt: Date.now() + 3 * 60 * 1000 })); } catch (_) {}
+            resolve(data.preview);
+            return;
+          }
+          const reason = String(data?.error?.message || 'No playable Deezer preview');
+          if (/quota/i.test(reason) && attempt < 2) {
+            attempt += 1;
+            setTimeout(request, attempt * 700);
+          } else reject(new Error(reason));
+        };
+        script.onerror = () => { cleanup(); reject(new Error('Deezer preview lookup failed')); };
+        script.src = `https://api.deezer.com/track/${encodeURIComponent(id)}?output=jsonp&callback=${encodeURIComponent(callbackName)}`;
+        document.head.appendChild(script);
       };
-      const timer = setTimeout(() => {
-        cleanup();
-        reject(new Error('Deezer preview lookup timed out'));
-      }, 12000);
-      window[callbackName] = (data) => {
-        cleanup();
-        if (data?.preview) resolve(data.preview);
-        else reject(new Error('No playable Deezer preview'));
-      };
-      script.onerror = () => { cleanup(); reject(new Error('Deezer preview lookup failed')); };
-      script.src = `https://api.deezer.com/track/${encodeURIComponent(id)}?output=jsonp&callback=${encodeURIComponent(callbackName)}`;
-      document.head.appendChild(script);
+      request();
     });
-    // Deezer preview URLs are signed and short-lived; refresh rather than retaining one indefinitely.
-    this.deezerPreviewCache.set(id, { promise, expiresAt: Date.now() + 5 * 60 * 1000 });
+    // URLs are signed and short-lived; refresh after four minutes.
+    this.deezerPreviewCache.set(id, { promise, expiresAt: now + 4 * 60 * 1000 });
     promise.catch(() => {
       if (this.deezerPreviewCache.get(id)?.promise === promise) this.deezerPreviewCache.delete(id);
     });
@@ -771,6 +804,9 @@ class SvoyaIgraApp {
         this.qAudioKey = null;
         this.qAudioPlaying = false;
       }
+      this.qAudioLoading = false;
+      this.qAudioPlayRequested = false;
+      this._setQuestionAudioStatus('');
       this.qAudioClipStart = 0;
       this.qAudioClipSeconds = 0;
       return;
@@ -784,6 +820,9 @@ class SvoyaIgraApp {
     if (this.qAudioKey !== audioKey) {
       this.qAudioKey = audioKey;
       this.qAudioPausedByBuzz = false;
+      this.qAudioPlayRequested = false;
+      this.qAudioLoading = true;
+      this._setQuestionAudioStatus('Загружаю аудиофрагмент…');
       this.qAudioClipStart = Math.max(0, Number(qv.audioStartSeconds) || 0);
       this.qAudioClipSeconds = Math.max(0, Number(qv.audioClipSeconds) || 0);
       this.qAudio.volume = this.qAudioVolume;
@@ -791,16 +830,38 @@ class SvoyaIgraApp {
       const setAndPlay = (src) => {
         if (this.qAudioKey !== audioKey) return;
         this.qAudio.src = src;
-        this.qAudio.currentTime = this.qAudioClipStart;
-        if (this.qAudioSubstate === 'answering' || this.qAudioSubstate === 'special_answering') {
-          this.qAudioPausedByBuzz = true;
-        } else if (!sound.muted && this.qAudioSubstate !== 'revealed') {
-          this.qAudio.play().catch(() => {});
-        }
+        let metadataHandled = false;
+        const onMetadata = () => {
+          if (metadataHandled || this.qAudioKey !== audioKey) return;
+          metadataHandled = true;
+          try {
+            if (this.qAudioClipStart > 0) this.qAudio.currentTime = this.qAudioClipStart;
+          } catch (_) { /* Some streams become seekable just after metadata is reported. */ }
+          this.qAudioLoading = false;
+          this._setQuestionAudioStatus('');
+          if (this.qAudioSubstate === 'answering' || this.qAudioSubstate === 'special_answering') {
+            this.qAudioPausedByBuzz = true;
+          } else if (this.qAudioPlayRequested || (!sound.muted && this.qAudioSubstate !== 'revealed')) {
+            this.qAudioPlayRequested = false;
+            this.qAudio.play().catch((error) => {
+              const message = error?.name === 'NotAllowedError'
+                ? 'Нажмите «Включить трек», чтобы разрешить воспроизведение.'
+                : 'Браузер не смог воспроизвести этот фрагмент. Попробуйте ещё раз.';
+              this._setQuestionAudioStatus(message);
+            });
+          }
+        };
+        this.qAudio.addEventListener('loadedmetadata', onMetadata, { once: true });
+        this.qAudio.load();
+        if (this.qAudio.readyState >= 1) onMetadata();
       };
       if (trackMatch) {
         this.qAudio.src = '';
         this._resolveDeezerPreview(trackMatch[1]).then(setAndPlay).catch((error) => {
+          if (this.qAudioKey === audioKey) {
+            this.qAudioLoading = false;
+            this._setQuestionAudioStatus('Не удалось получить превью песни. Проверьте интернет и нажмите «Сначала».');
+          }
           console.warn('Не удалось загрузить аудиопревью Deezer:', error);
         });
       } else {
@@ -820,6 +881,16 @@ class SvoyaIgraApp {
       this.qAudioPausedByBuzz = false;
       if (!this.qAudio.paused) this.qAudio.pause();
     }
+  }
+
+  _setQuestionAudioStatus(message = '') {
+    this.qAudioError = message;
+    const status = document.getElementById('q-audio-status');
+    if (!status) return;
+    const text = message || (this.qAudioLoading ? 'Загружаю аудиофрагмент…' : '');
+    status.textContent = text;
+    status.hidden = !text;
+    status.classList.toggle('audio-status-error', Boolean(message));
   }
 
   _formatAudioTime(sec) {
@@ -858,18 +929,38 @@ class SvoyaIgraApp {
   }
 
   _replayQuestionAudio() {
-    if (!this.qAudio.src) return;
-    this.qAudio.currentTime = this.qAudioClipStart;
-    this.qAudio.play().catch(() => {});
+    if (!this.qAudio.src) {
+      if (this.qAudioKey) {
+        this.qAudioPlayRequested = true;
+        this._setQuestionAudioStatus('Загружаю фрагмент для повтора…');
+      }
+      return;
+    }
+    try { this.qAudio.currentTime = this.qAudioClipStart; } catch (_) {}
+    this.qAudio.play().catch((error) => {
+      this._setQuestionAudioStatus(error?.name === 'NotAllowedError'
+        ? 'Нажмите «Включить трек», чтобы разрешить воспроизведение.'
+        : 'Не удалось воспроизвести этот фрагмент. Попробуйте ещё раз.');
+    });
   }
 
   _toggleQuestionAudio() {
-    if (!this.qAudio.src) return;
+    if (!this.qAudio.src) {
+      if (this.qAudioKey) {
+        this.qAudioPlayRequested = true;
+        this._setQuestionAudioStatus('Запросил воспроизведение — жду загрузку аудио…');
+      }
+      return;
+    }
     if (this.qAudio.paused) {
       if (this.qAudioClipSeconds > 0 && this.qAudio.currentTime >= this.qAudioClipStart + this.qAudioClipSeconds) {
-        this.qAudio.currentTime = this.qAudioClipStart;
+        try { this.qAudio.currentTime = this.qAudioClipStart; } catch (_) {}
       }
-      this.qAudio.play().catch(() => {});
+      this.qAudio.play().catch((error) => {
+        this._setQuestionAudioStatus(error?.name === 'NotAllowedError'
+          ? 'Нажмите «Включить трек», чтобы разрешить воспроизведение.'
+          : 'Не удалось воспроизвести этот фрагмент. Попробуйте ещё раз.');
+      });
     } else {
       this.qAudio.pause();
     }
@@ -3072,6 +3163,7 @@ class SvoyaIgraApp {
                       <div class="audio-progress-fill" id="q-audio-progress-fill" style="width:${this._audioDurationForUi() ? Math.min(100, (this._audioElapsedForUi() / this._audioDurationForUi()) * 100).toFixed(1) : 0}%"></div>
                     </div>
                     <span class="muted-sm">При нажатии кнопки ответа аудио ставится на паузу</span>
+                    <span id="q-audio-status" class="audio-status" role="status" aria-live="polite" ${this.qAudioLoading || this.qAudioError ? '' : 'hidden'}>${escapeHtml(this.qAudioError || (this.qAudioLoading ? 'Загружаю аудиофрагмент…' : ''))}</span>
                     ${qv.audioCredit ? `<a class="audio-credit" href="${escapeHtml(qv.audioCreditUrl || '#')}" target="_blank" rel="noopener">${String(qv.audio).startsWith('deezer:') ? '<img src="./packs/media/audio/deezer-brand-logo.png" alt="Deezer" style="height:12px;width:auto;vertical-align:middle;margin-right:4px">' : ''}Источник: ${escapeHtml(qv.audioCredit)}${qv.audioLicense ? ` · ${escapeHtml(qv.audioLicense)}` : ''}</a>` : ''}
                   </div>
                   <div class="audio-card-btns">

@@ -228,7 +228,7 @@
     "theme": 1,
     "special": false,
     "difficulty": "pro",
-    "status": "pending"
+    "status": "ready"
   },
   {
     "left": "кенгуру",
@@ -360,7 +360,7 @@
     "theme": 1,
     "special": false,
     "difficulty": "standard",
-    "status": "pending"
+    "status": "ready"
   },
   {
     "left": "мангуст",
@@ -1119,7 +1119,7 @@
     "theme": 2,
     "special": false,
     "difficulty": "standard",
-    "status": "pending"
+    "status": "ready"
   },
   {
     "left": "собака",

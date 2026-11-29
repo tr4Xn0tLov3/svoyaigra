@@ -1366,6 +1366,13 @@ input:focus, select:focus, textarea:focus {
   font-size: 0.84rem;
   color: #d4d4d8;
 }
+.audio-status {
+  color: #b9d7ff;
+  font-size: 0.82rem;
+}
+.audio-status-error {
+  color: #ff9a9a;
+}
 .audio-credit {
   font-size: 0.72rem;
   line-height: 1.35;
