@@ -125,7 +125,7 @@ export class GameEngine {
       finalTimeSec: 60,             // 60 секунд в Финале
       wrongPenalty: 'full',         // 'full' | 'half' | 'none'
       priceScaleMode: 'comeback',   // 'comeback' (Ур.1 от 100, Ур.2 от 500, Ур.3 от 1000) | 'pack'
-      categoriesPerRound: 5,
+      subtopicsPerRound: 5,
       nothingPersonalMode: 'party', // 'party' (микс всех 7 пакостей!) | 'chaos' | 'pack_only' | '0'
       modifiersPerRound: [],
       hintsMode: 'standard',        // 'standard' (по 3 игроку + ведущий) | 'generous' (по 6) | 'host_only' | 'off'
@@ -373,8 +373,8 @@ export class GameEngine {
     const prevNP = this.settings.nothingPersonalMode;
     const prevHints = this.settings.hintsMode;
     this.settings = { ...this.settings, ...partial };
-    if (partial.categoriesPerRound !== undefined) {
-      this.settings.categoriesPerRound = Math.max(1, Math.min(5, Math.floor(Number(partial.categoriesPerRound) || 1)));
+    if (partial.subtopicsPerRound !== undefined) {
+      this.settings.subtopicsPerRound = Math.max(1, Math.min(15, Math.floor(Number(partial.subtopicsPerRound) || 1)));
     }
     if (((partial.nothingPersonalMode !== undefined && partial.nothingPersonalMode !== prevNP) || partial.modifiersPerRound !== undefined) && this.state.phase === 'lobby') {
       this._rebuildCellsAndModifiers();
@@ -510,8 +510,8 @@ export class GameEngine {
 
   _allocateCategoryAmmo() {
     const playerIds = this.state.players.filter((player) => !player.isSpectator).map((player) => player.id);
-    const categoriesPerRound = Math.max(1, Math.min(5, Math.floor(Number(this.settings.categoriesPerRound) || 5)));
-    const totalCategorySlots = categoriesPerRound * (this.pack?.rounds?.length || 0);
+    const subtopicsPerRound = Math.max(1, Math.min(15, Math.floor(Number(this.settings.subtopicsPerRound) || 5)));
+    const totalCategorySlots = subtopicsPerRound * (this.pack?.rounds?.length || 0);
     const totalPlayerShots = Math.max(0, totalCategorySlots - Math.min(1, totalCategorySlots));
     const totals = { __host__: Math.min(1, totalCategorySlots) };
     const used = { __host__: 0 };
@@ -639,7 +639,7 @@ export class GameEngine {
       roundIndex,
       selectedThemeIndexes: [],
       candidateThemeIndexes,
-      requiredCount: Math.max(1, Math.min(5, Math.floor(Number(this.settings.categoriesPerRound) || 5))),
+      requiredCount: Math.max(1, Math.min(15, Math.floor(Number(this.settings.subtopicsPerRound) || 5))),
       shotsByPlayer,
       ammoTotalByPlayer: Object.fromEntries(shooters.map((id) => [id, Number(this.state.categoryAmmoTotalByPlayer[id]) || 0])),
       shotActorIds: [],

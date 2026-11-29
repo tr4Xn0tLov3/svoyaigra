@@ -92,7 +92,7 @@ test('lobby category cap controls the total party ammo budget', (t) => {
   engine.setPack(pack);
   engine.handlePlayerJoin('p1', { name: 'Игрок 1' });
   engine.handlePlayerJoin('p2', { name: 'Игрок 2' });
-  engine.updateSettings({ categoriesPerRound: 2 });
+  engine.updateSettings({ subtopicsPerRound: 2 });
   engine.startGame();
   t.after(() => { engine._stopTimer(); clearInterval(engine._tickInterval); });
   assert.equal(engine.state.categorySelection.requiredCount, 2);
@@ -102,9 +102,15 @@ test('lobby category cap controls the total party ammo budget', (t) => {
     [engine.state.categoryAmmoTotalByPlayer.p1, engine.state.categoryAmmoTotalByPlayer.p2].sort((a, b) => a - b),
     [2, 3]
   );
+
+  engine.updateSettings({ subtopicsPerRound: 15 });
+  engine.startGame();
+  assert.equal(engine.state.categorySelection.requiredCount, 15);
+  assert.equal(engine.state.categoryAmmoTotalByPlayer.__host__, 1);
+  assert.equal(engine.state.categoryAmmoTotalByPlayer.p1 + engine.state.categoryAmmoTotalByPlayer.p2, 44);
 });
 
-test('players can start with one or more of up to five categories; ammo persists and host has one shot total', (t) => {
+test('players can start with one or more selected subtopics; ammo persists and host has one shot total', (t) => {
   const engine = makeEngine(2);
   t.after(() => { engine._stopTimer(); clearInterval(engine._tickInterval); });
   let selection = engine.state.categorySelection;

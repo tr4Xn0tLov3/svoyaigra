@@ -2,7 +2,7 @@
 
 import { sound } from './audio.js';
 import { HostNetwork, PlayerNetwork, generateRoomCode, generateHostToken } from './network.js?v=host-recovery-20261128';
-import { GameEngine, AVATARS, COLORS, MODIFIER_CATALOG, SCORE_ZERO_VFX_DURATION_MS } from './state.js?v=category-count-cursed-mark-v1';
+import { GameEngine, AVATARS, COLORS, MODIFIER_CATALOG, SCORE_ZERO_VFX_DURATION_MS } from './state.js?v=subtopics-roulette-budget-v1';
 import { PackBuilderModal } from './editor.js';
 import { REALTIME_WS_URL } from './config.js';
 
@@ -2316,10 +2316,10 @@ class SvoyaIgraApp {
           <div class="game-menu-side">
             <div class="game-menu-art" aria-hidden="true">
               <img src="./packs/media/images/absurd/job-capybara-hr.jpg" alt="">
-              <div class="game-menu-art-badge">КОМАНДА ХАОСА <span>★ 15 тем · лимит 1–5 на раунд</span></div>
+              <div class="game-menu-art-badge">КОМАНДА ХАОСА <span>★ 15 подтем · лимит выбирается в лобби</span></div>
             </div>
             <div class="menu-feature-list">
-              <span>🎯 15 тем; лимит выбирает ведущий (1–5)</span><span>🔫 Общий боезапас на всю партию</span><span>📱 Друзья играют со своих устройств</span>
+              <span>🎯 15 подтем; ведущий задаёт количество в лобби</span><span>🔫 Общий боезапас на всю партию</span><span>📱 Друзья играют со своих устройств</span>
             </div>
           </div>
           <div class="hero-orbit orbit-one">🦝</div><div class="hero-orbit orbit-two">🐧</div><div class="hero-orbit orbit-three">🎯</div>
@@ -2686,7 +2686,7 @@ class SvoyaIgraApp {
 
   _getStageTitle(v) {
     if (v.phase === 'lobby') return `Лобби · ${v.packMeta?.title || 'Ожидание'}`;
-    if (v.phase === 'category_select') return `Выбор категорий · ${v.categorySelection?.roundName || 'Раунд'}`;
+    if (v.phase === 'category_select') return `Выбор подтем · ${v.categorySelection?.roundName || 'Раунд'}`;
     if (v.phase === 'board' || v.phase === 'cell_preview' || v.phase === 'question' || v.phase === 'cat_select' || v.phase === 'auction' || v.phase === 'nothing_personal') {
       return v.board?.name || 'Раунд';
     }
@@ -2734,9 +2734,9 @@ class SvoyaIgraApp {
   _renderLobbyStage(v) {
     const isHost = this.role === 'host';
     const inviteUrl = this._getInviteUrl(v.roomCode);
-    const categoriesPerRound = Math.max(1, Math.min(5, Number(v.settings.categoriesPerRound) || 5));
+    const subtopicsPerRound = Math.max(1, Math.min(15, Number(v.settings.subtopicsPerRound) || 5));
     const roundCount = v.packMeta?.roundsCount || 0;
-    const maxCategoryShots = categoriesPerRound * roundCount;
+    const maxCategoryShots = subtopicsPerRound * roundCount;
     const playerShotBudget = Math.max(0, maxCategoryShots - Math.min(1, maxCategoryShots));
     const participantCount = v.players.filter((player) => !player.isSpectator).length;
 
@@ -2786,9 +2786,9 @@ class SvoyaIgraApp {
             ${isHost ? `
               <div class="settings-grid">
                 <label>
-                  <span>🎯 Категорий на раунд (максимум)</span>
-                  <select id="set-categories-per-round">
-                    ${Array.from({ length: 5 }, (_, i) => i + 1).map((count) => `<option value="${count}" ${categoriesPerRound === count ? 'selected' : ''}>${count} ${count === 1 ? 'категория' : count < 5 ? 'категории' : 'категорий'}</option>`).join('')}
+                  <span>🎯 Подтем на раунд (максимум)</span>
+                  <select id="set-subtopics-per-round">
+                    ${Array.from({ length: 15 }, (_, i) => i + 1).map((count) => `<option value="${count}" ${subtopicsPerRound === count ? 'selected' : ''}>${count} ${count === 1 ? 'подтема' : count < 5 ? 'подтемы' : 'подтем'}</option>`).join('')}
                   </select>
                 </label>
                 <label>
@@ -2849,7 +2849,7 @@ class SvoyaIgraApp {
               </div>
 
               <p class="muted-sm category-ammo-lobby-note">
-                Боезапас на категорийные мишени: до ${maxCategoryShots} выстрелов на партию (${categoriesPerRound} × ${roundCount} раундов); ведущему — ${Math.min(1, maxCategoryShots)}, игрокам — ${playerShotBudget}${participantCount ? ` распределятся между ${participantCount} ${participantCount === 1 ? 'игроком' : 'игроками'} поровну, остаток случайно` : ' — распределятся поровну после входа игроков'}.
+                Боезапас на выбор подтем: до ${maxCategoryShots} выстрелов на партию (${subtopicsPerRound} × ${roundCount} раундов); ведущему — ${Math.min(1, maxCategoryShots)}, игрокам — ${playerShotBudget}${participantCount ? ` распределятся между ${participantCount} ${participantCount === 1 ? 'игроком' : 'игроками'} поровну, остаток случайно` : ' — распределятся поровну после входа игроков'}.
               </p>
 
               <div class="round-modifier-counts">
@@ -2922,8 +2922,8 @@ class SvoyaIgraApp {
         <header class="category-select-header">
           <div>
             <div class="panel-tag">🎯 ПОДГОТОВКА ${escapeHtml(selection.roundName)}</div>
-            <h2>Выберите до ${required} тем из ${selection.themes.length}</h2>
-            <p>Темы выбирают игроки; можно начать уже с одной. Обойма общая на всю партию и не обновляется между раундами. У вас осталось ${shotsLeft} из ${shotsTotal} патронов.</p>
+            <h2>Выберите до ${required} ${required === 1 ? 'подтемы' : 'подтем'} из ${selection.themes.length}</h2>
+            <p>Подтемы выбирают игроки; можно начать уже с одной. Обойма общая на всю партию и не обновляется между раундами. У вас осталось ${shotsLeft} из ${shotsTotal} патронов.</p>
             <div class="category-magazines">${shooterRows}</div>
             ${selection.rules ? `<div class="readonly-rules-summary pack-rules-note"><strong>📖 Правила этого пака</strong><div>${escapeHtml(selection.rules)}</div></div>` : ''}
           </div>
@@ -2952,7 +2952,7 @@ class SvoyaIgraApp {
                 <button type="button" class="category-target ${hit ? 'target-hit target-exploding' : ''}"
                   style="${targetPosition}"
                   data-shoot-theme="${theme.themeIndex}" ${canShoot ? '' : 'disabled'}
-                  aria-label="${hit ? 'Попадание: ' : 'Выбрать категорию: '}${escapeHtml(theme.name)}">
+                  aria-label="${hit ? 'Попадание: ' : 'Выбрать подтему: '}${escapeHtml(theme.name)}">
                   <span class="category-target-content">
                     <span class="target-art" aria-hidden="true">
                       <span class="target-rings">◎</span>
@@ -2973,11 +2973,11 @@ class SvoyaIgraApp {
         </div>
 
         <footer class="category-select-actions">
-          <div class="category-select-note">${count === 0 ? 'Выберите хотя бы одну категорию, чтобы начать.' : `Выбрано ${count} из ${required} · можно начать в любой момент.`}</div>
+          <div class="category-select-note">${count === 0 ? 'Выберите хотя бы одну подтему, чтобы начать.' : `Выбрано ${count} из ${required} · можно начать в любой момент.`}</div>
           ${isHost ? `
             <div class="category-action-buttons">
               <button type="button" class="btn btn-secondary" id="btn-undo-category-shot" ${canUndo ? '' : 'disabled'}>↶ Отменить последний выстрел</button>
-              <button type="button" class="btn btn-gold btn-lg" id="btn-confirm-categories" ${canStart ? '' : 'disabled'}>Начать раунд${count ? ` · ${count} ${count === 1 ? 'категория' : count < 5 ? 'категории' : 'категорий'}` : ''} →</button>
+              <button type="button" class="btn btn-gold btn-lg" id="btn-confirm-categories" ${canStart ? '' : 'disabled'}>Начать раунд${count ? ` · ${count} ${count === 1 ? 'подтема' : count < 5 ? 'подтемы' : 'подтем'}` : ''} →</button>
             </div>
           ` : `<div class="muted-sm">${shotsLeft ? 'Нажмите на свободную тему, чтобы выбрать её самому.' : 'Ваши патроны на эту игру израсходованы.'}</div>`}
         </footer>
@@ -4306,8 +4306,8 @@ class SvoyaIgraApp {
       }
     });
 
-    document.getElementById('set-categories-per-round')?.addEventListener('change', (e) => {
-      this.engine?.updateSettings({ categoriesPerRound: Number(e.target.value) });
+    document.getElementById('set-subtopics-per-round')?.addEventListener('change', (e) => {
+      this.engine?.updateSettings({ subtopicsPerRound: Number(e.target.value) });
     });
     document.getElementById('set-np-mode')?.addEventListener('change', (e) => {
       this.engine?.updateSettings({ nothingPersonalMode: e.target.value });
