@@ -201,9 +201,9 @@ target_names = {
     'rock': 'рок-классика', 'rap': 'рэп и хип-хоп', 'pop': 'поп-хиты',
 }
 question_texts = {
-    'rock': 'Узнай рок-группу и песню по 15-секундному фрагменту.',
-    'rap': 'Назови рэп-артиста и трек по 15-секундному отрывку.',
-    'pop': 'Узнай исполнителя и поп-хит по 15-секундному фрагменту.',
+    'rock': 'Узнай рок-группу и песню по 25-секундному фрагменту.',
+    'rap': 'Назови рэп-артиста и трек по 25-секундному отрывку.',
+    'pop': 'Узнай исполнителя и поп-хит по 25-секундному фрагменту.',
 }
 # Existing per-pack track IDs are checked again. Assignment to the pool keeps genre identity.
 added_by_genre = {'rock': 0, 'rap': 0, 'pop': 0}
@@ -229,20 +229,20 @@ for pack_path in PACKS:
             'answer': f'{artist} — «{title}»',
             'audio': f'deezer:{tid}',
             'audioStartSeconds': 0,
-            'audioClipSeconds': 15,
+            'audioClipSeconds': 25,
             'audioType': 'music',
             'audioCredit': 'Deezer · 30-second audio preview',
             'audioCreditUrl': f'https://www.deezer.com/track/{tid}',
             'audioLicense': 'Deezer streaming preview',
             'rotationId': f'deezer-song-{tid}',
             'rotationGroup': f'deezer-song-{tid}',
-            'comment': '15-second streaming excerpt from a Deezer preview; no local audio copy is included.',
+            'comment': '25-second streaming excerpt from a Deezer preview; no local audio copy is included.',
             'image': ''
         }
         pool.append(q)
         alternate = dict(q)
-        alternate['audioStartSeconds'] = 15
-        alternate['comment'] = 'Alternate 15-second segment (15–30s) from the same Deezer preview; grouped with the same song for rotation.'
+        alternate['audioStartSeconds'] = 5
+        alternate['comment'] = 'Alternate 25-second segment (5–30s) from the same Deezer preview; grouped with the same song for rotation.'
         pool.append(alternate)
         existing[group_id] = (norm(q['answer']), f'deezer:{tid}')
         existing_audio_ids.add(tid)
@@ -253,5 +253,5 @@ for pack_path in PACKS:
 
 # Save a source/change note, without implying that a Deezer preview is a redistribution licence.
 note = ROOT / 'packs/media/audio/MUSIC-CATALOG-EXPANSION-SOURCES.md'
-note.write_text('''# Music catalog expansion sources and handling\n\n- New streaming metadata is drawn from Deezer genre charts (`https://api.deezer.com/chart/{genre_id}/tracks?limit=300`) and track search results. The Deezer chart endpoint is dynamic; it was queried at build time.\n- The 2025 year-end candidates were cross-checked against Global Hits Chart 2025 (`https://globalhitschart.com/year-end/2025/`) and use Deezer IDs/previews when an exact match with preview was available.\n- Russian repertoire and electronic/dubstep-oriented picks were searched individually through Deezer's catalog.\n- Only Deezer track IDs, attribution links and their existing streaming previews are referenced. No preview was downloaded or bundled; this does not grant a right to copy, redistribute, publicly perform, or reverse audio. The Deezer streaming/API terms and applicable rights remain controlling.\n- Each newly cataloged song has two selectable 15-second cuts (0–15s and 15–30s) within the supplied preview. Both cuts share one rotation group, so selecting one excludes the other for that song in a game and song-level rotation remains unique. Reverse-play tasks are unchanged and must only use separately licensed/authorized audio.\n''', encoding='utf-8')
+note.write_text('''# Music catalog expansion sources and handling\n\n- New streaming metadata is drawn from Deezer genre charts (`https://api.deezer.com/chart/{genre_id}/tracks?limit=300`) and track search results. The Deezer chart endpoint is dynamic; it was queried at build time.\n- The 2025 year-end candidates were cross-checked against Global Hits Chart 2025 (`https://globalhitschart.com/year-end/2025/`) and use Deezer IDs/previews when an exact match with preview was available.\n- Russian repertoire and electronic/dubstep-oriented picks were searched individually through Deezer's catalog.\n- Only Deezer track IDs, attribution links and their existing streaming previews are referenced. No preview was downloaded or bundled; this does not grant a right to copy, redistribute, publicly perform, or reverse audio. The Deezer streaming/API terms and applicable rights remain controlling.\n- Each newly cataloged song has two selectable 25-second cuts (0–25s and 5–30s) within the supplied preview. Both cuts share one rotation group, so selecting one excludes the other for that song in a game and song-level rotation remains unique. Reverse-play tasks are unchanged and must only use separately licensed/authorized audio.\n''', encoding='utf-8')
 print(json.dumps({'previous_unique_songs': len(base_ids), 'target': TARGET, 'new_songs': len(chosen), 'added_by_genre': added_by_genre, 'total_unique_songs_after': len(base_ids)+len(chosen), 'manual_matches': len(manual), 'chart_candidates': len(all_chart)}, ensure_ascii=False, indent=2))

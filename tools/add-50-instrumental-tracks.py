@@ -37,14 +37,20 @@ if len(groups(target['questionPool'], TARGET_BATCH)) >= TARGET:
 
 new_questions = []
 for group_id, variants in source_groups.items():
-    for source_q in variants:
+    by_start = {int(q.get('audioStartSeconds', 0) or 0): q for q in variants}
+    for start in (0, 5):
+        source_q = by_start.get(start)
+        if not source_q:
+            continue
         q = dict(source_q)
-        q['text'] = 'Назови песню по инструментальному отрывку.'
+        q['text'] = 'Назови песню по 25-секундному инструментальному отрывку.'
+        q['audioStartSeconds'] = start
+        q['audioClipSeconds'] = 25
         q['catalogBatch'] = TARGET_BATCH
         q['comment'] = 'Official Deezer karaoke/instrumental preview streamed on demand; same rotation group as its karaoke edition.'
         new_questions.append(q)
-if len(new_questions) != TARGET * 4:
-    raise SystemExit(f'Expected four 15-second preview cuts per track; got {len(new_questions)} variants.')
+if len(new_questions) != TARGET * 2:
+    raise SystemExit(f'Expected two 25-second preview cuts per track; got {len(new_questions)} variants.')
 
 for path in PACKS:
     pack = json.loads(path.read_text(encoding='utf-8'))

@@ -174,19 +174,19 @@ for name, category in BLOCKS:
     for group in chosen_groups:
         entry = lib[group]
         variants = [q for q in entry['variants'] if str(q.get('audio', '')).startswith('deezer:')]
-        # Use only licensed-service preview references: one 15-second opening excerpt
-        # and one alternate 15-second window from the same Deezer preview.
+        # Use only licensed-service preview references: one 25-second opening excerpt
+        # and one alternate 25-second window from the same Deezer preview.
         base = next((q for q in variants if int(q.get('audioStartSeconds', 0) or 0) == 0), variants[0])
         main = copy.deepcopy(base)
         main['artistRotationGroup'] = entry['artist']
         if str(main.get('audio', '')).startswith('deezer:'):
             main['audioStartSeconds'] = 0
-            main['audioClipSeconds'] = 15
+            main['audioClipSeconds'] = 25
         pool.append(main)
         if str(main.get('audio', '')).startswith('deezer:'):
             alternate = copy.deepcopy(main)
-            alternate['audioStartSeconds'] = 15
-            alternate['comment'] = 'Alternate 15-second excerpt from the same Deezer preview; same artist/song rotation group.'
+            alternate['audioStartSeconds'] = 5
+            alternate['comment'] = 'Alternate 25-second excerpt from the same Deezer preview; same artist/song rotation group.'
             pool.append(alternate)
     block_pools[name] = pool
 

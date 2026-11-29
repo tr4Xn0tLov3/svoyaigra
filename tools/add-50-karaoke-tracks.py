@@ -171,14 +171,14 @@ new_questions = []
 for item, artist, title, _ in chosen:
     track_id = str(item['id'])
     group = f"song-{re.sub(r'[^a-z0-9а-яё]+', '-', norm(artist)).strip('-')}-{re.sub(r'[^a-z0-9а-яё]+', '-', norm(title)).strip('-')}"
-    for start in (0, 5, 10, 15):
+    for start in (0, 5):
         new_questions.append({
             'cost': 100,
-            'text': 'Узнай песню по минусовке.',
+            'text': 'Узнай песню по 25-секундной минусовке.',
             'answer': f'{artist} — «{title}»',
             'audioType': 'music',
             'audioStartSeconds': start,
-            'audioClipSeconds': 15,
+            'audioClipSeconds': 25,
             'audioCredit': 'Deezer · 30-second karaoke/instrumental preview',
             'audioCreditUrl': f'https://www.deezer.com/track/{track_id}',
             'audioLicense': 'Deezer streaming preview',
