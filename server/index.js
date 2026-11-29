@@ -5,9 +5,79 @@ const PORT = Number(process.env.PORT || 80);
 const HEARTBEAT_MS = 25_000;
 const ROOM_TTL_MS = 6 * 60 * 60 * 1000;
 const rooms = new Map();
+const deezerPreviewCache = new Map();
 
-const server = http.createServer((req, res) => {
+function previewExpiry(url) {
+  const match = String(url || '').match(/exp=(\d{9,})/);
+  if (!match) return Date.now() + 3 * 60 * 1000;
+  const signedExpiry = Number(match[1]) * 1000 - 60 * 1000;
+  return Math.max(Date.now() + 15 * 1000, Math.min(signedExpiry, Date.now() + 24 * 60 * 60 * 1000));
+}
+
+async function resolveDeezerPreview(trackId) {
+  const now = Date.now();
+  const cached = deezerPreviewCache.get(trackId);
+  if (cached && cached.expiresAt > now) return cached.promise;
+  deezerPreviewCache.delete(trackId);
+
+  const promise = (async () => {
+    const response = await fetch(`https://api.deezer.com/track/${encodeURIComponent(trackId)}`, {
+      headers: { 'user-agent': 'svoya-igra-audio-preview-relay' },
+      signal: AbortSignal.timeout(12_000),
+    });
+    if (!response.ok) throw new Error(`Deezer returned HTTP ${response.status}`);
+    const data = await response.json();
+    if (data?.error) throw new Error(data.error.message || 'Deezer preview lookup failed');
+    if (!data?.preview) throw new Error('This Deezer track has no preview');
+    return { preview: data.preview, expiresAt: previewExpiry(data.preview) };
+  })();
+  const entry = { promise, expiresAt: now + 15_000 };
+  deezerPreviewCache.set(trackId, entry);
+  try {
+    const result = await promise;
+    entry.expiresAt = result.expiresAt;
+    return result;
+  } catch (error) {
+    if (deezerPreviewCache.get(trackId) === entry) deezerPreviewCache.delete(trackId);
+    throw error;
+  }
+}
+
+const server = http.createServer(async (req, res) => {
   const url = new URL(req.url || '/', `http://${req.headers.host || 'localhost'}`);
+  if (url.pathname.startsWith('/api/deezer-preview')) {
+    const corsHeaders = {
+      'access-control-allow-origin': '*',
+      'access-control-allow-methods': 'GET, OPTIONS',
+      'access-control-allow-headers': 'Content-Type',
+      'vary': 'Origin',
+    };
+    if (req.method === 'OPTIONS') {
+      res.writeHead(204, corsHeaders);
+      res.end();
+      return;
+    }
+    const match = url.pathname.match(/^\/api\/deezer-preview\/(\d+)$/);
+    if (req.method !== 'GET' || !match) {
+      res.writeHead(400, { ...corsHeaders, 'content-type': 'application/json; charset=utf-8' });
+      res.end(JSON.stringify({ error: 'Expected GET /api/deezer-preview/{numeric-track-id}' }));
+      return;
+    }
+    try {
+      const result = await resolveDeezerPreview(match[1]);
+      const maxAge = Math.max(0, Math.floor((result.expiresAt - Date.now()) / 1000));
+      res.writeHead(200, {
+        ...corsHeaders,
+        'content-type': 'application/json; charset=utf-8',
+        'cache-control': `public, max-age=${maxAge}`,
+      });
+      res.end(JSON.stringify(result));
+    } catch (error) {
+      res.writeHead(502, { ...corsHeaders, 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' });
+      res.end(JSON.stringify({ error: String(error?.message || 'Deezer lookup failed') }));
+    }
+    return;
+  }
   if (url.pathname === '/' || url.pathname === '/health') {
     res.writeHead(200, { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' });
     res.end(JSON.stringify({ ok: true, service: 'svoya-igra-realtime', rooms: rooms.size }));

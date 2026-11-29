@@ -4,6 +4,7 @@ import { sound } from './audio.js';
 import { HostNetwork, PlayerNetwork, generateRoomCode, generateHostToken } from './network.js?v=host-recovery-20261128';
 import { GameEngine, AVATARS, COLORS, MODIFIER_CATALOG, SCORE_ZERO_VFX_DURATION_MS } from './state.js?v=cursed-mark-label-fix-v8';
 import { PackBuilderModal } from './editor.js';
+import { REALTIME_WS_URL } from './config.js';
 
 function escapeHtml(str) {
   return String(str ?? '')
@@ -752,7 +753,6 @@ class SvoyaIgraApp {
     if (cached && cached.expiresAt > now) return cached.promise;
     this.deezerPreviewCache.delete(id);
 
-    // Reuse the short-lived signed URL within this tab to reduce unnecessary Deezer API calls.
     const storageKey = `bb_deezer_preview_${id}`;
     try {
       const stored = JSON.parse(sessionStorage.getItem(storageKey) || 'null');
@@ -763,7 +763,7 @@ class SvoyaIgraApp {
       }
     } catch (_) { /* Storage may be disabled in private browsing. */ }
 
-    const promise = new Promise((resolve, reject) => {
+    const lookupDirect = () => new Promise((resolve, reject) => {
       let attempt = 0;
       const request = () => {
         const callbackName = `__bbDeezer_${Date.now()}_${Math.random().toString(36).slice(2)}`;
@@ -781,16 +781,13 @@ class SvoyaIgraApp {
         window[callbackName] = (data) => {
           cleanup();
           if (data?.preview) {
-            const expiresAt = previewExpiry(data.preview);
-            this.deezerPreviewCache.set(id, { promise, expiresAt });
-            try { sessionStorage.setItem(storageKey, JSON.stringify({ url: data.preview, expiresAt })); } catch (_) {}
             resolve(data.preview);
             return;
           }
           const reason = String(data?.error?.message || 'No playable Deezer preview');
           if (/quota/i.test(reason) && attempt < 2) {
             attempt += 1;
-            setTimeout(request, attempt * 700);
+            setTimeout(request, attempt * 1200);
           } else reject(new Error(reason));
         };
         script.onerror = () => { cleanup(); reject(new Error('Deezer preview lookup failed')); };
@@ -799,8 +796,34 @@ class SvoyaIgraApp {
       };
       request();
     });
-    // Coalesce requests while loading; once resolved, cache only until the URL's signed expiry.
-    this.deezerPreviewCache.set(id, { promise, expiresAt: now + 4 * 60 * 1000 });
+
+    const lookupRelay = () => {
+      const origin = new URL(REALTIME_WS_URL, window.location.href).origin
+        .replace(/^wss:/, 'https:').replace(/^ws:/, 'http:');
+      const endpoint = `${origin}/api/deezer-preview/${encodeURIComponent(id)}`;
+      let timeoutId;
+      const timeout = new Promise((_, reject) => {
+        timeoutId = setTimeout(() => reject(new Error('Preview relay timed out')), 8000);
+      });
+      return Promise.race([
+        fetch(endpoint, { cache: 'no-store' }).then(async (response) => {
+          const data = await response.json().catch(() => ({}));
+          if (!response.ok || !data?.preview) throw new Error(data?.error || 'Preview relay unavailable');
+          return data.preview;
+        }),
+        timeout,
+      ]).finally(() => clearTimeout(timeoutId));
+    };
+
+    // The relay shares Deezer's rate-limited lookup cache across all players in a room;
+    // direct JSONP remains a fallback when the relay is unreachable.
+    const promise = lookupRelay().catch(() => lookupDirect()).then((previewUrl) => {
+      const expiresAt = previewExpiry(previewUrl);
+      this.deezerPreviewCache.set(id, { promise, expiresAt });
+      try { sessionStorage.setItem(storageKey, JSON.stringify({ url: previewUrl, expiresAt })); } catch (_) {}
+      return previewUrl;
+    });
+    this.deezerPreviewCache.set(id, { promise, expiresAt: now + 20 * 1000 });
     promise.catch(() => {
       if (this.deezerPreviewCache.get(id)?.promise === promise) this.deezerPreviewCache.delete(id);
     });
