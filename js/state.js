@@ -114,6 +114,8 @@ export class GameEngine {
     this.onSound = onSound || (() => {});
 
     this.pack = null;
+    // Stored only in the host engine; never copied onto the public player state.
+    this.privateNothingPersonalShields = new Set();
     this._cellPreviewTimeout = null;
     // Увеличенные комфортные таймеры и шкала камбэка (100 -> 500 -> 1000) по умолчанию!
     this.settings = {
@@ -447,6 +449,7 @@ export class GameEngine {
   }
 
   removePlayer(playerId) {
+    this.privateNothingPersonalShields.delete(playerId);
     this.state.players = this.state.players.filter((p) => p.id !== playerId);
     if (this.state.chooserId === playerId) {
       this.state.chooserId = this.state.players[0]?.id || null;
@@ -474,6 +477,7 @@ export class GameEngine {
   startGame() {
     if (!this.pack) return;
     this.state.roundIndex = 0;
+    this.privateNothingPersonalShields.clear();
     this.state.lastCategoryStarterId = null;
     this.state.selectedThemeIndexesByRound = [];
     this._rebuildCellsAndModifiers();
@@ -507,19 +511,19 @@ export class GameEngine {
     this.state.finalState = null;
     this.state.lastZeroedPlayerId = null;
     this._stopTimer();
-    this._banner(`${this.pack.rounds[0].name}: выберите 10 тем из 20`, 'gold');
+    this._banner(`${this.pack.rounds[0].name}: выберите 10 тем из 12`, 'gold');
     this._emit();
   }
 
   _beginCategorySelection(roundIndex) {
     const round = this.pack?.rounds?.[roundIndex];
     if (!round) return;
-    // A round may contain fewer than 20 themes; supplement its target list with
+    // A round may contain fewer than 12 themes; supplement its target list with
     // distinct themes from the same pack. Copies become real board columns in this round.
     const existing = new Set(round.themes.map((theme) => theme.name));
     const catalog = this.pack.rounds.flatMap((candidate) => candidate.themes);
     for (const theme of catalog) {
-      if (round.themes.length >= 20) break;
+      if (round.themes.length >= 12) break;
       if (existing.has(theme.name)) continue;
       existing.add(theme.name);
       const copy = JSON.parse(JSON.stringify(theme));
@@ -549,7 +553,7 @@ export class GameEngine {
       [candidateThemeIndexes[i], candidateThemeIndexes[j]] = [candidateThemeIndexes[j], candidateThemeIndexes[i]];
     }
     // Keep specifically featured categories in the draw pool, then fill the remaining slots randomly.
-    // This lets packs mark must-see categories without changing the 20-theme selection rule.
+    // This lets packs mark must-see categories without changing the 12-theme selection rule.
     const priorityThemeIndexes = themes
       .map((theme, index) => theme.candidatePriority ? index : -1)
       .filter((index) => index >= 0);
@@ -558,7 +562,7 @@ export class GameEngine {
       ...priorityThemeIndexes,
       ...candidateThemeIndexes
         .filter((index) => !priorityThemeSet.has(index))
-        .slice(0, Math.max(0, 20 - priorityThemeIndexes.length))
+        .slice(0, Math.max(0, 12 - priorityThemeIndexes.length))
     ].sort((a, b) => a - b);
     const shooters = [...this.state.players.filter((p) => !p.isSpectator).map((p) => p.id), '__host__'];
     const priorShots = Object.fromEntries(shooters.map((id) => [id, 0]));
@@ -757,6 +761,13 @@ export class GameEngine {
       if (actor) actor.stats.sabotagesUsed = (actor.stats.sabotagesUsed || 0) + 1;
       victim.stats.sabotagedCount = (victim.stats.sabotagedCount || 0) + 1;
 
+      if (kind === 'nothing_personal' && this.privateNothingPersonalShields.has(victim.id)) {
+        this.privateNothingPersonalShields.delete(victim.id);
+        this._banner('🕶️ Ничего личного! Атака сорвалась.', 'gold');
+        this._emit();
+        return;
+      }
+
       if (kind === 'nothing_personal') {
         const oldScore = victim.score;
         const seq = (this.state.zeroOutEvent?.seq || 0) + 1;
@@ -908,7 +919,9 @@ export class GameEngine {
       publicHintRevealed: false,
       clueUsedBy: [],
       lettersUsedBy: [],
-      shieldUsedBy: []
+      shieldUsedBy: [],
+      shieldChoiceBy: [],
+      npShieldUsedBy: []
     };
 
     if (!skipOpenSound) this._sound('cellOpen');
@@ -1197,7 +1210,9 @@ export class GameEngine {
       publicHintRevealed: false,
       clueUsedBy: [],
       lettersUsedBy: [],
-      shieldUsedBy: []
+      shieldUsedBy: [],
+      shieldChoiceBy: [],
+      npShieldUsedBy: []
     };
     if (!skipOpenSound) this._sound('cellOpen');
     if (responderId) {
@@ -1318,7 +1333,7 @@ export class GameEngine {
     };
   }
 
-  judgeCurrentAnswer(isCorrect) {
+  judgeCurrentAnswer(isCorrect, { forceFullPenalty = false } = {}) {
     if (this.state.phase !== 'question' || !this.state.questionRuntime) return;
     const rt = this.state.questionRuntime;
     if (rt.substate !== 'answering' && rt.substate !== 'special_answering') return;
@@ -1357,7 +1372,9 @@ export class GameEngine {
 
     const hasShield = Boolean(responder && rt.shieldUsedBy?.includes(responder.id));
     let penalty = 0;
-    if (hasShield) {
+    if (forceFullPenalty) {
+      penalty = -cost;
+    } else if (hasShield) {
       penalty = 0;
     } else if (rt.specialKind === 'cat' || rt.specialKind === 'auction') {
       penalty = -cost;
@@ -1501,8 +1518,9 @@ export class GameEngine {
     const player = this.state.players.find((p) => p.id === playerId);
     if (!player || !player.hints) return;
 
-    if (!['clue', 'letters', 'shield'].includes(hintKind)) return;
-    if ((player.hints[hintKind] || 0) <= 0) return;
+    if (!['clue', 'letters', 'shield', 'shield_np'].includes(hintKind)) return;
+    const inventoryKind = hintKind === 'shield_np' ? 'shield' : hintKind;
+    if ((player.hints[inventoryKind] || 0) <= 0) return;
 
     if (hintKind === 'clue') {
       if (rt.publicHintRevealed || rt.clueUsedBy.includes(playerId)) return;
@@ -1526,12 +1544,32 @@ export class GameEngine {
       return;
     }
 
-    if (hintKind === 'shield') {
-      if (rt.shieldUsedBy.includes(playerId)) return;
+    if (hintKind === 'shield' || hintKind === 'shield_np') {
+      rt.shieldChoiceBy ||= [];
+      rt.shieldUsedBy ||= [];
+      rt.npShieldUsedBy ||= [];
+      if (rt.shieldChoiceBy.includes(playerId)) return;
+
+      if (hintKind === 'shield_np') {
+        if (this.privateNothingPersonalShields.has(playerId)) return;
+        // This mode is an explicit trade: the current answer is immediately marked wrong
+        // at the full cell cost, while the one-shot immunity stays private in host memory.
+        if (rt.substate !== 'answering' || String(rt.activeResponderId) !== String(playerId)) return;
+        this.privateNothingPersonalShields.add(playerId);
+        rt.npShieldUsedBy.push(playerId);
+        rt.shieldChoiceBy.push(playerId);
+        player.hints.shield -= 1;
+        player.stats.hintsUsed = (player.stats.hintsUsed || 0) + 1;
+        rt.judgeAvailableAt = 0;
+        this.judgeCurrentAnswer(false, { forceFullPenalty: true });
+        return;
+      }
+
       if (rt.specialKind === 'noRisk' && !(this.state.activeCurse?.kind === 'cursed_mark' && this.state.activeCurse.targetId === playerId)) {
         return; // На вопросе без риска штраф уже 0 — бережём подсказку игрока!
       }
       rt.shieldUsedBy.push(playerId);
+      rt.shieldChoiceBy.push(playerId);
       player.hints.shield -= 1;
       player.stats.hintsUsed = (player.stats.hintsUsed || 0) + 1;
       this._sound('hint');
@@ -2026,6 +2064,9 @@ export class GameEngine {
           myClueText: (!isHost && rt.clueUsedBy?.includes(viewerId)) ? resolvedHintText : null,
           myLettersMask: (!isHost && rt.lettersUsedBy?.includes(viewerId)) ? resolvedMaskText : null,
           myShieldActive: Boolean(!isHost && rt.shieldUsedBy?.includes(viewerId)),
+          myNothingPersonalShieldActive: Boolean(!isHost && this.privateNothingPersonalShields.has(viewerId)),
+          myShieldChoiceMade: Boolean(!isHost && rt.shieldChoiceBy?.includes(viewerId)),
+          hostNothingPersonalShieldPlayers: isHost ? [...this.privateNothingPersonalShields] : undefined,
           shieldUsedBy: rt.shieldUsedBy || [],
           clueUsedBy: isHost ? (rt.clueUsedBy || []) : undefined,
           lettersUsedBy: isHost ? (rt.lettersUsedBy || []) : undefined

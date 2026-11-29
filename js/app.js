@@ -2243,10 +2243,10 @@ class SvoyaIgraApp {
           <div class="game-menu-side">
             <div class="game-menu-art" aria-hidden="true">
               <img src="./packs/media/images/absurd/job-capybara-hr.jpg" alt="">
-              <div class="game-menu-art-badge">КОМАНДА ХАОСА <span>★ 20 тем на выбор · 10 попаданий</span></div>
+              <div class="game-menu-art-badge">КОМАНДА ХАОСА <span>★ 12 тем на выбор · 10 попаданий</span></div>
             </div>
             <div class="menu-feature-list">
-              <span>🎯 20 тем на выбор — выбрать 10</span><span>🔫 По 5 выстрелов каждому</span><span>📱 Друзья играют со своих устройств</span>
+              <span>🎯 12 тем на выбор — выбрать 10</span><span>🔫 По 5 выстрелов каждому</span><span>📱 Друзья играют со своих устройств</span>
             </div>
           </div>
           <div class="hero-orbit orbit-one">🦝</div><div class="hero-orbit orbit-two">🐧</div><div class="hero-orbit orbit-three">🎯</div>
@@ -3442,6 +3442,25 @@ class SvoyaIgraApp {
         </div>
       `);
     }
+    if (h.myNothingPersonalShieldActive) {
+      banners.push(`
+        <div class="hint-banner private-hint">
+          <span class="hint-chip">🛡️ ТАЙНЫЙ ЩИТ АКТИВЕН (видите только вы)</span>
+          <div class="hint-body">Следующее «Ничего личного» против вас не обнулит счёт.</div>
+        </div>
+      `);
+    }
+    if (isHost && h.hostNothingPersonalShieldPlayers?.length) {
+      const protectedNames = h.hostNothingPersonalShieldPlayers
+        .map((id) => v.players.find((player) => String(player.id) === String(id))?.name || 'Игрок')
+        .join(', ');
+      banners.push(`
+        <div class="hint-banner private-hint">
+          <span class="hint-chip">🛡️ ТАЙНЫЙ ЩИТ (видно только ведущему)</span>
+          <div class="hint-body">Защита от следующего «Ничего личного»: ${escapeHtml(protectedNames)}.</div>
+        </div>
+      `);
+    }
 
     let controlsHtml = '';
     if (canUseLifelines) {
@@ -3451,7 +3470,9 @@ class SvoyaIgraApp {
 
       const clueDisabled = clueLeft <= 0 || h.publicHintRevealed || Boolean(h.myClueText);
       const lettersDisabled = lettersLeft <= 0 || Boolean(h.myLettersMask);
-      const shieldDisabled = shieldLeft <= 0 || Boolean(h.myShieldActive) || noRiskAlreadySafe;
+      const shieldDisabled = shieldLeft <= 0 || Boolean(h.myShieldChoiceMade) || noRiskAlreadySafe;
+      const npShieldDisabled = shieldLeft <= 0 || Boolean(h.myShieldChoiceMade) || Boolean(h.myNothingPersonalShieldActive)
+        || rt.substate !== 'answering' || String(rt.activeResponderId) !== String(me.id);
 
       controlsHtml = `
         <div class="player-hints-toolbar" aria-label="Ваши подсказки">
@@ -3465,8 +3486,12 @@ class SvoyaIgraApp {
             🔤 Первые буквы <span class="lifeline-cnt">${lettersLeft}</span>
           </button>
           <button type="button" class="btn-lifeline ${h.myShieldActive ? 'used-now' : ''}" data-use-hint="shield"
-            ${shieldDisabled ? 'disabled' : ''} title="Защититься от списания очков при ошибке на этом вопросе">
-            🛡️ Страховка 0− <span class="lifeline-cnt">${shieldLeft}</span>
+            ${shieldDisabled ? 'disabled' : ''} title="Обычная защита: при ошибке на этом вопросе не теряете очки">
+            🛡️ От ошибки <span class="lifeline-cnt">${shieldLeft}</span>
+          </button>
+          <button type="button" class="btn-lifeline ${h.myNothingPersonalShieldActive ? 'used-now' : ''}" data-use-hint="shield_np"
+            ${npShieldDisabled ? 'disabled' : ''} title="Тайная защита от следующего «Ничего личного»: текущий ответ сразу считается неправильным и списывается цена клетки">
+            🕶️ Тайный щит от «Ничего личного» <span class="lifeline-cnt">${shieldLeft}</span>
           </button>
         </div>
       `;
