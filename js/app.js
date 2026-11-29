@@ -139,6 +139,7 @@ class SvoyaIgraApp {
 
     // Постоянный аудиоплеер для вопросов «Угадай звук» (не сбивается при ререндере DOM!)
     this.qAudio = new Audio();
+    this.deezerPreviewCache = new Map();
     this.qAudioKey = null;
     this.qAudioPlaying = false;
     this.qAudioPausedByBuzz = false;
@@ -291,8 +292,7 @@ class SvoyaIgraApp {
     // Track identity is shared by alternate snippets, instrumental versions and reversed audio.
     // A 0–6s cut and a 6–12s cut must not count as two different songs.
     const getMusicId = (question) => String(question.rotationGroup || question.rotationId || question.musicId || question.audio || question.text || '');
-    const isMusicQuestion = (question) => (Boolean(question.audio)
-      || (String(question.audioType || '').toLowerCase() === 'music' && Boolean(question.videoEmbedUrl)))
+    const isMusicQuestion = (question) => Boolean(question.audio)
       && !['voice', 'sfx'].includes(String(question.audioType || '').toLowerCase());
     const musicThemes = (pack.rounds || []).flatMap((round) => (round.themes || []).filter((theme) => {
       const pool = theme.questionPool;
@@ -657,6 +657,41 @@ class SvoyaIgraApp {
     }, 1150);
   }
 
+  _resolveDeezerPreview(trackId) {
+    const id = String(trackId || '').trim();
+    if (!/^\d+$/.test(id)) return Promise.reject(new Error('Invalid Deezer track ID'));
+    const cached = this.deezerPreviewCache.get(id);
+    if (cached && cached.expiresAt > Date.now()) return cached.promise;
+    this.deezerPreviewCache.delete(id);
+    const promise = new Promise((resolve, reject) => {
+      const callbackName = `__bbDeezer_${Date.now()}_${Math.random().toString(36).slice(2)}`;
+      const script = document.createElement('script');
+      const cleanup = () => {
+        delete window[callbackName];
+        script.remove();
+        clearTimeout(timer);
+      };
+      const timer = setTimeout(() => {
+        cleanup();
+        reject(new Error('Deezer preview lookup timed out'));
+      }, 12000);
+      window[callbackName] = (data) => {
+        cleanup();
+        if (data?.preview) resolve(data.preview);
+        else reject(new Error('No playable Deezer preview'));
+      };
+      script.onerror = () => { cleanup(); reject(new Error('Deezer preview lookup failed')); };
+      script.src = `https://api.deezer.com/track/${encodeURIComponent(id)}?output=jsonp&callback=${encodeURIComponent(callbackName)}`;
+      document.head.appendChild(script);
+    });
+    // Deezer preview URLs are signed and short-lived; refresh rather than retaining one indefinitely.
+    this.deezerPreviewCache.set(id, { promise, expiresAt: Date.now() + 5 * 60 * 1000 });
+    promise.catch(() => {
+      if (this.deezerPreviewCache.get(id)?.promise === promise) this.deezerPreviewCache.delete(id);
+    });
+    return promise;
+  }
+
   _syncQuestionAudio(v) {
     const qv = v?.phase === 'question' ? v.questionView : null;
     const audioSrc = qv?.audio || '';
@@ -675,19 +710,32 @@ class SvoyaIgraApp {
     const questionKey = qv.questionKey || `${qv.themeName}::${qv.nominalCost}::${qv.text || ''}`;
     const audioKey = `${questionKey}::${audioSrc}`;
     const substate = qv.runtime?.substate;
+    this.qAudioSubstate = substate;
 
     if (this.qAudioKey !== audioKey) {
       this.qAudioKey = audioKey;
       this.qAudioPausedByBuzz = false;
       this.qAudioClipStart = Math.max(0, Number(qv.audioStartSeconds) || 0);
       this.qAudioClipSeconds = Math.max(0, Number(qv.audioClipSeconds) || 0);
-      this.qAudio.src = audioSrc;
-      this.qAudio.currentTime = this.qAudioClipStart;
       this.qAudio.volume = this.qAudioVolume;
-      if (substate === 'answering' || substate === 'special_answering') {
-        this.qAudioPausedByBuzz = true;
-      } else if (!sound.muted && substate !== 'revealed') {
-        this.qAudio.play().catch(() => {});
+      const trackMatch = audioSrc.match(/^deezer:(\d+)$/);
+      const setAndPlay = (src) => {
+        if (this.qAudioKey !== audioKey) return;
+        this.qAudio.src = src;
+        this.qAudio.currentTime = this.qAudioClipStart;
+        if (this.qAudioSubstate === 'answering' || this.qAudioSubstate === 'special_answering') {
+          this.qAudioPausedByBuzz = true;
+        } else if (!sound.muted && this.qAudioSubstate !== 'revealed') {
+          this.qAudio.play().catch(() => {});
+        }
+      };
+      if (trackMatch) {
+        this.qAudio.src = '';
+        this._resolveDeezerPreview(trackMatch[1]).then(setAndPlay).catch((error) => {
+          console.warn('Не удалось загрузить аудиопревью Deezer:', error);
+        });
+      } else {
+        setAndPlay(audioSrc);
       }
     } else if (substate === 'answering' || substate === 'special_answering') {
       // Музыкальный фрагмент ставится на паузу, пока игрок отвечает.
@@ -2955,7 +3003,7 @@ class SvoyaIgraApp {
                       <div class="audio-progress-fill" id="q-audio-progress-fill" style="width:${this._audioDurationForUi() ? Math.min(100, (this._audioElapsedForUi() / this._audioDurationForUi()) * 100).toFixed(1) : 0}%"></div>
                     </div>
                     <span class="muted-sm">При нажатии кнопки ответа аудио ставится на паузу</span>
-                    ${qv.audioCredit ? `<a class="audio-credit" href="${escapeHtml(qv.audioCreditUrl || '#')}" target="_blank" rel="noopener">Источник: ${escapeHtml(qv.audioCredit)}${qv.audioLicense ? ` · ${escapeHtml(qv.audioLicense)}` : ''}</a>` : ''}
+                    ${qv.audioCredit ? `<a class="audio-credit" href="${escapeHtml(qv.audioCreditUrl || '#')}" target="_blank" rel="noopener">${String(qv.audio).startsWith('deezer:') ? '<img src="./packs/media/audio/deezer-brand-logo.png" alt="Deezer" style="height:12px;width:auto;vertical-align:middle;margin-right:4px">' : ''}Источник: ${escapeHtml(qv.audioCredit)}${qv.audioLicense ? ` · ${escapeHtml(qv.audioLicense)}` : ''}</a>` : ''}
                   </div>
                   <div class="audio-card-btns">
                     <button type="button" class="btn btn-gold" id="btn-toggle-q-audio">
