@@ -336,7 +336,17 @@ class SvoyaIgraApp {
           const groupKeys = [...groupMap.keys()];
           if (groupKeys.length >= count) {
             let chosenGroupKeys;
-            if (groupMap.has('kitten') && groupKeys.length > count) {
+            if (isMusicPool) {
+              const freshGroupKeys = groupKeys.filter((key) => groupMap.get(key).some((question) =>
+                !previousIds.includes(getId(question)) && !usedMusicThisGame.has(getId(question))));
+              const availableGroupKeys = freshGroupKeys.length >= count ? freshGroupKeys : groupKeys;
+              chosenGroupKeys = availableGroupKeys.slice();
+              for (let i = chosenGroupKeys.length - 1; i > 0; i -= 1) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [chosenGroupKeys[i], chosenGroupKeys[j]] = [chosenGroupKeys[j], chosenGroupKeys[i]];
+              }
+              chosenGroupKeys = chosenGroupKeys.slice(0, count);
+            } else if (groupMap.has('kitten') && groupKeys.length > count) {
               const optionalKeys = groupKeys.filter((key) => key !== 'kitten');
               for (let i = optionalKeys.length - 1; i > 0; i -= 1) {
                 const j = Math.floor(Math.random() * (i + 1));
@@ -1913,10 +1923,10 @@ class SvoyaIgraApp {
           <div class="game-menu-side">
             <div class="game-menu-art" aria-hidden="true">
               <img src="./packs/media/images/absurd/job-capybara-hr.jpg" alt="">
-              <div class="game-menu-art-badge">КОМАНДА ХАОСА <span>★ 12 тем · 6 выстрелов</span></div>
+              <div class="game-menu-art-badge">КОМАНДА ХАОСА <span>★ темы на выбор · 6 выстрелов</span></div>
             </div>
             <div class="menu-feature-list">
-              <span>🎯 12 тем — 6 выстрелов</span><span>🧠 Абсурд приветствуется</span><span>📱 Друзья играют со своих устройств</span>
+              <span>🎯 Темы на выбор — 6 выстрелов</span><span>🧠 Абсурд приветствуется</span><span>📱 Друзья играют со своих устройств</span>
             </div>
           </div>
           <div class="hero-orbit orbit-one">🦝</div><div class="hero-orbit orbit-two">🐧</div><div class="hero-orbit orbit-three">🎯</div>
