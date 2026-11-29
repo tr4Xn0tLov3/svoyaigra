@@ -15,4 +15,4 @@ The local image files are selected show stills or promotional stills from storie
 | `scotland-01.jpg` | *Scooby-Doo! and the Loch Ness Monster* — Scotland | [Amazon title page](https://www.amazon.com/Scooby-Doo-Loch-Monster-Frank-Welker/dp/B006DXY4ZK) |
 | `scotland-02.jpg` | *Scooby-Doo! and the Loch Ness Monster* — Scotland | [FanCaps gallery](https://fancaps.net/movies/MovieImages.php?movieid=3296&name=Scooby_Doo_and_the_Loch_Ness_Monster_2004) |
 
-The board rotation groups the pictures by country so one round shows distinct countries rather than several variants of the same answer.
+The board rotation groups the pictures by country so one round shows distinct countries rather than several variants of the same answer. During the content audit, the former `australia-02.jpg` and `scotland-02.jpg` captures were found to show only a Warner Bros. logo, not a location clue. They remain archived in the folder but are no longer referenced by live questions; those rotations now reuse the corresponding verified country still, with a country-specific hint.
