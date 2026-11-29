@@ -296,6 +296,7 @@ export class GameEngine {
       name: r.name || `Раунд ${rIdx + 1}`,
       themes: (r.themes || []).map((t, tIdx) => ({
         name: t.name || `Тема ${tIdx + 1}`,
+        candidatePriority: t.candidatePriority === true,
         questions: (t.questions || []).map((q, qIdx) => ({
           cost: Number(q.cost) || (qIdx + 1) * getComebackBaseUnit(rIdx),
           type: ['normal', 'cat', 'auction', 'noRisk'].includes(q.type) ? q.type : 'normal',
@@ -547,7 +548,18 @@ export class GameEngine {
       const j = Math.floor(Math.random() * (i + 1));
       [candidateThemeIndexes[i], candidateThemeIndexes[j]] = [candidateThemeIndexes[j], candidateThemeIndexes[i]];
     }
-    candidateThemeIndexes = candidateThemeIndexes.slice(0, 20).sort((a, b) => a - b);
+    // Keep specifically featured categories in the draw pool, then fill the remaining slots randomly.
+    // This lets packs mark must-see categories without changing the 20-theme selection rule.
+    const priorityThemeIndexes = themes
+      .map((theme, index) => theme.candidatePriority ? index : -1)
+      .filter((index) => index >= 0);
+    const priorityThemeSet = new Set(priorityThemeIndexes);
+    candidateThemeIndexes = [
+      ...priorityThemeIndexes,
+      ...candidateThemeIndexes
+        .filter((index) => !priorityThemeSet.has(index))
+        .slice(0, Math.max(0, 20 - priorityThemeIndexes.length))
+    ].sort((a, b) => a - b);
     const shooters = [...this.state.players.filter((p) => !p.isSpectator).map((p) => p.id), '__host__'];
     const priorShots = Object.fromEntries(shooters.map((id) => [id, 0]));
     this.state.roundIndex = roundIndex;
