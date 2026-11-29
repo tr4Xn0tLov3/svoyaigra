@@ -316,7 +316,7 @@
     "theme": 1,
     "special": false,
     "difficulty": "standard",
-    "status": "pending"
+    "status": "ready"
   },
   {
     "left": "лама",
@@ -448,7 +448,7 @@
     "theme": 1,
     "special": false,
     "difficulty": "standard",
-    "status": "pending"
+    "status": "ready"
   },
   {
     "left": "осёл",
@@ -459,7 +459,7 @@
     "theme": 1,
     "special": false,
     "difficulty": "standard",
-    "status": "pending"
+    "status": "ready"
   },
   {
     "left": "осётр",
@@ -525,7 +525,7 @@
     "theme": 1,
     "special": false,
     "difficulty": "standard",
-    "status": "pending"
+    "status": "ready"
   },
   {
     "left": "питон",
@@ -976,7 +976,7 @@
     "theme": 2,
     "special": false,
     "difficulty": "standard",
-    "status": "pending"
+    "status": "ready"
   },
   {
     "left": "коза",
@@ -1097,7 +1097,7 @@
     "theme": 2,
     "special": false,
     "difficulty": "standard",
-    "status": "pending"
+    "status": "ready"
   },
   {
     "left": "антилопа",
@@ -1240,7 +1240,7 @@
     "theme": 2,
     "special": false,
     "difficulty": "standard",
-    "status": "pending"
+    "status": "ready"
   },
   {
     "left": "курица",
@@ -1251,7 +1251,7 @@
     "theme": 2,
     "special": false,
     "difficulty": "standard",
-    "status": "pending"
+    "status": "ready"
   },
   {
     "left": "фазан",
