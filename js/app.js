@@ -2317,10 +2317,10 @@ class SvoyaIgraApp {
           <div class="game-menu-side">
             <div class="game-menu-art" aria-hidden="true">
               <img src="./packs/media/images/absurd/job-capybara-hr.jpg" alt="">
-              <div class="game-menu-art-badge">КОМАНДА ХАОСА <span>★ 15 подтем · лимит выбирается в лобби</span></div>
+              <div class="game-menu-art-badge">КОМАНДА ХАОСА <span>★ 15 подтем · лимит задаёт ведущий</span></div>
             </div>
             <div class="menu-feature-list">
-              <span>🎯 15 подтем; ведущий задаёт количество в лобби</span><span>🔫 Общий боезапас на всю партию</span><span>📱 Друзья играют со своих устройств</span>
+              <span>🎯 15 подтем; лимит задаёт ведущий перед рулеткой</span><span>🔫 Общий боезапас на всю партию</span><span>📱 Друзья играют со своих устройств</span>
             </div>
           </div>
           <div class="hero-orbit orbit-one">🦝</div><div class="hero-orbit orbit-two">🐧</div><div class="hero-orbit orbit-three">🎯</div>
