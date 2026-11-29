@@ -291,7 +291,8 @@ class SvoyaIgraApp {
     // Track identity is shared by alternate snippets, instrumental versions and reversed audio.
     // A 0–6s cut and a 6–12s cut must not count as two different songs.
     const getMusicId = (question) => String(question.rotationGroup || question.rotationId || question.musicId || question.audio || question.text || '');
-    const isMusicQuestion = (question) => Boolean(question.audio)
+    const isMusicQuestion = (question) => (Boolean(question.audio)
+      || (String(question.audioType || '').toLowerCase() === 'music' && Boolean(question.videoEmbedUrl)))
       && !['voice', 'sfx'].includes(String(question.audioType || '').toLowerCase());
     const musicThemes = (pack.rounds || []).flatMap((round) => (round.themes || []).filter((theme) => {
       const pool = theme.questionPool;
