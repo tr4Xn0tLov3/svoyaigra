@@ -65,6 +65,7 @@ for pack_path in PACK_FILES:
                 'cost': 100 * ((i - 1) % 5 + 1),
                 'text': 'Что это?',
                 'answer': answer,
+                'difficulty': card.get('difficulty', 'standard'),
                 'image': card['image'],
                 'imageCredit': 'Оригинальная иллюстрация для игры',
                 'comment': f'Общий фрагмент «{card["overlap"]}» записан один раз: {card["left"]} + {card["right"]}.',

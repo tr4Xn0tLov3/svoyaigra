@@ -3101,6 +3101,7 @@ class SvoyaIgraApp {
                 </div>
               ` : ''}
 
+              ${qv.difficulty === 'pro' ? '<div class="q-difficulty-badge">🧠 Для профи</div>' : ''}
               <div class="q-text">${escapeHtml(qv.text)}</div>
             </div>
 

@@ -7,6 +7,7 @@
     "image": "./packs/media/images/wordshlak/shlakoblockun.png",
     "theme": 1,
     "special": true,
+    "difficulty": "standard",
     "status": "ready"
   },
   {
@@ -17,6 +18,7 @@
     "image": "./packs/media/images/wordshlak/hybrid-1-02.jpg",
     "theme": 1,
     "special": false,
+    "difficulty": "standard",
     "status": "ready"
   },
   {
@@ -27,6 +29,7 @@
     "image": "./packs/media/images/wordshlak/hybrid-1-03.jpg",
     "theme": 1,
     "special": false,
+    "difficulty": "standard",
     "status": "ready"
   },
   {
@@ -37,6 +40,7 @@
     "image": "./packs/media/images/wordshlak/hybrid-1-04.jpg",
     "theme": 1,
     "special": false,
+    "difficulty": "standard",
     "status": "ready"
   },
   {
@@ -47,6 +51,7 @@
     "image": "./packs/media/images/wordshlak/pchelampa.jpg",
     "theme": 1,
     "special": false,
+    "difficulty": "standard",
     "status": "ready"
   },
   {
@@ -57,6 +62,7 @@
     "image": "./packs/media/images/wordshlak/hybrid-1-06.jpg",
     "theme": 1,
     "special": false,
+    "difficulty": "standard",
     "status": "pending"
   },
   {
@@ -67,6 +73,7 @@
     "image": "./packs/media/images/wordshlak/hybrid-1-07.jpg",
     "theme": 1,
     "special": false,
+    "difficulty": "standard",
     "status": "ready"
   },
   {
@@ -77,6 +84,7 @@
     "image": "./packs/media/images/wordshlak/hybrid-1-08.jpg",
     "theme": 1,
     "special": false,
+    "difficulty": "standard",
     "status": "ready"
   },
   {
@@ -87,6 +95,7 @@
     "image": "./packs/media/images/wordshlak/hybrid-1-09.jpg",
     "theme": 1,
     "special": false,
+    "difficulty": "standard",
     "status": "ready"
   },
   {
@@ -97,6 +106,7 @@
     "image": "./packs/media/images/wordshlak/hybrid-1-10.jpg",
     "theme": 1,
     "special": false,
+    "difficulty": "pro",
     "status": "ready"
   },
   {
@@ -107,6 +117,7 @@
     "image": "./packs/media/images/wordshlak/hybrid-1-11.jpg",
     "theme": 1,
     "special": false,
+    "difficulty": "standard",
     "status": "pending"
   },
   {
@@ -117,6 +128,7 @@
     "image": "./packs/media/images/wordshlak/hybrid-1-12.jpg",
     "theme": 1,
     "special": false,
+    "difficulty": "standard",
     "status": "pending"
   },
   {
@@ -127,6 +139,7 @@
     "image": "./packs/media/images/wordshlak/hybrid-1-13.jpg",
     "theme": 1,
     "special": false,
+    "difficulty": "pro",
     "status": "ready"
   },
   {
@@ -137,6 +150,7 @@
     "image": "./packs/media/images/wordshlak/hybrid-1-14.jpg",
     "theme": 1,
     "special": false,
+    "difficulty": "standard",
     "status": "pending"
   },
   {
@@ -147,7 +161,8 @@
     "image": "./packs/media/images/wordshlak/hybrid-1-15.jpg",
     "theme": 1,
     "special": false,
-    "status": "pending"
+    "difficulty": "standard",
+    "status": "ready"
   },
   {
     "left": "жираф",
@@ -157,6 +172,7 @@
     "image": "./packs/media/images/wordshlak/hybrid-1-16.jpg",
     "theme": 1,
     "special": false,
+    "difficulty": "standard",
     "status": "pending"
   },
   {
@@ -167,6 +183,7 @@
     "image": "./packs/media/images/wordshlak/hybrid-1-17.jpg",
     "theme": 1,
     "special": false,
+    "difficulty": "standard",
     "status": "pending"
   },
   {
@@ -177,6 +194,7 @@
     "image": "./packs/media/images/wordshlak/hybrid-1-18.jpg",
     "theme": 1,
     "special": false,
+    "difficulty": "standard",
     "status": "pending"
   },
   {
@@ -187,7 +205,8 @@
     "image": "./packs/media/images/wordshlak/hybrid-1-19.jpg",
     "theme": 1,
     "special": false,
-    "status": "pending"
+    "difficulty": "standard",
+    "status": "ready"
   },
   {
     "left": "капибара",
@@ -197,6 +216,7 @@
     "image": "./packs/media/images/wordshlak/hybrid-1-20.jpg",
     "theme": 1,
     "special": false,
+    "difficulty": "pro",
     "status": "pending"
   },
   {
@@ -207,6 +227,7 @@
     "image": "./packs/media/images/wordshlak/hybrid-1-21.jpg",
     "theme": 1,
     "special": false,
+    "difficulty": "pro",
     "status": "pending"
   },
   {
@@ -217,6 +238,7 @@
     "image": "./packs/media/images/wordshlak/hybrid-1-22.jpg",
     "theme": 1,
     "special": false,
+    "difficulty": "standard",
     "status": "pending"
   },
   {
@@ -227,6 +249,7 @@
     "image": "./packs/media/images/wordshlak/hybrid-1-23.jpg",
     "theme": 1,
     "special": false,
+    "difficulty": "standard",
     "status": "pending"
   },
   {
@@ -237,6 +260,7 @@
     "image": "./packs/media/images/wordshlak/hybrid-1-24.jpg",
     "theme": 1,
     "special": false,
+    "difficulty": "standard",
     "status": "pending"
   },
   {
@@ -247,6 +271,7 @@
     "image": "./packs/media/images/wordshlak/hybrid-1-25.jpg",
     "theme": 1,
     "special": false,
+    "difficulty": "standard",
     "status": "pending"
   },
   {
@@ -257,6 +282,7 @@
     "image": "./packs/media/images/wordshlak/hybrid-1-26.jpg",
     "theme": 1,
     "special": false,
+    "difficulty": "standard",
     "status": "pending"
   },
   {
@@ -267,6 +293,7 @@
     "image": "./packs/media/images/wordshlak/hybrid-1-27.jpg",
     "theme": 1,
     "special": false,
+    "difficulty": "standard",
     "status": "pending"
   },
   {
@@ -277,6 +304,7 @@
     "image": "./packs/media/images/wordshlak/hybrid-1-28.jpg",
     "theme": 1,
     "special": false,
+    "difficulty": "standard",
     "status": "pending"
   },
   {
@@ -287,6 +315,7 @@
     "image": "./packs/media/images/wordshlak/hybrid-1-29.jpg",
     "theme": 1,
     "special": false,
+    "difficulty": "standard",
     "status": "pending"
   },
   {
@@ -297,6 +326,7 @@
     "image": "./packs/media/images/wordshlak/hybrid-1-30.jpg",
     "theme": 1,
     "special": false,
+    "difficulty": "standard",
     "status": "pending"
   },
   {
@@ -307,6 +337,7 @@
     "image": "./packs/media/images/wordshlak/hybrid-1-31.jpg",
     "theme": 1,
     "special": false,
+    "difficulty": "standard",
     "status": "pending"
   },
   {
@@ -317,6 +348,7 @@
     "image": "./packs/media/images/wordshlak/hybrid-1-32.jpg",
     "theme": 1,
     "special": false,
+    "difficulty": "pro",
     "status": "pending"
   },
   {
@@ -327,6 +359,7 @@
     "image": "./packs/media/images/wordshlak/hybrid-1-33.jpg",
     "theme": 1,
     "special": false,
+    "difficulty": "standard",
     "status": "pending"
   },
   {
@@ -337,6 +370,7 @@
     "image": "./packs/media/images/wordshlak/hybrid-1-34.jpg",
     "theme": 1,
     "special": false,
+    "difficulty": "pro",
     "status": "pending"
   },
   {
@@ -347,6 +381,7 @@
     "image": "./packs/media/images/wordshlak/hybrid-1-35.jpg",
     "theme": 1,
     "special": false,
+    "difficulty": "standard",
     "status": "pending"
   },
   {
@@ -357,6 +392,7 @@
     "image": "./packs/media/images/wordshlak/hybrid-1-36.jpg",
     "theme": 1,
     "special": false,
+    "difficulty": "standard",
     "status": "pending"
   },
   {
@@ -367,6 +403,7 @@
     "image": "./packs/media/images/wordshlak/hybrid-1-37.jpg",
     "theme": 1,
     "special": false,
+    "difficulty": "pro",
     "status": "pending"
   },
   {
@@ -377,6 +414,7 @@
     "image": "./packs/media/images/wordshlak/hybrid-1-38.jpg",
     "theme": 1,
     "special": false,
+    "difficulty": "standard",
     "status": "pending"
   },
   {
@@ -387,6 +425,7 @@
     "image": "./packs/media/images/wordshlak/hybrid-1-39.jpg",
     "theme": 1,
     "special": false,
+    "difficulty": "standard",
     "status": "pending"
   },
   {
@@ -397,6 +436,7 @@
     "image": "./packs/media/images/wordshlak/hybrid-1-40.jpg",
     "theme": 1,
     "special": false,
+    "difficulty": "pro",
     "status": "pending"
   },
   {
@@ -407,6 +447,7 @@
     "image": "./packs/media/images/wordshlak/hybrid-1-41.jpg",
     "theme": 1,
     "special": false,
+    "difficulty": "standard",
     "status": "pending"
   },
   {
@@ -417,6 +458,7 @@
     "image": "./packs/media/images/wordshlak/hybrid-1-42.jpg",
     "theme": 1,
     "special": false,
+    "difficulty": "standard",
     "status": "pending"
   },
   {
@@ -427,6 +469,7 @@
     "image": "./packs/media/images/wordshlak/hybrid-1-43.jpg",
     "theme": 1,
     "special": false,
+    "difficulty": "pro",
     "status": "pending"
   },
   {
@@ -437,6 +480,7 @@
     "image": "./packs/media/images/wordshlak/hybrid-1-44.jpg",
     "theme": 1,
     "special": false,
+    "difficulty": "standard",
     "status": "pending"
   },
   {
@@ -447,6 +491,7 @@
     "image": "./packs/media/images/wordshlak/hybrid-1-45.jpg",
     "theme": 1,
     "special": false,
+    "difficulty": "standard",
     "status": "pending"
   },
   {
@@ -457,6 +502,7 @@
     "image": "./packs/media/images/wordshlak/hybrid-1-46.jpg",
     "theme": 1,
     "special": false,
+    "difficulty": "standard",
     "status": "pending"
   },
   {
@@ -467,6 +513,7 @@
     "image": "./packs/media/images/wordshlak/hybrid-1-47.jpg",
     "theme": 1,
     "special": false,
+    "difficulty": "standard",
     "status": "pending"
   },
   {
@@ -477,6 +524,7 @@
     "image": "./packs/media/images/wordshlak/hybrid-1-48.jpg",
     "theme": 1,
     "special": false,
+    "difficulty": "standard",
     "status": "pending"
   },
   {
@@ -487,6 +535,7 @@
     "image": "./packs/media/images/wordshlak/hybrid-1-49.jpg",
     "theme": 1,
     "special": false,
+    "difficulty": "standard",
     "status": "pending"
   },
   {
@@ -497,6 +546,7 @@
     "image": "./packs/media/images/wordshlak/hybrid-1-50.jpg",
     "theme": 1,
     "special": false,
+    "difficulty": "standard",
     "status": "pending"
   },
   {
@@ -507,6 +557,7 @@
     "image": "./packs/media/images/wordshlak/hybrid-1-51.jpg",
     "theme": 1,
     "special": false,
+    "difficulty": "standard",
     "status": "pending"
   },
   {
@@ -517,6 +568,7 @@
     "image": "./packs/media/images/wordshlak/hybrid-1-52.jpg",
     "theme": 1,
     "special": false,
+    "difficulty": "standard",
     "status": "pending"
   },
   {
@@ -527,6 +579,7 @@
     "image": "./packs/media/images/wordshlak/hybrid-1-53.jpg",
     "theme": 1,
     "special": false,
+    "difficulty": "standard",
     "status": "pending"
   },
   {
@@ -537,6 +590,7 @@
     "image": "./packs/media/images/wordshlak/hybrid-1-54.jpg",
     "theme": 1,
     "special": false,
+    "difficulty": "standard",
     "status": "pending"
   },
   {
@@ -547,6 +601,7 @@
     "image": "./packs/media/images/wordshlak/hybrid-1-55.jpg",
     "theme": 1,
     "special": false,
+    "difficulty": "standard",
     "status": "pending"
   },
   {
@@ -557,6 +612,7 @@
     "image": "./packs/media/images/wordshlak/hybrid-1-56.jpg",
     "theme": 1,
     "special": false,
+    "difficulty": "pro",
     "status": "pending"
   },
   {
@@ -567,6 +623,7 @@
     "image": "./packs/media/images/wordshlak/hybrid-1-57.jpg",
     "theme": 1,
     "special": false,
+    "difficulty": "pro",
     "status": "pending"
   },
   {
@@ -577,6 +634,7 @@
     "image": "./packs/media/images/wordshlak/hybrid-1-58.jpg",
     "theme": 1,
     "special": false,
+    "difficulty": "standard",
     "status": "pending"
   },
   {
@@ -587,6 +645,7 @@
     "image": "./packs/media/images/wordshlak/hybrid-1-59.jpg",
     "theme": 1,
     "special": false,
+    "difficulty": "standard",
     "status": "pending"
   },
   {
@@ -597,6 +656,7 @@
     "image": "./packs/media/images/wordshlak/hybrid-1-60.jpg",
     "theme": 1,
     "special": false,
+    "difficulty": "standard",
     "status": "pending"
   },
   {
@@ -607,6 +667,7 @@
     "image": "./packs/media/images/wordshlak/kotyulen.jpg",
     "theme": 2,
     "special": false,
+    "difficulty": "standard",
     "status": "ready"
   },
   {
@@ -617,6 +678,7 @@
     "image": "./packs/media/images/wordshlak/lisapsan.jpg",
     "theme": 2,
     "special": false,
+    "difficulty": "pro",
     "status": "ready"
   },
   {
@@ -627,6 +689,7 @@
     "image": "./packs/media/images/wordshlak/sovaran.jpg",
     "theme": 2,
     "special": false,
+    "difficulty": "pro",
     "status": "ready"
   },
   {
@@ -637,6 +700,7 @@
     "image": "./packs/media/images/wordshlak/gorillama.jpg",
     "theme": 2,
     "special": false,
+    "difficulty": "standard",
     "status": "ready"
   },
   {
@@ -647,6 +711,7 @@
     "image": "./packs/media/images/wordshlak/zebrak.jpg",
     "theme": 2,
     "special": false,
+    "difficulty": "standard",
     "status": "ready"
   },
   {
@@ -657,6 +722,7 @@
     "image": "./packs/media/images/wordshlak/hybrid-2-06.jpg",
     "theme": 2,
     "special": false,
+    "difficulty": "pro",
     "status": "ready"
   },
   {
@@ -667,6 +733,7 @@
     "image": "./packs/media/images/wordshlak/hybrid-2-07.jpg",
     "theme": 2,
     "special": false,
+    "difficulty": "standard",
     "status": "ready"
   },
   {
@@ -677,6 +744,7 @@
     "image": "./packs/media/images/wordshlak/hybrid-2-08.jpg",
     "theme": 2,
     "special": false,
+    "difficulty": "pro",
     "status": "ready"
   },
   {
@@ -687,6 +755,7 @@
     "image": "./packs/media/images/wordshlak/hybrid-2-09.jpg",
     "theme": 2,
     "special": false,
+    "difficulty": "standard",
     "status": "ready"
   },
   {
@@ -697,6 +766,7 @@
     "image": "./packs/media/images/wordshlak/hybrid-2-10.jpg",
     "theme": 2,
     "special": false,
+    "difficulty": "pro",
     "status": "ready"
   },
   {
@@ -707,6 +777,7 @@
     "image": "./packs/media/images/wordshlak/hybrid-2-11.jpg",
     "theme": 2,
     "special": false,
+    "difficulty": "standard",
     "status": "ready"
   },
   {
@@ -717,6 +788,7 @@
     "image": "./packs/media/images/wordshlak/hybrid-2-12.jpg",
     "theme": 2,
     "special": false,
+    "difficulty": "standard",
     "status": "ready"
   },
   {
@@ -727,6 +799,7 @@
     "image": "./packs/media/images/wordshlak/hybrid-2-13.jpg",
     "theme": 2,
     "special": false,
+    "difficulty": "pro",
     "status": "pending"
   },
   {
@@ -737,6 +810,7 @@
     "image": "./packs/media/images/wordshlak/hybrid-2-14.jpg",
     "theme": 2,
     "special": false,
+    "difficulty": "standard",
     "status": "ready"
   },
   {
@@ -747,6 +821,7 @@
     "image": "./packs/media/images/wordshlak/hybrid-2-15.jpg",
     "theme": 2,
     "special": false,
+    "difficulty": "standard",
     "status": "pending"
   },
   {
@@ -757,6 +832,7 @@
     "image": "./packs/media/images/wordshlak/hybrid-2-16.jpg",
     "theme": 2,
     "special": false,
+    "difficulty": "standard",
     "status": "ready"
   },
   {
@@ -767,6 +843,7 @@
     "image": "./packs/media/images/wordshlak/hybrid-2-17.jpg",
     "theme": 2,
     "special": false,
+    "difficulty": "standard",
     "status": "ready"
   },
   {
@@ -777,6 +854,7 @@
     "image": "./packs/media/images/wordshlak/hybrid-2-18.jpg",
     "theme": 2,
     "special": false,
+    "difficulty": "pro",
     "status": "pending"
   },
   {
@@ -787,7 +865,8 @@
     "image": "./packs/media/images/wordshlak/hybrid-2-19.jpg",
     "theme": 2,
     "special": false,
-    "status": "pending"
+    "difficulty": "standard",
+    "status": "ready"
   },
   {
     "left": "белка",
@@ -797,6 +876,7 @@
     "image": "./packs/media/images/wordshlak/hybrid-2-20.jpg",
     "theme": 2,
     "special": false,
+    "difficulty": "pro",
     "status": "pending"
   },
   {
@@ -807,7 +887,8 @@
     "image": "./packs/media/images/wordshlak/hybrid-2-21.jpg",
     "theme": 2,
     "special": false,
-    "status": "pending"
+    "difficulty": "standard",
+    "status": "ready"
   },
   {
     "left": "рыба",
@@ -817,7 +898,8 @@
     "image": "./packs/media/images/wordshlak/hybrid-2-22.jpg",
     "theme": 2,
     "special": false,
-    "status": "pending"
+    "difficulty": "pro",
+    "status": "ready"
   },
   {
     "left": "нерпа",
@@ -827,6 +909,7 @@
     "image": "./packs/media/images/wordshlak/hybrid-2-23.jpg",
     "theme": 2,
     "special": false,
+    "difficulty": "pro",
     "status": "pending"
   },
   {
@@ -837,6 +920,7 @@
     "image": "./packs/media/images/wordshlak/hybrid-2-24.jpg",
     "theme": 2,
     "special": false,
+    "difficulty": "standard",
     "status": "pending"
   },
   {
@@ -847,6 +931,7 @@
     "image": "./packs/media/images/wordshlak/hybrid-2-25.jpg",
     "theme": 2,
     "special": false,
+    "difficulty": "standard",
     "status": "pending"
   },
   {
@@ -857,6 +942,7 @@
     "image": "./packs/media/images/wordshlak/hybrid-2-26.jpg",
     "theme": 2,
     "special": false,
+    "difficulty": "pro",
     "status": "pending"
   },
   {
@@ -867,6 +953,7 @@
     "image": "./packs/media/images/wordshlak/hybrid-2-27.jpg",
     "theme": 2,
     "special": false,
+    "difficulty": "pro",
     "status": "pending"
   },
   {
@@ -877,6 +964,7 @@
     "image": "./packs/media/images/wordshlak/hybrid-2-28.jpg",
     "theme": 2,
     "special": false,
+    "difficulty": "pro",
     "status": "pending"
   },
   {
@@ -887,6 +975,7 @@
     "image": "./packs/media/images/wordshlak/hybrid-2-29.jpg",
     "theme": 2,
     "special": false,
+    "difficulty": "standard",
     "status": "pending"
   },
   {
@@ -897,7 +986,8 @@
     "image": "./packs/media/images/wordshlak/hybrid-2-30.jpg",
     "theme": 2,
     "special": false,
-    "status": "pending"
+    "difficulty": "standard",
+    "status": "ready"
   },
   {
     "left": "осётр",
@@ -907,6 +997,7 @@
     "image": "./packs/media/images/wordshlak/hybrid-2-31.jpg",
     "theme": 2,
     "special": false,
+    "difficulty": "pro",
     "status": "pending"
   },
   {
@@ -917,6 +1008,7 @@
     "image": "./packs/media/images/wordshlak/hybrid-2-32.jpg",
     "theme": 2,
     "special": false,
+    "difficulty": "standard",
     "status": "pending"
   },
   {
@@ -927,6 +1019,7 @@
     "image": "./packs/media/images/wordshlak/hybrid-2-33.jpg",
     "theme": 2,
     "special": false,
+    "difficulty": "pro",
     "status": "pending"
   },
   {
@@ -937,6 +1030,7 @@
     "image": "./packs/media/images/wordshlak/hybrid-2-34.jpg",
     "theme": 2,
     "special": false,
+    "difficulty": "pro",
     "status": "pending"
   },
   {
@@ -947,6 +1041,7 @@
     "image": "./packs/media/images/wordshlak/hybrid-2-35.jpg",
     "theme": 2,
     "special": false,
+    "difficulty": "pro",
     "status": "pending"
   },
   {
@@ -957,6 +1052,7 @@
     "image": "./packs/media/images/wordshlak/hybrid-2-36.jpg",
     "theme": 2,
     "special": false,
+    "difficulty": "pro",
     "status": "pending"
   },
   {
@@ -967,7 +1063,8 @@
     "image": "./packs/media/images/wordshlak/hybrid-2-37.jpg",
     "theme": 2,
     "special": false,
-    "status": "pending"
+    "difficulty": "standard",
+    "status": "ready"
   },
   {
     "left": "оса",
@@ -977,6 +1074,7 @@
     "image": "./packs/media/images/wordshlak/hybrid-2-38.jpg",
     "theme": 2,
     "special": false,
+    "difficulty": "pro",
     "status": "pending"
   },
   {
@@ -987,6 +1085,7 @@
     "image": "./packs/media/images/wordshlak/hybrid-2-39.jpg",
     "theme": 2,
     "special": false,
+    "difficulty": "standard",
     "status": "pending"
   },
   {
@@ -997,6 +1096,7 @@
     "image": "./packs/media/images/wordshlak/hybrid-2-40.jpg",
     "theme": 2,
     "special": false,
+    "difficulty": "standard",
     "status": "pending"
   },
   {
@@ -1007,6 +1107,7 @@
     "image": "./packs/media/images/wordshlak/hybrid-2-41.jpg",
     "theme": 2,
     "special": false,
+    "difficulty": "standard",
     "status": "pending"
   },
   {
@@ -1017,6 +1118,7 @@
     "image": "./packs/media/images/wordshlak/hybrid-2-42.jpg",
     "theme": 2,
     "special": false,
+    "difficulty": "standard",
     "status": "pending"
   },
   {
@@ -1027,6 +1129,7 @@
     "image": "./packs/media/images/wordshlak/hybrid-2-43.jpg",
     "theme": 2,
     "special": false,
+    "difficulty": "standard",
     "status": "pending"
   },
   {
@@ -1037,6 +1140,7 @@
     "image": "./packs/media/images/wordshlak/hybrid-2-44.jpg",
     "theme": 2,
     "special": false,
+    "difficulty": "pro",
     "status": "pending"
   },
   {
@@ -1047,6 +1151,7 @@
     "image": "./packs/media/images/wordshlak/hybrid-2-45.jpg",
     "theme": 2,
     "special": false,
+    "difficulty": "standard",
     "status": "pending"
   },
   {
@@ -1057,6 +1162,7 @@
     "image": "./packs/media/images/wordshlak/hybrid-2-46.jpg",
     "theme": 2,
     "special": false,
+    "difficulty": "standard",
     "status": "pending"
   },
   {
@@ -1067,6 +1173,7 @@
     "image": "./packs/media/images/wordshlak/hybrid-2-47.jpg",
     "theme": 2,
     "special": false,
+    "difficulty": "pro",
     "status": "pending"
   },
   {
@@ -1077,6 +1184,7 @@
     "image": "./packs/media/images/wordshlak/hybrid-2-48.jpg",
     "theme": 2,
     "special": false,
+    "difficulty": "pro",
     "status": "pending"
   },
   {
@@ -1087,6 +1195,7 @@
     "image": "./packs/media/images/wordshlak/hybrid-2-49.jpg",
     "theme": 2,
     "special": false,
+    "difficulty": "standard",
     "status": "pending"
   },
   {
@@ -1097,6 +1206,7 @@
     "image": "./packs/media/images/wordshlak/hybrid-2-50.jpg",
     "theme": 2,
     "special": false,
+    "difficulty": "pro",
     "status": "pending"
   },
   {
@@ -1107,6 +1217,7 @@
     "image": "./packs/media/images/wordshlak/hybrid-2-51.jpg",
     "theme": 2,
     "special": false,
+    "difficulty": "standard",
     "status": "pending"
   },
   {
@@ -1117,6 +1228,7 @@
     "image": "./packs/media/images/wordshlak/hybrid-2-52.jpg",
     "theme": 2,
     "special": false,
+    "difficulty": "standard",
     "status": "pending"
   },
   {
@@ -1127,6 +1239,7 @@
     "image": "./packs/media/images/wordshlak/hybrid-2-53.jpg",
     "theme": 2,
     "special": false,
+    "difficulty": "standard",
     "status": "pending"
   },
   {
@@ -1137,6 +1250,7 @@
     "image": "./packs/media/images/wordshlak/hybrid-2-54.jpg",
     "theme": 2,
     "special": false,
+    "difficulty": "standard",
     "status": "pending"
   },
   {
@@ -1147,6 +1261,7 @@
     "image": "./packs/media/images/wordshlak/hybrid-2-55.jpg",
     "theme": 2,
     "special": false,
+    "difficulty": "pro",
     "status": "pending"
   },
   {
@@ -1157,6 +1272,7 @@
     "image": "./packs/media/images/wordshlak/hybrid-2-56.jpg",
     "theme": 2,
     "special": false,
+    "difficulty": "standard",
     "status": "pending"
   },
   {
@@ -1167,6 +1283,7 @@
     "image": "./packs/media/images/wordshlak/hybrid-2-57.jpg",
     "theme": 2,
     "special": false,
+    "difficulty": "pro",
     "status": "pending"
   },
   {
@@ -1177,6 +1294,7 @@
     "image": "./packs/media/images/wordshlak/hybrid-2-58.jpg",
     "theme": 2,
     "special": false,
+    "difficulty": "pro",
     "status": "pending"
   },
   {
@@ -1187,6 +1305,7 @@
     "image": "./packs/media/images/wordshlak/hybrid-2-59.jpg",
     "theme": 2,
     "special": false,
+    "difficulty": "standard",
     "status": "pending"
   },
   {
@@ -1197,6 +1316,7 @@
     "image": "./packs/media/images/wordshlak/hybrid-2-60.jpg",
     "theme": 2,
     "special": false,
+    "difficulty": "standard",
     "status": "pending"
   }
 ]

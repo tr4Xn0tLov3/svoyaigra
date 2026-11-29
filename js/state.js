@@ -303,6 +303,7 @@ export class GameEngine {
           catTheme: q.catTheme || '',
           catCost: q.catCost !== undefined ? q.catCost : null,
           text: String(q.text || ''),
+          difficulty: String(q.difficulty || ''),
           image: q.image || '',
           audio: q.audio || '',
           audioType: String(q.audioType || ''),

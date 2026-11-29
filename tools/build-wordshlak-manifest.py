@@ -33,6 +33,11 @@ ANIMAL_DONE = [
 ]
 ANIMALS = '''кот енот бегемот кашалот носорог барсук суслик сурок кролик хомяк ёж морж жук паук хорёк кузнечик мотылёк слон дельфин пингвин баран кабан фазан варан питон крокодил козёл лемур кенгуру олень заяц тигр жираф бобр осёл орёл филин пеликан баклан воробей соловей индюк гриф павлин журавль сорока ворона лиса крыса мышь панда коала пума лама горилла выдра зебра кобра пантера антилопа белка утка щука собака кошка курица цапля сова корова рыба пчела акула нерпа тюлень хамелеон ящерица черепаха оса гиена бабочка стрекоза медуза карась окунь рак краб лягушка жаба анаконда гадюка гусеница улитка лань кабарга зубр бизон лось коза лошадь осётр лосось кефаль стерлядь треска тритон саламандра сурикат мангуст барс каракал рысь шакал волк койот норка соболь ласка скунс бурундук крот утконос капибара ленивец опоссум тапир носуха агама игуана геккон скат сом форель косуля росомаха верблюд муравьед морскойкотик кабанчик осьминог паук-птицеед''' .split()
 BLOCKED = {'лиса','жаба','лягушка','кабан'}  # avoid overusing the most repeated/rejected examples
+PRO_ANIMALS = {
+    'вомбат','геккон','утконос','носуха','лемур','муравьед','варан','капибара','барс',
+    'паук-птицеед','кабарга','каракал','мангуст','росомаха','носуха','анаконда',
+    'стерлядь','кефаль','осётр','сапсан','фазан','осётр','саламандра','нерпа',
+}
 
 
 def overlap_len(a, b):
@@ -46,8 +51,12 @@ def make_card(left, right, theme, image):
     if word in {left, right}:
         raise ValueError(f'Not a hybrid: {left} + {right} -> {word}')
     ready = (Path(__file__).resolve().parents[1] / image.removeprefix('./')).is_file()
+    animals = ([right] if theme == 1 and left == 'шлакоблок' else
+               [left] if theme == 1 else [left, right])
+    difficulty = 'pro' if any(animal in PRO_ANIMALS for animal in animals) else 'standard'
     return {'left': left, 'right': right, 'word': word, 'overlap': left[-n:], 'image': image,
-            'theme': theme, 'special': left == 'шлакоблок', 'status': 'ready' if ready else 'pending'}
+            'theme': theme, 'special': left == 'шлакоблок', 'difficulty': difficulty,
+            'status': 'ready' if ready else 'pending'}
 
 if len(OBJECT_MORE) != 55 or len({a for a, _ in OBJECT_MORE}) != 55:
     raise SystemExit('Object theme must add exactly 55 distinct animals.')
