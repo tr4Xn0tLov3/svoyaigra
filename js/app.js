@@ -2589,8 +2589,8 @@ class SvoyaIgraApp {
       return `
         <div class="connecting-screen">
           <div class="spinner-ring"></div>
-          <h2>Подключение к комнате <code>${escapeHtml(this.playerNet?.roomCode || '')}</code>…</h2>
-          <p class="muted-sm">${escapeHtml(this.netStatus.text || 'Ищем ведущего…')}<br>Проверьте, что ведущий открыл комнату с кодом ${escapeHtml(this.playerNet?.roomCode || '')}.</p>
+          <h2>Подключение к комнате…</h2>
+          <p class="muted-sm">${escapeHtml(this.netStatus.text || 'Ищем ведущего…')} Проверьте ссылку-приглашение или введённый код.</p>
           <span class="site-online-pill" data-site-online aria-live="polite" title="Счётчик активных посетителей">👥 Онлайн: —</span>
           <button class="btn btn-ghost" id="btn-cancel-connect">← На главную</button>
         </div>
@@ -2609,9 +2609,7 @@ class SvoyaIgraApp {
             <span class="role-chip ${isHost ? 'host' : 'player'}">
               ${isHost ? '🎙️ Ведущий' : this.isSpectator ? '👁️ Зритель' : '🕹️ Игрок'}
             </span>
-            <button class="room-code-btn" id="btn-copy-invite" title="Скопировать ссылку для друзей">
-              Код: <strong>${escapeHtml(v.roomCode)}</strong> 📋
-            </button>
+            ${isHost && v.phase === 'lobby' ? `<button class="room-code-btn" id="btn-copy-invite" title="Скопировать ссылку для друзей">Код: <strong>${escapeHtml(v.roomCode)}</strong> 📋</button>` : ''}
             <span id="net-status-pill" class="net-pill ok">
               ${isHost ? (this.netStatus.mode === 'online' ? '● Онлайн · сервер' : `● ${escapeHtml(this.netStatus.text || 'Подключаем сервер…')}`) : (this.netStatus.connected ? '● В комнате' : '● Связь…')}
             </span>
@@ -2744,13 +2742,15 @@ class SvoyaIgraApp {
       <div class="lobby-stage-card">
         <div class="lobby-columns">
           <div class="lobby-invite-col">
-            <div class="section-eyebrow">ПОЗВАТЬ ДРУЗЕЙ</div>
-            <div class="big-room-code">${escapeHtml(v.roomCode)}</div>
-            <p class="muted-sm">Киньте эту ссылку в общий чат Discord / Telegram — друзья зайдут с телефонов или ПК:</p>
-            <div class="invite-url-box">
-              <input type="text" readonly value="${escapeHtml(inviteUrl)}" id="readonly-invite-url">
-              <button class="btn btn-gold" id="btn-lobby-copy">Скопировать</button>
-            </div>
+            <div class="section-eyebrow">${isHost ? 'ПОЗВАТЬ ДРУЗЕЙ' : 'КОМНАТА'}</div>
+            ${isHost ? `
+              <div class="big-room-code">${escapeHtml(v.roomCode)}</div>
+              <p class="muted-sm">Киньте эту ссылку в общий чат Discord / Telegram — друзья зайдут с телефонов или ПК:</p>
+              <div class="invite-url-box">
+                <input type="text" readonly value="${escapeHtml(inviteUrl)}" id="readonly-invite-url">
+                <button class="btn btn-gold" id="btn-lobby-copy">Скопировать</button>
+              </div>
+            ` : ''}
 
             ${isHost ? `
               <div class="lobby-quick-actions">
@@ -4107,7 +4107,7 @@ class SvoyaIgraApp {
     if (!v.players || v.players.length === 0) {
       return `
         <div class="empty-podiums-hint">
-          👥 Игроки и их баллы появятся здесь сверху сразу после входа по коду <strong>${escapeHtml(v.roomCode)}</strong>
+          👥 Игроки и их баллы появятся здесь сверху сразу после входа в комнату
         </div>
       `;
     }
