@@ -87,6 +87,23 @@ test('category selection offers 15 random options, takes 5, and budgets 14 playe
   assert.equal(playerBudgets.reduce((sum, count) => sum + count, 0), 14);
 });
 
+test('lobby category cap controls the total party ammo budget', (t) => {
+  const engine = new GameEngine({ roomCode: 'TEST', onChange() {}, onSound() {} });
+  engine.setPack(pack);
+  engine.handlePlayerJoin('p1', { name: 'Игрок 1' });
+  engine.handlePlayerJoin('p2', { name: 'Игрок 2' });
+  engine.updateSettings({ categoriesPerRound: 2 });
+  engine.startGame();
+  t.after(() => { engine._stopTimer(); clearInterval(engine._tickInterval); });
+  assert.equal(engine.state.categorySelection.requiredCount, 2);
+  assert.equal(engine.state.categoryAmmoTotalByPlayer.__host__, 1);
+  assert.equal(engine.state.categoryAmmoTotalByPlayer.p1 + engine.state.categoryAmmoTotalByPlayer.p2, 5);
+  assert.deepEqual(
+    [engine.state.categoryAmmoTotalByPlayer.p1, engine.state.categoryAmmoTotalByPlayer.p2].sort((a, b) => a - b),
+    [2, 3]
+  );
+});
+
 test('players can start with one or more of up to five categories; ammo persists and host has one shot total', (t) => {
   const engine = makeEngine(2);
   t.after(() => { engine._stopTimer(); clearInterval(engine._tickInterval); });
@@ -169,6 +186,33 @@ test('all question modifiers route their target choice to the active player, eve
   assert.equal(engine.state.phase, 'question');
   assert.equal(engine.state.activeCurse.kind, 'mute_player');
   assert.equal(engine.state.activeCurse.targetId, 'p2');
+});
+
+test('cursed mark persists through wrong answers and other players correct answers, then clears after its target is correct', (t) => {
+  const engine = makeEngine(2);
+  t.after(() => { engine._stopTimer(); clearInterval(engine._tickInterval); });
+  setQuestion(engine);
+  engine.state.cursedMark = {
+    kind: 'cursed_mark', targetId: 'p1', targetName: 'Игрок 1', actorId: 'p2', actorName: 'Игрок 2', clearedOnCorrect: false
+  };
+
+  engine.judgeCurrentAnswer(false);
+  assert.equal(engine.state.questionRuntime.lastJudgment.delta, -600);
+  assert.equal(engine.state.cursedMark.targetId, 'p1');
+  assert.equal(engine.state.questionRuntime.substate, 'buzzing');
+
+  engine.state.questionRuntime.substate = 'answering';
+  engine.state.questionRuntime.activeResponderId = 'p2';
+  engine.judgeCurrentAnswer(true);
+  assert.equal(engine.state.cursedMark.targetId, 'p1', 'another player answering correctly does not clear the mark');
+
+  engine.returnToBoard();
+  assert.equal(engine.state.cursedMark.targetId, 'p1', 'mark persists after the question returns to the board');
+  setQuestion(engine);
+  engine.judgeCurrentAnswer(true);
+  assert.equal(engine.state.cursedMark.clearedOnCorrect, true);
+  engine.returnToBoard();
+  assert.equal(engine.state.cursedMark, null);
 });
 
 test('ordinary shield still prevents the usual wrong-answer penalty', (t) => {

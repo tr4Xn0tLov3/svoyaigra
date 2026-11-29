@@ -125,6 +125,7 @@ export class GameEngine {
       finalTimeSec: 60,             // 60 секунд в Финале
       wrongPenalty: 'full',         // 'full' | 'half' | 'none'
       priceScaleMode: 'comeback',   // 'comeback' (Ур.1 от 100, Ур.2 от 500, Ур.3 от 1000) | 'pack'
+      categoriesPerRound: 5,
       nothingPersonalMode: 'party', // 'party' (микс всех 7 пакостей!) | 'chaos' | 'pack_only' | '0'
       modifiersPerRound: [],
       hintsMode: 'standard',        // 'standard' (по 3 игроку + ведущий) | 'generous' (по 6) | 'host_only' | 'off'
@@ -156,7 +157,8 @@ export class GameEngine {
 
       activeCell: null,    // { roundIndex, themeIndex, qIndex, themeName, nominalCost, question, modifier }
       modifierState: null, // { kind, actorId }
-      activeCurse: null,   // { kind, targetId, targetName, actorId, actorName, wipesRequired, dodgesCount }
+      activeCurse: null,   // Current modifier effect, if any.
+      cursedMark: null,    // Persistent ×2 mark; remains until its target answers correctly.
       catState: null,
       auctionState: null,
       questionRuntime: null,
@@ -371,6 +373,9 @@ export class GameEngine {
     const prevNP = this.settings.nothingPersonalMode;
     const prevHints = this.settings.hintsMode;
     this.settings = { ...this.settings, ...partial };
+    if (partial.categoriesPerRound !== undefined) {
+      this.settings.categoriesPerRound = Math.max(1, Math.min(5, Math.floor(Number(partial.categoriesPerRound) || 1)));
+    }
     if (((partial.nothingPersonalMode !== undefined && partial.nothingPersonalMode !== prevNP) || partial.modifiersPerRound !== undefined) && this.state.phase === 'lobby') {
       this._rebuildCellsAndModifiers();
     }
@@ -505,8 +510,10 @@ export class GameEngine {
 
   _allocateCategoryAmmo() {
     const playerIds = this.state.players.filter((player) => !player.isSpectator).map((player) => player.id);
-    const totalPlayerShots = 14; // 15 total category slots across 3 rounds, less the host's one shot.
-    const totals = { __host__: 1 };
+    const categoriesPerRound = Math.max(1, Math.min(5, Math.floor(Number(this.settings.categoriesPerRound) || 5)));
+    const totalCategorySlots = categoriesPerRound * (this.pack?.rounds?.length || 0);
+    const totalPlayerShots = Math.max(0, totalCategorySlots - Math.min(1, totalCategorySlots));
+    const totals = { __host__: Math.min(1, totalCategorySlots) };
     const used = { __host__: 0 };
     const shuffled = [...playerIds];
     for (let i = shuffled.length - 1; i > 0; i -= 1) {
@@ -531,6 +538,7 @@ export class GameEngine {
     this.privateNothingPersonalShields.clear();
     this.state.lastCategoryStarterId = null;
     this.state.selectedThemeIndexesByRound = [];
+    this.state.cursedMark = null;
     this._allocateCategoryAmmo();
     this._rebuildCellsAndModifiers();
 
@@ -631,7 +639,7 @@ export class GameEngine {
       roundIndex,
       selectedThemeIndexes: [],
       candidateThemeIndexes,
-      requiredCount: 5,
+      requiredCount: Math.max(1, Math.min(5, Math.floor(Number(this.settings.categoriesPerRound) || 5))),
       shotsByPlayer,
       ammoTotalByPlayer: Object.fromEntries(shooters.map((id) => [id, Number(this.state.categoryAmmoTotalByPlayer[id]) || 0])),
       shotActorIds: [],
@@ -704,6 +712,7 @@ export class GameEngine {
     this.state.selectedThemeIndexesByRound = [];
     this.state.categoryAmmoTotalByPlayer = {};
     this.state.categoryAmmoUsedByPlayer = {};
+    this.state.cursedMark = null;
     this.state.activeCell = null;
     this.state.modifierState = null;
     this.state.activeCurse = null;
@@ -897,6 +906,7 @@ export class GameEngine {
           actorId,
           actorName
         };
+        this.state.cursedMark = { ...this.state.activeCurse, clearedOnCorrect: false };
         const whoText = victim.id === actorId ? `рискнул сам` : `повесил проклятую метку на ${victim.name}`;
         this._banner(`💣 ${actorName} ${whoText}: +2× за верный ответ, −2× за ошибку!`, 'red');
       }
@@ -1386,8 +1396,8 @@ export class GameEngine {
     const responder = this.state.players.find((p) => p.id === rt.activeResponderId);
     const hasCursedMark = Boolean(
       responder &&
-      this.state.activeCurse?.kind === 'cursed_mark' &&
-      this.state.activeCurse.targetId === responder.id
+      (this.state.cursedMark?.targetId === responder.id ||
+        (this.state.activeCurse?.kind === 'cursed_mark' && this.state.activeCurse.targetId === responder.id))
     );
     const mult = hasCursedMark ? 2 : 1;
     const cost = rt.effectiveCost * mult;
@@ -1400,6 +1410,10 @@ export class GameEngine {
           responder.stats.fastestReactionMs = rt.reactionMs;
         }
         this.state.chooserId = responder.id;
+        if (hasCursedMark && this.state.cursedMark?.targetId === responder.id) {
+          this.state.cursedMark.clearedOnCorrect = true;
+          this._banner(`💣 ${responder.name} ответил правильно — проклятая метка снята!`, 'gold');
+        }
       }
       rt.lastJudgment = {
         playerId: responder?.id || null,
@@ -1609,7 +1623,7 @@ export class GameEngine {
         return;
       }
 
-      if (rt.specialKind === 'noRisk' && !(this.state.activeCurse?.kind === 'cursed_mark' && this.state.activeCurse.targetId === playerId)) {
+      if (rt.specialKind === 'noRisk' && !(this.state.cursedMark?.targetId === playerId || (this.state.activeCurse?.kind === 'cursed_mark' && this.state.activeCurse.targetId === playerId))) {
         return; // На вопросе без риска штраф уже 0 — бережём подсказку игрока!
       }
       rt.shieldUsedBy.push(playerId);
@@ -1643,6 +1657,7 @@ export class GameEngine {
 
   returnToBoard() {
     this._stopTimer();
+    if (this.state.cursedMark?.clearedOnCorrect) this.state.cursedMark = null;
     this.state.activeCell = null;
     this.state.modifierState = null;
     this.state.activeCurse = null;
@@ -1667,6 +1682,7 @@ export class GameEngine {
 
   advanceRoundOrFinal() {
     this._stopTimer();
+    if (this.state.cursedMark?.clearedOnCorrect) this.state.cursedMark = null;
     this.state.activeCell = null;
     this.state.modifierState = null;
     this.state.activeCurse = null;
@@ -2229,6 +2245,7 @@ export class GameEngine {
       scoreStealEvent: s.scoreStealEvent,
       board: currentRoundBoard,
       modifierState: s.modifierState,
+      cursedMark: s.cursedMark ? { ...s.cursedMark } : null,
       activeCurse: s.activeCurse ? {
         ...s.activeCurse,
         targetForViewer: viewerId !== '__host__' && String(s.activeCurse.targetId) === String(viewerId)

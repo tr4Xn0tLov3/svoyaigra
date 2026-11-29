@@ -2,7 +2,7 @@
 
 import { sound } from './audio.js';
 import { HostNetwork, PlayerNetwork, generateRoomCode, generateHostToken } from './network.js?v=host-recovery-20261128';
-import { GameEngine, AVATARS, COLORS, MODIFIER_CATALOG, SCORE_ZERO_VFX_DURATION_MS } from './state.js?v=modifier-choice-player-v1';
+import { GameEngine, AVATARS, COLORS, MODIFIER_CATALOG, SCORE_ZERO_VFX_DURATION_MS } from './state.js?v=category-count-cursed-mark-v1';
 import { PackBuilderModal } from './editor.js';
 import { REALTIME_WS_URL } from './config.js';
 
@@ -2316,10 +2316,10 @@ class SvoyaIgraApp {
           <div class="game-menu-side">
             <div class="game-menu-art" aria-hidden="true">
               <img src="./packs/media/images/absurd/job-capybara-hr.jpg" alt="">
-              <div class="game-menu-art-badge">КОМАНДА ХАОСА <span>★ 15 тем на выбор · 5 попаданий</span></div>
+              <div class="game-menu-art-badge">КОМАНДА ХАОСА <span>★ 15 тем · лимит 1–5 на раунд</span></div>
             </div>
             <div class="menu-feature-list">
-              <span>🎯 15 тем на выбор — выбрать 5</span><span>🔫 По 5 выстрелов каждому</span><span>📱 Друзья играют со своих устройств</span>
+              <span>🎯 15 тем; лимит выбирает ведущий (1–5)</span><span>🔫 Общий боезапас на всю партию</span><span>📱 Друзья играют со своих устройств</span>
             </div>
           </div>
           <div class="hero-orbit orbit-one">🦝</div><div class="hero-orbit orbit-two">🐧</div><div class="hero-orbit orbit-three">🎯</div>
@@ -2734,6 +2734,11 @@ class SvoyaIgraApp {
   _renderLobbyStage(v) {
     const isHost = this.role === 'host';
     const inviteUrl = this._getInviteUrl(v.roomCode);
+    const categoriesPerRound = Math.max(1, Math.min(5, Number(v.settings.categoriesPerRound) || 5));
+    const roundCount = v.packMeta?.roundsCount || 0;
+    const maxCategoryShots = categoriesPerRound * roundCount;
+    const playerShotBudget = Math.max(0, maxCategoryShots - Math.min(1, maxCategoryShots));
+    const participantCount = v.players.filter((player) => !player.isSpectator).length;
 
     return `
       <div class="lobby-stage-card">
@@ -2780,6 +2785,12 @@ class SvoyaIgraApp {
 
             ${isHost ? `
               <div class="settings-grid">
+                <label>
+                  <span>🎯 Категорий на раунд (максимум)</span>
+                  <select id="set-categories-per-round">
+                    ${Array.from({ length: 5 }, (_, i) => i + 1).map((count) => `<option value="${count}" ${categoriesPerRound === count ? 'selected' : ''}>${count} ${count === 1 ? 'категория' : count < 5 ? 'категории' : 'категорий'}</option>`).join('')}
+                  </select>
+                </label>
                 <label>
                   <span>😈 Пакостные модификаторы</span>
                   <select id="set-np-mode">
@@ -2836,6 +2847,10 @@ class SvoyaIgraApp {
                   <input type="number" min="5" max="120" id="set-ans-sec" value="${v.settings.answerTimeSec}">
                 </label>
               </div>
+
+              <p class="muted-sm category-ammo-lobby-note">
+                Боезапас на категорийные мишени: до ${maxCategoryShots} выстрелов на партию (${categoriesPerRound} × ${roundCount} раундов); ведущему — ${Math.min(1, maxCategoryShots)}, игрокам — ${playerShotBudget}${participantCount ? ` распределятся между ${participantCount} ${participantCount === 1 ? 'игроком' : 'игроками'} поровну, остаток случайно` : ' — распределятся поровну после входа игроков'}.
+              </p>
 
               <div class="round-modifier-counts">
                 <strong>Количество пакостей по раундам</strong>
@@ -2907,8 +2922,8 @@ class SvoyaIgraApp {
         <header class="category-select-header">
           <div>
             <div class="panel-tag">🎯 ПОДГОТОВКА ${escapeHtml(selection.roundName)}</div>
-            <h2>Выберите ${required} тем из ${selection.themes.length}</h2>
-            <p>Выбирают сами игроки. Обойма рассчитана на все 3 раунда и не обновляется между ними. У вас осталось ${shotsLeft} из ${shotsTotal} патронов.</p>
+            <h2>Выберите до ${required} тем из ${selection.themes.length}</h2>
+            <p>Темы выбирают игроки; можно начать уже с одной. Обойма общая на всю партию и не обновляется между раундами. У вас осталось ${shotsLeft} из ${shotsTotal} патронов.</p>
             <div class="category-magazines">${shooterRows}</div>
             ${selection.rules ? `<div class="readonly-rules-summary pack-rules-note"><strong>📖 Правила этого пака</strong><div>${escapeHtml(selection.rules)}</div></div>` : ''}
           </div>
@@ -2958,7 +2973,7 @@ class SvoyaIgraApp {
         </div>
 
         <footer class="category-select-actions">
-          <div class="category-select-note">${count === 0 ? 'Выберите хотя бы одну категорию, чтобы начать.' : `Выбрано ${count} из 5 · можно начать в любой момент.`}</div>
+          <div class="category-select-note">${count === 0 ? 'Выберите хотя бы одну категорию, чтобы начать.' : `Выбрано ${count} из ${required} · можно начать в любой момент.`}</div>
           ${isHost ? `
             <div class="category-action-buttons">
               <button type="button" class="btn btn-secondary" id="btn-undo-category-shot" ${canUndo ? '' : 'disabled'}>↶ Отменить последний выстрел</button>
@@ -3339,8 +3354,9 @@ class SvoyaIgraApp {
       const m = MODIFIER_CATALOG[qv.modifier];
       badges.push(`<span class="q-special-pill np">${escapeHtml(m.icon)} ${escapeHtml(m.badge.replace(/^[^\s]+\s*/, ''))}</span>`);
     }
-    if (curse?.kind === 'cursed_mark' && curse.targetName) {
-      badges.push(`<span class="q-special-pill np">💣 Метка ×2: ${escapeHtml(curse.targetName)}</span>`);
+    const cursedMark = v.cursedMark || (curse?.kind === 'cursed_mark' ? curse : null);
+    if (cursedMark?.targetName) {
+      badges.push(`<span class="q-special-pill np">${cursedMark.clearedOnCorrect ? '💣 Метка снята — правильный ответ ×2' : `💣 Метка ×2: ${escapeHtml(cursedMark.targetName)} · до верного ответа`}</span>`);
     }
     if (rt.specialKind === 'cat') {
       badges.push('<span class="q-special-pill cat">🐈 Кот в мешке</span>');
@@ -3478,8 +3494,7 @@ class SvoyaIgraApp {
 
     const hasCursedMarkOnMe = Boolean(
       me &&
-      v.activeCurse?.kind === 'cursed_mark' &&
-      v.activeCurse.targetId === me.id
+      (v.cursedMark?.targetId === me.id || (v.activeCurse?.kind === 'cursed_mark' && v.activeCurse.targetId === me.id))
     );
     const noRiskAlreadySafe = rt.specialKind === 'noRisk' && !hasCursedMarkOnMe;
 
@@ -4117,7 +4132,7 @@ class SvoyaIgraApp {
           const isLocked = rt?.lockedPlayerIds?.includes(p.id);
           const wasJustZeroed = v.lastZeroedPlayerId === p.id;
           const activeCurseOnPlayer = v.activeCurse?.targetId === p.id ? v.activeCurse : null;
-          const hasCursedMark = activeCurseOnPlayer?.kind === 'cursed_mark';
+          const hasCursedMark = v.cursedMark?.targetId === p.id || activeCurseOnPlayer?.kind === 'cursed_mark';
           const answeredCorrectly = rt?.substate === 'revealed' && rt.lastJudgment?.correct === true && String(rt.lastJudgment.playerId) === String(p.id);
           const showCursedFire = hasCursedMark && !answeredCorrectly;
           const showCursedAnswerVfx = hasCursedMark && answeredCorrectly;
@@ -4291,6 +4306,9 @@ class SvoyaIgraApp {
       }
     });
 
+    document.getElementById('set-categories-per-round')?.addEventListener('change', (e) => {
+      this.engine?.updateSettings({ categoriesPerRound: Number(e.target.value) });
+    });
     document.getElementById('set-np-mode')?.addEventListener('change', (e) => {
       this.engine?.updateSettings({ nothingPersonalMode: e.target.value });
     });
