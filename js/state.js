@@ -542,12 +542,19 @@ export class GameEngine {
       this.state.runtimeModifiers[roundIndex].push(copy.questions.map((q) => q.modifier || null));
     }
     const themes = round.themes;
+    let candidateThemeIndexes = themes.map((_, index) => index);
+    for (let i = candidateThemeIndexes.length - 1; i > 0; i -= 1) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [candidateThemeIndexes[i], candidateThemeIndexes[j]] = [candidateThemeIndexes[j], candidateThemeIndexes[i]];
+    }
+    candidateThemeIndexes = candidateThemeIndexes.slice(0, 20).sort((a, b) => a - b);
     const shooters = [...this.state.players.filter((p) => !p.isSpectator).map((p) => p.id), '__host__'];
     const priorShots = Object.fromEntries(shooters.map((id) => [id, 0]));
     this.state.roundIndex = roundIndex;
     this.state.categorySelection = {
       roundIndex,
       selectedThemeIndexes: [],
+      candidateThemeIndexes,
       requiredCount: 10,
       maxShotsPerPlayer: 5,
       shotsByPlayer: priorShots,
@@ -569,6 +576,7 @@ export class GameEngine {
     const target = Number(themeIndex);
     if (!Number.isInteger(target) || !themes[target]) return;
     if (!(cs.turnPlayerIds || []).includes(actorId)) return;
+    if (!(cs.candidateThemeIndexes || themes.map((_, index) => index)).includes(target)) return;
     cs.shotsByPlayer ||= Object.fromEntries((cs.turnPlayerIds || []).map((id) => [id, 0]));
     const shots = Number(cs.shotsByPlayer[actorId]) || 0;
     if (shots >= (cs.maxShotsPerPlayer || 5)) return;
@@ -588,7 +596,8 @@ export class GameEngine {
     if (actorId !== '__host__' || this.state.phase !== 'category_select' || !cs) return false;
     const themes = this.pack?.rounds?.[cs.roundIndex]?.themes || [];
     const alreadySelected = new Set(cs.selectedThemeIndexes);
-    const remaining = themes.map((_, index) => index).filter((index) => !alreadySelected.has(index));
+    const candidates = cs.candidateThemeIndexes || themes.map((_, index) => index);
+    const remaining = candidates.filter((index) => !alreadySelected.has(index));
     for (let i = remaining.length - 1; i > 0; i -= 1) {
       const j = Math.floor(Math.random() * (i + 1));
       [remaining[i], remaining[j]] = [remaining[j], remaining[i]];
@@ -2100,11 +2109,11 @@ export class GameEngine {
         turnPlayerIds: [...(s.categorySelection.turnPlayerIds || [])],
         maxShotsPerPlayer: s.categorySelection.maxShotsPerPlayer || 5,
         shotsByPlayer: { ...(s.categorySelection.shotsByPlayer || {}) },
-        themes: (this.pack?.rounds?.[s.categorySelection.roundIndex]?.themes || []).map((theme, themeIndex) => ({
-          themeIndex,
-          name: theme.name,
-          selected: s.categorySelection.selectedThemeIndexes.includes(themeIndex)
-        }))
+        themes: (s.categorySelection.candidateThemeIndexes || (this.pack?.rounds?.[s.categorySelection.roundIndex]?.themes || []).map((_, index) => index))
+          .map((themeIndex) => {
+            const theme = this.pack?.rounds?.[s.categorySelection.roundIndex]?.themes?.[themeIndex];
+            return { themeIndex, name: theme?.name || `Тема ${themeIndex + 1}`, selected: s.categorySelection.selectedThemeIndexes.includes(themeIndex) };
+          })
       } : null,
       packMeta: this.pack ? {
         id: this.pack.id,
