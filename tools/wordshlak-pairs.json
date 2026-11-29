@@ -272,7 +272,7 @@
     "theme": 1,
     "special": false,
     "difficulty": "standard",
-    "status": "pending"
+    "status": "ready"
   },
   {
     "left": "косуля",
@@ -294,7 +294,7 @@
     "theme": 1,
     "special": false,
     "difficulty": "standard",
-    "status": "pending"
+    "status": "ready"
   },
   {
     "left": "кролик",
@@ -569,7 +569,7 @@
     "theme": 1,
     "special": false,
     "difficulty": "standard",
-    "status": "pending"
+    "status": "ready"
   },
   {
     "left": "сорока",
@@ -822,7 +822,7 @@
     "theme": 2,
     "special": false,
     "difficulty": "standard",
-    "status": "pending"
+    "status": "ready"
   },
   {
     "left": "щука",
@@ -855,7 +855,7 @@
     "theme": 2,
     "special": false,
     "difficulty": "pro",
-    "status": "pending"
+    "status": "ready"
   },
   {
     "left": "дельфин",
@@ -910,7 +910,7 @@
     "theme": 2,
     "special": false,
     "difficulty": "pro",
-    "status": "pending"
+    "status": "ready"
   },
   {
     "left": "сорока",
@@ -1229,7 +1229,7 @@
     "theme": 2,
     "special": false,
     "difficulty": "standard",
-    "status": "pending"
+    "status": "ready"
   },
   {
     "left": "павлин",
