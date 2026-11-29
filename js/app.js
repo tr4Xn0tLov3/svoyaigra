@@ -148,6 +148,7 @@ class SvoyaIgraApp {
     this.qAudioLoading = false;
     this.qAudioError = '';
     this.qAudioPlayRequested = false;
+    this.qAudioRawSource = '';
     this.qAudioVolume = 0.85;
     this.qAudio.volume = this.qAudioVolume;
     this.qAudio.addEventListener('play', () => this._updateAudioUiBadge(true));
@@ -741,6 +742,12 @@ class SvoyaIgraApp {
     const id = String(trackId || '').trim();
     if (!/^\d+$/.test(id)) return Promise.reject(new Error('Invalid Deezer track ID'));
     const now = Date.now();
+    const previewExpiry = (url) => {
+      const match = String(url || '').match(/exp=(\d{9,})/);
+      if (!match) return Date.now() + 3 * 60 * 1000;
+      const signedExpiry = Number(match[1]) * 1000 - 60 * 1000;
+      return Math.max(Date.now() + 15 * 1000, Math.min(signedExpiry, Date.now() + 24 * 60 * 60 * 1000));
+    };
     const cached = this.deezerPreviewCache.get(id);
     if (cached && cached.expiresAt > now) return cached.promise;
     this.deezerPreviewCache.delete(id);
@@ -749,7 +756,11 @@ class SvoyaIgraApp {
     const storageKey = `bb_deezer_preview_${id}`;
     try {
       const stored = JSON.parse(sessionStorage.getItem(storageKey) || 'null');
-      if (stored?.url && stored.expiresAt > now) return Promise.resolve(stored.url);
+      if (stored?.url && stored.expiresAt > now) {
+        const storedPromise = Promise.resolve(stored.url);
+        this.deezerPreviewCache.set(id, { promise: storedPromise, expiresAt: stored.expiresAt });
+        return storedPromise;
+      }
     } catch (_) { /* Storage may be disabled in private browsing. */ }
 
     const promise = new Promise((resolve, reject) => {
@@ -770,7 +781,9 @@ class SvoyaIgraApp {
         window[callbackName] = (data) => {
           cleanup();
           if (data?.preview) {
-            try { sessionStorage.setItem(storageKey, JSON.stringify({ url: data.preview, expiresAt: Date.now() + 3 * 60 * 1000 })); } catch (_) {}
+            const expiresAt = previewExpiry(data.preview);
+            this.deezerPreviewCache.set(id, { promise, expiresAt });
+            try { sessionStorage.setItem(storageKey, JSON.stringify({ url: data.preview, expiresAt })); } catch (_) {}
             resolve(data.preview);
             return;
           }
@@ -786,7 +799,7 @@ class SvoyaIgraApp {
       };
       request();
     });
-    // URLs are signed and short-lived; refresh after four minutes.
+    // Coalesce requests while loading; once resolved, cache only until the URL's signed expiry.
     this.deezerPreviewCache.set(id, { promise, expiresAt: now + 4 * 60 * 1000 });
     promise.catch(() => {
       if (this.deezerPreviewCache.get(id)?.promise === promise) this.deezerPreviewCache.delete(id);
@@ -806,6 +819,7 @@ class SvoyaIgraApp {
       }
       this.qAudioLoading = false;
       this.qAudioPlayRequested = false;
+      this.qAudioRawSource = '';
       this._setQuestionAudioStatus('');
       this.qAudioClipStart = 0;
       this.qAudioClipSeconds = 0;
@@ -819,6 +833,7 @@ class SvoyaIgraApp {
 
     if (this.qAudioKey !== audioKey) {
       this.qAudioKey = audioKey;
+      this.qAudioRawSource = audioSrc;
       this.qAudioPausedByBuzz = false;
       this.qAudioPlayRequested = false;
       this.qAudioLoading = true;
@@ -928,14 +943,60 @@ class SvoyaIgraApp {
     if (timeEl) timeEl.textContent = `${this._formatAudioTime(elapsed)} / ${this._formatAudioTime(duration)}`;
   }
 
+  _retryQuestionAudioLoad() {
+    const match = this.qAudioRawSource.match(/^deezer:(\d+)$/);
+    if (!match || !this.qAudioKey) return false;
+    const trackId = match[1];
+    const audioKey = this.qAudioKey;
+    this.deezerPreviewCache.delete(trackId);
+    try { sessionStorage.removeItem(`bb_deezer_preview_${trackId}`); } catch (_) {}
+    this.qAudio.pause();
+    this.qAudio.src = '';
+    this.qAudioLoading = true;
+    this.qAudioPlayRequested = true;
+    this._setQuestionAudioStatus('Обновляю превью Deezer…');
+    this._resolveDeezerPreview(trackId).then((src) => {
+      if (this.qAudioKey !== audioKey) return;
+      this.qAudio.src = src;
+      let metadataHandled = false;
+      const onMetadata = () => {
+        if (metadataHandled || this.qAudioKey !== audioKey) return;
+        metadataHandled = true;
+        try { this.qAudio.currentTime = this.qAudioClipStart; } catch (_) {}
+        this.qAudioLoading = false;
+        this._setQuestionAudioStatus('');
+        this.qAudioPlayRequested = false;
+        this.qAudio.play().catch((error) => {
+          this._setQuestionAudioStatus(error?.name === 'NotAllowedError'
+            ? 'Нажмите «Включить трек», чтобы разрешить воспроизведение.'
+            : 'Не удалось воспроизвести этот фрагмент. Попробуйте ещё раз.');
+        });
+      };
+      this.qAudio.addEventListener('loadedmetadata', onMetadata, { once: true });
+      this.qAudio.load();
+      if (this.qAudio.readyState >= 1) onMetadata();
+    }).catch((error) => {
+      if (this.qAudioKey === audioKey) {
+        this.qAudioLoading = false;
+        this.qAudioPlayRequested = false;
+        this._setQuestionAudioStatus('Не удалось обновить превью песни. Проверьте интернет и попробуйте ещё раз.');
+      }
+      console.warn('Не удалось обновить аудиопревью Deezer:', error);
+    });
+    return true;
+  }
+
   _replayQuestionAudio() {
     if (!this.qAudio.src) {
-      if (this.qAudioKey) {
+      if (this.qAudioKey && this.qAudioLoading) {
         this.qAudioPlayRequested = true;
         this._setQuestionAudioStatus('Загружаю фрагмент для повтора…');
+      } else if (this.qAudioKey && !this._retryQuestionAudioLoad()) {
+        this._setQuestionAudioStatus('Аудиофайл недоступен для повтора.');
       }
       return;
     }
+    if (this.qAudio.error && this._retryQuestionAudioLoad()) return;
     try { this.qAudio.currentTime = this.qAudioClipStart; } catch (_) {}
     this.qAudio.play().catch((error) => {
       this._setQuestionAudioStatus(error?.name === 'NotAllowedError'
@@ -946,12 +1007,15 @@ class SvoyaIgraApp {
 
   _toggleQuestionAudio() {
     if (!this.qAudio.src) {
-      if (this.qAudioKey) {
+      if (this.qAudioKey && this.qAudioLoading) {
         this.qAudioPlayRequested = true;
         this._setQuestionAudioStatus('Запросил воспроизведение — жду загрузку аудио…');
+      } else if (this.qAudioKey && !this._retryQuestionAudioLoad()) {
+        this._setQuestionAudioStatus('Аудиофайл недоступен для запуска.');
       }
       return;
     }
+    if (this.qAudio.error && this._retryQuestionAudioLoad()) return;
     if (this.qAudio.paused) {
       if (this.qAudioClipSeconds > 0 && this.qAudio.currentTime >= this.qAudioClipStart + this.qAudioClipSeconds) {
         try { this.qAudio.currentTime = this.qAudioClipStart; } catch (_) {}

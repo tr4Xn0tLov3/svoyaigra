@@ -95,8 +95,8 @@ friends = json.loads(FRIENDS.read_text(encoding='utf-8'))
 absurd = json.loads(ABSURD.read_text(encoding='utf-8'))
 absurd_names = {t['name'] for r in absurd['rounds'] for t in r['themes']}
 lib = song_library(friends)
-if len(lib) != 350:
-    raise SystemExit(f'Expected the existing 350-song rotation bank; found {len(lib)} groups.')
+if len(lib) < 350:
+    raise SystemExit(f'Expected at least the original 350-song rotation bank; found {len(lib)} groups.')
 # Make sure only the intended duplicate non-music blocks are replaced, and the fauna themes remain.
 for old_name in OLD_TO_NEW:
     if old_name not in absurd_names:
