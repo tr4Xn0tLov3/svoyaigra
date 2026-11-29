@@ -3288,13 +3288,51 @@ input:focus, select:focus, textarea:focus {
 .category-select-header {
   display: flex;
   justify-content: space-between;
-  align-items: center;
-  gap: 18px;
+  align-items: flex-start;
+  gap: 24px;
   margin: 0 auto 16px;
-  width: min(850px, 100%);
+  width: min(1040px, 100%);
 }
+.category-select-intro { flex: 1 1 auto; min-width: 0; }
 .category-select-header h2 { margin: 6px 0; font-size: clamp(1.35rem, 3vw, 2.15rem); }
 .category-select-header p { margin: 5px 0; color: #b5c7e2; }
+.category-select-tools {
+  flex: 0 0 320px;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 11px;
+}
+.category-select-tools .category-hit-counter { align-self: flex-end; }
+.category-select-ammo-setup {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  padding: 13px 15px;
+  border: 1px solid rgba(92, 145, 210, 0.34);
+  border-radius: 14px;
+  background: rgba(10, 16, 32, 0.9);
+}
+.category-select-ammo-setup label { color: #f2d58a; font-weight: 800; }
+.category-select-ammo-setup .subtopic-count-range { margin: 2px 0; }
+.category-select-ammo-setup button { align-self: flex-end; min-width: 180px; }
+.category-select-ammo-setup small { color: #b5c7e2; font-size: 0.78rem; }
+.category-ammo-summary {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding: 12px 14px;
+  color: #b5c7e2;
+  border: 1px solid rgba(92, 145, 210, 0.28);
+  border-radius: 14px;
+  background: rgba(10, 16, 32, 0.78);
+  font-size: 0.86rem;
+}
+.category-ammo-summary strong { color: #a7f3d0; }
+.category-battle-modal { text-align: center; }
+.category-battle-modal .modal-header { justify-content: center; }
+.category-battle-modal .modal-header h3 { font-size: clamp(1.3rem, 3vw, 2rem); }
+.category-battle-modal p { margin: 0 0 18px; }
 .category-starter-picker {
   display: flex;
   align-items: center;
@@ -3501,7 +3539,10 @@ input:focus, select:focus, textarea:focus {
 .category-action-buttons { display: flex; align-items: center; gap: 10px; }
 
 @media (max-width: 700px) {
-  .category-select-header { align-items: flex-start; }
+  .category-select-header { flex-direction: column; align-items: stretch; }
+  .category-select-tools { width: 100%; flex-basis: auto; }
+  .category-select-tools .category-hit-counter { align-self: flex-start; }
+  .category-select-ammo-setup button { align-self: stretch; }
   .category-wheel-shell { width: 100%; aspect-ratio: auto; padding: 16px; border-radius: 22px; background: radial-gradient(circle at center, rgba(92,145,210,.12), #0a1426 70%); }
   .category-wheel-shell::before, .category-wheel-shell::after { inset: 8px; border-radius: 16px; }
   .category-wheel-hub { position: relative; left: auto; top: auto; margin: 0 auto 14px; width: 86px; }

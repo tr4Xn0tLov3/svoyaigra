@@ -13,6 +13,8 @@ function makeEngine(playerCount = 2) {
   engine.setPack(pack);
   for (let i = 1; i <= playerCount; i += 1) engine.handlePlayerJoin(`p${i}`, { name: `Игрок ${i}` });
   engine.startGame();
+  engine.distributeCategoryAmmo('__host__');
+  engine.startCategoryBattle('__host__');
   return engine;
 }
 
@@ -87,32 +89,34 @@ test('category selection offers 15 random options, takes 5, and budgets 14 playe
   assert.equal(playerBudgets.reduce((sum, count) => sum + count, 0), 14);
 });
 
-test('lobby category cap controls the total party ammo budget', (t) => {
+test('category ammo is distributed after game setup and the host must explicitly start the battle', (t) => {
   const engine = new GameEngine({ roomCode: 'TEST', onChange() {}, onSound() {} });
   engine.setPack(pack);
   engine.handlePlayerJoin('p1', { name: 'Игрок 1' });
   engine.handlePlayerJoin('p2', { name: 'Игрок 2' });
   engine.updateSettings({ subtopicsPerRound: 2 });
   t.after(() => { engine._stopTimer(); clearInterval(engine._tickInterval); });
+  engine.startGame();
+  assert.equal(engine.state.categorySelection.requiredCount, 2);
   assert.equal(engine.distributeCategoryAmmo('p1'), false);
+  assert.equal(engine.shootCategory('p1', engine.state.categorySelection.candidateThemeIndexes[0]), undefined);
   assert.equal(engine.distributeCategoryAmmo('__host__'), true);
   assert.equal(engine.state.categoryAmmoDistributed, true);
-  const distributedBeforeStart = { ...engine.state.categoryAmmoTotalByPlayer };
-  engine.startGame();
-  assert.deepEqual(engine.state.categoryAmmoTotalByPlayer, distributedBeforeStart);
-  assert.equal(engine.state.categorySelection.requiredCount, 2);
+  assert.equal(engine.state.categorySelection.battleStarted, false);
+  assert.equal(engine.shootCategory('p1', engine.state.categorySelection.candidateThemeIndexes[0]), undefined, 'shooting is locked while the host modal is open');
+  assert.equal(engine.startCategoryBattle('p1'), false);
+  assert.equal(engine.startCategoryBattle('__host__'), true);
+  assert.equal(engine.state.categorySelection.battleStarted, true);
+  const playerBudgets = ['p1', 'p2'].map((id) => engine.state.categoryAmmoTotalByPlayer[id]).sort((a, b) => a - b);
   assert.equal(engine.state.categoryAmmoTotalByPlayer.__host__, 1);
-  assert.equal(engine.state.categoryAmmoTotalByPlayer.p1 + engine.state.categoryAmmoTotalByPlayer.p2, 5);
-  assert.deepEqual(
-    [engine.state.categoryAmmoTotalByPlayer.p1, engine.state.categoryAmmoTotalByPlayer.p2].sort((a, b) => a - b),
-    [2, 3]
-  );
+  assert.equal(playerBudgets[0] + playerBudgets[1], 5);
+  assert.deepEqual(playerBudgets, [2, 3]);
 
   engine.resetToLobby();
   engine.updateSettings({ subtopicsPerRound: 15 });
-  assert.equal(engine.distributeCategoryAmmo('__host__'), true);
   engine.startGame();
   assert.equal(engine.state.categorySelection.requiredCount, 15);
+  assert.equal(engine.distributeCategoryAmmo('__host__'), true);
   assert.equal(engine.state.categoryAmmoTotalByPlayer.__host__, 1);
   assert.equal(engine.state.categoryAmmoTotalByPlayer.p1 + engine.state.categoryAmmoTotalByPlayer.p2, 44);
 });
@@ -123,6 +127,7 @@ test('with one player, a one-subtopic-per-round limit gives the player two shots
   engine.handlePlayerJoin('p1', { name: 'Игрок 1' });
   engine.updateSettings({ subtopicsPerRound: 1 });
   t.after(() => { engine._stopTimer(); clearInterval(engine._tickInterval); });
+  engine.startGame();
   assert.equal(engine.distributeCategoryAmmo('__host__'), true);
   assert.equal(engine.state.categoryAmmoTotalByPlayer.__host__, 1);
   assert.equal(engine.state.categoryAmmoTotalByPlayer.p1, 2);

@@ -2733,17 +2733,6 @@ class SvoyaIgraApp {
   _renderLobbyStage(v) {
     const isHost = this.role === 'host';
     const inviteUrl = this._getInviteUrl(v.roomCode);
-    const subtopicsPerRound = Math.max(1, Math.min(15, Number(v.settings.subtopicsPerRound) || 5));
-    const roundCount = v.packMeta?.roundsCount || 0;
-    const maxCategoryShots = subtopicsPerRound * roundCount;
-    const playerShotBudget = Math.max(0, maxCategoryShots - Math.min(1, maxCategoryShots));
-    const participantCount = v.players.filter((player) => !player.isSpectator).length;
-    const ammoDistributed = Boolean(v.categoryAmmoDistributed);
-    const hostAmmo = Number(v.categoryAmmoTotalByPlayer?.__host__) || 0;
-    const ammoRoster = v.players
-      .filter((player) => !player.isSpectator)
-      .map((player) => `${escapeHtml(player.name)} — ${Number(v.categoryAmmoTotalByPlayer?.[player.id]) || 0}`)
-      .join(' · ');
 
     return `
       <div class="lobby-stage-card">
@@ -2792,11 +2781,6 @@ class SvoyaIgraApp {
 
             ${isHost ? `
               <div class="settings-grid">
-                <label class="subtopic-slider-setting">
-                  <span>🎯 Подтем на раунд (максимум)</span>
-                  <input type="range" class="subtopic-count-range" id="set-subtopics-per-round" min="1" max="15" step="1" value="${subtopicsPerRound}" aria-label="Максимум подтем в каждом раунде">
-                  <small>Сейчас: <output id="subtopics-per-round-value">${subtopicsPerRound}</output> из 15. Боезапас на всю партию рассчитан от этого лимита.</small>
-                </label>
                 <label>
                   <span>😈 Пакостные модификаторы</span>
                   <select id="set-np-mode">
@@ -2854,17 +2838,7 @@ class SvoyaIgraApp {
                 </label>
               </div>
 
-              <p class="muted-sm category-ammo-lobby-note">
-                Боезапас на выбор подтем: до ${maxCategoryShots} выстрелов на партию (${subtopicsPerRound} × ${roundCount} раундов); ведущему — ${Math.min(1, maxCategoryShots)}, игрокам — ${playerShotBudget}${participantCount ? ` распределятся между ${participantCount} ${participantCount === 1 ? 'игроком' : 'игроками'} поровну, остаток случайно` : ' — распределятся поровну после входа игроков'}.
-              </p>
-              <div class="category-ammo-distribution-control">
-                <button type="button" class="btn ${ammoDistributed ? 'btn-secondary' : 'btn-gold'}" id="btn-distribute-ammo" ${participantCount ? '' : 'disabled'}>
-                  ${ammoDistributed ? '🔄 Перераздать патроны' : '🔫 Раздать патроны'}
-                </button>
-                ${ammoDistributed
-                  ? `<small class="ammo-distribution-result">Распределено: ведущий — ${hostAmmo}; ${ammoRoster || 'нет игроков'}.</small>`
-                  : `<small class="muted-sm">Выберите лимит и игроков, затем нажмите, чтобы зафиксировать боезапас.</small>`}
-              </div>
+              <p class="muted-sm category-ammo-lobby-note">Лимит подтем и раздачу патронов ведущий настроит на экране рулетки после старта.</p>
 
               <div class="round-modifier-counts">
                 <strong>Количество пакостей по раундам</strong>
@@ -2892,7 +2866,7 @@ class SvoyaIgraApp {
               </div>
 
               <button class="btn btn-gold btn-lg full-w start-game-cta" id="btn-start-game">
-                🎬 Начать игру (${v.players.length} игр.)
+                🎯 Перейти к рулетке (${v.players.length} игр.)
               </button>
             ` : `
               <div class="readonly-rules-summary">
@@ -2921,9 +2895,17 @@ class SvoyaIgraApp {
     const myId = this.role === 'host' ? '__host__' : this.playerId;
     const shotsLeft = Number(selection.ammoRemainingByPlayer?.[myId]) || 0;
     const shotsTotal = Number(selection.ammoTotalByPlayer?.[myId]) || 0;
-    const canUndo = isHost && count > 0;
-    const canStart = isHost && count >= 1;
-    const canSkip = isHost && count < required;
+    const ammoDistributed = Boolean(v.categoryAmmoDistributed);
+    const canConfigureAmmo = isHost && selection.roundIndex === 0 && !ammoDistributed;
+    const canDistributeAmmo = canConfigureAmmo && v.players.some((player) => !player.isSpectator);
+    const canUndo = isHost && selection.battleStarted && count > 0;
+    const canStart = isHost && selection.battleStarted && count >= 1;
+    const canSkip = isHost && selection.battleStarted && count < required;
+    const hostAmmo = Number(v.categoryAmmoTotalByPlayer?.__host__) || 0;
+    const ammoRoster = v.players
+      .filter((player) => !player.isSpectator)
+      .map((player) => `${escapeHtml(player.name)} — ${Number(v.categoryAmmoTotalByPlayer?.[player.id]) || 0}`)
+      .join(' · ');
     const shooterRows = (selection.turnPlayerIds || []).map((id) => {
       const player = id === '__host__' ? { id, name: 'Ведущий', avatar: '🎙️' } : v.players.find((p) => p.id === id);
       if (!player) return '';
@@ -2935,14 +2917,27 @@ class SvoyaIgraApp {
     return `
       <section class="category-select-screen">
         <header class="category-select-header">
-          <div>
+          <div class="category-select-intro">
             <div class="panel-tag">🎯 ПОДГОТОВКА ${escapeHtml(selection.roundName)}</div>
             <h2>Выберите до ${required} ${required === 1 ? 'подтемы' : 'подтем'} из ${selection.themes.length}</h2>
-            <p>Подтемы выбирают игроки; можно начать уже с одной. Обойма общая на всю партию и не обновляется между раундами. У вас осталось ${shotsLeft} из ${shotsTotal} патронов.</p>
-            <div class="category-magazines">${shooterRows}</div>
+            <p>Подтемы выбирают игроки; начать можно уже с одной. Обойма общая на всю партию и не пополняется между раундами.</p>
+            ${ammoDistributed ? `<p class="category-personal-ammo">У вас осталось ${shotsLeft} из ${shotsTotal} патронов.</p><div class="category-magazines">${shooterRows}</div>` : ''}
             ${selection.rules ? `<div class="readonly-rules-summary pack-rules-note"><strong>📖 Правила этого пака</strong><div>${escapeHtml(selection.rules)}</div></div>` : ''}
           </div>
-          <div class="category-hit-counter"><strong>${count}</strong><span>из ${required}</span></div>
+          <aside class="category-select-tools">
+            <div class="category-hit-counter"><strong>${count}</strong><span>из ${required}</span></div>
+            ${canConfigureAmmo ? `
+              <div class="subtopic-slider-setting category-select-ammo-setup">
+                <label for="set-subtopics-per-round">🎯 Подтем на каждый раунд</label>
+                <input type="range" class="subtopic-count-range" id="set-subtopics-per-round" min="1" max="15" step="1" value="${required}" aria-label="Максимум подтем в каждом раунде">
+                <small>Лимит: <output id="subtopics-per-round-value">${required}</output> из 15. Боезапас рассчитается на все раунды.</small>
+                <button type="button" class="btn btn-gold" id="btn-distribute-ammo" ${canDistributeAmmo ? '' : 'disabled'}>🔫 Раздать патроны</button>
+                ${canDistributeAmmo ? '' : '<small class="muted-sm">Сначала подключите игроков, затем раздайте боезапас.</small>'}
+              </div>
+            ` : ammoDistributed ? `
+              <div class="category-ammo-summary"><strong>🔫 Патроны розданы</strong><span>Ведущий — ${hostAmmo}; ${ammoRoster || 'игроков нет'}.</span></div>
+            ` : `<div class="category-ammo-summary">Ждём, когда ведущий настроит рулетку.</div>`}
+          </aside>
         </header>
 
         <div class="category-wheel-shell ${selection.themes.length > 8 ? 'category-wheel-many' : ''}">
@@ -2962,7 +2957,7 @@ class SvoyaIgraApp {
               const exploding = hit && activeExplosion && activeExplosion.roundIndex === selection.roundIndex;
               const targetPosition = `--target-left:${left.toFixed(2)}%;--target-top:${top.toFixed(2)}%`;
               if (hit && !exploding) return '';
-              const canShoot = !hit && isShooter && shotsLeft > 0 && count < required;
+              const canShoot = !hit && isShooter && selection.battleStarted && shotsLeft > 0 && count < required;
               return `
                 <button type="button" class="category-target ${hit ? 'target-hit target-exploding' : ''}"
                   style="${targetPosition}"
@@ -2988,15 +2983,24 @@ class SvoyaIgraApp {
         </div>
 
         <footer class="category-select-actions">
-          <div class="category-select-note">${count === 0 ? 'Выберите хотя бы одну подтему, чтобы начать.' : `Выбрано ${count} из ${required} · можно начать в любой момент.`}</div>
-          ${isHost ? `
+          <div class="category-select-note">${!selection.battleStarted ? 'Выбор начнётся после раздачи патронов.' : count === 0 ? 'Выберите хотя бы одну подтему, чтобы начать.' : `Выбрано ${count} из ${required} · можно начать в любой момент.`}</div>
+          ${isHost ? selection.battleStarted ? `
             <div class="category-action-buttons">
               <button type="button" class="btn btn-secondary" id="btn-undo-category-shot" ${canUndo ? '' : 'disabled'}>↶ Отменить последний выстрел</button>
               ${canSkip ? '<button type="button" class="btn btn-secondary" id="btn-skip-category-select">⏭️ Пропустить</button>' : ''}
               <button type="button" class="btn btn-gold btn-lg" id="btn-confirm-categories" ${canStart ? '' : 'disabled'}>Начать раунд${count ? ` · ${count} ${count === 1 ? 'подтема' : count < 5 ? 'подтемы' : 'подтем'}` : ''} →</button>
             </div>
-          ` : `<div class="muted-sm">${shotsLeft ? 'Нажмите на свободную тему, чтобы выбрать её самому.' : 'Ваши патроны на эту игру израсходованы.'}</div>`}
+          ` : `<div class="muted-sm">Сначала настройте лимит и раздайте патроны справа.</div>` : `<div class="muted-sm">${selection.battleStarted ? (shotsLeft ? 'Нажмите на свободную тему, чтобы выбрать её самому.' : 'Ваши патроны на эту игру израсходованы.') : 'Ведущий готовит рулетку и боезапас.'}</div>`}
         </footer>
+        ${ammoDistributed && !selection.battleStarted ? `
+          <div class="modal-backdrop category-battle-backdrop" id="category-battle-backdrop">
+            <section class="modal-card category-battle-modal" role="dialog" aria-modal="true" aria-labelledby="category-battle-title">
+              <div class="modal-header"><h3 id="category-battle-title">⚔️ Да начнётся битва!</h3></div>
+              <p class="muted-sm">Ведущий — ${hostAmmo} патрон. ${ammoRoster || 'Игроков пока нет.'} Боезапас готов — пора выбирать подтемы.</p>
+              ${isHost ? '<button type="button" class="btn btn-gold btn-lg full-w" id="btn-start-category-battle">⚔️ Начать битву</button>' : '<div class="waiting-note">Ждём сигнала ведущего…</div>'}
+            </section>
+          </div>
+        ` : ''}
         ${isHost && this.categorySkipChoiceOpen ? `
           <div class="modal-backdrop" id="category-skip-backdrop">
             <section class="modal-card" role="dialog" aria-modal="true" aria-labelledby="category-skip-title">
@@ -4344,6 +4348,9 @@ class SvoyaIgraApp {
     });
     document.getElementById('btn-distribute-ammo')?.addEventListener('click', () => {
       this.engine?.distributeCategoryAmmo('__host__');
+    });
+    document.getElementById('btn-start-category-battle')?.addEventListener('click', () => {
+      this.engine?.startCategoryBattle('__host__');
     });
     document.getElementById('set-np-mode')?.addEventListener('change', (e) => {
       this.engine?.updateSettings({ nothingPersonalMode: e.target.value });
