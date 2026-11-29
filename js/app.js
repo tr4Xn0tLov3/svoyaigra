@@ -3357,7 +3357,7 @@ class SvoyaIgraApp {
 
           ${rt.substate === 'revealed' ? `
             <div class="revealed-answer-banner ${noOneAnswered ? 'no-answer-center' : ''}">
-              <div class="ans-label">${qv.answerVideo ? '🎬 ПРОДОЛЖЕНИЕ РОЛИКА — ОТВЕТ:' : 'ПРАВИЛЬНЫЙ ОТВЕТ:'}</div>
+              <div class="ans-label">${qv.answerVideo ? '🎬 ПРОДОЛЖЕНИЕ С МЕСТА ОСТАНОВКИ:' : 'ПРАВИЛЬНЫЙ ОТВЕТ:'}</div>
               ${qv.answerVideo ? `
                 <div class="answer-video-frame">
                   <video controls autoplay playsinline preload="metadata" src="${escapeHtml(qv.answerVideo)}" class="q-video answer-reveal-video"></video>

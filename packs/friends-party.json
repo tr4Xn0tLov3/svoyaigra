@@ -40126,7 +40126,7 @@
               "hint": "Малыш уже тянется к игрушке — не отводите взгляд от лап.",
               "answer": "Котёнок цепляет игрушку лапами, переворачивается на бок и продолжает с ней играть.",
               "comment": "В продолжении видно, как котёнок возится с розовой игрушкой.",
-              "answerVideo": "./packs/media/video/what-next/what-next-kitten-answer-joined.webm",
+              "answerVideo": "./packs/media/video/what-next/what-next-kitten-answer.webm",
               "image": "./packs/media/images/what-next/what-next-kitten-tension.jpg"
             },
             {
@@ -40140,7 +40140,7 @@
               "hint": "Смотрите, останется ли доска под ногами после прыжка.",
               "answer": "Не совсем: он приземляется на ноги рядом с доской, а скейт укатывается. Он идёт за ним.",
               "comment": "Продолжение показывает неудачное приземление: доска уезжает отдельно.",
-              "answerVideo": "./packs/media/video/what-next/what-next-skateboard-answer-joined.webm",
+              "answerVideo": "./packs/media/video/what-next/what-next-skateboard-answer.webm",
               "image": "./packs/media/images/what-next/what-next-skateboard-tension.jpg"
             },
             {
@@ -40154,7 +40154,7 @@
               "hint": "Мяч летит точно к корзине, но результат пока не показан.",
               "answer": "Мяч проходит через кольцо. Попадание!",
               "comment": "Фрагмент заканчивается до того, как становится ясно, попадёт ли мяч.",
-              "answerVideo": "./packs/media/video/what-next/what-next-basketball-answer-joined.webm",
+              "answerVideo": "./packs/media/video/what-next/what-next-basketball-answer.webm",
               "image": "./packs/media/images/what-next/what-next-basketball-tension.jpg"
             },
             {
@@ -40168,7 +40168,7 @@
               "hint": "Первая костяшка уже наклонилась к следующей.",
               "answer": "Начинается цепная реакция: костяшки одна за другой падают по дорожке.",
               "comment": "Вопрос о продолжении цепочки домино.",
-              "answerVideo": "./packs/media/video/what-next/what-next-dominoes-answer-joined.webm",
+              "answerVideo": "./packs/media/video/what-next/what-next-dominoes-answer.webm",
               "image": "./packs/media/images/what-next/what-next-dominoes-tension.jpg"
             },
             {
@@ -40182,7 +40182,7 @@
               "hint": "Посмотрите на верхние кубики — равновесие уже нарушено.",
               "answer": "Башня заваливается: несколько кубиков падают и раскатываются, но часть остаётся стоять.",
               "comment": "В продолжении видно, что не все кубики падают — часть башни остаётся на месте.",
-              "answerVideo": "./packs/media/video/what-next/what-next-dice-answer-joined.webm",
+              "answerVideo": "./packs/media/video/what-next/what-next-dice-answer.webm",
               "image": "./packs/media/images/what-next/what-next-dice-tension.jpg"
             }
           ],
@@ -40198,7 +40198,7 @@
               "hint": "Малыш уже тянется к игрушке — не отводите взгляд от лап.",
               "answer": "Котёнок цепляет игрушку лапами, переворачивается на бок и продолжает с ней играть.",
               "comment": "В продолжении видно, как котёнок возится с розовой игрушкой.",
-              "answerVideo": "./packs/media/video/what-next/what-next-kitten-answer-joined.webm",
+              "answerVideo": "./packs/media/video/what-next/what-next-kitten-answer.webm",
               "image": "./packs/media/images/what-next/what-next-kitten-tension.jpg"
             },
             {
@@ -40212,7 +40212,7 @@
               "hint": "Смотрите, останется ли доска под ногами после прыжка.",
               "answer": "Не совсем: он приземляется на ноги рядом с доской, а скейт укатывается. Он идёт за ним.",
               "comment": "Продолжение показывает неудачное приземление: доска уезжает отдельно.",
-              "answerVideo": "./packs/media/video/what-next/what-next-skateboard-answer-joined.webm",
+              "answerVideo": "./packs/media/video/what-next/what-next-skateboard-answer.webm",
               "image": "./packs/media/images/what-next/what-next-skateboard-tension.jpg"
             },
             {
@@ -40226,7 +40226,7 @@
               "hint": "Мяч летит точно к корзине, но результат пока не показан.",
               "answer": "Мяч проходит через кольцо. Попадание!",
               "comment": "Фрагмент заканчивается до того, как становится ясно, попадёт ли мяч.",
-              "answerVideo": "./packs/media/video/what-next/what-next-basketball-answer-joined.webm",
+              "answerVideo": "./packs/media/video/what-next/what-next-basketball-answer.webm",
               "image": "./packs/media/images/what-next/what-next-basketball-tension.jpg"
             },
             {
@@ -40240,7 +40240,7 @@
               "hint": "Первая костяшка уже наклонилась к следующей.",
               "answer": "Начинается цепная реакция: костяшки одна за другой падают по дорожке.",
               "comment": "Вопрос о продолжении цепочки домино.",
-              "answerVideo": "./packs/media/video/what-next/what-next-dominoes-answer-joined.webm",
+              "answerVideo": "./packs/media/video/what-next/what-next-dominoes-answer.webm",
               "image": "./packs/media/images/what-next/what-next-dominoes-tension.jpg"
             },
             {
@@ -40254,7 +40254,7 @@
               "hint": "Посмотрите на верхние кубики — равновесие уже нарушено.",
               "answer": "Башня заваливается: несколько кубиков падают и раскатываются, но часть остаётся стоять.",
               "comment": "В продолжении видно, что не все кубики падают — часть башни остаётся на месте.",
-              "answerVideo": "./packs/media/video/what-next/what-next-dice-answer-joined.webm",
+              "answerVideo": "./packs/media/video/what-next/what-next-dice-answer.webm",
               "image": "./packs/media/images/what-next/what-next-dice-tension.jpg"
             },
             {
@@ -40268,7 +40268,7 @@
               "hint": "Вращение становится медленнее, монета начинает покачиваться.",
               "answer": "Монета теряет скорость и в конце концов падает плашмя на стол.",
               "comment": "Предскажите, чем завершится вращение монеты.",
-              "answerVideo": "./packs/media/video/what-next/what-next-coin-answer-joined.webm",
+              "answerVideo": "./packs/media/video/what-next/what-next-coin-answer.webm",
               "image": "./packs/media/images/what-next/what-next-coin-tension.jpg"
             },
             {
