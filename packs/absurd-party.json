@@ -3,7 +3,7 @@
   "title": "🧠💥 Мозг вышел отдохнуть: абсурд и фан",
   "author": "Своя Игра Online",
   "difficulty": "Для компании — юмор, словесные склейки и импровизация",
-  "description": "2980 вопросов в пулах. Музыка разнесена по рок-классике, ню-металу, рэпу, поп-хитам, минусовкам, инструменталам и реверсу; аудиофрагменты новых тем — по 15 секунд. Две темы «Шлакоблокунь» — словошлаки по правилу общей склейки: животные + предметы — 8/60, животные + животные — 12/60 карточек готовы.",
+  "description": "2985 вопросов в пулах. Музыка разнесена по рок-классике, ню-металу, рэпу, поп-хитам, минусовкам, инструменталам и реверсу; аудиофрагменты новых тем — по 15 секунд. Две темы «Шлакоблокунь» — словошлаки по правилу общей склейки: животные + предметы — 10/60, животные + животные — 15/60 карточек готовы.",
   "rounds": [
     {
       "name": "Раунд 1. Разминка для мозга, который уже ушёл домой",
@@ -18,8 +18,8 @@
               "image": "./packs/media/images/wordshlak/shlakoblockun.png",
               "imageCredit": "Оригинальная иллюстрация для игры",
               "comment": "Общий фрагмент «ок» записан один раз: шлакоблок + окунь.",
-              "rotationId": "absurd-party-wordshlak-v5-1-001",
-              "rotationGroup": "absurd-party-wordshlak-v5-1-001"
+              "rotationId": "absurd-party-wordshlak-v6-1-shlakoblockun",
+              "rotationGroup": "absurd-party-wordshlak-v6-1-shlakoblockun"
             },
             {
               "cost": 200,
@@ -28,8 +28,8 @@
               "image": "./packs/media/images/wordshlak/hybrid-1-02.jpg",
               "imageCredit": "Оригинальная иллюстрация для игры",
               "comment": "Общий фрагмент «т» записан один раз: кот + торт.",
-              "rotationId": "absurd-party-wordshlak-v5-1-002",
-              "rotationGroup": "absurd-party-wordshlak-v5-1-002"
+              "rotationId": "absurd-party-wordshlak-v6-1-hybrid-1-02",
+              "rotationGroup": "absurd-party-wordshlak-v6-1-hybrid-1-02"
             },
             {
               "cost": 300,
@@ -38,8 +38,8 @@
               "image": "./packs/media/images/wordshlak/hybrid-1-03.jpg",
               "imageCredit": "Оригинальная иллюстрация для игры",
               "comment": "Общий фрагмент «са» записан один раз: крыса + сало.",
-              "rotationId": "absurd-party-wordshlak-v5-1-003",
-              "rotationGroup": "absurd-party-wordshlak-v5-1-003"
+              "rotationId": "absurd-party-wordshlak-v6-1-hybrid-1-03",
+              "rotationGroup": "absurd-party-wordshlak-v6-1-hybrid-1-03"
             },
             {
               "cost": 400,
@@ -48,8 +48,8 @@
               "image": "./packs/media/images/wordshlak/hybrid-1-04.jpg",
               "imageCredit": "Оригинальная иллюстрация для игры",
               "comment": "Общий фрагмент «л» записан один раз: крокодил + люстра.",
-              "rotationId": "absurd-party-wordshlak-v5-1-004",
-              "rotationGroup": "absurd-party-wordshlak-v5-1-004"
+              "rotationId": "absurd-party-wordshlak-v6-1-hybrid-1-04",
+              "rotationGroup": "absurd-party-wordshlak-v6-1-hybrid-1-04"
             },
             {
               "cost": 500,
@@ -58,8 +58,8 @@
               "image": "./packs/media/images/wordshlak/pchelampa.jpg",
               "imageCredit": "Оригинальная иллюстрация для игры",
               "comment": "Общий фрагмент «ла» записан один раз: пчела + лампа.",
-              "rotationId": "absurd-party-wordshlak-v5-1-005",
-              "rotationGroup": "absurd-party-wordshlak-v5-1-005"
+              "rotationId": "absurd-party-wordshlak-v6-1-pchelampa",
+              "rotationGroup": "absurd-party-wordshlak-v6-1-pchelampa"
             }
           ],
           "questionPool": [
@@ -70,8 +70,8 @@
               "image": "./packs/media/images/wordshlak/shlakoblockun.png",
               "imageCredit": "Оригинальная иллюстрация для игры",
               "comment": "Общий фрагмент «ок» записан один раз: шлакоблок + окунь.",
-              "rotationId": "absurd-party-wordshlak-v5-1-001",
-              "rotationGroup": "absurd-party-wordshlak-v5-1-001"
+              "rotationId": "absurd-party-wordshlak-v6-1-shlakoblockun",
+              "rotationGroup": "absurd-party-wordshlak-v6-1-shlakoblockun"
             },
             {
               "cost": 200,
@@ -80,8 +80,8 @@
               "image": "./packs/media/images/wordshlak/hybrid-1-02.jpg",
               "imageCredit": "Оригинальная иллюстрация для игры",
               "comment": "Общий фрагмент «т» записан один раз: кот + торт.",
-              "rotationId": "absurd-party-wordshlak-v5-1-002",
-              "rotationGroup": "absurd-party-wordshlak-v5-1-002"
+              "rotationId": "absurd-party-wordshlak-v6-1-hybrid-1-02",
+              "rotationGroup": "absurd-party-wordshlak-v6-1-hybrid-1-02"
             },
             {
               "cost": 300,
@@ -90,8 +90,8 @@
               "image": "./packs/media/images/wordshlak/hybrid-1-03.jpg",
               "imageCredit": "Оригинальная иллюстрация для игры",
               "comment": "Общий фрагмент «са» записан один раз: крыса + сало.",
-              "rotationId": "absurd-party-wordshlak-v5-1-003",
-              "rotationGroup": "absurd-party-wordshlak-v5-1-003"
+              "rotationId": "absurd-party-wordshlak-v6-1-hybrid-1-03",
+              "rotationGroup": "absurd-party-wordshlak-v6-1-hybrid-1-03"
             },
             {
               "cost": 400,
@@ -100,8 +100,8 @@
               "image": "./packs/media/images/wordshlak/hybrid-1-04.jpg",
               "imageCredit": "Оригинальная иллюстрация для игры",
               "comment": "Общий фрагмент «л» записан один раз: крокодил + люстра.",
-              "rotationId": "absurd-party-wordshlak-v5-1-004",
-              "rotationGroup": "absurd-party-wordshlak-v5-1-004"
+              "rotationId": "absurd-party-wordshlak-v6-1-hybrid-1-04",
+              "rotationGroup": "absurd-party-wordshlak-v6-1-hybrid-1-04"
             },
             {
               "cost": 500,
@@ -110,8 +110,8 @@
               "image": "./packs/media/images/wordshlak/pchelampa.jpg",
               "imageCredit": "Оригинальная иллюстрация для игры",
               "comment": "Общий фрагмент «ла» записан один раз: пчела + лампа.",
-              "rotationId": "absurd-party-wordshlak-v5-1-005",
-              "rotationGroup": "absurd-party-wordshlak-v5-1-005"
+              "rotationId": "absurd-party-wordshlak-v6-1-pchelampa",
+              "rotationGroup": "absurd-party-wordshlak-v6-1-pchelampa"
             },
             {
               "cost": 100,
@@ -120,8 +120,8 @@
               "image": "./packs/media/images/wordshlak/hybrid-1-07.jpg",
               "imageCredit": "Оригинальная иллюстрация для игры",
               "comment": "Общий фрагмент «ка» записан один раз: бабочка + кастрюля.",
-              "rotationId": "absurd-party-wordshlak-v5-1-006",
-              "rotationGroup": "absurd-party-wordshlak-v5-1-006"
+              "rotationId": "absurd-party-wordshlak-v6-1-hybrid-1-07",
+              "rotationGroup": "absurd-party-wordshlak-v6-1-hybrid-1-07"
             },
             {
               "cost": 200,
@@ -130,8 +130,8 @@
               "image": "./packs/media/images/wordshlak/hybrid-1-08.jpg",
               "imageCredit": "Оригинальная иллюстрация для игры",
               "comment": "Общий фрагмент «зон» записан один раз: бизон + зонт.",
-              "rotationId": "absurd-party-wordshlak-v5-1-007",
-              "rotationGroup": "absurd-party-wordshlak-v5-1-007"
+              "rotationId": "absurd-party-wordshlak-v6-1-hybrid-1-08",
+              "rotationGroup": "absurd-party-wordshlak-v6-1-hybrid-1-08"
             },
             {
               "cost": 300,
@@ -140,8 +140,28 @@
               "image": "./packs/media/images/wordshlak/hybrid-1-09.jpg",
               "imageCredit": "Оригинальная иллюстрация для игры",
               "comment": "Общий фрагмент «обр» записан один раз: бобр + обруч.",
-              "rotationId": "absurd-party-wordshlak-v5-1-008",
-              "rotationGroup": "absurd-party-wordshlak-v5-1-008"
+              "rotationId": "absurd-party-wordshlak-v6-1-hybrid-1-09",
+              "rotationGroup": "absurd-party-wordshlak-v6-1-hybrid-1-09"
+            },
+            {
+              "cost": 400,
+              "text": "Что это?",
+              "answer": "Вомбатарея — вомбат + батарея",
+              "image": "./packs/media/images/wordshlak/hybrid-1-10.jpg",
+              "imageCredit": "Оригинальная иллюстрация для игры",
+              "comment": "Общий фрагмент «бат» записан один раз: вомбат + батарея.",
+              "rotationId": "absurd-party-wordshlak-v6-1-hybrid-1-10",
+              "rotationGroup": "absurd-party-wordshlak-v6-1-hybrid-1-10"
+            },
+            {
+              "cost": 500,
+              "text": "Что это?",
+              "answer": "Гекконверт — геккон + конверт",
+              "image": "./packs/media/images/wordshlak/hybrid-1-13.jpg",
+              "imageCredit": "Оригинальная иллюстрация для игры",
+              "comment": "Общий фрагмент «кон» записан один раз: геккон + конверт.",
+              "rotationId": "absurd-party-wordshlak-v6-1-hybrid-1-13",
+              "rotationGroup": "absurd-party-wordshlak-v6-1-hybrid-1-13"
             }
           ],
           "description": "Найди общие буквы на стыке: конец первого слова совпадает с началом второго. Общую часть запиши один раз."
@@ -19897,8 +19917,8 @@
               "image": "./packs/media/images/wordshlak/kotyulen.jpg",
               "imageCredit": "Оригинальная иллюстрация для игры",
               "comment": "Общий фрагмент «т» записан один раз: кот + тюлень.",
-              "rotationId": "absurd-party-wordshlak-v5-2-001",
-              "rotationGroup": "absurd-party-wordshlak-v5-2-001"
+              "rotationId": "absurd-party-wordshlak-v6-2-kotyulen",
+              "rotationGroup": "absurd-party-wordshlak-v6-2-kotyulen"
             },
             {
               "cost": 200,
@@ -19907,8 +19927,8 @@
               "image": "./packs/media/images/wordshlak/lisapsan.jpg",
               "imageCredit": "Оригинальная иллюстрация для игры",
               "comment": "Общий фрагмент «са» записан один раз: лиса + сапсан.",
-              "rotationId": "absurd-party-wordshlak-v5-2-002",
-              "rotationGroup": "absurd-party-wordshlak-v5-2-002"
+              "rotationId": "absurd-party-wordshlak-v6-2-lisapsan",
+              "rotationGroup": "absurd-party-wordshlak-v6-2-lisapsan"
             },
             {
               "cost": 300,
@@ -19917,8 +19937,8 @@
               "image": "./packs/media/images/wordshlak/sovaran.jpg",
               "imageCredit": "Оригинальная иллюстрация для игры",
               "comment": "Общий фрагмент «ва» записан один раз: сова + варан.",
-              "rotationId": "absurd-party-wordshlak-v5-2-003",
-              "rotationGroup": "absurd-party-wordshlak-v5-2-003"
+              "rotationId": "absurd-party-wordshlak-v6-2-sovaran",
+              "rotationGroup": "absurd-party-wordshlak-v6-2-sovaran"
             },
             {
               "cost": 400,
@@ -19927,8 +19947,8 @@
               "image": "./packs/media/images/wordshlak/gorillama.jpg",
               "imageCredit": "Оригинальная иллюстрация для игры",
               "comment": "Общий фрагмент «ла» записан один раз: горилла + лама.",
-              "rotationId": "absurd-party-wordshlak-v5-2-004",
-              "rotationGroup": "absurd-party-wordshlak-v5-2-004"
+              "rotationId": "absurd-party-wordshlak-v6-2-gorillama",
+              "rotationGroup": "absurd-party-wordshlak-v6-2-gorillama"
             },
             {
               "cost": 500,
@@ -19937,8 +19957,8 @@
               "image": "./packs/media/images/wordshlak/zebrak.jpg",
               "imageCredit": "Оригинальная иллюстрация для игры",
               "comment": "Общий фрагмент «ра» записан один раз: зебра + рак.",
-              "rotationId": "absurd-party-wordshlak-v5-2-005",
-              "rotationGroup": "absurd-party-wordshlak-v5-2-005"
+              "rotationId": "absurd-party-wordshlak-v6-2-zebrak",
+              "rotationGroup": "absurd-party-wordshlak-v6-2-zebrak"
             }
           ],
           "questionPool": [
@@ -19949,8 +19969,8 @@
               "image": "./packs/media/images/wordshlak/kotyulen.jpg",
               "imageCredit": "Оригинальная иллюстрация для игры",
               "comment": "Общий фрагмент «т» записан один раз: кот + тюлень.",
-              "rotationId": "absurd-party-wordshlak-v5-2-001",
-              "rotationGroup": "absurd-party-wordshlak-v5-2-001"
+              "rotationId": "absurd-party-wordshlak-v6-2-kotyulen",
+              "rotationGroup": "absurd-party-wordshlak-v6-2-kotyulen"
             },
             {
               "cost": 200,
@@ -19959,8 +19979,8 @@
               "image": "./packs/media/images/wordshlak/lisapsan.jpg",
               "imageCredit": "Оригинальная иллюстрация для игры",
               "comment": "Общий фрагмент «са» записан один раз: лиса + сапсан.",
-              "rotationId": "absurd-party-wordshlak-v5-2-002",
-              "rotationGroup": "absurd-party-wordshlak-v5-2-002"
+              "rotationId": "absurd-party-wordshlak-v6-2-lisapsan",
+              "rotationGroup": "absurd-party-wordshlak-v6-2-lisapsan"
             },
             {
               "cost": 300,
@@ -19969,8 +19989,8 @@
               "image": "./packs/media/images/wordshlak/sovaran.jpg",
               "imageCredit": "Оригинальная иллюстрация для игры",
               "comment": "Общий фрагмент «ва» записан один раз: сова + варан.",
-              "rotationId": "absurd-party-wordshlak-v5-2-003",
-              "rotationGroup": "absurd-party-wordshlak-v5-2-003"
+              "rotationId": "absurd-party-wordshlak-v6-2-sovaran",
+              "rotationGroup": "absurd-party-wordshlak-v6-2-sovaran"
             },
             {
               "cost": 400,
@@ -19979,8 +19999,8 @@
               "image": "./packs/media/images/wordshlak/gorillama.jpg",
               "imageCredit": "Оригинальная иллюстрация для игры",
               "comment": "Общий фрагмент «ла» записан один раз: горилла + лама.",
-              "rotationId": "absurd-party-wordshlak-v5-2-004",
-              "rotationGroup": "absurd-party-wordshlak-v5-2-004"
+              "rotationId": "absurd-party-wordshlak-v6-2-gorillama",
+              "rotationGroup": "absurd-party-wordshlak-v6-2-gorillama"
             },
             {
               "cost": 500,
@@ -19989,8 +20009,8 @@
               "image": "./packs/media/images/wordshlak/zebrak.jpg",
               "imageCredit": "Оригинальная иллюстрация для игры",
               "comment": "Общий фрагмент «ра» записан один раз: зебра + рак.",
-              "rotationId": "absurd-party-wordshlak-v5-2-005",
-              "rotationGroup": "absurd-party-wordshlak-v5-2-005"
+              "rotationId": "absurd-party-wordshlak-v6-2-zebrak",
+              "rotationGroup": "absurd-party-wordshlak-v6-2-zebrak"
             },
             {
               "cost": 100,
@@ -19999,8 +20019,8 @@
               "image": "./packs/media/images/wordshlak/hybrid-2-06.jpg",
               "imageCredit": "Оригинальная иллюстрация для игры",
               "comment": "Общий фрагмент «бара» записан один раз: капибара + баран.",
-              "rotationId": "absurd-party-wordshlak-v5-2-006",
-              "rotationGroup": "absurd-party-wordshlak-v5-2-006"
+              "rotationId": "absurd-party-wordshlak-v6-2-hybrid-2-06",
+              "rotationGroup": "absurd-party-wordshlak-v6-2-hybrid-2-06"
             },
             {
               "cost": 200,
@@ -20009,8 +20029,8 @@
               "image": "./packs/media/images/wordshlak/hybrid-2-07.jpg",
               "imageCredit": "Оригинальная иллюстрация для игры",
               "comment": "Общий фрагмент «ска» записан один раз: треска + скат.",
-              "rotationId": "absurd-party-wordshlak-v5-2-007",
-              "rotationGroup": "absurd-party-wordshlak-v5-2-007"
+              "rotationId": "absurd-party-wordshlak-v6-2-hybrid-2-07",
+              "rotationGroup": "absurd-party-wordshlak-v6-2-hybrid-2-07"
             },
             {
               "cost": 300,
@@ -20019,8 +20039,8 @@
               "image": "./packs/media/images/wordshlak/hybrid-2-08.jpg",
               "imageCredit": "Оригинальная иллюстрация для игры",
               "comment": "Общий фрагмент «нос» записан один раз: утконос + носуха.",
-              "rotationId": "absurd-party-wordshlak-v5-2-008",
-              "rotationGroup": "absurd-party-wordshlak-v5-2-008"
+              "rotationId": "absurd-party-wordshlak-v6-2-hybrid-2-08",
+              "rotationGroup": "absurd-party-wordshlak-v6-2-hybrid-2-08"
             },
             {
               "cost": 400,
@@ -20029,8 +20049,8 @@
               "image": "./packs/media/images/wordshlak/hybrid-2-09.jpg",
               "imageCredit": "Оригинальная иллюстрация для игры",
               "comment": "Общий фрагмент «лан» записан один раз: баклан + лань.",
-              "rotationId": "absurd-party-wordshlak-v5-2-009",
-              "rotationGroup": "absurd-party-wordshlak-v5-2-009"
+              "rotationId": "absurd-party-wordshlak-v6-2-hybrid-2-09",
+              "rotationGroup": "absurd-party-wordshlak-v6-2-hybrid-2-09"
             },
             {
               "cost": 500,
@@ -20039,8 +20059,8 @@
               "image": "./packs/media/images/wordshlak/hybrid-2-10.jpg",
               "imageCredit": "Оригинальная иллюстрация для игры",
               "comment": "Общий фрагмент «мур» записан один раз: лемур + муравьед.",
-              "rotationId": "absurd-party-wordshlak-v5-2-010",
-              "rotationGroup": "absurd-party-wordshlak-v5-2-010"
+              "rotationId": "absurd-party-wordshlak-v6-2-hybrid-2-10",
+              "rotationGroup": "absurd-party-wordshlak-v6-2-hybrid-2-10"
             },
             {
               "cost": 100,
@@ -20049,8 +20069,8 @@
               "image": "./packs/media/images/wordshlak/hybrid-2-11.jpg",
               "imageCredit": "Оригинальная иллюстрация для игры",
               "comment": "Общий фрагмент «ось» записан один раз: лось + осьминог.",
-              "rotationId": "absurd-party-wordshlak-v5-2-011",
-              "rotationGroup": "absurd-party-wordshlak-v5-2-011"
+              "rotationId": "absurd-party-wordshlak-v6-2-hybrid-2-11",
+              "rotationGroup": "absurd-party-wordshlak-v6-2-hybrid-2-11"
             },
             {
               "cost": 200,
@@ -20059,8 +20079,38 @@
               "image": "./packs/media/images/wordshlak/hybrid-2-12.jpg",
               "imageCredit": "Оригинальная иллюстрация для игры",
               "comment": "Общий фрагмент «мот» записан один раз: бегемот + мотылёк.",
-              "rotationId": "absurd-party-wordshlak-v5-2-012",
-              "rotationGroup": "absurd-party-wordshlak-v5-2-012"
+              "rotationId": "absurd-party-wordshlak-v6-2-hybrid-2-12",
+              "rotationGroup": "absurd-party-wordshlak-v6-2-hybrid-2-12"
+            },
+            {
+              "cost": 300,
+              "text": "Что это?",
+              "answer": "Бабочкарась — бабочка + карась",
+              "image": "./packs/media/images/wordshlak/hybrid-2-14.jpg",
+              "imageCredit": "Оригинальная иллюстрация для игры",
+              "comment": "Общий фрагмент «ка» записан один раз: бабочка + карась.",
+              "rotationId": "absurd-party-wordshlak-v6-2-hybrid-2-14",
+              "rotationGroup": "absurd-party-wordshlak-v6-2-hybrid-2-14"
+            },
+            {
+              "cost": 400,
+              "text": "Что это?",
+              "answer": "Щукабанчик — щука + кабанчик",
+              "image": "./packs/media/images/wordshlak/hybrid-2-16.jpg",
+              "imageCredit": "Оригинальная иллюстрация для игры",
+              "comment": "Общий фрагмент «ка» записан один раз: щука + кабанчик.",
+              "rotationId": "absurd-party-wordshlak-v6-2-hybrid-2-16",
+              "rotationGroup": "absurd-party-wordshlak-v6-2-hybrid-2-16"
+            },
+            {
+              "cost": 500,
+              "text": "Что это?",
+              "answer": "Ящерицапля — ящерица + цапля",
+              "image": "./packs/media/images/wordshlak/hybrid-2-17.jpg",
+              "imageCredit": "Оригинальная иллюстрация для игры",
+              "comment": "Общий фрагмент «ца» записан один раз: ящерица + цапля.",
+              "rotationId": "absurd-party-wordshlak-v6-2-hybrid-2-17",
+              "rotationGroup": "absurd-party-wordshlak-v6-2-hybrid-2-17"
             }
           ],
           "description": "Найди общие буквы на стыке: конец первого слова совпадает с началом второго. Общую часть запиши один раз."

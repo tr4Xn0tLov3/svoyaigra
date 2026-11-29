@@ -59,6 +59,8 @@ for pack_path in PACK_FILES:
         pool = []
         for i, card in enumerate(cards, 1):
             answer = f'{card["word"].capitalize()} — {card["left"]} + {card["right"]}'
+            # Stable identifier: adding later batches must not renumber existing cards.
+            image_id = Path(card['image'].removeprefix('./')).stem
             pool.append({
                 'cost': 100 * ((i - 1) % 5 + 1),
                 'text': 'Что это?',
@@ -66,8 +68,8 @@ for pack_path in PACK_FILES:
                 'image': card['image'],
                 'imageCredit': 'Оригинальная иллюстрация для игры',
                 'comment': f'Общий фрагмент «{card["overlap"]}» записан один раз: {card["left"]} + {card["right"]}.',
-                'rotationId': f'{pack_id}-wordshlak-v5-{theme_no}-{i:03d}',
-                'rotationGroup': f'{pack_id}-wordshlak-v5-{theme_no}-{i:03d}',
+                'rotationId': f'{pack_id}-wordshlak-v6-{theme_no}-{image_id}',
+                'rotationGroup': f'{pack_id}-wordshlak-v6-{theme_no}-{image_id}',
             })
         theme['questionPool'] = pool
         theme['questions'] = [dict(pool[i], cost=board_costs[i]) for i in range(5)]

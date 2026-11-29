@@ -97,7 +97,7 @@
     "image": "./packs/media/images/wordshlak/hybrid-1-10.jpg",
     "theme": 1,
     "special": false,
-    "status": "pending"
+    "status": "ready"
   },
   {
     "left": "ворона",
@@ -127,7 +127,7 @@
     "image": "./packs/media/images/wordshlak/hybrid-1-13.jpg",
     "theme": 1,
     "special": false,
-    "status": "pending"
+    "status": "ready"
   },
   {
     "left": "ёж",
@@ -737,7 +737,7 @@
     "image": "./packs/media/images/wordshlak/hybrid-2-14.jpg",
     "theme": 2,
     "special": false,
-    "status": "pending"
+    "status": "ready"
   },
   {
     "left": "антилопа",
@@ -757,7 +757,7 @@
     "image": "./packs/media/images/wordshlak/hybrid-2-16.jpg",
     "theme": 2,
     "special": false,
-    "status": "pending"
+    "status": "ready"
   },
   {
     "left": "ящерица",
@@ -767,7 +767,7 @@
     "image": "./packs/media/images/wordshlak/hybrid-2-17.jpg",
     "theme": 2,
     "special": false,
-    "status": "pending"
+    "status": "ready"
   },
   {
     "left": "крыса",
