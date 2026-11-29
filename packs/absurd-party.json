@@ -3,7 +3,7 @@
   "title": "🧠💥 Мозг вышел отдохнуть: абсурд и фан",
   "author": "Своя Игра Online",
   "difficulty": "Для компании — юмор, словесные склейки и импровизация",
-  "description": "2992 вопросов в пулах. Музыка разнесена по рок-классике, ню-металу, рэпу, поп-хитам, минусовкам, инструменталам и реверсу; аудиофрагменты новых тем — по 15 секунд. Две темы «Шлакоблокунь» — словошлаки по правилу общей склейки: животные + предметы — 12/60, животные + животные — 20/60 карточек готовы.",
+  "description": "3001 вопросов в пулах. Музыка разнесена по рок-классике, ню-металу, рэпу, поп-хитам, минусовкам, инструменталам и реверсу; аудиофрагменты новых тем — по 15 секунд. Две темы «Шлакоблокунь» — словошлаки по правилу общей склейки: животные + предметы — 16/60, животные + животные — 25/60 карточек готовы.",
   "rounds": [
     {
       "name": "Раунд 1. Разминка для мозга, который уже ушёл домой",
@@ -199,6 +199,50 @@
               "comment": "Общий фрагмент «ан» записан один раз: кабан + ананас.",
               "rotationId": "absurd-party-wordshlak-v6-1-hybrid-1-19",
               "rotationGroup": "absurd-party-wordshlak-v6-1-hybrid-1-19"
+            },
+            {
+              "cost": 300,
+              "text": "Что это?",
+              "answer": "Павлинейка — павлин + линейка",
+              "difficulty": "standard",
+              "image": "./packs/media/images/wordshlak/hybrid-1-44.jpg",
+              "imageCredit": "Оригинальная иллюстрация для игры",
+              "comment": "Общий фрагмент «лин» записан один раз: павлин + линейка.",
+              "rotationId": "absurd-party-wordshlak-v6-1-hybrid-1-44",
+              "rotationGroup": "absurd-party-wordshlak-v6-1-hybrid-1-44"
+            },
+            {
+              "cost": 400,
+              "text": "Что это?",
+              "answer": "Слоноты — слон + ноты",
+              "difficulty": "standard",
+              "image": "./packs/media/images/wordshlak/hybrid-1-51.jpg",
+              "imageCredit": "Оригинальная иллюстрация для игры",
+              "comment": "Общий фрагмент «н» записан один раз: слон + ноты.",
+              "rotationId": "absurd-party-wordshlak-v6-1-hybrid-1-51",
+              "rotationGroup": "absurd-party-wordshlak-v6-1-hybrid-1-51"
+            },
+            {
+              "cost": 500,
+              "text": "Что это?",
+              "answer": "Тиграбли — тигр + грабли",
+              "difficulty": "standard",
+              "image": "./packs/media/images/wordshlak/hybrid-1-55.jpg",
+              "imageCredit": "Оригинальная иллюстрация для игры",
+              "comment": "Общий фрагмент «гр» записан один раз: тигр + грабли.",
+              "rotationId": "absurd-party-wordshlak-v6-1-hybrid-1-55",
+              "rotationGroup": "absurd-party-wordshlak-v6-1-hybrid-1-55"
+            },
+            {
+              "cost": 100,
+              "text": "Что это?",
+              "answer": "Щукастрюля — щука + кастрюля",
+              "difficulty": "standard",
+              "image": "./packs/media/images/wordshlak/hybrid-1-60.jpg",
+              "imageCredit": "Оригинальная иллюстрация для игры",
+              "comment": "Общий фрагмент «ка» записан один раз: щука + кастрюля.",
+              "rotationId": "absurd-party-wordshlak-v6-1-hybrid-1-60",
+              "rotationGroup": "absurd-party-wordshlak-v6-1-hybrid-1-60"
             }
           ],
           "description": "Найди общие буквы на стыке: конец первого слова совпадает с началом второго. Общую часть запиши один раз."
@@ -20223,6 +20267,61 @@
               "comment": "Общий фрагмент «ак» записан один раз: рак + акула.",
               "rotationId": "absurd-party-wordshlak-v6-2-hybrid-2-37",
               "rotationGroup": "absurd-party-wordshlak-v6-2-hybrid-2-37"
+            },
+            {
+              "cost": 100,
+              "text": "Что это?",
+              "answer": "Собакашалот — собака + кашалот",
+              "difficulty": "pro",
+              "image": "./packs/media/images/wordshlak/hybrid-2-43.jpg",
+              "imageCredit": "Оригинальная иллюстрация для игры",
+              "comment": "Общий фрагмент «ка» записан один раз: собака + кашалот.",
+              "rotationId": "absurd-party-wordshlak-v6-2-hybrid-2-43",
+              "rotationGroup": "absurd-party-wordshlak-v6-2-hybrid-2-43"
+            },
+            {
+              "cost": 200,
+              "text": "Что это?",
+              "answer": "Черепахамелеон — черепаха + хамелеон",
+              "difficulty": "standard",
+              "image": "./packs/media/images/wordshlak/hybrid-2-45.jpg",
+              "imageCredit": "Оригинальная иллюстрация для игры",
+              "comment": "Общий фрагмент «ха» записан один раз: черепаха + хамелеон.",
+              "rotationId": "absurd-party-wordshlak-v6-2-hybrid-2-45",
+              "rotationGroup": "absurd-party-wordshlak-v6-2-hybrid-2-45"
+            },
+            {
+              "cost": 300,
+              "text": "Что это?",
+              "answer": "Филиндюк — филин + индюк",
+              "difficulty": "standard",
+              "image": "./packs/media/images/wordshlak/hybrid-2-49.jpg",
+              "imageCredit": "Оригинальная иллюстрация для игры",
+              "comment": "Общий фрагмент «ин» записан один раз: филин + индюк.",
+              "rotationId": "absurd-party-wordshlak-v6-2-hybrid-2-49",
+              "rotationGroup": "absurd-party-wordshlak-v6-2-hybrid-2-49"
+            },
+            {
+              "cost": 400,
+              "text": "Что это?",
+              "answer": "Медузаяц — медуза + заяц",
+              "difficulty": "standard",
+              "image": "./packs/media/images/wordshlak/hybrid-2-51.jpg",
+              "imageCredit": "Оригинальная иллюстрация для игры",
+              "comment": "Общий фрагмент «за» записан один раз: медуза + заяц.",
+              "rotationId": "absurd-party-wordshlak-v6-2-hybrid-2-51",
+              "rotationGroup": "absurd-party-wordshlak-v6-2-hybrid-2-51"
+            },
+            {
+              "cost": 500,
+              "text": "Что это?",
+              "answer": "Сорокабанчик — сорока + кабанчик",
+              "difficulty": "standard",
+              "image": "./packs/media/images/wordshlak/hybrid-2-56.jpg",
+              "imageCredit": "Оригинальная иллюстрация для игры",
+              "comment": "Общий фрагмент «ка» записан один раз: сорока + кабанчик.",
+              "rotationId": "absurd-party-wordshlak-v6-2-hybrid-2-56",
+              "rotationGroup": "absurd-party-wordshlak-v6-2-hybrid-2-56"
             }
           ],
           "description": "Найди общие буквы на стыке: конец первого слова совпадает с началом второго. Общую часть запиши один раз."

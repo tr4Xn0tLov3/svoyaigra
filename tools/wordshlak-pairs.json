@@ -481,7 +481,7 @@
     "theme": 1,
     "special": false,
     "difficulty": "standard",
-    "status": "pending"
+    "status": "ready"
   },
   {
     "left": "панда",
@@ -558,7 +558,7 @@
     "theme": 1,
     "special": false,
     "difficulty": "standard",
-    "status": "pending"
+    "status": "ready"
   },
   {
     "left": "сом",
@@ -602,7 +602,7 @@
     "theme": 1,
     "special": false,
     "difficulty": "standard",
-    "status": "pending"
+    "status": "ready"
   },
   {
     "left": "утконос",
@@ -657,7 +657,7 @@
     "theme": 1,
     "special": false,
     "difficulty": "standard",
-    "status": "pending"
+    "status": "ready"
   },
   {
     "left": "кот",
@@ -920,7 +920,7 @@
     "image": "./packs/media/images/wordshlak/hybrid-2-24.jpg",
     "theme": 2,
     "special": false,
-    "difficulty": "standard",
+    "difficulty": "pro",
     "status": "pending"
   },
   {
@@ -1129,8 +1129,8 @@
     "image": "./packs/media/images/wordshlak/hybrid-2-43.jpg",
     "theme": 2,
     "special": false,
-    "difficulty": "standard",
-    "status": "pending"
+    "difficulty": "pro",
+    "status": "ready"
   },
   {
     "left": "кабарга",
@@ -1152,7 +1152,7 @@
     "theme": 2,
     "special": false,
     "difficulty": "standard",
-    "status": "pending"
+    "status": "ready"
   },
   {
     "left": "гусеница",
@@ -1196,7 +1196,7 @@
     "theme": 2,
     "special": false,
     "difficulty": "standard",
-    "status": "pending"
+    "status": "ready"
   },
   {
     "left": "корова",
@@ -1218,7 +1218,7 @@
     "theme": 2,
     "special": false,
     "difficulty": "standard",
-    "status": "pending"
+    "status": "ready"
   },
   {
     "left": "ласка",
@@ -1273,7 +1273,7 @@
     "theme": 2,
     "special": false,
     "difficulty": "standard",
-    "status": "pending"
+    "status": "ready"
   },
   {
     "left": "осётр",
@@ -1305,7 +1305,7 @@
     "image": "./packs/media/images/wordshlak/hybrid-2-59.jpg",
     "theme": 2,
     "special": false,
-    "difficulty": "standard",
+    "difficulty": "pro",
     "status": "pending"
   },
   {
