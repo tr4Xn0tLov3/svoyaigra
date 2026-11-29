@@ -1,81 +1,225 @@
-# Потоковые аудио-превью (Deezer)
+# Потоковые аудиопревью Deezer
 
-Вопросы не загружают ролики и не сохраняют музыку в репозитории. При воспроизведении приложение разрешает ID через Deezer API и берёт MP3-превью длительностью до 30 секунд; игровой отрывок длится 15 секунд. Подписанные временные URL кэшируются максимум на 5 минут. Нужен интернет. Превью не скачиваются и не проксируются через наш сервер. В карточке видны атрибуция, ссылка на трек и официальный wordmark Deezer из [бренд-портала](https://deezerbrand.com/document/127); требования к видимому логотипу указаны в [гайдлайне разработчика](https://developers.deezer.com/guidelines/logo). Deezer объясняет ограничение 30 сек юридическими причинами и публикует [условия для разработчиков](https://support.deezer.com/hc/en-gb/articles/360011538897-Deezer-FAQs-For-Developers). Это не открытая лицензия на копирование/распространение. Использовать можно только в рамках актуальных условий Deezer и прав правообладателей; условия описывают частный/персональный сценарий, так что публичное или коммерческое развертывание нельзя считать автоматически одобренным — до него нужно получить письменное разрешение и/или заменить каталог на материалы с лицензией, допускающей такой сценарий.
+Музыкальные вопросы используют короткие превью Deezer: в игре проигрывается **15 секунд** из доступного превью длиной до 30 секунд. ID трека преобразуется в свежий URL только при воспроизведении; URL кэшируется не более 5 минут. Видео, скачанные MP3 и локальные копии коммерческих песен не используются. Вопросы показывают ссылку на Deezer и атрибуцию; официальный wordmark получен из [бренд-портала Deezer](https://deezerbrand.com/document/127), его отображение требуется [правилами логотипа](https://developers.deezer.com/guidelines/logo).
 
-## Поп-хиты (50 источников)
+Это потоковый доступ к каталогу Deezer, а не открытая лицензия на копирование или распространение аудио. Условия могут ограничивать использование частным/персональным сценарием; публичное или коммерческое применение требует отдельного согласования Deezer и правообладателей. [Справка Deezer для разработчиков](https://support.deezer.com/hc/en-gb/articles/360011538897-Deezer-FAQs-For-Developers).
 
-- AC/DC — «Thunderstruck»: https://www.deezer.com/track/92720102 (ID 92720102)
-- Imagine Dragons — «Believer»: https://www.deezer.com/track/528330441 (ID 528330441)
-- Limp Bizkit — «Rollin' (Air Raid Vehicle)»: https://www.deezer.com/track/104011168 (ID 104011168)
-- Skrillex feat. Sirah — «Bangarang»: https://www.deezer.com/track/15781392 (ID 15781392)
-- Benny Benassi — «Satisfaction»: https://www.deezer.com/track/82723672 (ID 82723672)
-- VILLIAN & madk1d — «ДИНАСТИЯ»: https://www.deezer.com/track/4174083162 (ID 4174083162)
-- Моя Мишель — «Зима в сердце»: https://www.deezer.com/track/1434044452 (ID 1434044452)
-- The Weeknd — «Blinding Lights»: https://www.deezer.com/track/908604612 (ID 908604612)
-- Dua Lipa feat. DaBaby — «Levitating»: https://www.deezer.com/track/1124841682 (ID 1124841682)
-- Miley Cyrus — «Flowers»: https://www.deezer.com/track/2105158337 (ID 2105158337)
-- Ed Sheeran — «Shape of You»: https://www.deezer.com/track/139470659 (ID 139470659)
-- Taylor Swift — «Shake It Off»: https://www.deezer.com/track/2512293231 (ID 2512293231)
-- Mark Ronson feat. Bruno Mars — «Uptown Funk»: https://www.deezer.com/track/92734438 (ID 92734438)
-- Adele — «Rolling in the Deep»: https://www.deezer.com/track/1174602992 (ID 1174602992)
-- Avicii — «Wake Me Up»: https://www.deezer.com/track/70266756 (ID 70266756)
-- David Guetta feat. Sia — «Titanium»: https://www.deezer.com/track/62847142 (ID 62847142)
-- Pharrell Williams — «Happy»: https://www.deezer.com/track/701326562 (ID 701326562)
-- Shakira — «Waka Waka (This Time for Africa)»: https://www.deezer.com/track/6048762 (ID 6048762)
-- Luis Fonsi feat. Daddy Yankee — «Despacito»: https://www.deezer.com/track/623698142 (ID 623698142)
-- PSY — «Gangnam Style»: https://www.deezer.com/track/60726278 (ID 60726278)
-- Queen — «Bohemian Rhapsody»: https://www.deezer.com/track/4091937401 (ID 4091937401)
-- Linkin Park — «Numb»: https://www.deezer.com/track/14629005 (ID 14629005)
-- Billie Eilish — «Bad Guy»: https://www.deezer.com/track/655095912 (ID 655095912)
-- Gorillaz — «Feel Good Inc.»: https://www.deezer.com/track/3129407 (ID 3129407)
-- Britney Spears — «Toxic»: https://www.deezer.com/track/15391618 (ID 15391618)
-- Rihanna feat. Jay-Z — «Umbrella»: https://www.deezer.com/track/925106 (ID 925106)
-- LMFAO feat. Lauren Bennett & GoonRock — «Party Rock Anthem»: https://www.deezer.com/track/12660659 (ID 12660659)
-- OneRepublic — «Counting Stars»: https://www.deezer.com/track/65759979 (ID 65759979)
-- Lady Gaga — «Bad Romance»: https://www.deezer.com/track/4601933 (ID 4601933)
-- Katy Perry — «Roar»: https://www.deezer.com/track/71645431 (ID 71645431)
-- Eminem — «Lose Yourself»: https://www.deezer.com/track/1109731 (ID 1109731)
-- Nirvana — «Smells Like Teen Spirit»: https://www.deezer.com/track/13693497 (ID 13693497)
-- Daft Punk feat. Pharrell Williams & Nile Rodgers — «Get Lucky»: https://www.deezer.com/track/67238735 (ID 67238735)
-- Shakira feat. Wyclef Jean — «Hips Don't Lie»: https://www.deezer.com/track/3389132901 (ID 3389132901)
-- Justin Bieber feat. Ludacris — «Baby»: https://www.deezer.com/track/5606967 (ID 5606967)
-- Justin Bieber — «Sorry»: https://www.deezer.com/track/112662366 (ID 112662366)
-- Coldplay — «Viva La Vida»: https://www.deezer.com/track/3157972 (ID 3157972)
-- Justin Timberlake — «Can't Stop the Feeling!»: https://www.deezer.com/track/132635830 (ID 132635830)
-- Maroon 5 — «Sugar»: https://www.deezer.com/track/100052800 (ID 100052800)
-- Katy Perry — «Firework»: https://www.deezer.com/track/17135111 (ID 17135111)
-- Taylor Swift — «Blank Space»: https://www.deezer.com/track/2512293191 (ID 2512293191)
-- Lady Gaga — «Poker Face»: https://www.deezer.com/track/734508762 (ID 734508762)
-- Rihanna feat. Calvin Harris — «We Found Love»: https://www.deezer.com/track/14525574 (ID 14525574)
-- Macklemore & Ryan Lewis feat. Ray Dalton — «Can't Hold Us»: https://www.deezer.com/track/61424044 (ID 61424044)
-- The Killers — «Mr. Brightside»: https://www.deezer.com/track/71955234 (ID 71955234)
-- Sia — «Chandelier»: https://www.deezer.com/track/99625792 (ID 99625792)
-- Miley Cyrus — «Wrecking Ball»: https://www.deezer.com/track/71137166 (ID 71137166)
-- Pitbull feat. Kesha — «Timber»: https://www.deezer.com/track/71403230 (ID 71403230)
-- One Direction — «What Makes You Beautiful»: https://www.deezer.com/track/16667911 (ID 16667911)
-- Queen — «We Will Rock You»: https://www.deezer.com/track/4092312801 (ID 4092312801)
+## Rock classics — 41 tracks
 
-## Минусовки / karaoke instrumentals (22 источника)
+- AC/DC — «Highway to Hell»: https://www.deezer.com/track/92719900
+- AC/DC — «Back In Black»: https://www.deezer.com/track/92720046
+- AC/DC — «T.N.T.»: https://www.deezer.com/track/92720006
+- Nirvana — «Come As You Are»: https://www.deezer.com/track/13693486
+- Nirvana — «Lithium»: https://www.deezer.com/track/529900491
+- Scorpions — «Wind Of Change»: https://www.deezer.com/track/927900
+- Scorpions — «Rock You Like A Hurricane»: https://www.deezer.com/track/540220122
+- Green Day — «American Idiot»: https://www.deezer.com/track/773367
+- Green Day — «Basket Case»: https://www.deezer.com/track/678044
+- Green Day — «Boulevard of Broken Dreams»: https://www.deezer.com/track/427638182
+- Foo Fighters — «Everlong»: https://www.deezer.com/track/4762041
+- Foo Fighters — «The Pretender»: https://www.deezer.com/track/4311597
+- The Offspring — «Pretty Fly (For A White Guy)»: https://www.deezer.com/track/137233982
+- Guns N' Roses — «Sweet Child O' Mine»: https://www.deezer.com/track/518458172
+- Guns N' Roses — «Welcome To The Jungle»: https://www.deezer.com/track/518458092
+- Muse — «Uprising»: https://www.deezer.com/track/4195713
+- Bon Jovi — «Livin' On A Prayer»: https://www.deezer.com/track/538660022
+- Paramore — «Misery Business»: https://www.deezer.com/track/3829140
+- Thirty Seconds To Mars — «The Kill»: https://www.deezer.com/track/3090875
+- Queen — «Don't Stop Me Now»: https://www.deezer.com/track/4092329741
+- Queen — «Another One Bites The Dust»: https://www.deezer.com/track/4092324041
+- The Cranberries — «Zombie»: https://www.deezer.com/track/980117
+- Radiohead — «Creep»: https://www.deezer.com/track/138547415
+- Oasis — «Wonderwall»: https://www.deezer.com/track/985745702
+- The White Stripes — «Seven Nation Army»: https://www.deezer.com/track/1153182282
+- Pink Floyd — «Another Brick in the Wall, Pt. 2»: https://www.deezer.com/track/116914094
+- The Rolling Stones — «Paint It, Black»: https://www.deezer.com/track/7818900
+- Red Hot Chili Peppers — «Californication»: https://www.deezer.com/track/725274
+- Blur — «Song 2»: https://www.deezer.com/track/3102130
+- Aerosmith — «Dream On»: https://www.deezer.com/track/2431707315
+- Bryan Adams — «Summer Of '69»: https://www.deezer.com/track/88902741
+- Europe — «The Final Countdown»: https://www.deezer.com/track/858371
+- Red Hot Chili Peppers — «Can't Stop»: https://www.deezer.com/track/725971
+- Bon Jovi — «You Give Love A Bad Name»: https://www.deezer.com/track/577487242
+- Paramore — «Still into You»: https://www.deezer.com/track/65732147
+- The Kooks — «Naive»: https://www.deezer.com/track/3158004
+- The Police — «Roxanne»: https://www.deezer.com/track/2525877
+- The Killers — «Somebody Told Me»: https://www.deezer.com/track/71955236
+- The White Stripes — «Fell In Love With a Girl»: https://www.deezer.com/track/1409714902
+- Kings Of Leon — «Use Somebody»: https://www.deezer.com/track/2924841
+- The Offspring — «Self Esteem»: https://www.deezer.com/track/378299601
 
-- The Weeknd — «Blinding Lights»: https://www.deezer.com/track/890542792 (ID 890542792)
-- Imagine Dragons — «Believer»: https://www.deezer.com/track/378344551 (ID 378344551)
-- Ed Sheeran — «Shape of You»: https://www.deezer.com/track/139840405 (ID 139840405)
-- Mark Ronson feat. Bruno Mars — «Uptown Funk»: https://www.deezer.com/track/91566282 (ID 91566282)
-- Adele — «Rolling in the Deep»: https://www.deezer.com/track/66770960 (ID 66770960)
-- Billie Eilish — «Bad Guy»: https://www.deezer.com/track/871695222 (ID 871695222)
-- Miley Cyrus — «Flowers»: https://www.deezer.com/track/2125568207 (ID 2125568207)
-- Dua Lipa feat. DaBaby — «Levitating»: https://www.deezer.com/track/1438764302 (ID 1438764302)
-- Lady Gaga — «Bad Romance»: https://www.deezer.com/track/72772900 (ID 72772900)
-- OneRepublic — «Counting Stars»: https://www.deezer.com/track/73131844 (ID 73131844)
-- David Guetta feat. Sia — «Titanium»: https://www.deezer.com/track/66855807 (ID 66855807)
-- LMFAO feat. Lauren Bennett & GoonRock — «Party Rock Anthem»: https://www.deezer.com/track/4091288361 (ID 4091288361)
-- Eminem — «Lose Yourself»: https://www.deezer.com/track/68065923 (ID 68065923)
-- Nirvana — «Smells Like Teen Spirit»: https://www.deezer.com/track/86026653 (ID 86026653)
-- Daft Punk feat. Pharrell Williams & Nile Rodgers — «Get Lucky»: https://www.deezer.com/track/75654560 (ID 75654560)
-- Shakira feat. Wyclef Jean — «Hips Don't Lie»: https://www.deezer.com/track/7061380 (ID 7061380)
-- Justin Bieber — «Sorry»: https://www.deezer.com/track/111464152 (ID 111464152)
-- Coldplay — «Viva La Vida»: https://www.deezer.com/track/3815822502 (ID 3815822502)
-- Justin Timberlake — «Can't Stop the Feeling!»: https://www.deezer.com/track/124682882 (ID 124682882)
-- Maroon 5 — «Sugar»: https://www.deezer.com/track/94094532 (ID 94094532)
-- Katy Perry — «Firework»: https://www.deezer.com/track/63018772 (ID 63018772)
-- Lady Gaga — «Poker Face»: https://www.deezer.com/track/4005420181 (ID 4005420181)
+## Nu-metal / alternative rock — 43 tracks
+
+- Rammstein — «Du hast»: https://www.deezer.com/track/630595142
+- Rammstein — «Sonne»: https://www.deezer.com/track/14381638
+- Rammstein — «Ich will»: https://www.deezer.com/track/14381639
+- Rammstein — «Feuer frei!»: https://www.deezer.com/track/14381640
+- Rammstein — «Engel»: https://www.deezer.com/track/630595112
+- Rammstein — «Deutschland»: https://www.deezer.com/track/678687242
+- Limp Bizkit — «Break Stuff»: https://www.deezer.com/track/94613616
+- Limp Bizkit — «My Way»: https://www.deezer.com/track/1143496
+- Limp Bizkit — «Take A Look Around»: https://www.deezer.com/track/1143493
+- Limp Bizkit — «Nookie»: https://www.deezer.com/track/94613610
+- Limp Bizkit — «Behind Blue Eyes»: https://www.deezer.com/track/1143499
+- Linkin Park — «In the End»: https://www.deezer.com/track/676183
+- Linkin Park — «Faint»: https://www.deezer.com/track/14628999
+- Linkin Park — «What I've Done»: https://www.deezer.com/track/676847
+- Linkin Park — «Crawling»: https://www.deezer.com/track/676171
+- Linkin Park — «New Divide»: https://www.deezer.com/track/3824710
+- Linkin Park — «Somewhere I Belong»: https://www.deezer.com/track/14628995
+- Linkin Park — «One Step Closer»: https://www.deezer.com/track/676162
+- Linkin Park — «Bleed It Out»: https://www.deezer.com/track/676840
+- System of A Down — «Chop Suey!»: https://www.deezer.com/track/15523781
+- System of A Down — «Toxicity»: https://www.deezer.com/track/15523793
+- System of A Down — «B.Y.O.B.»: https://www.deezer.com/track/559789
+- System of A Down — «Aerials»: https://www.deezer.com/track/15523799
+- Metallica — «Enter Sandman»: https://www.deezer.com/track/136408134
+- Metallica — «Nothing Else Matters»: https://www.deezer.com/track/136408148
+- Metallica — «Master Of Puppets»: https://www.deezer.com/track/16663429
+- Evanescence — «Bring Me To Life»: https://www.deezer.com/track/80274512
+- Evanescence — «My Immortal»: https://www.deezer.com/track/80274516
+- Disturbed — «Down with the Sickness»: https://www.deezer.com/track/663984
+- Papa Roach — «Last Resort»: https://www.deezer.com/track/6435662
+- Rage Against the Machine — «Killing In The Name»: https://www.deezer.com/track/62082829
+- Korn — «Freak On a Leash»: https://www.deezer.com/track/134523750
+- Slipknot — «Duality»: https://www.deezer.com/track/3819908
+- Slipknot — «Before I Forget»: https://www.deezer.com/track/3819914
+- Avenged Sevenfold — «Nightmare»: https://www.deezer.com/track/6715839
+- Marilyn Manson — «The Beautiful People»: https://www.deezer.com/track/87938845
+- Three Days Grace — «I Hate Everything About You»: https://www.deezer.com/track/541012
+- Deftones — «Change (In the House of Flies)»: https://www.deezer.com/track/846705
+- The Prodigy — «Firestarter»: https://www.deezer.com/track/62126191
+- The Prodigy — «Breathe»: https://www.deezer.com/track/62126185
+- Foo Fighters — «All My Life»: https://www.deezer.com/track/4311594
+- Linkin Park — «Points of Authority»: https://www.deezer.com/track/676168
+- Limp Bizkit — «Re-Arranged»: https://www.deezer.com/track/1143491
+
+## Rap / hip-hop — 49 tracks
+
+- Eminem — «Rap God»: https://www.deezer.com/track/72160314
+- Eminem — «Godzilla»: https://www.deezer.com/track/854914322
+- 50 Cent — «In Da Club»: https://www.deezer.com/track/145429536
+- 50 Cent — «Candy Shop»: https://www.deezer.com/track/145429544
+- 50 Cent — «P.I.M.P.»: https://www.deezer.com/track/145429540
+- 50 Cent — «Many Men (Wish Death)»: https://www.deezer.com/track/589181762
+- 50 Cent — «Just A Lil Bit»: https://www.deezer.com/track/60722940
+- Dr. Dre — «Still D.R.E.»: https://www.deezer.com/track/128743581
+- Dr. Dre — «The Next Episode»: https://www.deezer.com/track/128743595
+- Dr. Dre — «Forgot About Dre»: https://www.deezer.com/track/128743593
+- Snoop Dogg — «Drop It Like It's Hot»: https://www.deezer.com/track/1761305797
+- Snoop Dogg — «Gin and Juice»: https://www.deezer.com/track/2182691847
+- 2Pac — «California Love»: https://www.deezer.com/track/1285010242
+- 2Pac — «Changes»: https://www.deezer.com/track/910693
+- 2Pac — «Hit Em Up»: https://www.deezer.com/track/2182776587
+- The Notorious B.I.G. — «Juicy»: https://www.deezer.com/track/2793753
+- The Notorious B.I.G. — «Hypnotize»: https://www.deezer.com/track/3616651
+- JAŸ-Z — «Empire State Of Mind»: https://www.deezer.com/track/90533119
+- Kanye West — «Stronger»: https://www.deezer.com/track/630827242
+- Kanye West — «Gold Digger»: https://www.deezer.com/track/1184309
+- Kanye West — «POWER»: https://www.deezer.com/track/7667059
+- OutKast — «Hey Ya!»: https://www.deezer.com/track/628266
+- OutKast — «Ms. Jackson»: https://www.deezer.com/track/963042
+- Beastie Boys — «Sabotage»: https://www.deezer.com/track/3119536
+- Beastie Boys — «Intergalactic»: https://www.deezer.com/track/4013664
+- Coolio — «Gangsta's Paradise»: https://www.deezer.com/track/1584416372
+- House Of Pain — «Jump Around»: https://www.deezer.com/track/1584589772
+- Ludacris — «Stand Up»: https://www.deezer.com/track/2231801
+- Missy Elliott — «Get Ur Freak On»: https://www.deezer.com/track/671140
+- Flo Rida — «Low (feat. T-Pain)»: https://www.deezer.com/track/786826
+- Macklemore & Ryan Lewis — «Thrift Shop»: https://www.deezer.com/track/61424045
+- Kendrick Lamar — «HUMBLE.»: https://www.deezer.com/track/350171311
+- Kendrick Lamar — «Not Like Us»: https://www.deezer.com/track/2783963122
+- MiyaGi & Эндшпиль — «I Got Love»: https://www.deezer.com/track/1618249172
+- Eminem — «Without Me»: https://www.deezer.com/track/916424
+- Eminem — «The Real Slim Shady»: https://www.deezer.com/track/1109737
+- Eminem — «Mockingbird»: https://www.deezer.com/track/1109739
+- Eminem — «Till I Collapse»: https://www.deezer.com/track/916445
+- Eminem — «Not Afraid»: https://www.deezer.com/track/6461432
+- Eminem — «Stan»: https://www.deezer.com/track/1109730
+- Баста — «Сансара»: https://www.deezer.com/track/4079463421
+- Баста — «Моя игра»: https://www.deezer.com/track/4191109982
+- Каста — «Вокруг шум»: https://www.deezer.com/track/3407955491
+- Noize MC — «Выдыхай»: https://www.deezer.com/track/2223234607
+- Oxxxymiron — «Город под подошвой»: https://www.deezer.com/track/786353292
+- Гуф — «Ice Baby»: https://www.deezer.com/track/119494040
+- Кровосток — «Биография»: https://www.deezer.com/track/614840892
+- Jay-Z — «99 Problems»: https://www.deezer.com/track/7646476
+- Run-D.M.C. — «It's Tricky»: https://www.deezer.com/track/994699
+
+## Pop hits — 50 tracks
+
+- AC/DC — «Thunderstruck»: https://www.deezer.com/track/92720102
+- Imagine Dragons — «Believer»: https://www.deezer.com/track/528330441
+- Limp Bizkit — «Rollin' (Air Raid Vehicle)»: https://www.deezer.com/track/104011168
+- Skrillex feat. Sirah — «Bangarang»: https://www.deezer.com/track/15781392
+- Benny Benassi — «Satisfaction»: https://www.deezer.com/track/82723672
+- VILLIAN & madk1d — «ДИНАСТИЯ»: https://www.deezer.com/track/4174083162
+- Моя Мишель — «Зима в сердце»: https://www.deezer.com/track/1434044452
+- The Weeknd — «Blinding Lights»: https://www.deezer.com/track/908604612
+- Dua Lipa feat. DaBaby — «Levitating»: https://www.deezer.com/track/1124841682
+- Miley Cyrus — «Flowers»: https://www.deezer.com/track/2105158337
+- Ed Sheeran — «Shape of You»: https://www.deezer.com/track/139470659
+- Taylor Swift — «Shake It Off»: https://www.deezer.com/track/2512293231
+- Mark Ronson feat. Bruno Mars — «Uptown Funk»: https://www.deezer.com/track/92734438
+- Adele — «Rolling in the Deep»: https://www.deezer.com/track/1174602992
+- Avicii — «Wake Me Up»: https://www.deezer.com/track/70266756
+- David Guetta feat. Sia — «Titanium»: https://www.deezer.com/track/62847142
+- Pharrell Williams — «Happy»: https://www.deezer.com/track/701326562
+- Shakira — «Waka Waka (This Time for Africa)»: https://www.deezer.com/track/6048762
+- Luis Fonsi feat. Daddy Yankee — «Despacito»: https://www.deezer.com/track/623698142
+- PSY — «Gangnam Style»: https://www.deezer.com/track/60726278
+- Queen — «Bohemian Rhapsody»: https://www.deezer.com/track/4091937401
+- Linkin Park — «Numb»: https://www.deezer.com/track/14629005
+- Billie Eilish — «Bad Guy»: https://www.deezer.com/track/655095912
+- Gorillaz — «Feel Good Inc.»: https://www.deezer.com/track/3129407
+- Britney Spears — «Toxic»: https://www.deezer.com/track/15391618
+- Rihanna feat. Jay-Z — «Umbrella»: https://www.deezer.com/track/925106
+- LMFAO feat. Lauren Bennett & GoonRock — «Party Rock Anthem»: https://www.deezer.com/track/12660659
+- OneRepublic — «Counting Stars»: https://www.deezer.com/track/65759979
+- Lady Gaga — «Bad Romance»: https://www.deezer.com/track/4601933
+- Katy Perry — «Roar»: https://www.deezer.com/track/71645431
+- Eminem — «Lose Yourself»: https://www.deezer.com/track/1109731
+- Nirvana — «Smells Like Teen Spirit»: https://www.deezer.com/track/13693497
+- Daft Punk feat. Pharrell Williams & Nile Rodgers — «Get Lucky»: https://www.deezer.com/track/67238735
+- Shakira feat. Wyclef Jean — «Hips Don't Lie»: https://www.deezer.com/track/3389132901
+- Justin Bieber feat. Ludacris — «Baby»: https://www.deezer.com/track/5606967
+- Justin Bieber — «Sorry»: https://www.deezer.com/track/112662366
+- Coldplay — «Viva La Vida»: https://www.deezer.com/track/3157972
+- Justin Timberlake — «Can't Stop the Feeling!»: https://www.deezer.com/track/132635830
+- Maroon 5 — «Sugar»: https://www.deezer.com/track/100052800
+- Katy Perry — «Firework»: https://www.deezer.com/track/17135111
+- Taylor Swift — «Blank Space»: https://www.deezer.com/track/2512293191
+- Lady Gaga — «Poker Face»: https://www.deezer.com/track/734508762
+- Rihanna feat. Calvin Harris — «We Found Love»: https://www.deezer.com/track/14525574
+- Macklemore & Ryan Lewis feat. Ray Dalton — «Can't Hold Us»: https://www.deezer.com/track/61424044
+- The Killers — «Mr. Brightside»: https://www.deezer.com/track/71955234
+- Sia — «Chandelier»: https://www.deezer.com/track/99625792
+- Miley Cyrus — «Wrecking Ball»: https://www.deezer.com/track/71137166
+- Pitbull feat. Kesha — «Timber»: https://www.deezer.com/track/71403230
+- One Direction — «What Makes You Beautiful»: https://www.deezer.com/track/16667911
+- Queen — «We Will Rock You»: https://www.deezer.com/track/4092312801
+
+## Karaoke instrumentals — 22 tracks
+
+- The Weeknd — «Blinding Lights»: https://www.deezer.com/track/890542792
+- Imagine Dragons — «Believer»: https://www.deezer.com/track/378344551
+- Ed Sheeran — «Shape of You»: https://www.deezer.com/track/139840405
+- Mark Ronson feat. Bruno Mars — «Uptown Funk»: https://www.deezer.com/track/91566282
+- Adele — «Rolling in the Deep»: https://www.deezer.com/track/66770960
+- Billie Eilish — «Bad Guy»: https://www.deezer.com/track/871695222
+- Miley Cyrus — «Flowers»: https://www.deezer.com/track/2125568207
+- Dua Lipa feat. DaBaby — «Levitating»: https://www.deezer.com/track/1438764302
+- Lady Gaga — «Bad Romance»: https://www.deezer.com/track/72772900
+- OneRepublic — «Counting Stars»: https://www.deezer.com/track/73131844
+- David Guetta feat. Sia — «Titanium»: https://www.deezer.com/track/66855807
+- LMFAO feat. Lauren Bennett & GoonRock — «Party Rock Anthem»: https://www.deezer.com/track/4091288361
+- Eminem — «Lose Yourself»: https://www.deezer.com/track/68065923
+- Nirvana — «Smells Like Teen Spirit»: https://www.deezer.com/track/86026653
+- Daft Punk feat. Pharrell Williams & Nile Rodgers — «Get Lucky»: https://www.deezer.com/track/75654560
+- Shakira feat. Wyclef Jean — «Hips Don't Lie»: https://www.deezer.com/track/7061380
+- Justin Bieber — «Sorry»: https://www.deezer.com/track/111464152
+- Coldplay — «Viva La Vida»: https://www.deezer.com/track/3815822502
+- Justin Timberlake — «Can't Stop the Feeling!»: https://www.deezer.com/track/124682882
+- Maroon 5 — «Sugar»: https://www.deezer.com/track/94094532
+- Katy Perry — «Firework»: https://www.deezer.com/track/63018772
+- Lady Gaga — «Poker Face»: https://www.deezer.com/track/4005420181
