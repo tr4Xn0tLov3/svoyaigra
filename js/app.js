@@ -289,9 +289,20 @@ class SvoyaIgraApp {
     const packId = pack.id || 'custom-pack';
     const musicHistoryKey = `bb_music_rotation:${packId}:all-rounds`;
     const usedMusicThisGame = new Set();
-    // Track identity is shared by alternate snippets, instrumental versions and reversed audio.
-    // A 0–6s cut and a 6–12s cut must not count as two different songs.
+    const usedArtistsThisGame = new Set();
+    // Alternate excerpts, karaoke, instrumental and reversed editions share one song ID.
     const getMusicId = (question) => String(question.rotationGroup || question.rotationId || question.musicId || question.audio || question.text || '');
+    const normalizeArtistId = (value) => String(value || '').toLowerCase()
+      .normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9а-яё]+/gi, ' ').trim();
+    const getMusicArtistId = (question) => {
+      if (question.artistRotationGroup) return normalizeArtistId(question.artistRotationGroup);
+      const answer = String(question.answer || '');
+      const quotedArtist = answer.match(/[»”]\s*[—–-]\s*«([^»]+)»/);
+      const leadingArtist = answer.match(/^(.+?)\s+[—–-]\s+«/);
+      const artist = quotedArtist ? quotedArtist[1] : (leadingArtist ? leadingArtist[1] : '');
+      const leadArtist = artist.split(/\s+(?:feat(?:uring)?\.?|ft\.?|with)\s+|\s*&\s*|,|\s+x\s+/i)[0];
+      return normalizeArtistId(leadArtist) || normalizeArtistId(question.musicId || question.rotationGroup || question.rotationId || answer);
+    };
     const isMusicQuestion = (question) => Boolean(question.audio)
       && !['voice', 'sfx'].includes(String(question.audioType || '').toLowerCase());
     const musicThemes = (pack.rounds || []).flatMap((round) => (round.themes || []).filter((theme) => {
@@ -299,16 +310,59 @@ class SvoyaIgraApp {
       return Array.isArray(pool) && pool.length > (theme.questions?.length || 5) && pool.every(isMusicQuestion);
     }));
     const musicCycleIds = new Set(musicThemes.flatMap((theme) => theme.questionPool.map(getMusicId)));
+    const musicCycleArtistIds = new Set(musicThemes.flatMap((theme) => theme.questionPool.map(getMusicArtistId)));
     let previousMusicIds = [];
+    let previousArtistIds = [];
     try {
       const savedMusic = JSON.parse(localStorage.getItem(musicHistoryKey) || '{}');
       previousMusicIds = Array.isArray(savedMusic.ids) ? savedMusic.ids : [];
+      previousArtistIds = Array.isArray(savedMusic.artists) ? savedMusic.artists : [];
     } catch (_) {}
-    // Keep the remaining fresh songs for the next game too. Start a new cycle only
-    // when every distinct song has appeared; otherwise the final unused tracks were
-    // discarded early whenever they could not fill a whole game by themselves.
-    if ([...musicCycleIds].every((id) => previousMusicIds.includes(id))) {
-      previousMusicIds = [];
+    // Preserve the tail of each cycle across games; reset only after every song or
+    // credited lead artist in this pack has appeared at least once.
+    if ([...musicCycleIds].every((id) => previousMusicIds.includes(id))) previousMusicIds = [];
+    if ([...musicCycleArtistIds].every((id) => previousArtistIds.includes(id))) previousArtistIds = [];
+
+    // Reserve distinct artists for every music cell before filling the board. This
+    // prevents a popular performer from being picked in an early theme and then
+    // returning in another theme later in the same game.
+    const artistCandidatesByTheme = new Map();
+    const musicSlots = [];
+    for (const theme of musicThemes) {
+      const artists = new Set(theme.questionPool.map(getMusicArtistId));
+      const orderedArtists = [...artists];
+      for (let i = orderedArtists.length - 1; i > 0; i -= 1) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [orderedArtists[i], orderedArtists[j]] = [orderedArtists[j], orderedArtists[i]];
+      }
+      orderedArtists.sort((a, b) => Number(previousArtistIds.includes(a)) - Number(previousArtistIds.includes(b)));
+      artistCandidatesByTheme.set(theme, orderedArtists);
+      const count = theme.questions?.length || 5;
+      for (let i = 0; i < count; i += 1) musicSlots.push({ theme, candidates: orderedArtists });
+    }
+    musicSlots.sort((a, b) => a.candidates.length - b.candidates.length);
+    const artistOwner = new Map();
+    const artistByMusicSlot = new Map();
+    const reserveArtistForSlot = (slot, visited) => {
+      for (const artist of slot.candidates) {
+        if (visited.has(artist)) continue;
+        visited.add(artist);
+        const owner = artistOwner.get(artist);
+        if (!owner || reserveArtistForSlot(owner, visited)) {
+          artistOwner.set(artist, slot);
+          artistByMusicSlot.set(slot, artist);
+          return true;
+        }
+      }
+      return false;
+    };
+    for (const slot of musicSlots) reserveArtistForSlot(slot, new Set());
+    const reservedArtistsByTheme = new Map();
+    for (const slot of musicSlots) {
+      const artist = artistByMusicSlot.get(slot);
+      if (!artist) continue;
+      if (!reservedArtistsByTheme.has(slot.theme)) reservedArtistsByTheme.set(slot.theme, []);
+      reservedArtistsByTheme.get(slot.theme).push(artist);
     }
     pack.rounds?.forEach((round, roundIndex) => {
       round.themes?.forEach((theme, themeIndex) => {
@@ -342,23 +396,18 @@ class SvoyaIgraApp {
           if (groupKeys.length >= count) {
             let chosenGroupKeys;
             if (isMusicPool) {
-              const freshGroupKeys = groupKeys.filter((key) => groupMap.get(key).some((question) =>
-                !previousIds.includes(getId(question)) && !usedMusicThisGame.has(getId(question))));
-              const unusedThisGameKeys = groupKeys.filter((key) => !usedMusicThisGame.has(getId(groupMap.get(key)[0])));
-              // Prefer tracks not heard in earlier games, then fill with older tracks if
-              // the remaining fresh set is smaller than this board. Never repeat a song
-              // within the same game while another distinct song is available.
-              const freshSet = new Set(freshGroupKeys);
-              const availableGroupKeys = [
-                ...freshGroupKeys,
-                ...unusedThisGameKeys.filter((key) => !freshSet.has(key))
-              ];
-              chosenGroupKeys = availableGroupKeys.slice();
-              for (let i = chosenGroupKeys.length - 1; i > 0; i -= 1) {
-                const j = Math.floor(Math.random() * (i + 1));
-                [chosenGroupKeys[i], chosenGroupKeys[j]] = [chosenGroupKeys[j], chosenGroupKeys[i]];
-              }
-              chosenGroupKeys = chosenGroupKeys.slice(0, count);
+              const assignedArtists = reservedArtistsByTheme.get(theme) || [];
+              chosenGroupKeys = assignedArtists.map((artistId) => {
+                const artistGroups = groupKeys.filter((key) => groupMap.get(key).some((question) => getMusicArtistId(question) === artistId));
+                const unusedGroups = artistGroups.filter((key) => !usedMusicThisGame.has(getId(groupMap.get(key)[0])));
+                const freshGroups = unusedGroups.filter((key) => !previousIds.includes(getId(groupMap.get(key)[0])));
+                const choices = freshGroups.length ? freshGroups : unusedGroups;
+                for (let i = choices.length - 1; i > 0; i -= 1) {
+                  const j = Math.floor(Math.random() * (i + 1));
+                  [choices[i], choices[j]] = [choices[j], choices[i]];
+                }
+                return choices[0];
+              }).filter(Boolean);
             } else if (groupMap.has('kitten') && groupKeys.length > count) {
               const optionalKeys = groupKeys.filter((key) => key !== 'kitten');
               for (let i = optionalKeys.length - 1; i > 0; i -= 1) {
@@ -386,13 +435,27 @@ class SvoyaIgraApp {
         if (selectedQuestions.length !== count) {
           let candidates;
           if (isMusicPool) {
-            const excludedIds = new Set([...previousIds, ...usedMusicThisGame]);
-            candidates = pool.filter((question) => !excludedIds.has(getId(question)));
-            hadEnoughFreshQuestions = candidates.length >= count;
-            if (!hadEnoughFreshQuestions) {
-              candidates = pool.filter((question) => !usedMusicThisGame.has(getId(question)));
+            const selectedArtistIds = new Set(selectedQuestions.map(getMusicArtistId));
+            const remainingArtists = [...new Set(pool.map(getMusicArtistId))]
+              .filter((artistId) => !usedArtistsThisGame.has(artistId) && !selectedArtistIds.has(artistId));
+            for (let i = remainingArtists.length - 1; i > 0; i -= 1) {
+              const j = Math.floor(Math.random() * (i + 1));
+              [remainingArtists[i], remainingArtists[j]] = [remainingArtists[j], remainingArtists[i]];
             }
-            if (candidates.length < count) candidates = pool.slice();
+            remainingArtists.sort((a, b) => Number(previousArtistIds.includes(a)) - Number(previousArtistIds.includes(b)));
+            candidates = [...selectedQuestions];
+            for (const artistId of remainingArtists) {
+              const artistQuestions = pool.filter((question) => getMusicArtistId(question) === artistId
+                && !usedMusicThisGame.has(getId(question))
+                && !candidates.some((selected) => getMusicArtistId(selected) === artistId));
+              const freshQuestions = artistQuestions.filter((question) => !previousIds.includes(getId(question)));
+              const choices = freshQuestions.length ? freshQuestions : artistQuestions;
+              if (choices.length) candidates.push(choices[Math.floor(Math.random() * choices.length)]);
+              if (candidates.length >= count) break;
+            }
+            hadEnoughFreshQuestions = candidates.length >= count
+              && candidates.slice(0, count).every((question) => !previousIds.includes(getId(question))
+                && !previousArtistIds.includes(getMusicArtistId(question)));
           } else {
             candidates = pool.filter((question) => !previousIds.includes(getId(question)));
             hadEnoughFreshQuestions = candidates.length >= count;
@@ -432,10 +495,16 @@ class SvoyaIgraApp {
         try {
           localStorage.setItem(storageKey, JSON.stringify({ ids: theme.questions.map(getId), updatedAt: Date.now() }));
           if (isMusicPool) {
-            for (const question of selectedQuestions) usedMusicThisGame.add(getId(question));
-            // The same music pool is shared across rounds: remember this whole game's
-            // selections so later rounds cannot draw the same tracks again.
-            localStorage.setItem(musicHistoryKey, JSON.stringify({ ids: [...new Set([...previousMusicIds, ...usedMusicThisGame])], updatedAt: Date.now() }));
+            for (const question of selectedQuestions) {
+              usedMusicThisGame.add(getId(question));
+              usedArtistsThisGame.add(getMusicArtistId(question));
+            }
+            // Keep both song and performer history across rounds and successive games.
+            localStorage.setItem(musicHistoryKey, JSON.stringify({
+              ids: [...new Set([...previousMusicIds, ...usedMusicThisGame])],
+              artists: [...new Set([...previousArtistIds, ...usedArtistsThisGame])],
+              updatedAt: Date.now()
+            }));
           }
         } catch (_) {}
         delete theme.questionPool;

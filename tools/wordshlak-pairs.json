@@ -1,0 +1,1202 @@
+[
+  {
+    "left": "шлакоблок",
+    "right": "окунь",
+    "word": "шлакоблокунь",
+    "overlap": "ок",
+    "image": "./packs/media/images/wordshlak/shlakoblockun.png",
+    "theme": 1,
+    "special": true,
+    "status": "ready"
+  },
+  {
+    "left": "кот",
+    "right": "торт",
+    "word": "которт",
+    "overlap": "т",
+    "image": "./packs/media/images/wordshlak/hybrid-1-02.jpg",
+    "theme": 1,
+    "special": false,
+    "status": "ready"
+  },
+  {
+    "left": "крыса",
+    "right": "сало",
+    "word": "крысало",
+    "overlap": "са",
+    "image": "./packs/media/images/wordshlak/hybrid-1-03.jpg",
+    "theme": 1,
+    "special": false,
+    "status": "ready"
+  },
+  {
+    "left": "крокодил",
+    "right": "люстра",
+    "word": "крокодилюстра",
+    "overlap": "л",
+    "image": "./packs/media/images/wordshlak/hybrid-1-04.jpg",
+    "theme": 1,
+    "special": false,
+    "status": "ready"
+  },
+  {
+    "left": "пчела",
+    "right": "лампа",
+    "word": "пчелампа",
+    "overlap": "ла",
+    "image": "./packs/media/images/wordshlak/pchelampa.jpg",
+    "theme": 1,
+    "special": false,
+    "status": "ready"
+  },
+  {
+    "left": "антилопа",
+    "right": "лопата",
+    "word": "антилопата",
+    "overlap": "лопа",
+    "image": "./packs/media/images/wordshlak/hybrid-1-06.jpg",
+    "theme": 1,
+    "special": false,
+    "status": "pending"
+  },
+  {
+    "left": "бабочка",
+    "right": "кастрюля",
+    "word": "бабочкастрюля",
+    "overlap": "ка",
+    "image": "./packs/media/images/wordshlak/hybrid-1-07.jpg",
+    "theme": 1,
+    "special": false,
+    "status": "ready"
+  },
+  {
+    "left": "бизон",
+    "right": "зонт",
+    "word": "бизонт",
+    "overlap": "зон",
+    "image": "./packs/media/images/wordshlak/hybrid-1-08.jpg",
+    "theme": 1,
+    "special": false,
+    "status": "ready"
+  },
+  {
+    "left": "бобр",
+    "right": "обруч",
+    "word": "бобруч",
+    "overlap": "обр",
+    "image": "./packs/media/images/wordshlak/hybrid-1-09.jpg",
+    "theme": 1,
+    "special": false,
+    "status": "ready"
+  },
+  {
+    "left": "вомбат",
+    "right": "батарея",
+    "word": "вомбатарея",
+    "overlap": "бат",
+    "image": "./packs/media/images/wordshlak/hybrid-1-10.jpg",
+    "theme": 1,
+    "special": false,
+    "status": "pending"
+  },
+  {
+    "left": "ворона",
+    "right": "наушники",
+    "word": "воронаушники",
+    "overlap": "на",
+    "image": "./packs/media/images/wordshlak/hybrid-1-11.jpg",
+    "theme": 1,
+    "special": false,
+    "status": "pending"
+  },
+  {
+    "left": "выдра",
+    "right": "расчёска",
+    "word": "выдрасчёска",
+    "overlap": "ра",
+    "image": "./packs/media/images/wordshlak/hybrid-1-12.jpg",
+    "theme": 1,
+    "special": false,
+    "status": "pending"
+  },
+  {
+    "left": "геккон",
+    "right": "конверт",
+    "word": "гекконверт",
+    "overlap": "кон",
+    "image": "./packs/media/images/wordshlak/hybrid-1-13.jpg",
+    "theme": 1,
+    "special": false,
+    "status": "pending"
+  },
+  {
+    "left": "ёж",
+    "right": "журнал",
+    "word": "ёжурнал",
+    "overlap": "ж",
+    "image": "./packs/media/images/wordshlak/hybrid-1-14.jpg",
+    "theme": 1,
+    "special": false,
+    "status": "pending"
+  },
+  {
+    "left": "жаба",
+    "right": "батарея",
+    "word": "жабатарея",
+    "overlap": "ба",
+    "image": "./packs/media/images/wordshlak/hybrid-1-15.jpg",
+    "theme": 1,
+    "special": false,
+    "status": "pending"
+  },
+  {
+    "left": "жираф",
+    "right": "фартук",
+    "word": "жирафартук",
+    "overlap": "ф",
+    "image": "./packs/media/images/wordshlak/hybrid-1-16.jpg",
+    "theme": 1,
+    "special": false,
+    "status": "pending"
+  },
+  {
+    "left": "заяц",
+    "right": "циркуль",
+    "word": "заяциркуль",
+    "overlap": "ц",
+    "image": "./packs/media/images/wordshlak/hybrid-1-17.jpg",
+    "theme": 1,
+    "special": false,
+    "status": "pending"
+  },
+  {
+    "left": "игуана",
+    "right": "ананас",
+    "word": "игуананас",
+    "overlap": "ана",
+    "image": "./packs/media/images/wordshlak/hybrid-1-18.jpg",
+    "theme": 1,
+    "special": false,
+    "status": "pending"
+  },
+  {
+    "left": "кабан",
+    "right": "ананас",
+    "word": "кабананас",
+    "overlap": "ан",
+    "image": "./packs/media/images/wordshlak/hybrid-1-19.jpg",
+    "theme": 1,
+    "special": false,
+    "status": "pending"
+  },
+  {
+    "left": "капибара",
+    "right": "барабан",
+    "word": "капибарабан",
+    "overlap": "бара",
+    "image": "./packs/media/images/wordshlak/hybrid-1-20.jpg",
+    "theme": 1,
+    "special": false,
+    "status": "pending"
+  },
+  {
+    "left": "каракал",
+    "right": "калькулятор",
+    "word": "каракалькулятор",
+    "overlap": "кал",
+    "image": "./packs/media/images/wordshlak/hybrid-1-21.jpg",
+    "theme": 1,
+    "special": false,
+    "status": "pending"
+  },
+  {
+    "left": "кенгуру",
+    "right": "ручка",
+    "word": "кенгуручка",
+    "overlap": "ру",
+    "image": "./packs/media/images/wordshlak/hybrid-1-22.jpg",
+    "theme": 1,
+    "special": false,
+    "status": "pending"
+  },
+  {
+    "left": "коала",
+    "right": "ластик",
+    "word": "коаластик",
+    "overlap": "ла",
+    "image": "./packs/media/images/wordshlak/hybrid-1-23.jpg",
+    "theme": 1,
+    "special": false,
+    "status": "pending"
+  },
+  {
+    "left": "кобра",
+    "right": "браслет",
+    "word": "кобраслет",
+    "overlap": "бра",
+    "image": "./packs/media/images/wordshlak/hybrid-1-24.jpg",
+    "theme": 1,
+    "special": false,
+    "status": "pending"
+  },
+  {
+    "left": "коза",
+    "right": "зарядка",
+    "word": "козарядка",
+    "overlap": "за",
+    "image": "./packs/media/images/wordshlak/hybrid-1-25.jpg",
+    "theme": 1,
+    "special": false,
+    "status": "pending"
+  },
+  {
+    "left": "косуля",
+    "right": "ящик",
+    "word": "косулящик",
+    "overlap": "я",
+    "image": "./packs/media/images/wordshlak/hybrid-1-26.jpg",
+    "theme": 1,
+    "special": false,
+    "status": "pending"
+  },
+  {
+    "left": "рыба",
+    "right": "банан",
+    "word": "рыбанан",
+    "overlap": "ба",
+    "image": "./packs/media/images/wordshlak/hybrid-1-27.jpg",
+    "theme": 1,
+    "special": false,
+    "status": "pending"
+  },
+  {
+    "left": "кролик",
+    "right": "кружка",
+    "word": "кроликружка",
+    "overlap": "к",
+    "image": "./packs/media/images/wordshlak/hybrid-1-28.jpg",
+    "theme": 1,
+    "special": false,
+    "status": "pending"
+  },
+  {
+    "left": "крот",
+    "right": "торт",
+    "word": "кроторт",
+    "overlap": "т",
+    "image": "./packs/media/images/wordshlak/hybrid-1-29.jpg",
+    "theme": 1,
+    "special": false,
+    "status": "pending"
+  },
+  {
+    "left": "лама",
+    "right": "машинка",
+    "word": "ламашинка",
+    "overlap": "ма",
+    "image": "./packs/media/images/wordshlak/hybrid-1-30.jpg",
+    "theme": 1,
+    "special": false,
+    "status": "pending"
+  },
+  {
+    "left": "ласка",
+    "right": "скатерть",
+    "word": "ласкатерть",
+    "overlap": "ска",
+    "image": "./packs/media/images/wordshlak/hybrid-1-31.jpg",
+    "theme": 1,
+    "special": false,
+    "status": "pending"
+  },
+  {
+    "left": "лемур",
+    "right": "рюкзак",
+    "word": "лемурюкзак",
+    "overlap": "р",
+    "image": "./packs/media/images/wordshlak/hybrid-1-32.jpg",
+    "theme": 1,
+    "special": false,
+    "status": "pending"
+  },
+  {
+    "left": "ленивец",
+    "right": "циркуль",
+    "word": "ленивециркуль",
+    "overlap": "ц",
+    "image": "./packs/media/images/wordshlak/hybrid-1-33.jpg",
+    "theme": 1,
+    "special": false,
+    "status": "pending"
+  },
+  {
+    "left": "мангуст",
+    "right": "термос",
+    "word": "мангустермос",
+    "overlap": "т",
+    "image": "./packs/media/images/wordshlak/hybrid-1-34.jpg",
+    "theme": 1,
+    "special": false,
+    "status": "pending"
+  },
+  {
+    "left": "медуза",
+    "right": "зарядка",
+    "word": "медузарядка",
+    "overlap": "за",
+    "image": "./packs/media/images/wordshlak/hybrid-1-35.jpg",
+    "theme": 1,
+    "special": false,
+    "status": "pending"
+  },
+  {
+    "left": "морж",
+    "right": "журнал",
+    "word": "моржурнал",
+    "overlap": "ж",
+    "image": "./packs/media/images/wordshlak/hybrid-1-36.jpg",
+    "theme": 1,
+    "special": false,
+    "status": "pending"
+  },
+  {
+    "left": "нерпа",
+    "right": "парта",
+    "word": "нерпарта",
+    "overlap": "па",
+    "image": "./packs/media/images/wordshlak/hybrid-1-37.jpg",
+    "theme": 1,
+    "special": false,
+    "status": "pending"
+  },
+  {
+    "left": "норка",
+    "right": "кастрюля",
+    "word": "норкастрюля",
+    "overlap": "ка",
+    "image": "./packs/media/images/wordshlak/hybrid-1-38.jpg",
+    "theme": 1,
+    "special": false,
+    "status": "pending"
+  },
+  {
+    "left": "носорог",
+    "right": "грабли",
+    "word": "носорограбли",
+    "overlap": "г",
+    "image": "./packs/media/images/wordshlak/hybrid-1-39.jpg",
+    "theme": 1,
+    "special": false,
+    "status": "pending"
+  },
+  {
+    "left": "носуха",
+    "right": "халат",
+    "word": "носухалат",
+    "overlap": "ха",
+    "image": "./packs/media/images/wordshlak/hybrid-1-40.jpg",
+    "theme": 1,
+    "special": false,
+    "status": "pending"
+  },
+  {
+    "left": "оса",
+    "right": "сахарница",
+    "word": "осахарница",
+    "overlap": "са",
+    "image": "./packs/media/images/wordshlak/hybrid-1-41.jpg",
+    "theme": 1,
+    "special": false,
+    "status": "pending"
+  },
+  {
+    "left": "осёл",
+    "right": "ёлка",
+    "word": "осёлка",
+    "overlap": "ёл",
+    "image": "./packs/media/images/wordshlak/hybrid-1-42.jpg",
+    "theme": 1,
+    "special": false,
+    "status": "pending"
+  },
+  {
+    "left": "осётр",
+    "right": "труба",
+    "word": "осётруба",
+    "overlap": "тр",
+    "image": "./packs/media/images/wordshlak/hybrid-1-43.jpg",
+    "theme": 1,
+    "special": false,
+    "status": "pending"
+  },
+  {
+    "left": "павлин",
+    "right": "линейка",
+    "word": "павлинейка",
+    "overlap": "лин",
+    "image": "./packs/media/images/wordshlak/hybrid-1-44.jpg",
+    "theme": 1,
+    "special": false,
+    "status": "pending"
+  },
+  {
+    "left": "панда",
+    "right": "атлас",
+    "word": "пандатлас",
+    "overlap": "а",
+    "image": "./packs/media/images/wordshlak/hybrid-1-45.jpg",
+    "theme": 1,
+    "special": false,
+    "status": "pending"
+  },
+  {
+    "left": "пантера",
+    "right": "расчёска",
+    "word": "пантерасчёска",
+    "overlap": "ра",
+    "image": "./packs/media/images/wordshlak/hybrid-1-46.jpg",
+    "theme": 1,
+    "special": false,
+    "status": "pending"
+  },
+  {
+    "left": "пеликан",
+    "right": "антенна",
+    "word": "пеликантенна",
+    "overlap": "ан",
+    "image": "./packs/media/images/wordshlak/hybrid-1-47.jpg",
+    "theme": 1,
+    "special": false,
+    "status": "pending"
+  },
+  {
+    "left": "пингвин",
+    "right": "винт",
+    "word": "пингвинт",
+    "overlap": "вин",
+    "image": "./packs/media/images/wordshlak/hybrid-1-48.jpg",
+    "theme": 1,
+    "special": false,
+    "status": "pending"
+  },
+  {
+    "left": "питон",
+    "right": "ноты",
+    "word": "питоноты",
+    "overlap": "н",
+    "image": "./packs/media/images/wordshlak/hybrid-1-49.jpg",
+    "theme": 1,
+    "special": false,
+    "status": "pending"
+  },
+  {
+    "left": "скат",
+    "right": "атлас",
+    "word": "скатлас",
+    "overlap": "ат",
+    "image": "./packs/media/images/wordshlak/hybrid-1-50.jpg",
+    "theme": 1,
+    "special": false,
+    "status": "pending"
+  },
+  {
+    "left": "слон",
+    "right": "ноты",
+    "word": "слоноты",
+    "overlap": "н",
+    "image": "./packs/media/images/wordshlak/hybrid-1-51.jpg",
+    "theme": 1,
+    "special": false,
+    "status": "pending"
+  },
+  {
+    "left": "сом",
+    "right": "молоток",
+    "word": "сомолоток",
+    "overlap": "м",
+    "image": "./packs/media/images/wordshlak/hybrid-1-52.jpg",
+    "theme": 1,
+    "special": false,
+    "status": "pending"
+  },
+  {
+    "left": "сорока",
+    "right": "кастрюля",
+    "word": "сорокастрюля",
+    "overlap": "ка",
+    "image": "./packs/media/images/wordshlak/hybrid-1-53.jpg",
+    "theme": 1,
+    "special": false,
+    "status": "pending"
+  },
+  {
+    "left": "сурок",
+    "right": "окуляр",
+    "word": "сурокуляр",
+    "overlap": "ок",
+    "image": "./packs/media/images/wordshlak/hybrid-1-54.jpg",
+    "theme": 1,
+    "special": false,
+    "status": "pending"
+  },
+  {
+    "left": "тигр",
+    "right": "грабли",
+    "word": "тиграбли",
+    "overlap": "гр",
+    "image": "./packs/media/images/wordshlak/hybrid-1-55.jpg",
+    "theme": 1,
+    "special": false,
+    "status": "pending"
+  },
+  {
+    "left": "утконос",
+    "right": "носки",
+    "word": "утконоски",
+    "overlap": "нос",
+    "image": "./packs/media/images/wordshlak/hybrid-1-56.jpg",
+    "theme": 1,
+    "special": false,
+    "status": "pending"
+  },
+  {
+    "left": "фазан",
+    "right": "антенна",
+    "word": "фазантенна",
+    "overlap": "ан",
+    "image": "./packs/media/images/wordshlak/hybrid-1-57.jpg",
+    "theme": 1,
+    "special": false,
+    "status": "pending"
+  },
+  {
+    "left": "хамелеон",
+    "right": "ноты",
+    "word": "хамелеоноты",
+    "overlap": "н",
+    "image": "./packs/media/images/wordshlak/hybrid-1-58.jpg",
+    "theme": 1,
+    "special": false,
+    "status": "pending"
+  },
+  {
+    "left": "черепаха",
+    "right": "халат",
+    "word": "черепахалат",
+    "overlap": "ха",
+    "image": "./packs/media/images/wordshlak/hybrid-1-59.jpg",
+    "theme": 1,
+    "special": false,
+    "status": "pending"
+  },
+  {
+    "left": "щука",
+    "right": "кастрюля",
+    "word": "щукастрюля",
+    "overlap": "ка",
+    "image": "./packs/media/images/wordshlak/hybrid-1-60.jpg",
+    "theme": 1,
+    "special": false,
+    "status": "pending"
+  },
+  {
+    "left": "кот",
+    "right": "тюлень",
+    "word": "котюлень",
+    "overlap": "т",
+    "image": "./packs/media/images/wordshlak/kotyulen.jpg",
+    "theme": 2,
+    "special": false,
+    "status": "ready"
+  },
+  {
+    "left": "лиса",
+    "right": "сапсан",
+    "word": "лисапсан",
+    "overlap": "са",
+    "image": "./packs/media/images/wordshlak/lisapsan.jpg",
+    "theme": 2,
+    "special": false,
+    "status": "ready"
+  },
+  {
+    "left": "сова",
+    "right": "варан",
+    "word": "соваран",
+    "overlap": "ва",
+    "image": "./packs/media/images/wordshlak/sovaran.jpg",
+    "theme": 2,
+    "special": false,
+    "status": "ready"
+  },
+  {
+    "left": "горилла",
+    "right": "лама",
+    "word": "гориллама",
+    "overlap": "ла",
+    "image": "./packs/media/images/wordshlak/gorillama.jpg",
+    "theme": 2,
+    "special": false,
+    "status": "ready"
+  },
+  {
+    "left": "зебра",
+    "right": "рак",
+    "word": "зебрак",
+    "overlap": "ра",
+    "image": "./packs/media/images/wordshlak/zebrak.jpg",
+    "theme": 2,
+    "special": false,
+    "status": "ready"
+  },
+  {
+    "left": "капибара",
+    "right": "баран",
+    "word": "капибаран",
+    "overlap": "бара",
+    "image": "./packs/media/images/wordshlak/hybrid-2-06.jpg",
+    "theme": 2,
+    "special": false,
+    "status": "ready"
+  },
+  {
+    "left": "треска",
+    "right": "скат",
+    "word": "трескат",
+    "overlap": "ска",
+    "image": "./packs/media/images/wordshlak/hybrid-2-07.jpg",
+    "theme": 2,
+    "special": false,
+    "status": "ready"
+  },
+  {
+    "left": "утконос",
+    "right": "носуха",
+    "word": "утконосуха",
+    "overlap": "нос",
+    "image": "./packs/media/images/wordshlak/hybrid-2-08.jpg",
+    "theme": 2,
+    "special": false,
+    "status": "ready"
+  },
+  {
+    "left": "баклан",
+    "right": "лань",
+    "word": "баклань",
+    "overlap": "лан",
+    "image": "./packs/media/images/wordshlak/hybrid-2-09.jpg",
+    "theme": 2,
+    "special": false,
+    "status": "ready"
+  },
+  {
+    "left": "лемур",
+    "right": "муравьед",
+    "word": "лемуравьед",
+    "overlap": "мур",
+    "image": "./packs/media/images/wordshlak/hybrid-2-10.jpg",
+    "theme": 2,
+    "special": false,
+    "status": "ready"
+  },
+  {
+    "left": "лось",
+    "right": "осьминог",
+    "word": "лосьминог",
+    "overlap": "ось",
+    "image": "./packs/media/images/wordshlak/hybrid-2-11.jpg",
+    "theme": 2,
+    "special": false,
+    "status": "ready"
+  },
+  {
+    "left": "бегемот",
+    "right": "мотылёк",
+    "word": "бегемотылёк",
+    "overlap": "мот",
+    "image": "./packs/media/images/wordshlak/hybrid-2-12.jpg",
+    "theme": 2,
+    "special": false,
+    "status": "ready"
+  },
+  {
+    "left": "игуана",
+    "right": "анаконда",
+    "word": "игуанаконда",
+    "overlap": "ана",
+    "image": "./packs/media/images/wordshlak/hybrid-2-13.jpg",
+    "theme": 2,
+    "special": false,
+    "status": "pending"
+  },
+  {
+    "left": "бабочка",
+    "right": "карась",
+    "word": "бабочкарась",
+    "overlap": "ка",
+    "image": "./packs/media/images/wordshlak/hybrid-2-14.jpg",
+    "theme": 2,
+    "special": false,
+    "status": "pending"
+  },
+  {
+    "left": "антилопа",
+    "right": "паук",
+    "word": "антилопаук",
+    "overlap": "па",
+    "image": "./packs/media/images/wordshlak/hybrid-2-15.jpg",
+    "theme": 2,
+    "special": false,
+    "status": "pending"
+  },
+  {
+    "left": "щука",
+    "right": "кабанчик",
+    "word": "щукабанчик",
+    "overlap": "ка",
+    "image": "./packs/media/images/wordshlak/hybrid-2-16.jpg",
+    "theme": 2,
+    "special": false,
+    "status": "pending"
+  },
+  {
+    "left": "ящерица",
+    "right": "цапля",
+    "word": "ящерицапля",
+    "overlap": "ца",
+    "image": "./packs/media/images/wordshlak/hybrid-2-17.jpg",
+    "theme": 2,
+    "special": false,
+    "status": "pending"
+  },
+  {
+    "left": "крыса",
+    "right": "саламандра",
+    "word": "крысаламандра",
+    "overlap": "са",
+    "image": "./packs/media/images/wordshlak/hybrid-2-18.jpg",
+    "theme": 2,
+    "special": false,
+    "status": "pending"
+  },
+  {
+    "left": "дельфин",
+    "right": "индюк",
+    "word": "дельфиндюк",
+    "overlap": "ин",
+    "image": "./packs/media/images/wordshlak/hybrid-2-19.jpg",
+    "theme": 2,
+    "special": false,
+    "status": "pending"
+  },
+  {
+    "left": "белка",
+    "right": "кабарга",
+    "word": "белкабарга",
+    "overlap": "ка",
+    "image": "./packs/media/images/wordshlak/hybrid-2-20.jpg",
+    "theme": 2,
+    "special": false,
+    "status": "pending"
+  },
+  {
+    "left": "сурок",
+    "right": "окунь",
+    "word": "сурокунь",
+    "overlap": "ок",
+    "image": "./packs/media/images/wordshlak/hybrid-2-21.jpg",
+    "theme": 2,
+    "special": false,
+    "status": "pending"
+  },
+  {
+    "left": "рыба",
+    "right": "барс",
+    "word": "рыбарс",
+    "overlap": "ба",
+    "image": "./packs/media/images/wordshlak/hybrid-2-22.jpg",
+    "theme": 2,
+    "special": false,
+    "status": "pending"
+  },
+  {
+    "left": "нерпа",
+    "right": "панда",
+    "word": "нерпанда",
+    "overlap": "па",
+    "image": "./packs/media/images/wordshlak/hybrid-2-23.jpg",
+    "theme": 2,
+    "special": false,
+    "status": "pending"
+  },
+  {
+    "left": "сорока",
+    "right": "кашалот",
+    "word": "сорокашалот",
+    "overlap": "ка",
+    "image": "./packs/media/images/wordshlak/hybrid-2-24.jpg",
+    "theme": 2,
+    "special": false,
+    "status": "pending"
+  },
+  {
+    "left": "пчела",
+    "right": "ласка",
+    "word": "пчеласка",
+    "overlap": "ла",
+    "image": "./packs/media/images/wordshlak/hybrid-2-25.jpg",
+    "theme": 2,
+    "special": false,
+    "status": "pending"
+  },
+  {
+    "left": "улитка",
+    "right": "каракал",
+    "word": "улиткаракал",
+    "overlap": "ка",
+    "image": "./packs/media/images/wordshlak/hybrid-2-26.jpg",
+    "theme": 2,
+    "special": false,
+    "status": "pending"
+  },
+  {
+    "left": "мангуст",
+    "right": "стрекоза",
+    "word": "мангустрекоза",
+    "overlap": "ст",
+    "image": "./packs/media/images/wordshlak/hybrid-2-27.jpg",
+    "theme": 2,
+    "special": false,
+    "status": "pending"
+  },
+  {
+    "left": "росомаха",
+    "right": "хамелеон",
+    "word": "росомахамелеон",
+    "overlap": "ха",
+    "image": "./packs/media/images/wordshlak/hybrid-2-28.jpg",
+    "theme": 2,
+    "special": false,
+    "status": "pending"
+  },
+  {
+    "left": "тигр",
+    "right": "гриф",
+    "word": "тигриф",
+    "overlap": "гр",
+    "image": "./packs/media/images/wordshlak/hybrid-2-29.jpg",
+    "theme": 2,
+    "special": false,
+    "status": "pending"
+  },
+  {
+    "left": "коза",
+    "right": "заяц",
+    "word": "козаяц",
+    "overlap": "за",
+    "image": "./packs/media/images/wordshlak/hybrid-2-30.jpg",
+    "theme": 2,
+    "special": false,
+    "status": "pending"
+  },
+  {
+    "left": "осётр",
+    "right": "тритон",
+    "word": "осётритон",
+    "overlap": "тр",
+    "image": "./packs/media/images/wordshlak/hybrid-2-31.jpg",
+    "theme": 2,
+    "special": false,
+    "status": "pending"
+  },
+  {
+    "left": "лосось",
+    "right": "осьминог",
+    "word": "лососьминог",
+    "overlap": "ось",
+    "image": "./packs/media/images/wordshlak/hybrid-2-32.jpg",
+    "theme": 2,
+    "special": false,
+    "status": "pending"
+  },
+  {
+    "left": "утконос",
+    "right": "носорог",
+    "word": "утконосорог",
+    "overlap": "нос",
+    "image": "./packs/media/images/wordshlak/hybrid-2-33.jpg",
+    "theme": 2,
+    "special": false,
+    "status": "pending"
+  },
+  {
+    "left": "нерпа",
+    "right": "паук-птицеед",
+    "word": "нерпаук-птицеед",
+    "overlap": "па",
+    "image": "./packs/media/images/wordshlak/hybrid-2-34.jpg",
+    "theme": 2,
+    "special": false,
+    "status": "pending"
+  },
+  {
+    "left": "утка",
+    "right": "каракал",
+    "word": "уткаракал",
+    "overlap": "ка",
+    "image": "./packs/media/images/wordshlak/hybrid-2-35.jpg",
+    "theme": 2,
+    "special": false,
+    "status": "pending"
+  },
+  {
+    "left": "кошка",
+    "right": "капибара",
+    "word": "кошкапибара",
+    "overlap": "ка",
+    "image": "./packs/media/images/wordshlak/hybrid-2-36.jpg",
+    "theme": 2,
+    "special": false,
+    "status": "pending"
+  },
+  {
+    "left": "рак",
+    "right": "акула",
+    "word": "ракула",
+    "overlap": "ак",
+    "image": "./packs/media/images/wordshlak/hybrid-2-37.jpg",
+    "theme": 2,
+    "special": false,
+    "status": "pending"
+  },
+  {
+    "left": "оса",
+    "right": "саламандра",
+    "word": "осаламандра",
+    "overlap": "са",
+    "image": "./packs/media/images/wordshlak/hybrid-2-38.jpg",
+    "theme": 2,
+    "special": false,
+    "status": "pending"
+  },
+  {
+    "left": "коала",
+    "right": "лань",
+    "word": "коалань",
+    "overlap": "ла",
+    "image": "./packs/media/images/wordshlak/hybrid-2-39.jpg",
+    "theme": 2,
+    "special": false,
+    "status": "pending"
+  },
+  {
+    "left": "рыба",
+    "right": "барсук",
+    "word": "рыбарсук",
+    "overlap": "ба",
+    "image": "./packs/media/images/wordshlak/hybrid-2-40.jpg",
+    "theme": 2,
+    "special": false,
+    "status": "pending"
+  },
+  {
+    "left": "антилопа",
+    "right": "пантера",
+    "word": "антилопантера",
+    "overlap": "па",
+    "image": "./packs/media/images/wordshlak/hybrid-2-41.jpg",
+    "theme": 2,
+    "special": false,
+    "status": "pending"
+  },
+  {
+    "left": "норка",
+    "right": "карась",
+    "word": "норкарась",
+    "overlap": "ка",
+    "image": "./packs/media/images/wordshlak/hybrid-2-42.jpg",
+    "theme": 2,
+    "special": false,
+    "status": "pending"
+  },
+  {
+    "left": "собака",
+    "right": "кашалот",
+    "word": "собакашалот",
+    "overlap": "ка",
+    "image": "./packs/media/images/wordshlak/hybrid-2-43.jpg",
+    "theme": 2,
+    "special": false,
+    "status": "pending"
+  },
+  {
+    "left": "кабарга",
+    "right": "гадюка",
+    "word": "кабаргадюка",
+    "overlap": "га",
+    "image": "./packs/media/images/wordshlak/hybrid-2-44.jpg",
+    "theme": 2,
+    "special": false,
+    "status": "pending"
+  },
+  {
+    "left": "черепаха",
+    "right": "хамелеон",
+    "word": "черепахамелеон",
+    "overlap": "ха",
+    "image": "./packs/media/images/wordshlak/hybrid-2-45.jpg",
+    "theme": 2,
+    "special": false,
+    "status": "pending"
+  },
+  {
+    "left": "гусеница",
+    "right": "цапля",
+    "word": "гусеницапля",
+    "overlap": "ца",
+    "image": "./packs/media/images/wordshlak/hybrid-2-46.jpg",
+    "theme": 2,
+    "special": false,
+    "status": "pending"
+  },
+  {
+    "left": "мангуст",
+    "right": "стерлядь",
+    "word": "мангустерлядь",
+    "overlap": "ст",
+    "image": "./packs/media/images/wordshlak/hybrid-2-47.jpg",
+    "theme": 2,
+    "special": false,
+    "status": "pending"
+  },
+  {
+    "left": "пеликан",
+    "right": "анаконда",
+    "word": "пеликанаконда",
+    "overlap": "ан",
+    "image": "./packs/media/images/wordshlak/hybrid-2-48.jpg",
+    "theme": 2,
+    "special": false,
+    "status": "pending"
+  },
+  {
+    "left": "филин",
+    "right": "индюк",
+    "word": "филиндюк",
+    "overlap": "ин",
+    "image": "./packs/media/images/wordshlak/hybrid-2-49.jpg",
+    "theme": 2,
+    "special": false,
+    "status": "pending"
+  },
+  {
+    "left": "корова",
+    "right": "варан",
+    "word": "короваран",
+    "overlap": "ва",
+    "image": "./packs/media/images/wordshlak/hybrid-2-50.jpg",
+    "theme": 2,
+    "special": false,
+    "status": "pending"
+  },
+  {
+    "left": "медуза",
+    "right": "заяц",
+    "word": "медузаяц",
+    "overlap": "за",
+    "image": "./packs/media/images/wordshlak/hybrid-2-51.jpg",
+    "theme": 2,
+    "special": false,
+    "status": "pending"
+  },
+  {
+    "left": "ласка",
+    "right": "скат",
+    "word": "ласкат",
+    "overlap": "ска",
+    "image": "./packs/media/images/wordshlak/hybrid-2-52.jpg",
+    "theme": 2,
+    "special": false,
+    "status": "pending"
+  },
+  {
+    "left": "павлин",
+    "right": "индюк",
+    "word": "павлиндюк",
+    "overlap": "ин",
+    "image": "./packs/media/images/wordshlak/hybrid-2-53.jpg",
+    "theme": 2,
+    "special": false,
+    "status": "pending"
+  },
+  {
+    "left": "курица",
+    "right": "цапля",
+    "word": "курицапля",
+    "overlap": "ца",
+    "image": "./packs/media/images/wordshlak/hybrid-2-54.jpg",
+    "theme": 2,
+    "special": false,
+    "status": "pending"
+  },
+  {
+    "left": "фазан",
+    "right": "анаконда",
+    "word": "фазанаконда",
+    "overlap": "ан",
+    "image": "./packs/media/images/wordshlak/hybrid-2-55.jpg",
+    "theme": 2,
+    "special": false,
+    "status": "pending"
+  },
+  {
+    "left": "сорока",
+    "right": "кабанчик",
+    "word": "сорокабанчик",
+    "overlap": "ка",
+    "image": "./packs/media/images/wordshlak/hybrid-2-56.jpg",
+    "theme": 2,
+    "special": false,
+    "status": "pending"
+  },
+  {
+    "left": "осётр",
+    "right": "треска",
+    "word": "осётреска",
+    "overlap": "тр",
+    "image": "./packs/media/images/wordshlak/hybrid-2-57.jpg",
+    "theme": 2,
+    "special": false,
+    "status": "pending"
+  },
+  {
+    "left": "гадюка",
+    "right": "кабарга",
+    "word": "гадюкабарга",
+    "overlap": "ка",
+    "image": "./packs/media/images/wordshlak/hybrid-2-58.jpg",
+    "theme": 2,
+    "special": false,
+    "status": "pending"
+  },
+  {
+    "left": "щука",
+    "right": "кашалот",
+    "word": "щукашалот",
+    "overlap": "ка",
+    "image": "./packs/media/images/wordshlak/hybrid-2-59.jpg",
+    "theme": 2,
+    "special": false,
+    "status": "pending"
+  },
+  {
+    "left": "акула",
+    "right": "лань",
+    "word": "акулань",
+    "overlap": "ла",
+    "image": "./packs/media/images/wordshlak/hybrid-2-60.jpg",
+    "theme": 2,
+    "special": false,
+    "status": "pending"
+  }
+]
