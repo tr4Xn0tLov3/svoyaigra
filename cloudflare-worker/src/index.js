@@ -150,7 +150,8 @@ export class GameRoom extends DurableObject {
     if (session.role !== 'host' || packet.direction !== 'to_player' || typeof packet.targetId !== 'string') return;
     const targetId = packet.targetId;
     // Persist only the latest safe per-player view so a reconnect can recover after hibernation.
-    await this.ctx.storage.put(`view:${targetId}`, packet);
+    // Keep the last STATE_SYNC available for reconnects; chat is transient.
+    if (packet.payload?.type !== 'CHAT_MESSAGE') await this.ctx.storage.put(`view:${targetId}`, packet);
     if (targetId === '__spectator__') {
       for (const client of this._allPlayers()) {
         if (this._attachment(client).isSpectator) this._send(client, packet);

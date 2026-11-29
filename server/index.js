@@ -186,7 +186,8 @@ wss.on('connection', (ws) => {
     if (packet.direction !== 'to_player') return;
     const targetId = packet.targetId;
     if (typeof targetId !== 'string') return;
-    room.views.set(targetId, packet);
+    // Transient chat must not replace the persisted game view for reconnecting clients.
+    if (packet.payload?.type !== 'CHAT_MESSAGE') room.views.set(targetId, packet);
     if (targetId === '__spectator__') {
       for (const client of room.players.values()) {
         if (client.isSpectator) send(client, packet);

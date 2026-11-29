@@ -29946,73 +29946,45 @@
           ]
         },
         {
-          "name": "Анаграммы на разогреве",
+          "name": "Анаграммы: звери и птицы",
           "questions": [
-            {
-              "text": "Переставь буквы: «ЗУРАБ». Какое слово получится?",
-              "answer": "АРБУЗ",
-              "rotationId": "anagram-friends-01",
-              "cost": 100,
-              "image": ""
-            },
-            {
-              "text": "Переставь буквы: «НАНАБ». Какое слово получится?",
-              "answer": "БАНАН",
-              "rotationId": "anagram-friends-02",
-              "cost": 200,
-              "image": ""
-            },
-            {
-              "text": "Переставь буквы: «НОМЛИ». Какое слово получится?",
-              "answer": "ЛИМОН",
-              "rotationId": "anagram-friends-03",
-              "cost": 300,
-              "image": ""
-            },
-            {
-              "text": "Переставь буквы: «ЯБООКЛ». Какое слово получится?",
-              "answer": "ЯБЛОКО",
-              "rotationId": "anagram-friends-04",
-              "cost": 400,
-              "image": ""
-            },
             {
               "text": "Переставь буквы: «КСАОБА». Какое слово получится?",
               "answer": "СОБАКА",
               "rotationId": "anagram-friends-05",
+              "cost": 100,
+              "image": ""
+            },
+            {
+              "text": "Переставь буквы: «ККОАШ». Какое слово получится?",
+              "answer": "КОШКА",
+              "rotationId": "anagram-friends-06",
+              "cost": 200,
+              "image": ""
+            },
+            {
+              "text": "Переставь буквы: «ЫАБР». Какое слово получится?",
+              "answer": "РЫБА",
+              "rotationId": "anagram-friends-07",
+              "cost": 300,
+              "image": ""
+            },
+            {
+              "text": "Переставь буквы: «ИТГР». Какое слово получится?",
+              "answer": "ТИГР",
+              "rotationId": "anagram-friends-08",
+              "cost": 400,
+              "image": ""
+            },
+            {
+              "text": "Переставь буквы: «ЛСОН». Какое слово получится?",
+              "answer": "СЛОН",
+              "rotationId": "anagram-friends-09",
               "cost": 500,
               "image": ""
             }
           ],
           "questionPool": [
-            {
-              "text": "Переставь буквы: «ЗУРАБ». Какое слово получится?",
-              "answer": "АРБУЗ",
-              "rotationId": "anagram-friends-01",
-              "cost": 100,
-              "image": ""
-            },
-            {
-              "text": "Переставь буквы: «НАНАБ». Какое слово получится?",
-              "answer": "БАНАН",
-              "rotationId": "anagram-friends-02",
-              "cost": 200,
-              "image": ""
-            },
-            {
-              "text": "Переставь буквы: «НОМЛИ». Какое слово получится?",
-              "answer": "ЛИМОН",
-              "rotationId": "anagram-friends-03",
-              "cost": 300,
-              "image": ""
-            },
-            {
-              "text": "Переставь буквы: «ЯБООКЛ». Какое слово получится?",
-              "answer": "ЯБЛОКО",
-              "rotationId": "anagram-friends-04",
-              "cost": 400,
-              "image": ""
-            },
             {
               "text": "Переставь буквы: «КСАОБА». Какое слово получится?",
               "answer": "СОБАКА",
@@ -30126,6 +30098,679 @@
               "image": ""
             },
             {
+              "text": "Переставь буквы: «ВКОЛ». Какое слово получится?",
+              "answer": "ВОЛК",
+              "rotationId": "anagram-friends-097",
+              "cost": 200,
+              "image": ""
+            },
+            {
+              "text": "Переставь буквы: «ЬОСЛ». Какое слово получится?",
+              "answer": "ЛОСЬ",
+              "rotationId": "anagram-friends-098",
+              "cost": 300,
+              "image": ""
+            },
+            {
+              "text": "Переставь буквы: «ЯЦАЗ». Какое слово получится?",
+              "answer": "ЗАЯЦ",
+              "rotationId": "anagram-friends-099",
+              "cost": 400,
+              "image": ""
+            },
+            {
+              "text": "Переставь буквы: «БКЕАЛ». Какое слово получится?",
+              "answer": "БЕЛКА",
+              "rotationId": "anagram-friends-100",
+              "cost": 500,
+              "image": ""
+            },
+            {
+              "text": "Переставь буквы: «ТНОЕ». Какое слово получится?",
+              "answer": "ЕНОТ",
+              "rotationId": "anagram-friends-101",
+              "cost": 100,
+              "image": ""
+            },
+            {
+              "text": "Переставь буквы: «КАБСУР». Какое слово получится?",
+              "answer": "БАРСУК",
+              "rotationId": "anagram-friends-102",
+              "cost": 200,
+              "image": ""
+            },
+            {
+              "text": "Переставь буквы: «БРБО». Какое слово получится?",
+              "answer": "БОБР",
+              "rotationId": "anagram-friends-103",
+              "cost": 300,
+              "image": ""
+            },
+            {
+              "text": "Переставь буквы: «ЫРВАД». Какое слово получится?",
+              "answer": "ВЫДРА",
+              "rotationId": "anagram-friends-104",
+              "cost": 400,
+              "image": ""
+            },
+            {
+              "text": "Переставь буквы: «КРХЁО». Какое слово получится?",
+              "answer": "ХОРЁК",
+              "rotationId": "anagram-friends-105",
+              "cost": 500,
+              "image": ""
+            },
+            {
+              "text": "Переставь буквы: «РОКУС». Какое слово получится?",
+              "answer": "СУРОК",
+              "rotationId": "anagram-friends-106",
+              "cost": 100,
+              "image": ""
+            },
+            {
+              "text": "Переставь буквы: «СУЛИСК». Какое слово получится?",
+              "answer": "СУСЛИК",
+              "rotationId": "anagram-friends-107",
+              "cost": 200,
+              "image": ""
+            },
+            {
+              "text": "Переставь буквы: «МЬШЫ». Какое слово получится?",
+              "answer": "МЫШЬ",
+              "rotationId": "anagram-friends-108",
+              "cost": 300,
+              "image": ""
+            },
+            {
+              "text": "Переставь буквы: «АЫКРС». Какое слово получится?",
+              "answer": "КРЫСА",
+              "rotationId": "anagram-friends-109",
+              "cost": 400,
+              "image": ""
+            },
+            {
+              "text": "Переставь буквы: «ХЯМОК». Какое слово получится?",
+              "answer": "ХОМЯК",
+              "rotationId": "anagram-friends-110",
+              "cost": 500,
+              "image": ""
+            },
+            {
+              "text": "Переставь буквы: «СОЬОЛБ». Какое слово получится?",
+              "answer": "СОБОЛЬ",
+              "rotationId": "anagram-friends-111",
+              "cost": 100,
+              "image": ""
+            },
+            {
+              "text": "Переставь буквы: «СРЬЫ». Какое слово получится?",
+              "answer": "РЫСЬ",
+              "rotationId": "anagram-friends-112",
+              "cost": 200,
+              "image": ""
+            },
+            {
+              "text": "Переставь буквы: «МАУП». Какое слово получится?",
+              "answer": "ПУМА",
+              "rotationId": "anagram-friends-113",
+              "cost": 300,
+              "image": ""
+            },
+            {
+              "text": "Переставь буквы: «РЕЛОАДП». Какое слово получится?",
+              "answer": "ЛЕОПАРД",
+              "rotationId": "anagram-friends-114",
+              "cost": 400,
+              "image": ""
+            },
+            {
+              "text": "Переставь буквы: «ДГЕАПР». Какое слово получится?",
+              "answer": "ГЕПАРД",
+              "rotationId": "anagram-friends-115",
+              "cost": 500,
+              "image": ""
+            },
+            {
+              "text": "Переставь буквы: «НАЕПТРА». Какое слово получится?",
+              "answer": "ПАНТЕРА",
+              "rotationId": "anagram-friends-116",
+              "cost": 100,
+              "image": ""
+            },
+            {
+              "text": "Переставь буквы: «АРФЖИ». Какое слово получится?",
+              "answer": "ЖИРАФ",
+              "rotationId": "anagram-friends-117",
+              "cost": 200,
+              "image": ""
+            },
+            {
+              "text": "Переставь буквы: «ЗРБЕА». Какое слово получится?",
+              "answer": "ЗЕБРА",
+              "rotationId": "anagram-friends-118",
+              "cost": 300,
+              "image": ""
+            },
+            {
+              "text": "Переставь буквы: «СОГОНРО». Какое слово получится?",
+              "answer": "НОСОРОГ",
+              "rotationId": "anagram-friends-119",
+              "cost": 400,
+              "image": ""
+            },
+            {
+              "text": "Переставь буквы: «ОТМБЕГЕ». Какое слово получится?",
+              "answer": "БЕГЕМОТ",
+              "rotationId": "anagram-friends-120",
+              "cost": 500,
+              "image": ""
+            },
+            {
+              "text": "Переставь буквы: «РКНУУГЕ». Какое слово получится?",
+              "answer": "КЕНГУРУ",
+              "rotationId": "anagram-friends-121",
+              "cost": 100,
+              "image": ""
+            },
+            {
+              "text": "Переставь буквы: «КААЛО». Какое слово получится?",
+              "answer": "КОАЛА",
+              "rotationId": "anagram-friends-122",
+              "cost": 200,
+              "image": ""
+            },
+            {
+              "text": "Переставь буквы: «ЮБЛДРЕВ». Какое слово получится?",
+              "answer": "ВЕРБЛЮД",
+              "rotationId": "anagram-friends-123",
+              "cost": 300,
+              "image": ""
+            },
+            {
+              "text": "Переставь буквы: «АМЛА». Какое слово получится?",
+              "answer": "ЛАМА",
+              "rotationId": "anagram-friends-124",
+              "cost": 400,
+              "image": ""
+            },
+            {
+              "text": "Переставь буквы: «АПЬЛКАА». Какое слово получится?",
+              "answer": "АЛЬПАКА",
+              "rotationId": "anagram-friends-125",
+              "cost": 500,
+              "image": ""
+            },
+            {
+              "text": "Переставь буквы: «ОЁЛС». Какое слово получится?",
+              "answer": "ОСЁЛ",
+              "rotationId": "anagram-friends-126",
+              "cost": 100,
+              "image": ""
+            },
+            {
+              "text": "Переставь буквы: «ЛОДЬАШ». Какое слово получится?",
+              "answer": "ЛОШАДЬ",
+              "rotationId": "anagram-friends-127",
+              "cost": 200,
+              "image": ""
+            },
+            {
+              "text": "Переставь буквы: «ИНПО». Какое слово получится?",
+              "answer": "ПОНИ",
+              "rotationId": "anagram-friends-128",
+              "cost": 300,
+              "image": ""
+            },
+            {
+              "text": "Переставь буквы: «АОКРВО». Какое слово получится?",
+              "answer": "КОРОВА",
+              "rotationId": "anagram-friends-129",
+              "cost": 400,
+              "image": ""
+            },
+            {
+              "text": "Переставь буквы: «КОЕНЛТЁ». Какое слово получится?",
+              "answer": "ТЕЛЁНОК",
+              "rotationId": "anagram-friends-130",
+              "cost": 500,
+              "image": ""
+            },
+            {
+              "text": "Переставь буквы: «ВАОЦ». Какое слово получится?",
+              "answer": "ОВЦА",
+              "rotationId": "anagram-friends-131",
+              "cost": 100,
+              "image": ""
+            },
+            {
+              "text": "Переставь буквы: «БРНАА». Какое слово получится?",
+              "answer": "БАРАН",
+              "rotationId": "anagram-friends-132",
+              "cost": 200,
+              "image": ""
+            },
+            {
+              "text": "Переставь буквы: «СИЬЯВН». Какое слово получится?",
+              "answer": "СВИНЬЯ",
+              "rotationId": "anagram-friends-133",
+              "cost": 300,
+              "image": ""
+            },
+            {
+              "text": "Переставь буквы: «РНПЁОООКС». Какое слово получится?",
+              "answer": "ПОРОСЁНОК",
+              "rotationId": "anagram-friends-134",
+              "cost": 400,
+              "image": ""
+            },
+            {
+              "text": "Переставь буквы: «НКДЮИ». Какое слово получится?",
+              "answer": "ИНДЮК",
+              "rotationId": "anagram-friends-135",
+              "cost": 500,
+              "image": ""
+            },
+            {
+              "text": "Переставь буквы: «ЦИКРУА». Какое слово получится?",
+              "answer": "КУРИЦА",
+              "rotationId": "anagram-friends-136",
+              "cost": 100,
+              "image": ""
+            },
+            {
+              "text": "Переставь буквы: «АЗНФА». Какое слово получится?",
+              "answer": "ФАЗАН",
+              "rotationId": "anagram-friends-137",
+              "cost": 200,
+              "image": ""
+            },
+            {
+              "text": "Переставь буквы: «ПВАИЛН». Какое слово получится?",
+              "answer": "ПАВЛИН",
+              "rotationId": "anagram-friends-138",
+              "cost": 300,
+              "image": ""
+            },
+            {
+              "text": "Переставь буквы: «ЛЁРО». Какое слово получится?",
+              "answer": "ОРЁЛ",
+              "rotationId": "anagram-friends-139",
+              "cost": 400,
+              "image": ""
+            },
+            {
+              "text": "Переставь буквы: «КЛООС». Какое слово получится?",
+              "answer": "СОКОЛ",
+              "rotationId": "anagram-friends-140",
+              "cost": 500,
+              "image": ""
+            },
+            {
+              "text": "Переставь буквы: «ЕРСТЯБ». Какое слово получится?",
+              "answer": "ЯСТРЕБ",
+              "rotationId": "anagram-friends-141",
+              "cost": 100,
+              "image": ""
+            },
+            {
+              "text": "Переставь буквы: «НРООВ». Какое слово получится?",
+              "answer": "ВОРОН",
+              "rotationId": "anagram-friends-142",
+              "cost": 200,
+              "image": ""
+            },
+            {
+              "text": "Переставь буквы: «КРАОСО». Какое слово получится?",
+              "answer": "СОРОКА",
+              "rotationId": "anagram-friends-143",
+              "cost": 300,
+              "image": ""
+            },
+            {
+              "text": "Переставь буквы: «ЛТДЕЯ». Какое слово получится?",
+              "answer": "ДЯТЕЛ",
+              "rotationId": "anagram-friends-144",
+              "cost": 400,
+              "image": ""
+            },
+            {
+              "text": "Переставь буквы: «ЙЕБООВР». Какое слово получится?",
+              "answer": "ВОРОБЕЙ",
+              "rotationId": "anagram-friends-145",
+              "cost": 500,
+              "image": ""
+            },
+            {
+              "text": "Переставь буквы: «АИИНЦС». Какое слово получится?",
+              "answer": "СИНИЦА",
+              "rotationId": "anagram-friends-146",
+              "cost": 100,
+              "image": ""
+            },
+            {
+              "text": "Переставь буквы: «ЛЧКАОАТС». Какое слово получится?",
+              "answer": "ЛАСТОЧКА",
+              "rotationId": "anagram-friends-147",
+              "cost": 200,
+              "image": ""
+            },
+            {
+              "text": "Переставь буквы: «АЛЬРВЖУ». Какое слово получится?",
+              "answer": "ЖУРАВЛЬ",
+              "rotationId": "anagram-friends-148",
+              "cost": 300,
+              "image": ""
+            },
+            {
+              "text": "Переставь буквы: «ОФГЛАИМН». Какое слово получится?",
+              "answer": "ФЛАМИНГО",
+              "rotationId": "anagram-friends-149",
+              "cost": 400,
+              "image": ""
+            },
+            {
+              "text": "Переставь буквы: «ЕПИКЛНА». Какое слово получится?",
+              "answer": "ПЕЛИКАН",
+              "rotationId": "anagram-friends-150",
+              "cost": 500,
+              "image": ""
+            },
+            {
+              "text": "Переставь буквы: «ССТАРУ». Какое слово получится?",
+              "answer": "СТРАУС",
+              "rotationId": "anagram-friends-151",
+              "cost": 100,
+              "image": ""
+            },
+            {
+              "text": "Переставь буквы: «ЙАОГПУП». Какое слово получится?",
+              "answer": "ПОПУГАЙ",
+              "rotationId": "anagram-friends-152",
+              "cost": 200,
+              "image": ""
+            },
+            {
+              "text": "Переставь буквы: «НАКРЕКЙАА». Какое слово получится?",
+              "answer": "КАНАРЕЙКА",
+              "rotationId": "anagram-friends-153",
+              "cost": 300,
+              "image": ""
+            },
+            {
+              "text": "Переставь буквы: «ИНЛЬДЕФ». Какое слово получится?",
+              "answer": "ДЕЛЬФИН",
+              "rotationId": "anagram-friends-154",
+              "cost": 400,
+              "image": ""
+            },
+            {
+              "text": "Переставь буквы: «УЛАКА». Какое слово получится?",
+              "answer": "АКУЛА",
+              "rotationId": "anagram-friends-155",
+              "cost": 500,
+              "image": ""
+            },
+            {
+              "text": "Переставь буквы: «НОГСОМЬИ». Какое слово получится?",
+              "answer": "ОСЬМИНОГ",
+              "rotationId": "anagram-friends-156",
+              "cost": 100,
+              "image": ""
+            },
+            {
+              "text": "Переставь буквы: «АЛЬКАРМ». Какое слово получится?",
+              "answer": "КАЛЬМАР",
+              "rotationId": "anagram-friends-157",
+              "cost": 200,
+              "image": ""
+            },
+            {
+              "text": "Переставь буквы: «АВКТРКЕЕ». Какое слово получится?",
+              "answer": "КРЕВЕТКА",
+              "rotationId": "anagram-friends-158",
+              "cost": 300,
+              "image": ""
+            },
+            {
+              "text": "Переставь буквы: «АОМР». Какое слово получится?",
+              "answer": "ОМАР",
+              "rotationId": "anagram-friends-159",
+              "cost": 400,
+              "image": ""
+            },
+            {
+              "text": "Переставь буквы: «МОЖР». Какое слово получится?",
+              "answer": "МОРЖ",
+              "rotationId": "anagram-friends-160",
+              "cost": 500,
+              "image": ""
+            },
+            {
+              "text": "Переставь буквы: «ЕЛТЮЬН». Какое слово получится?",
+              "answer": "ТЮЛЕНЬ",
+              "rotationId": "anagram-friends-161",
+              "cost": 100,
+              "image": ""
+            },
+            {
+              "text": "Переставь буквы: «АЕРПЕЧАХ». Какое слово получится?",
+              "answer": "ЧЕРЕПАХА",
+              "rotationId": "anagram-friends-162",
+              "cost": 200,
+              "image": ""
+            },
+            {
+              "text": "Переставь буквы: «ОИККДЛОР». Какое слово получится?",
+              "answer": "КРОКОДИЛ",
+              "rotationId": "anagram-friends-163",
+              "cost": 300,
+              "image": ""
+            },
+            {
+              "text": "Переставь буквы: «ИААНУГ». Какое слово получится?",
+              "answer": "ИГУАНА",
+              "rotationId": "anagram-friends-164",
+              "cost": 400,
+              "image": ""
+            },
+            {
+              "text": "Переставь буквы: «ЕЛНХЕМАО». Какое слово получится?",
+              "answer": "ХАМЕЛЕОН",
+              "rotationId": "anagram-friends-165",
+              "cost": 500,
+              "image": ""
+            },
+            {
+              "text": "Переставь буквы: «ЕРЦЯЩАИ». Какое слово получится?",
+              "answer": "ЯЩЕРИЦА",
+              "rotationId": "anagram-friends-166",
+              "cost": 100,
+              "image": ""
+            },
+            {
+              "text": "Переставь буквы: «АУКШЯГЛ». Какое слово получится?",
+              "answer": "ЛЯГУШКА",
+              "rotationId": "anagram-friends-167",
+              "cost": 200,
+              "image": ""
+            },
+            {
+              "text": "Переставь буквы: «АБЖА». Какое слово получится?",
+              "answer": "ЖАБА",
+              "rotationId": "anagram-friends-168",
+              "cost": 300,
+              "image": ""
+            },
+            {
+              "text": "Переставь буквы: «ИТЛКУА». Какое слово получится?",
+              "answer": "УЛИТКА",
+              "rotationId": "anagram-friends-169",
+              "cost": 400,
+              "image": ""
+            },
+            {
+              "text": "Переставь буквы: «БЧАБАКО». Какое слово получится?",
+              "answer": "БАБОЧКА",
+              "rotationId": "anagram-friends-170",
+              "cost": 500,
+              "image": ""
+            },
+            {
+              "text": "Переставь буквы: «КАРЕЗТСО». Какое слово получится?",
+              "answer": "СТРЕКОЗА",
+              "rotationId": "anagram-friends-171",
+              "cost": 100,
+              "image": ""
+            },
+            {
+              "text": "Переставь буквы: «РЕЙМВУА». Какое слово получится?",
+              "answer": "МУРАВЕЙ",
+              "rotationId": "anagram-friends-172",
+              "cost": 200,
+              "image": ""
+            },
+            {
+              "text": "Переставь буквы: «ЕАПЛЧ». Какое слово получится?",
+              "answer": "ПЧЕЛА",
+              "rotationId": "anagram-friends-173",
+              "cost": 300,
+              "image": ""
+            },
+            {
+              "text": "Переставь буквы: «МЛЕШЬ». Какое слово получится?",
+              "answer": "ШМЕЛЬ",
+              "rotationId": "anagram-friends-174",
+              "cost": 400,
+              "image": ""
+            },
+            {
+              "text": "Переставь буквы: «УЕЗКНЧИК». Какое слово получится?",
+              "answer": "КУЗНЕЧИК",
+              "rotationId": "anagram-friends-175",
+              "cost": 500,
+              "image": ""
+            },
+            {
+              "text": "Переставь буквы: «СЧОЕВРК». Какое слово получится?",
+              "answer": "СВЕРЧОК",
+              "rotationId": "anagram-friends-176",
+              "cost": 100,
+              "image": ""
+            },
+            {
+              "text": "Переставь буквы: «УАКП». Какое слово получится?",
+              "answer": "ПАУК",
+              "rotationId": "anagram-friends-177",
+              "cost": 200,
+              "image": ""
+            },
+            {
+              "text": "Переставь буквы: «ОМКРА». Какое слово получится?",
+              "answer": "КОМАР",
+              "rotationId": "anagram-friends-178",
+              "cost": 300,
+              "image": ""
+            },
+            {
+              "text": "Переставь буквы: «АУХМ». Какое слово получится?",
+              "answer": "МУХА",
+              "rotationId": "anagram-friends-179",
+              "cost": 400,
+              "image": ""
+            },
+            {
+              "text": "Переставь буквы: «ОЛМЁЫКТ». Какое слово получится?",
+              "answer": "МОТЫЛЁК",
+              "rotationId": "anagram-friends-180",
+              "cost": 500,
+              "image": ""
+            },
+            {
+              "text": "Переставь буквы: «СЦНЕАУИГ». Какое слово получится?",
+              "answer": "ГУСЕНИЦА",
+              "rotationId": "anagram-friends-181",
+              "cost": 100,
+              "image": ""
+            },
+            {
+              "text": "Переставь буквы: «ЯРЧВЕК». Какое слово получится?",
+              "answer": "ЧЕРВЯК",
+              "rotationId": "anagram-friends-182",
+              "cost": 200,
+              "image": ""
+            }
+          ],
+          "description": "Звери, птицы, насекомые и морские обитатели."
+        },
+        {
+          "name": "Анаграммы: съедобный набор",
+          "questions": [
+            {
+              "text": "Переставь буквы: «ЗУРАБ». Какое слово получится?",
+              "answer": "АРБУЗ",
+              "rotationId": "anagram-friends-01",
+              "cost": 100,
+              "image": ""
+            },
+            {
+              "text": "Переставь буквы: «НАНАБ». Какое слово получится?",
+              "answer": "БАНАН",
+              "rotationId": "anagram-friends-02",
+              "cost": 200,
+              "image": ""
+            },
+            {
+              "text": "Переставь буквы: «НОМЛИ». Какое слово получится?",
+              "answer": "ЛИМОН",
+              "rotationId": "anagram-friends-03",
+              "cost": 300,
+              "image": ""
+            },
+            {
+              "text": "Переставь буквы: «ЯБООКЛ». Какое слово получится?",
+              "answer": "ЯБЛОКО",
+              "rotationId": "anagram-friends-04",
+              "cost": 400,
+              "image": ""
+            },
+            {
+              "text": "Переставь буквы: «ЬМКРОВО». Какое слово получится?",
+              "answer": "МОРКОВЬ",
+              "rotationId": "anagram-friends-21",
+              "cost": 500,
+              "image": ""
+            }
+          ],
+          "questionPool": [
+            {
+              "text": "Переставь буквы: «ЗУРАБ». Какое слово получится?",
+              "answer": "АРБУЗ",
+              "rotationId": "anagram-friends-01",
+              "cost": 100,
+              "image": ""
+            },
+            {
+              "text": "Переставь буквы: «НАНАБ». Какое слово получится?",
+              "answer": "БАНАН",
+              "rotationId": "anagram-friends-02",
+              "cost": 200,
+              "image": ""
+            },
+            {
+              "text": "Переставь буквы: «НОМЛИ». Какое слово получится?",
+              "answer": "ЛИМОН",
+              "rotationId": "anagram-friends-03",
+              "cost": 300,
+              "image": ""
+            },
+            {
+              "text": "Переставь буквы: «ЯБООКЛ». Какое слово получится?",
+              "answer": "ЯБЛОКО",
+              "rotationId": "anagram-friends-04",
+              "cost": 400,
+              "image": ""
+            },
+            {
               "text": "Переставь буквы: «ЬМКРОВО». Какое слово получится?",
               "answer": "МОРКОВЬ",
               "rotationId": "anagram-friends-21",
@@ -30203,110 +30848,531 @@
               "image": ""
             },
             {
-              "text": "Переставь буквы: «АШКЧА». Какое слово получится?",
-              "answer": "ЧАШКА",
-              "rotationId": "anagram-friends-32",
-              "cost": 200,
-              "image": ""
-            },
-            {
-              "text": "Переставь буквы: «ЖАКОЛ». Какое слово получится?",
-              "answer": "ЛОЖКА",
-              "rotationId": "anagram-friends-33",
+              "text": "Переставь буквы: «БНЛАААКЖ». Какое слово получится?",
+              "answer": "БАКЛАЖАН",
+              "rotationId": "anagram-friends-183",
               "cost": 300,
               "image": ""
             },
             {
-              "text": "Переставь буквы: «ЛКРАТЕА». Какое слово получится?",
-              "answer": "ТАРЕЛКА",
-              "rotationId": "anagram-friends-34",
+              "text": "Переставь буквы: «КБОАЧКА». Какое слово получится?",
+              "answer": "КАБАЧОК",
+              "rotationId": "anagram-friends-184",
               "cost": 400,
               "image": ""
             },
             {
-              "text": "Переставь буквы: «АИНГК». Какое слово получится?",
-              "answer": "КНИГА",
-              "rotationId": "anagram-friends-35",
+              "text": "Переставь буквы: «ИРСДЕ». Какое слово получится?",
+              "answer": "РЕДИС",
+              "rotationId": "anagram-friends-185",
               "cost": 500,
               "image": ""
             },
             {
-              "text": "Переставь буквы: «УАКЧР». Какое слово получится?",
-              "answer": "РУЧКА",
-              "rotationId": "anagram-friends-36",
+              "text": "Переставь буквы: «ЛКАЁВС». Какое слово получится?",
+              "answer": "СВЁКЛА",
+              "rotationId": "anagram-friends-186",
               "cost": 100,
               "image": ""
             },
             {
-              "text": "Переставь буквы: «НААДШРАК». Какое слово получится?",
-              "answer": "КАРАНДАШ",
-              "rotationId": "anagram-friends-37",
+              "text": "Переставь буквы: «СЕКНЧО». Какое слово получится?",
+              "answer": "ЧЕСНОК",
+              "rotationId": "anagram-friends-187",
               "cost": 200,
               "image": ""
             },
             {
-              "text": "Переставь буквы: «ЛШАОК». Какое слово получится?",
-              "answer": "ШКОЛА",
-              "rotationId": "anagram-friends-38",
+              "text": "Переставь буквы: «РЕЕЦП». Какое слово получится?",
+              "answer": "ПЕРЕЦ",
+              "rotationId": "anagram-friends-188",
               "cost": 300,
               "image": ""
             },
             {
-              "text": "Переставь буквы: «КНЕЧУИ». Какое слово получится?",
-              "answer": "УЧЕНИК",
-              "rotationId": "anagram-friends-39",
+              "text": "Переставь буквы: «ПОКУР». Какое слово получится?",
+              "answer": "УКРОП",
+              "rotationId": "anagram-friends-189",
               "cost": 400,
               "image": ""
             },
             {
-              "text": "Переставь буквы: «РОКУ». Какое слово получится?",
-              "answer": "УРОК",
-              "rotationId": "anagram-friends-40",
+              "text": "Переставь буквы: «АТКЕРУПШ». Какое слово получится?",
+              "answer": "ПЕТРУШКА",
+              "rotationId": "anagram-friends-190",
               "cost": 500,
               "image": ""
             },
             {
-              "text": "Переставь буквы: «СОДАК». Какое слово получится?",
-              "answer": "ДОСКА",
-              "rotationId": "anagram-friends-41",
+              "text": "Переставь буквы: «КАЗИИЛБ». Какое слово получится?",
+              "answer": "БАЗИЛИК",
+              "rotationId": "anagram-friends-191",
               "cost": 100,
               "image": ""
             },
             {
-              "text": "Переставь буквы: «ТСУЛ». Какое слово получится?",
-              "answer": "СТУЛ",
-              "rotationId": "anagram-friends-42",
+              "text": "Переставь буквы: «АПИНТШ». Какое слово получится?",
+              "answer": "ШПИНАТ",
+              "rotationId": "anagram-friends-192",
               "cost": 200,
               "image": ""
             },
             {
-              "text": "Переставь буквы: «ПЛМАА». Какое слово получится?",
-              "answer": "ЛАМПА",
-              "rotationId": "anagram-friends-43",
+              "text": "Переставь буквы: «ЬФЛСОА». Какое слово получится?",
+              "answer": "ФАСОЛЬ",
+              "rotationId": "anagram-friends-193",
               "cost": 300,
               "image": ""
             },
             {
-              "text": "Переставь буквы: «ООНК». Какое слово получится?",
-              "answer": "ОКНО",
-              "rotationId": "anagram-friends-44",
+              "text": "Переставь буквы: «ХРООГ». Какое слово получится?",
+              "answer": "ГОРОХ",
+              "rotationId": "anagram-friends-194",
               "cost": 400,
               "image": ""
             },
             {
-              "text": "Переставь буквы: «ЬРДЕВ». Какое слово получится?",
-              "answer": "ДВЕРЬ",
-              "rotationId": "anagram-friends-45",
+              "text": "Переставь буквы: «РЗУАКУКУ». Какое слово получится?",
+              "answer": "КУКУРУЗА",
+              "rotationId": "anagram-friends-195",
               "cost": 500,
               "image": ""
             },
             {
-              "text": "Переставь буквы: «ИОДКМ». Какое слово получится?",
-              "answer": "ДОМИК",
-              "rotationId": "anagram-friends-46",
+              "text": "Переставь буквы: «ЯАНСВКО». Какое слово получится?",
+              "answer": "ОВСЯНКА",
+              "rotationId": "anagram-friends-196",
               "cost": 100,
               "image": ""
             },
+            {
+              "text": "Переставь буквы: «КГЧЕАР». Какое слово получится?",
+              "answer": "ГРЕЧКА",
+              "rotationId": "anagram-friends-197",
+              "cost": 200,
+              "image": ""
+            },
+            {
+              "text": "Переставь буквы: «НМЫОАРКА». Какое слово получится?",
+              "answer": "МАКАРОНЫ",
+              "rotationId": "anagram-friends-198",
+              "cost": 300,
+              "image": ""
+            },
+            {
+              "text": "Переставь буквы: «АШАПЛ». Какое слово получится?",
+              "answer": "ЛАПША",
+              "rotationId": "anagram-friends-199",
+              "cost": 400,
+              "image": ""
+            },
+            {
+              "text": "Переставь буквы: «МЕЕНЛЬПЬ». Какое слово получится?",
+              "answer": "ПЕЛЬМЕНЬ",
+              "rotationId": "anagram-friends-200",
+              "cost": 500,
+              "image": ""
+            },
+            {
+              "text": "Переставь буквы: «ВАКРНИЕ». Какое слово получится?",
+              "answer": "ВАРЕНИК",
+              "rotationId": "anagram-friends-201",
+              "cost": 100,
+              "image": ""
+            },
+            {
+              "text": "Переставь буквы: «КАЕТЛТО». Какое слово получится?",
+              "answer": "КОТЛЕТА",
+              "rotationId": "anagram-friends-202",
+              "cost": 200,
+              "image": ""
+            },
+            {
+              "text": "Переставь буквы: «САКССИО». Какое слово получится?",
+              "answer": "СОСИСКА",
+              "rotationId": "anagram-friends-203",
+              "cost": 300,
+              "image": ""
+            },
+            {
+              "text": "Переставь буквы: «САОАКБЛ». Какое слово получится?",
+              "answer": "КОЛБАСА",
+              "rotationId": "anagram-friends-204",
+              "cost": 400,
+              "image": ""
+            },
+            {
+              "text": "Переставь буквы: «НАТИЧЕВ». Какое слово получится?",
+              "answer": "ВЕТЧИНА",
+              "rotationId": "anagram-friends-205",
+              "cost": 500,
+              "image": ""
+            },
+            {
+              "text": "Переставь буквы: «ЛМОТЕ». Какое слово получится?",
+              "answer": "ОМЛЕТ",
+              "rotationId": "anagram-friends-206",
+              "cost": 100,
+              "image": ""
+            },
+            {
+              "text": "Переставь буквы: «АИНЯЧИЦ». Какое слово получится?",
+              "answer": "ЯИЧНИЦА",
+              "rotationId": "anagram-friends-207",
+              "cost": 200,
+              "image": ""
+            },
+            {
+              "text": "Переставь буквы: «ЦЯЙО». Какое слово получится?",
+              "answer": "ЯЙЦО",
+              "rotationId": "anagram-friends-208",
+              "cost": 300,
+              "image": ""
+            },
+            {
+              "text": "Переставь буквы: «ТГУЙОР». Какое слово получится?",
+              "answer": "ЙОГУРТ",
+              "rotationId": "anagram-friends-209",
+              "cost": 400,
+              "image": ""
+            },
+            {
+              "text": "Переставь буквы: «КФРИЕ». Какое слово получится?",
+              "answer": "КЕФИР",
+              "rotationId": "anagram-friends-210",
+              "cost": 500,
+              "image": ""
+            },
+            {
+              "text": "Переставь буквы: «ГОРОВТ». Какое слово получится?",
+              "answer": "ТВОРОГ",
+              "rotationId": "anagram-friends-211",
+              "cost": 100,
+              "image": ""
+            },
+            {
+              "text": "Переставь буквы: «ЕСМААТН». Какое слово получится?",
+              "answer": "СМЕТАНА",
+              "rotationId": "anagram-friends-212",
+              "cost": 200,
+              "image": ""
+            },
+            {
+              "text": "Переставь буквы: «АМСОЛ». Какое слово получится?",
+              "answer": "МАСЛО",
+              "rotationId": "anagram-friends-213",
+              "cost": 300,
+              "image": ""
+            },
+            {
+              "text": "Переставь буквы: «ВКИЛИС». Какое слово получится?",
+              "answer": "СЛИВКИ",
+              "rotationId": "anagram-friends-214",
+              "cost": 400,
+              "image": ""
+            },
+            {
+              "text": "Переставь буквы: «РОНООМЕЖЕ». Какое слово получится?",
+              "answer": "МОРОЖЕНОЕ",
+              "rotationId": "anagram-friends-215",
+              "cost": 500,
+              "image": ""
+            },
+            {
+              "text": "Переставь буквы: «РЕАВЬНЕ». Какое слово получится?",
+              "answer": "ВАРЕНЬЕ",
+              "rotationId": "anagram-friends-216",
+              "cost": 100,
+              "image": ""
+            },
+            {
+              "text": "Переставь буквы: «ЕНПЬЧЕЕ». Какое слово получится?",
+              "answer": "ПЕЧЕНЬЕ",
+              "rotationId": "anagram-friends-217",
+              "cost": 200,
+              "image": ""
+            },
+            {
+              "text": "Переставь буквы: «КТАОЕНФ». Какое слово получится?",
+              "answer": "КОНФЕТА",
+              "rotationId": "anagram-friends-218",
+              "cost": 300,
+              "image": ""
+            },
+            {
+              "text": "Переставь буквы: «КЛАОДШО». Какое слово получится?",
+              "answer": "ШОКОЛАД",
+              "rotationId": "anagram-friends-219",
+              "cost": 400,
+              "image": ""
+            },
+            {
+              "text": "Переставь буквы: «РАЛЕМЬАК». Какое слово получится?",
+              "answer": "КАРАМЕЛЬ",
+              "rotationId": "anagram-friends-220",
+              "cost": 500,
+              "image": ""
+            },
+            {
+              "text": "Переставь буквы: «ЗФЕРИ». Какое слово получится?",
+              "answer": "ЗЕФИР",
+              "rotationId": "anagram-friends-221",
+              "cost": 100,
+              "image": ""
+            },
+            {
+              "text": "Переставь буквы: «ПАТЛСАИ». Какое слово получится?",
+              "answer": "ПАСТИЛА",
+              "rotationId": "anagram-friends-222",
+              "cost": 200,
+              "image": ""
+            },
+            {
+              "text": "Переставь буквы: «ОИРПГ». Какое слово получится?",
+              "answer": "ПИРОГ",
+              "rotationId": "anagram-friends-223",
+              "cost": 300,
+              "image": ""
+            },
+            {
+              "text": "Переставь буквы: «ОКОИРПЖ». Какое слово получится?",
+              "answer": "ПИРОЖОК",
+              "rotationId": "anagram-friends-224",
+              "cost": 400,
+              "image": ""
+            },
+            {
+              "text": "Переставь буквы: «ИНЛБ». Какое слово получится?",
+              "answer": "БЛИН",
+              "rotationId": "anagram-friends-225",
+              "cost": 500,
+              "image": ""
+            },
+            {
+              "text": "Переставь буквы: «ЬЯЛДАО». Какое слово получится?",
+              "answer": "ОЛАДЬЯ",
+              "rotationId": "anagram-friends-226",
+              "cost": 100,
+              "image": ""
+            },
+            {
+              "text": "Переставь буквы: «ФАЯЛВ». Какое слово получится?",
+              "answer": "ВАФЛЯ",
+              "rotationId": "anagram-friends-227",
+              "cost": 200,
+              "image": ""
+            },
+            {
+              "text": "Переставь буквы: «ЬУСРХА». Какое слово получится?",
+              "answer": "СУХАРЬ",
+              "rotationId": "anagram-friends-228",
+              "cost": 300,
+              "image": ""
+            },
+            {
+              "text": "Переставь буквы: «ТБДБУРРЕО». Какое слово получится?",
+              "answer": "БУТЕРБРОД",
+              "rotationId": "anagram-friends-229",
+              "cost": 400,
+              "image": ""
+            },
+            {
+              "text": "Переставь буквы: «ПЦИЦА». Какое слово получится?",
+              "answer": "ПИЦЦА",
+              "rotationId": "anagram-friends-230",
+              "cost": 500,
+              "image": ""
+            },
+            {
+              "text": "Переставь буквы: «АЛЯИСМ». Какое слово получится?",
+              "answer": "САЛЯМИ",
+              "rotationId": "anagram-friends-231",
+              "cost": 100,
+              "image": ""
+            },
+            {
+              "text": "Переставь буквы: «БОКНЕ». Какое слово получится?",
+              "answer": "БЕКОН",
+              "rotationId": "anagram-friends-232",
+              "cost": 200,
+              "image": ""
+            },
+            {
+              "text": "Переставь буквы: «РШФА». Какое слово получится?",
+              "answer": "ФАРШ",
+              "rotationId": "anagram-friends-233",
+              "cost": 300,
+              "image": ""
+            },
+            {
+              "text": "Переставь буквы: «УШЛЯГ». Какое слово получится?",
+              "answer": "ГУЛЯШ",
+              "rotationId": "anagram-friends-234",
+              "cost": 400,
+              "image": ""
+            },
+            {
+              "text": "Переставь буквы: «ШШКАЛЫ». Какое слово получится?",
+              "answer": "ШАШЛЫК",
+              "rotationId": "anagram-friends-235",
+              "cost": 500,
+              "image": ""
+            },
+            {
+              "text": "Переставь буквы: «КШАА». Какое слово получится?",
+              "answer": "КАША",
+              "rotationId": "anagram-friends-236",
+              "cost": 100,
+              "image": ""
+            },
+            {
+              "text": "Переставь буквы: «КСЕК». Какое слово получится?",
+              "answer": "КЕКС",
+              "rotationId": "anagram-friends-237",
+              "cost": 200,
+              "image": ""
+            },
+            {
+              "text": "Переставь буквы: «ЛУЧКБАО». Какое слово получится?",
+              "answer": "БУЛОЧКА",
+              "rotationId": "anagram-friends-238",
+              "cost": 300,
+              "image": ""
+            },
+            {
+              "text": "Переставь буквы: «ХИРКАУС». Какое слово получится?",
+              "answer": "СУХАРИК",
+              "rotationId": "anagram-friends-239",
+              "cost": 400,
+              "image": ""
+            },
+            {
+              "text": "Переставь буквы: «РИКНЯП». Какое слово получится?",
+              "answer": "ПРЯНИК",
+              "rotationId": "anagram-friends-240",
+              "cost": 500,
+              "image": ""
+            },
+            {
+              "text": "Переставь буквы: «ОФРУКУСЫТХ». Какое слово получится?",
+              "answer": "СУХОФРУКТЫ",
+              "rotationId": "anagram-friends-241",
+              "cost": 100,
+              "image": ""
+            },
+            {
+              "text": "Переставь буквы: «ЮИМЗ». Какое слово получится?",
+              "answer": "ИЗЮМ",
+              "rotationId": "anagram-friends-242",
+              "cost": 200,
+              "image": ""
+            },
+            {
+              "text": "Переставь буквы: «РЕХО». Какое слово получится?",
+              "answer": "ОРЕХ",
+              "rotationId": "anagram-friends-243",
+              "cost": 300,
+              "image": ""
+            },
+            {
+              "text": "Переставь буквы: «ФКДУУН». Какое слово получится?",
+              "answer": "ФУНДУК",
+              "rotationId": "anagram-friends-244",
+              "cost": 400,
+              "image": ""
+            },
+            {
+              "text": "Переставь буквы: «НМИДЛАЬ». Какое слово получится?",
+              "answer": "МИНДАЛЬ",
+              "rotationId": "anagram-friends-245",
+              "cost": 500,
+              "image": ""
+            },
+            {
+              "text": "Переставь буквы: «СТКАШФИА». Какое слово получится?",
+              "answer": "ФИСТАШКА",
+              "rotationId": "anagram-friends-246",
+              "cost": 100,
+              "image": ""
+            },
+            {
+              "text": "Переставь буквы: «ЕЬКШЮ». Какое слово получится?",
+              "answer": "КЕШЬЮ",
+              "rotationId": "anagram-friends-247",
+              "cost": 200,
+              "image": ""
+            },
+            {
+              "text": "Переставь буквы: «РЕИГЙЦК». Какое слово получится?",
+              "answer": "ГРЕЦКИЙ",
+              "rotationId": "anagram-friends-248",
+              "cost": 300,
+              "image": ""
+            },
+            {
+              "text": "Переставь буквы: «МИАЯКАДМА». Какое слово получится?",
+              "answer": "МАКАДАМИЯ",
+              "rotationId": "anagram-friends-249",
+              "cost": 400,
+              "image": ""
+            },
+            {
+              "text": "Переставь буквы: «ЖКТУУН». Какое слово получится?",
+              "answer": "КУНЖУТ",
+              "rotationId": "anagram-friends-250",
+              "cost": 500,
+              "image": ""
+            },
+            {
+              "text": "Переставь буквы: «КВЫТА». Какое слово получится?",
+              "answer": "ТЫКВА",
+              "rotationId": "anagram-friends-251",
+              "cost": 100,
+              "image": ""
+            }
+          ],
+          "description": "Овощи, фрукты, продукты, блюда и сладости."
+        },
+        {
+          "name": "Анаграммы: растения и планета",
+          "questions": [
+            {
+              "text": "Переставь буквы: «РООГД». Какое слово получится?",
+              "answer": "ГОРОД",
+              "rotationId": "anagram-friends-47",
+              "cost": 100,
+              "image": ""
+            },
+            {
+              "text": "Переставь буквы: «ДЕОПЗ». Какое слово получится?",
+              "answer": "ПОЕЗД",
+              "rotationId": "anagram-friends-48",
+              "cost": 200,
+              "image": ""
+            },
+            {
+              "text": "Переставь буквы: «ИМНААШ». Какое слово получится?",
+              "answer": "МАШИНА",
+              "rotationId": "anagram-friends-49",
+              "cost": 300,
+              "image": ""
+            },
+            {
+              "text": "Переставь буквы: «КЕТААР». Какое слово получится?",
+              "answer": "РАКЕТА",
+              "rotationId": "anagram-friends-50",
+              "cost": 400,
+              "image": ""
+            },
+            {
+              "text": "Переставь буквы: «МЛЁОСАТ». Какое слово получится?",
+              "answer": "САМОЛЁТ",
+              "rotationId": "anagram-friends-51",
+              "cost": 500,
+              "image": ""
+            }
+          ],
+          "questionPool": [
             {
               "text": "Переставь буквы: «РООГД». Какое слово получится?",
               "answer": "ГОРОД",
@@ -30399,14 +31465,1220 @@
               "image": ""
             },
             {
+              "text": "Переставь буквы: «ЁАЕРЗБ». Какое слово получится?",
+              "answer": "БЕРЁЗА",
+              "rotationId": "anagram-friends-061",
+              "cost": 100,
+              "image": ""
+            },
+            {
+              "text": "Переставь буквы: «ССОНА». Какое слово получится?",
+              "answer": "СОСНА",
+              "rotationId": "anagram-friends-062",
+              "cost": 200,
+              "image": ""
+            },
+            {
+              "text": "Переставь буквы: «КЁЛН». Какое слово получится?",
+              "answer": "КЛЁН",
+              "rotationId": "anagram-friends-063",
+              "cost": 300,
+              "image": ""
+            },
+            {
+              "text": "Переставь буквы: «ИАОСН». Какое слово получится?",
+              "answer": "ОСИНА",
+              "rotationId": "anagram-friends-064",
+              "cost": 400,
+              "image": ""
+            },
+            {
+              "text": "Переставь буквы: «БНАРЯИ». Какое слово получится?",
+              "answer": "РЯБИНА",
+              "rotationId": "anagram-friends-065",
+              "cost": 500,
+              "image": ""
+            },
+            {
+              "text": "Переставь буквы: «ДРКЕ». Какое слово получится?",
+              "answer": "КЕДР",
+              "rotationId": "anagram-friends-066",
+              "cost": 100,
+              "image": ""
+            },
+            {
+              "text": "Переставь буквы: «ТЛОПЬО». Какое слово получится?",
+              "answer": "ТОПОЛЬ",
+              "rotationId": "anagram-friends-067",
+              "cost": 200,
+              "image": ""
+            },
+            {
+              "text": "Переставь буквы: «СЯНЕЬ». Какое слово получится?",
+              "answer": "ЯСЕНЬ",
+              "rotationId": "anagram-friends-068",
+              "cost": 300,
+              "image": ""
+            },
+            {
+              "text": "Переставь буквы: «ЛПАИ». Какое слово получится?",
+              "answer": "ЛИПА",
+              "rotationId": "anagram-friends-069",
+              "cost": 400,
+              "image": ""
+            },
+            {
+              "text": "Переставь буквы: «ААЦЯИК». Какое слово получится?",
+              "answer": "АКАЦИЯ",
+              "rotationId": "anagram-friends-070",
+              "cost": 500,
+              "image": ""
+            },
+            {
+              "text": "Переставь буквы: «ПМААЬЛ». Какое слово получится?",
+              "answer": "ПАЛЬМА",
+              "rotationId": "anagram-friends-071",
+              "cost": 100,
+              "image": ""
+            },
+            {
+              "text": "Переставь буквы: «КИПАТНОПРО». Какое слово получится?",
+              "answer": "ПАПОРОТНИК",
+              "rotationId": "anagram-friends-072",
+              "cost": 200,
+              "image": ""
+            },
+            {
+              "text": "Переставь буквы: «АРКВАИП». Какое слово получится?",
+              "answer": "КРАПИВА",
+              "rotationId": "anagram-friends-073",
+              "cost": 300,
+              "image": ""
+            },
+            {
+              "text": "Переставь буквы: «КМШАРОА». Какое слово получится?",
+              "answer": "РОМАШКА",
+              "rotationId": "anagram-friends-074",
+              "cost": 400,
+              "image": ""
+            },
+            {
+              "text": "Переставь буквы: «НЬЛПАЮТ». Какое слово получится?",
+              "answer": "ТЮЛЬПАН",
+              "rotationId": "anagram-friends-075",
+              "cost": 500,
+              "image": ""
+            },
+            {
+              "text": "Переставь буквы: «КИЛААФ». Какое слово получится?",
+              "answer": "ФИАЛКА",
+              "rotationId": "anagram-friends-076",
+              "cost": 100,
+              "image": ""
+            },
+            {
+              "text": "Переставь буквы: «ШАЛДНЫ». Какое слово получится?",
+              "answer": "ЛАНДЫШ",
+              "rotationId": "anagram-friends-077",
+              "cost": 200,
+              "image": ""
+            },
+            {
+              "text": "Переставь буквы: «СЕЬИНР». Какое слово получится?",
+              "answer": "СИРЕНЬ",
+              "rotationId": "anagram-friends-078",
+              "cost": 300,
+              "image": ""
+            },
+            {
+              "text": "Переставь буквы: «ЗИКДВГОА». Какое слово получится?",
+              "answer": "ГВОЗДИКА",
+              "rotationId": "anagram-friends-079",
+              "cost": 400,
+              "image": ""
+            },
+            {
+              "text": "Переставь буквы: «АКТУКС». Какое слово получится?",
+              "answer": "КАКТУС",
+              "rotationId": "anagram-friends-080",
+              "cost": 500,
+              "image": ""
+            },
+            {
+              "text": "Переставь буквы: «ОИДЕРХЯ». Какое слово получится?",
+              "answer": "ОРХИДЕЯ",
+              "rotationId": "anagram-friends-081",
+              "cost": 100,
+              "image": ""
+            },
+            {
+              "text": "Переставь буквы: «НГРАЬЕ». Какое слово получится?",
+              "answer": "ГЕРАНЬ",
+              "rotationId": "anagram-friends-082",
+              "cost": 200,
+              "image": ""
+            },
+            {
+              "text": "Переставь буквы: «НТГАЦИИ». Какое слово получится?",
+              "answer": "ГИАЦИНТ",
+              "rotationId": "anagram-friends-083",
+              "cost": 300,
+              "image": ""
+            },
+            {
+              "text": "Переставь буквы: «НСЦИАРС». Какое слово получится?",
+              "answer": "НАРЦИСС",
+              "rotationId": "anagram-friends-084",
+              "cost": 400,
+              "image": ""
+            },
+            {
+              "text": "Переставь буквы: «ОУСНОХДЛП». Какое слово получится?",
+              "answer": "ПОДСОЛНУХ",
+              "rotationId": "anagram-friends-085",
+              "cost": 500,
+              "image": ""
+            },
+            {
+              "text": "Переставь буквы: «ВЁИАЛКС». Какое слово получится?",
+              "answer": "ВАСИЛЁК",
+              "rotationId": "anagram-friends-086",
+              "cost": 100,
+              "image": ""
+            },
+            {
+              "text": "Переставь буквы: «ЬКЛООИОКЛКЧ». Какое слово получится?",
+              "answer": "КОЛОКОЛЬЧИК",
+              "rotationId": "anagram-friends-087",
+              "cost": 200,
+              "image": ""
+            },
+            {
+              "text": "Переставь буквы: «ЖАНИМС». Какое слово получится?",
+              "answer": "ЖАСМИН",
+              "rotationId": "anagram-friends-088",
+              "cost": 300,
+              "image": ""
+            },
+            {
+              "text": "Переставь буквы: «ЛНВААДА». Какое слово получится?",
+              "answer": "ЛАВАНДА",
+              "rotationId": "anagram-friends-089",
+              "cost": 400,
+              "image": ""
+            },
+            {
+              "text": "Переставь буквы: «ИОЗАММ». Какое слово получится?",
+              "answer": "МИМОЗА",
+              "rotationId": "anagram-friends-090",
+              "cost": 500,
+              "image": ""
+            },
+            {
+              "text": "Переставь буквы: «ЛДЕРАНО». Какое слово получится?",
+              "answer": "ОЛЕАНДР",
+              "rotationId": "anagram-friends-091",
+              "cost": 100,
+              "image": ""
+            },
+            {
+              "text": "Переставь буквы: «МКБАБУ». Какое слово получится?",
+              "answer": "БАМБУК",
+              "rotationId": "anagram-friends-092",
+              "cost": 200,
+              "image": ""
+            },
+            {
+              "text": "Переставь буквы: «ЮПЛЩ». Какое слово получится?",
+              "answer": "ПЛЮЩ",
+              "rotationId": "anagram-friends-093",
+              "cost": 300,
+              "image": ""
+            },
+            {
+              "text": "Переставь буквы: «ИЙШАИКЛН». Какое слово получится?",
+              "answer": "ЛИШАЙНИК",
+              "rotationId": "anagram-friends-094",
+              "cost": 400,
+              "image": ""
+            },
+            {
+              "text": "Переставь буквы: «ВДРООЛСОЬ». Какое слово получится?",
+              "answer": "ВОДОРОСЛЬ",
+              "rotationId": "anagram-friends-095",
+              "cost": 500,
+              "image": ""
+            },
+            {
+              "text": "Переставь буквы: «ЛРАЛКО». Какое слово получится?",
+              "answer": "КОРАЛЛ",
+              "rotationId": "anagram-friends-096",
+              "cost": 100,
+              "image": ""
+            },
+            {
+              "text": "Переставь буквы: «ТРОВСО». Какое слово получится?",
+              "answer": "ОСТРОВ",
+              "rotationId": "anagram-friends-342",
+              "cost": 200,
+              "image": ""
+            },
+            {
+              "text": "Переставь буквы: «АМТЕРКИ». Какое слово получится?",
+              "answer": "МАТЕРИК",
+              "rotationId": "anagram-friends-343",
+              "cost": 300,
+              "image": ""
+            },
+            {
+              "text": "Переставь буквы: «НКАЕО». Какое слово получится?",
+              "answer": "ОКЕАН",
+              "rotationId": "anagram-friends-344",
+              "cost": 400,
+              "image": ""
+            },
+            {
+              "text": "Переставь буквы: «ГЕЕРБ». Какое слово получится?",
+              "answer": "БЕРЕГ",
+              "rotationId": "anagram-friends-345",
+              "cost": 500,
+              "image": ""
+            },
+            {
+              "text": "Переставь буквы: «ЛПЖЯ». Какое слово получится?",
+              "answer": "ПЛЯЖ",
+              "rotationId": "anagram-friends-346",
+              "cost": 100,
+              "image": ""
+            },
+            {
+              "text": "Переставь буквы: «УАТХБ». Какое слово получится?",
+              "answer": "БУХТА",
+              "rotationId": "anagram-friends-347",
+              "cost": 200,
+              "image": ""
+            },
+            {
+              "text": "Переставь буквы: «ИЛЗВА». Какое слово получится?",
+              "answer": "ЗАЛИВ",
+              "rotationId": "anagram-friends-348",
+              "cost": 300,
+              "image": ""
+            },
+            {
+              "text": "Переставь буквы: «ИПРОЛВ». Какое слово получится?",
+              "answer": "ПРОЛИВ",
+              "rotationId": "anagram-friends-349",
+              "cost": 400,
+              "image": ""
+            },
+            {
+              "text": "Переставь буквы: «РЕАК». Какое слово получится?",
+              "answer": "РЕКА",
+              "rotationId": "anagram-friends-350",
+              "cost": 500,
+              "image": ""
+            },
+            {
+              "text": "Переставь буквы: «УРЙЕЧ». Какое слово получится?",
+              "answer": "РУЧЕЙ",
+              "rotationId": "anagram-friends-351",
+              "cost": 100,
+              "image": ""
+            },
+            {
+              "text": "Переставь буквы: «АВОДДПО». Какое слово получится?",
+              "answer": "ВОДОПАД",
+              "rotationId": "anagram-friends-352",
+              "cost": 200,
+              "image": ""
+            },
+            {
+              "text": "Переставь буквы: «ЗРООЕ». Какое слово получится?",
+              "answer": "ОЗЕРО",
+              "rotationId": "anagram-friends-353",
+              "cost": 300,
+              "image": ""
+            },
+            {
+              "text": "Переставь буквы: «ТОБЛОО». Какое слово получится?",
+              "answer": "БОЛОТО",
+              "rotationId": "anagram-friends-354",
+              "cost": 400,
+              "image": ""
+            },
+            {
+              "text": "Переставь буквы: «СТЫЯПУН». Какое слово получится?",
+              "answer": "ПУСТЫНЯ",
+              "rotationId": "anagram-friends-355",
+              "cost": 500,
+              "image": ""
+            },
+            {
+              "text": "Переставь буквы: «АНВАНСА». Какое слово получится?",
+              "answer": "САВАННА",
+              "rotationId": "anagram-friends-356",
+              "cost": 100,
+              "image": ""
+            },
+            {
+              "text": "Переставь буквы: «НУЛГДИЖ». Какое слово получится?",
+              "answer": "ДЖУНГЛИ",
+              "rotationId": "anagram-friends-357",
+              "cost": 200,
+              "image": ""
+            },
+            {
+              "text": "Переставь буквы: «ТААГЙ». Какое слово получится?",
+              "answer": "ТАЙГА",
+              "rotationId": "anagram-friends-358",
+              "cost": 300,
+              "image": ""
+            },
+            {
+              "text": "Переставь буквы: «СЬТПЕ». Какое слово получится?",
+              "answer": "СТЕПЬ",
+              "rotationId": "anagram-friends-359",
+              "cost": 400,
+              "image": ""
+            },
+            {
+              "text": "Переставь буквы: «ТНДУАР». Какое слово получится?",
+              "answer": "ТУНДРА",
+              "rotationId": "anagram-friends-360",
+              "cost": 500,
+              "image": ""
+            }
+          ],
+          "description": "Растения, ландшафты, погода, города и космос."
+        },
+        {
+          "name": "Анаграммы: домашний переполох",
+          "questions": [
+            {
+              "text": "Переставь буквы: «АШКЧА». Какое слово получится?",
+              "answer": "ЧАШКА",
+              "rotationId": "anagram-friends-32",
+              "cost": 100,
+              "image": ""
+            },
+            {
+              "text": "Переставь буквы: «ЖАКОЛ». Какое слово получится?",
+              "answer": "ЛОЖКА",
+              "rotationId": "anagram-friends-33",
+              "cost": 200,
+              "image": ""
+            },
+            {
+              "text": "Переставь буквы: «ЛКРАТЕА». Какое слово получится?",
+              "answer": "ТАРЕЛКА",
+              "rotationId": "anagram-friends-34",
+              "cost": 300,
+              "image": ""
+            },
+            {
+              "text": "Переставь буквы: «ТСУЛ». Какое слово получится?",
+              "answer": "СТУЛ",
+              "rotationId": "anagram-friends-42",
+              "cost": 400,
+              "image": ""
+            },
+            {
+              "text": "Переставь буквы: «ПЛМАА». Какое слово получится?",
+              "answer": "ЛАМПА",
+              "rotationId": "anagram-friends-43",
+              "cost": 500,
+              "image": ""
+            }
+          ],
+          "questionPool": [
+            {
+              "text": "Переставь буквы: «АШКЧА». Какое слово получится?",
+              "answer": "ЧАШКА",
+              "rotationId": "anagram-friends-32",
+              "cost": 200,
+              "image": ""
+            },
+            {
+              "text": "Переставь буквы: «ЖАКОЛ». Какое слово получится?",
+              "answer": "ЛОЖКА",
+              "rotationId": "anagram-friends-33",
+              "cost": 300,
+              "image": ""
+            },
+            {
+              "text": "Переставь буквы: «ЛКРАТЕА». Какое слово получится?",
+              "answer": "ТАРЕЛКА",
+              "rotationId": "anagram-friends-34",
+              "cost": 400,
+              "image": ""
+            },
+            {
+              "text": "Переставь буквы: «ТСУЛ». Какое слово получится?",
+              "answer": "СТУЛ",
+              "rotationId": "anagram-friends-42",
+              "cost": 200,
+              "image": ""
+            },
+            {
+              "text": "Переставь буквы: «ПЛМАА». Какое слово получится?",
+              "answer": "ЛАМПА",
+              "rotationId": "anagram-friends-43",
+              "cost": 300,
+              "image": ""
+            },
+            {
+              "text": "Переставь буквы: «ООНК». Какое слово получится?",
+              "answer": "ОКНО",
+              "rotationId": "anagram-friends-44",
+              "cost": 400,
+              "image": ""
+            },
+            {
+              "text": "Переставь буквы: «ЬРДЕВ». Какое слово получится?",
+              "answer": "ДВЕРЬ",
+              "rotationId": "anagram-friends-45",
+              "cost": 500,
+              "image": ""
+            },
+            {
+              "text": "Переставь буквы: «ИОДКМ». Какое слово получится?",
+              "answer": "ДОМИК",
+              "rotationId": "anagram-friends-46",
+              "cost": 100,
+              "image": ""
+            },
+            {
               "text": "Переставь буквы: «ЧЫАС». Какое слово получится?",
               "answer": "ЧАСЫ",
               "rotationId": "anagram-friends-60",
               "cost": 500,
               "image": ""
+            },
+            {
+              "text": "Переставь буквы: «КАЛСТРЯЮ». Какое слово получится?",
+              "answer": "КАСТРЮЛЯ",
+              "rotationId": "anagram-friends-280",
+              "cost": 500,
+              "image": ""
+            },
+            {
+              "text": "Переставь буквы: «ОСКДООАРВ». Какое слово получится?",
+              "answer": "СКОВОРОДА",
+              "rotationId": "anagram-friends-281",
+              "cost": 100,
+              "image": ""
+            },
+            {
+              "text": "Переставь буквы: «ЕБДЮЦЛ». Какое слово получится?",
+              "answer": "БЛЮДЦЕ",
+              "rotationId": "anagram-friends-282",
+              "cost": 200,
+              "image": ""
+            },
+            {
+              "text": "Переставь буквы: «НАКАТС». Какое слово получится?",
+              "answer": "СТАКАН",
+              "rotationId": "anagram-friends-283",
+              "cost": 300,
+              "image": ""
+            },
+            {
+              "text": "Переставь буквы: «АРЖУКК». Какое слово получится?",
+              "answer": "КРУЖКА",
+              "rotationId": "anagram-friends-284",
+              "cost": 400,
+              "image": ""
+            },
+            {
+              "text": "Переставь буквы: «ТУЫКЛАБ». Какое слово получится?",
+              "answer": "БУТЫЛКА",
+              "rotationId": "anagram-friends-285",
+              "cost": 500,
+              "image": ""
+            },
+            {
+              "text": "Переставь буквы: «КАКБОРО». Какое слово получится?",
+              "answer": "КОРОБКА",
+              "rotationId": "anagram-friends-286",
+              "cost": 100,
+              "image": ""
+            },
+            {
+              "text": "Переставь буквы: «АЗНИРКО». Какое слово получится?",
+              "answer": "КОРЗИНА",
+              "rotationId": "anagram-friends-287",
+              "cost": 200,
+              "image": ""
+            },
+            {
+              "text": "Переставь буквы: «ЧОЕНАМД». Какое слово получится?",
+              "answer": "ЧЕМОДАН",
+              "rotationId": "anagram-friends-288",
+              "cost": 300,
+              "image": ""
+            },
+            {
+              "text": "Переставь буквы: «ЮАККРЗ». Какое слово получится?",
+              "answer": "РЮКЗАК",
+              "rotationId": "anagram-friends-289",
+              "cost": 400,
+              "image": ""
+            },
+            {
+              "text": "Переставь буквы: «ШКЛОЁЕК». Какое слово получится?",
+              "answer": "КОШЕЛЁК",
+              "rotationId": "anagram-friends-290",
+              "cost": 500,
+              "image": ""
+            },
+            {
+              "text": "Переставь буквы: «ЧКИО». Какое слово получится?",
+              "answer": "ОЧКИ",
+              "rotationId": "anagram-friends-291",
+              "cost": 100,
+              "image": ""
+            },
+            {
+              "text": "Переставь буквы: «БРАЕЛТС». Какое слово получится?",
+              "answer": "БРАСЛЕТ",
+              "rotationId": "anagram-friends-292",
+              "cost": 200,
+              "image": ""
+            },
+            {
+              "text": "Переставь буквы: «ЬОЛЦОК». Какое слово получится?",
+              "answer": "КОЛЬЦО",
+              "rotationId": "anagram-friends-293",
+              "cost": 300,
+              "image": ""
+            },
+            {
+              "text": "Переставь буквы: «ЕЕЕЖРЬОЛ». Какое слово получится?",
+              "answer": "ОЖЕРЕЛЬЕ",
+              "rotationId": "anagram-friends-294",
+              "cost": 400,
+              "image": ""
+            },
+            {
+              "text": "Переставь буквы: «ЕРАГСЬ». Какое слово получится?",
+              "answer": "СЕРЬГА",
+              "rotationId": "anagram-friends-295",
+              "cost": 500,
+              "image": ""
+            },
+            {
+              "text": "Переставь буквы: «ПААКШ». Какое слово получится?",
+              "answer": "ШАПКА",
+              "rotationId": "anagram-friends-296",
+              "cost": 100,
+              "image": ""
+            },
+            {
+              "text": "Переставь буквы: «УТАККР». Какое слово получится?",
+              "answer": "КУРТКА",
+              "rotationId": "anagram-friends-297",
+              "cost": 200,
+              "image": ""
+            },
+            {
+              "text": "Переставь буквы: «БШРАКАУ». Какое слово получится?",
+              "answer": "РУБАШКА",
+              "rotationId": "anagram-friends-298",
+              "cost": 300,
+              "image": ""
+            },
+            {
+              "text": "Переставь буквы: «ЕТАЬЛП». Какое слово получится?",
+              "answer": "ПЛАТЬЕ",
+              "rotationId": "anagram-friends-299",
+              "cost": 400,
+              "image": ""
+            },
+            {
+              "text": "Переставь буквы: «КАЮБ». Какое слово получится?",
+              "answer": "ЮБКА",
+              "rotationId": "anagram-friends-300",
+              "cost": 500,
+              "image": ""
+            },
+            {
+              "text": "Переставь буквы: «ОИОНТБК». Какое слово получится?",
+              "answer": "БОТИНОК",
+              "rotationId": "anagram-friends-301",
+              "cost": 100,
+              "image": ""
+            },
+            {
+              "text": "Переставь буквы: «ОСВРОКОКС». Какое слово получится?",
+              "answer": "КРОССОВОК",
+              "rotationId": "anagram-friends-302",
+              "cost": 200,
+              "image": ""
+            },
+            {
+              "text": "Переставь буквы: «ЧПЕРАКТА». Какое слово получится?",
+              "answer": "ПЕРЧАТКА",
+              "rotationId": "anagram-friends-303",
+              "cost": 300,
+              "image": ""
+            },
+            {
+              "text": "Переставь буквы: «ОСОКН». Какое слово получится?",
+              "answer": "НОСОК",
+              "rotationId": "anagram-friends-304",
+              "cost": 400,
+              "image": ""
+            },
+            {
+              "text": "Переставь буквы: «ЬМНРЕЕ». Какое слово получится?",
+              "answer": "РЕМЕНЬ",
+              "rotationId": "anagram-friends-305",
+              "cost": 500,
+              "image": ""
+            },
+            {
+              "text": "Переставь буквы: «НЗОТ». Какое слово получится?",
+              "answer": "ЗОНТ",
+              "rotationId": "anagram-friends-306",
+              "cost": 100,
+              "image": ""
+            },
+            {
+              "text": "Переставь буквы: «ЧКЛЮ». Какое слово получится?",
+              "answer": "КЛЮЧ",
+              "rotationId": "anagram-friends-307",
+              "cost": 200,
+              "image": ""
+            },
+            {
+              "text": "Переставь буквы: «АЗМОК». Какое слово получится?",
+              "answer": "ЗАМОК",
+              "rotationId": "anagram-friends-308",
+              "cost": 300,
+              "image": ""
+            },
+            {
+              "text": "Переставь буквы: «ТМОКЛОО». Какое слово получится?",
+              "answer": "МОЛОТОК",
+              "rotationId": "anagram-friends-309",
+              "cost": 400,
+              "image": ""
+            },
+            {
+              "text": "Переставь буквы: «ЕРОТТАВК». Какое слово получится?",
+              "answer": "ОТВЕРТКА",
+              "rotationId": "anagram-friends-310",
+              "cost": 500,
+              "image": ""
+            },
+            {
+              "text": "Переставь буквы: «ДЗГВЬО». Какое слово получится?",
+              "answer": "ГВОЗДЬ",
+              "rotationId": "anagram-friends-311",
+              "cost": 100,
+              "image": ""
+            },
+            {
+              "text": "Переставь буквы: «ООРТП». Какое слово получится?",
+              "answer": "ТОПОР",
+              "rotationId": "anagram-friends-312",
+              "cost": 200,
+              "image": ""
+            },
+            {
+              "text": "Переставь буквы: «РДЬЕЛ». Какое слово получится?",
+              "answer": "ДРЕЛЬ",
+              "rotationId": "anagram-friends-313",
+              "cost": 300,
+              "image": ""
+            },
+            {
+              "text": "Переставь буквы: «САЛЕЦНИТ». Какое слово получится?",
+              "answer": "ЛЕСТНИЦА",
+              "rotationId": "anagram-friends-314",
+              "cost": 400,
+              "image": ""
+            },
+            {
+              "text": "Переставь буквы: «РЕВВЁАК». Какое слово получится?",
+              "answer": "ВЕРЁВКА",
+              "rotationId": "anagram-friends-315",
+              "cost": 500,
+              "image": ""
+            },
+            {
+              "text": "Переставь буквы: «ТНКЬА». Какое слово получится?",
+              "answer": "ТКАНЬ",
+              "rotationId": "anagram-friends-316",
+              "cost": 100,
+              "image": ""
+            },
+            {
+              "text": "Переставь буквы: «АКИЛГО». Какое слово получится?",
+              "answer": "ИГОЛКА",
+              "rotationId": "anagram-friends-317",
+              "cost": 200,
+              "image": ""
+            },
+            {
+              "text": "Переставь буквы: «АИНКТ». Какое слово получится?",
+              "answer": "НИТКА",
+              "rotationId": "anagram-friends-318",
+              "cost": 300,
+              "image": ""
+            },
+            {
+              "text": "Переставь буквы: «ВПОГУАИЦ». Какое слово получится?",
+              "answer": "ПУГОВИЦА",
+              "rotationId": "anagram-friends-319",
+              "cost": 400,
+              "image": ""
+            },
+            {
+              "text": "Переставь буквы: «ИДВАН». Какое слово получится?",
+              "answer": "ДИВАН",
+              "rotationId": "anagram-friends-320",
+              "cost": 500,
+              "image": ""
+            },
+            {
+              "text": "Переставь буквы: «СОКЕЛР». Какое слово получится?",
+              "answer": "КРЕСЛО",
+              "rotationId": "anagram-friends-321",
+              "cost": 100,
+              "image": ""
+            },
+            {
+              "text": "Переставь буквы: «ФКАШ». Какое слово получится?",
+              "answer": "ШКАФ",
+              "rotationId": "anagram-friends-322",
+              "cost": 200,
+              "image": ""
+            },
+            {
+              "text": "Переставь буквы: «КОАПЛ». Какое слово получится?",
+              "answer": "ПОЛКА",
+              "rotationId": "anagram-friends-323",
+              "cost": 300,
+              "image": ""
+            },
+            {
+              "text": "Переставь буквы: «ООМКД». Какое слово получится?",
+              "answer": "КОМОД",
+              "rotationId": "anagram-friends-324",
+              "cost": 400,
+              "image": ""
+            },
+            {
+              "text": "Переставь буквы: «ОЛРЗАКЕ». Какое слово получится?",
+              "answer": "ЗЕРКАЛО",
+              "rotationId": "anagram-friends-325",
+              "cost": 500,
+              "image": ""
+            },
+            {
+              "text": "Переставь буквы: «КВЁОР». Какое слово получится?",
+              "answer": "КОВЁР",
+              "rotationId": "anagram-friends-326",
+              "cost": 100,
+              "image": ""
+            },
+            {
+              "text": "Переставь буквы: «АОШДПКУ». Какое слово получится?",
+              "answer": "ПОДУШКА",
+              "rotationId": "anagram-friends-327",
+              "cost": 200,
+              "image": ""
+            },
+            {
+              "text": "Переставь буквы: «ЛЕДЯОО». Какое слово получится?",
+              "answer": "ОДЕЯЛО",
+              "rotationId": "anagram-friends-328",
+              "cost": 300,
+              "image": ""
+            },
+            {
+              "text": "Переставь буквы: «СРЯОПТЫН». Какое слово получится?",
+              "answer": "ПРОСТЫНЯ",
+              "rotationId": "anagram-friends-329",
+              "cost": 400,
+              "image": ""
+            },
+            {
+              "text": "Переставь буквы: «АКНСВЕААЗ». Какое слово получится?",
+              "answer": "ЗАНАВЕСКА",
+              "rotationId": "anagram-friends-330",
+              "cost": 500,
+              "image": ""
+            },
+            {
+              "text": "Переставь буквы: «ВРТКОАЬ». Какое слово получится?",
+              "answer": "КРОВАТЬ",
+              "rotationId": "anagram-friends-331",
+              "cost": 100,
+              "image": ""
+            },
+            {
+              "text": "Переставь буквы: «АРТАМС». Какое слово получится?",
+              "answer": "МАТРАС",
+              "rotationId": "anagram-friends-332",
+              "cost": 200,
+              "image": ""
+            },
+            {
+              "text": "Переставь буквы: «РЕУБАТТ». Какое слово получится?",
+              "answer": "ТАБУРЕТ",
+              "rotationId": "anagram-friends-333",
+              "cost": 300,
+              "image": ""
+            },
+            {
+              "text": "Переставь буквы: «ЛСОТ». Какое слово получится?",
+              "answer": "СТОЛ",
+              "rotationId": "anagram-friends-334",
+              "cost": 400,
+              "image": ""
+            },
+            {
+              "text": "Переставь буквы: «ЧУТМБОАК». Какое слово получится?",
+              "answer": "ТУМБОЧКА",
+              "rotationId": "anagram-friends-335",
+              "cost": 500,
+              "image": ""
+            },
+            {
+              "text": "Переставь буквы: «ЛАЕКВАШ». Какое слово получится?",
+              "answer": "ВЕШАЛКА",
+              "rotationId": "anagram-friends-336",
+              "cost": 100,
+              "image": ""
+            },
+            {
+              "text": "Переставь буквы: «СДПНОО». Какое слово получится?",
+              "answer": "ПОДНОС",
+              "rotationId": "anagram-friends-337",
+              "cost": 200,
+              "image": ""
+            },
+            {
+              "text": "Переставь буквы: «ОШКВ». Какое слово получится?",
+              "answer": "КОВШ",
+              "rotationId": "anagram-friends-338",
+              "cost": 300,
+              "image": ""
+            },
+            {
+              "text": "Переставь буквы: «ЙАЛКЕ». Какое слово получится?",
+              "answer": "ЛЕЙКА",
+              "rotationId": "anagram-friends-339",
+              "cost": 400,
+              "image": ""
+            },
+            {
+              "text": "Переставь буквы: «ГУБАК». Какое слово получится?",
+              "answer": "ГУБКА",
+              "rotationId": "anagram-friends-340",
+              "cost": 500,
+              "image": ""
+            },
+            {
+              "text": "Переставь буквы: «ЁТЩКА». Какое слово получится?",
+              "answer": "ЩЁТКА",
+              "rotationId": "anagram-friends-341",
+              "cost": 100,
+              "image": ""
             }
           ],
-          "description": "Простые знакомые слова: только буквы перемешаны."
+          "description": "Домашние вещи, одежда, аксессуары и инструменты."
+        },
+        {
+          "name": "Анаграммы: школа и техника",
+          "questions": [
+            {
+              "text": "Переставь буквы: «АИНГК». Какое слово получится?",
+              "answer": "КНИГА",
+              "rotationId": "anagram-friends-35",
+              "cost": 100,
+              "image": ""
+            },
+            {
+              "text": "Переставь буквы: «УАКЧР». Какое слово получится?",
+              "answer": "РУЧКА",
+              "rotationId": "anagram-friends-36",
+              "cost": 200,
+              "image": ""
+            },
+            {
+              "text": "Переставь буквы: «НААДШРАК». Какое слово получится?",
+              "answer": "КАРАНДАШ",
+              "rotationId": "anagram-friends-37",
+              "cost": 300,
+              "image": ""
+            },
+            {
+              "text": "Переставь буквы: «ЛШАОК». Какое слово получится?",
+              "answer": "ШКОЛА",
+              "rotationId": "anagram-friends-38",
+              "cost": 400,
+              "image": ""
+            },
+            {
+              "text": "Переставь буквы: «КНЕЧУИ». Какое слово получится?",
+              "answer": "УЧЕНИК",
+              "rotationId": "anagram-friends-39",
+              "cost": 500,
+              "image": ""
+            }
+          ],
+          "questionPool": [
+            {
+              "text": "Переставь буквы: «АИНГК». Какое слово получится?",
+              "answer": "КНИГА",
+              "rotationId": "anagram-friends-35",
+              "cost": 500,
+              "image": ""
+            },
+            {
+              "text": "Переставь буквы: «УАКЧР». Какое слово получится?",
+              "answer": "РУЧКА",
+              "rotationId": "anagram-friends-36",
+              "cost": 100,
+              "image": ""
+            },
+            {
+              "text": "Переставь буквы: «НААДШРАК». Какое слово получится?",
+              "answer": "КАРАНДАШ",
+              "rotationId": "anagram-friends-37",
+              "cost": 200,
+              "image": ""
+            },
+            {
+              "text": "Переставь буквы: «ЛШАОК». Какое слово получится?",
+              "answer": "ШКОЛА",
+              "rotationId": "anagram-friends-38",
+              "cost": 300,
+              "image": ""
+            },
+            {
+              "text": "Переставь буквы: «КНЕЧУИ». Какое слово получится?",
+              "answer": "УЧЕНИК",
+              "rotationId": "anagram-friends-39",
+              "cost": 400,
+              "image": ""
+            },
+            {
+              "text": "Переставь буквы: «РОКУ». Какое слово получится?",
+              "answer": "УРОК",
+              "rotationId": "anagram-friends-40",
+              "cost": 500,
+              "image": ""
+            },
+            {
+              "text": "Переставь буквы: «СОДАК». Какое слово получится?",
+              "answer": "ДОСКА",
+              "rotationId": "anagram-friends-41",
+              "cost": 100,
+              "image": ""
+            },
+            {
+              "text": "Переставь буквы: «ЕЕНФОТЛ». Какое слово получится?",
+              "answer": "ТЕЛЕФОН",
+              "rotationId": "anagram-friends-252",
+              "cost": 200,
+              "image": ""
+            },
+            {
+              "text": "Переставь буквы: «НЕШТЛАП». Какое слово получится?",
+              "answer": "ПЛАНШЕТ",
+              "rotationId": "anagram-friends-253",
+              "cost": 300,
+              "image": ""
+            },
+            {
+              "text": "Переставь буквы: «ПКЮЕРМТОЬ». Какое слово получится?",
+              "answer": "КОМПЬЮТЕР",
+              "rotationId": "anagram-friends-254",
+              "cost": 400,
+              "image": ""
+            },
+            {
+              "text": "Переставь буквы: «АРТИАУКЛВА». Какое слово получится?",
+              "answer": "КЛАВИАТУРА",
+              "rotationId": "anagram-friends-255",
+              "cost": 500,
+              "image": ""
+            },
+            {
+              "text": "Переставь буквы: «ОНОМТИР». Какое слово получится?",
+              "answer": "МОНИТОР",
+              "rotationId": "anagram-friends-256",
+              "cost": 100,
+              "image": ""
+            },
+            {
+              "text": "Переставь буквы: «ЕИПТНРР». Какое слово получится?",
+              "answer": "ПРИНТЕР",
+              "rotationId": "anagram-friends-257",
+              "cost": 200,
+              "image": ""
+            },
+            {
+              "text": "Переставь буквы: «НАСЕКР». Какое слово получится?",
+              "answer": "СКАНЕР",
+              "rotationId": "anagram-friends-258",
+              "cost": 300,
+              "image": ""
+            },
+            {
+              "text": "Переставь буквы: «МФНОРКИО». Какое слово получится?",
+              "answer": "МИКРОФОН",
+              "rotationId": "anagram-friends-259",
+              "cost": 400,
+              "image": ""
+            },
+            {
+              "text": "Переставь буквы: «АЕАМКР». Какое слово получится?",
+              "answer": "КАМЕРА",
+              "rotationId": "anagram-friends-260",
+              "cost": 500,
+              "image": ""
+            },
+            {
+              "text": "Переставь буквы: «ТТАОАППФОАР». Какое слово получится?",
+              "answer": "ФОТОАППАРАТ",
+              "rotationId": "anagram-friends-261",
+              "cost": 100,
+              "image": ""
+            },
+            {
+              "text": "Переставь буквы: «ИЕОКБТЪВ». Какое слово получится?",
+              "answer": "ОБЪЕКТИВ",
+              "rotationId": "anagram-friends-262",
+              "cost": 200,
+              "image": ""
+            },
+            {
+              "text": "Переставь буквы: «НАШИКНУ». Какое слово получится?",
+              "answer": "НАУШНИК",
+              "rotationId": "anagram-friends-263",
+              "cost": 300,
+              "image": ""
+            },
+            {
+              "text": "Переставь буквы: «КАНДМИИ». Какое слово получится?",
+              "answer": "ДИНАМИК",
+              "rotationId": "anagram-friends-264",
+              "cost": 400,
+              "image": ""
+            },
+            {
+              "text": "Переставь буквы: «ЬЛПУТ». Какое слово получится?",
+              "answer": "ПУЛЬТ",
+              "rotationId": "anagram-friends-265",
+              "cost": 500,
+              "image": ""
+            },
+            {
+              "text": "Переставь буквы: «БРЙАТЕАКА». Какое слово получится?",
+              "answer": "БАТАРЕЙКА",
+              "rotationId": "anagram-friends-266",
+              "cost": 100,
+              "image": ""
+            },
+            {
+              "text": "Переставь буквы: «ЯААРКЗД». Какое слово получится?",
+              "answer": "ЗАРЯДКА",
+              "rotationId": "anagram-friends-267",
+              "cost": 200,
+              "image": ""
+            },
+            {
+              "text": "Переставь буквы: «ВДООРП». Какое слово получится?",
+              "answer": "ПРОВОД",
+              "rotationId": "anagram-friends-268",
+              "cost": 300,
+              "image": ""
+            },
+            {
+              "text": "Переставь буквы: «АЛКЬЕБ». Какое слово получится?",
+              "answer": "КАБЕЛЬ",
+              "rotationId": "anagram-friends-269",
+              "cost": 400,
+              "image": ""
+            },
+            {
+              "text": "Переставь буквы: «ТКЕАЗОР». Какое слово получится?",
+              "answer": "РОЗЕТКА",
+              "rotationId": "anagram-friends-270",
+              "cost": 500,
+              "image": ""
+            },
+            {
+              "text": "Переставь буквы: «ТКЛЧАЮЛЕЫЬВ». Какое слово получится?",
+              "answer": "ВЫКЛЮЧАТЕЛЬ",
+              "rotationId": "anagram-friends-271",
+              "cost": 100,
+              "image": ""
+            },
+            {
+              "text": "Переставь буквы: «РВТТЕЛЯНИО». Какое слово получится?",
+              "answer": "ВЕНТИЛЯТОР",
+              "rotationId": "anagram-friends-272",
+              "cost": 200,
+              "image": ""
+            },
+            {
+              "text": "Переставь буквы: «ЮГТУ». Какое слово получится?",
+              "answer": "УТЮГ",
+              "rotationId": "anagram-friends-273",
+              "cost": 300,
+              "image": ""
+            },
+            {
+              "text": "Переставь буквы: «ПЛСОСЫЕ». Какое слово получится?",
+              "answer": "ПЫЛЕСОС",
+              "rotationId": "anagram-friends-274",
+              "cost": 400,
+              "image": ""
+            },
+            {
+              "text": "Переставь буквы: «ИОЛОКИЬДНХЛ». Какое слово получится?",
+              "answer": "ХОЛОДИЛЬНИК",
+              "rotationId": "anagram-friends-275",
+              "cost": 500,
+              "image": ""
+            },
+            {
+              "text": "Переставь буквы: «ЧКИАНЙ». Какое слово получится?",
+              "answer": "ЧАЙНИК",
+              "rotationId": "anagram-friends-276",
+              "cost": 100,
+              "image": ""
+            },
+            {
+              "text": "Переставь буквы: «ТЕРОТС». Какое слово получится?",
+              "answer": "ТОСТЕР",
+              "rotationId": "anagram-friends-277",
+              "cost": 200,
+              "image": ""
+            },
+            {
+              "text": "Переставь буквы: «ЛЕРБНЕД». Какое слово получится?",
+              "answer": "БЛЕНДЕР",
+              "rotationId": "anagram-friends-278",
+              "cost": 300,
+              "image": ""
+            },
+            {
+              "text": "Переставь буквы: «МСКРЕИ». Какое слово получится?",
+              "answer": "МИКСЕР",
+              "rotationId": "anagram-friends-279",
+              "cost": 400,
+              "image": ""
+            }
+          ],
+          "description": "Школьные слова, гаджеты и бытовая техника."
         }
       ]
     },

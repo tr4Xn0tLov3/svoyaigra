@@ -113,6 +113,8 @@ class SvoyaIgraApp {
     this.hostNet = null;
     this.playerNet = null;
     this.netStatus = { connected: false, mode: 'idle', text: '' };
+    this.chatMessages = [];
+    this.chatOpen = true;
 
     this.view = null;
     this.timerSync = { kind: '', durationMs: 0, remainingMs: 0, running: false, syncedAt: 0 };
@@ -1548,6 +1550,9 @@ class SvoyaIgraApp {
       case 'SHOOT_CATEGORY':
         this.engine.shootCategory(playerId, Number(msg.themeIndex));
         break;
+      case 'CHAT_MESSAGE':
+        this._receiveChatFromPlayer(playerId, msg.text);
+        break;
       case 'RESOLVE_NOTHING_PERSONAL':
         this.engine.resolveNothingPersonal(playerId, msg.targetId);
         break;
@@ -1643,6 +1648,11 @@ class SvoyaIgraApp {
   }
 
   _onPlayerReceiveSync(payload) {
+    if (payload?.type === 'CHAT_MESSAGE') {
+      this._appendChatMessage(payload.message);
+      this.render();
+      return;
+    }
     if (!payload || payload.type !== 'STATE_SYNC') return;
 
     const prevPhase = this.view?.phase;
@@ -1908,6 +1918,7 @@ class SvoyaIgraApp {
   render() {
     const activeEl = document.activeElement;
     const activeDataKey = activeEl?.dataset?.keepFocus || null;
+    const activeValue = activeDataKey && 'value' in (activeEl || {}) ? activeEl.value : null;
     const selStart = activeDataKey && typeof activeEl.selectionStart === 'number' ? activeEl.selectionStart : null;
     const selEnd = activeDataKey && typeof activeEl.selectionEnd === 'number' ? activeEl.selectionEnd : null;
 
@@ -1926,6 +1937,7 @@ class SvoyaIgraApp {
     if (activeDataKey) {
       const restored = this.root.querySelector(`[data-keep-focus="${activeDataKey}"]`);
       if (restored) {
+        if (activeValue !== null && 'value' in restored) restored.value = activeValue;
         restored.focus();
         if (selStart !== null && typeof restored.setSelectionRange === 'function') {
           try { restored.setSelectionRange(selStart, selEnd); } catch (_) {}
@@ -2231,10 +2243,10 @@ class SvoyaIgraApp {
           <div class="game-menu-side">
             <div class="game-menu-art" aria-hidden="true">
               <img src="./packs/media/images/absurd/job-capybara-hr.jpg" alt="">
-              <div class="game-menu-art-badge">КОМАНДА ХАОСА <span>★ темы на выбор · 6 выстрелов</span></div>
+              <div class="game-menu-art-badge">КОМАНДА ХАОСА <span>★ 20 тем на выбор · 10 попаданий</span></div>
             </div>
             <div class="menu-feature-list">
-              <span>🎯 Темы на выбор — 6 выстрелов</span><span>🧠 Абсурд приветствуется</span><span>📱 Друзья играют со своих устройств</span>
+              <span>🎯 20 тем на выбор — выбрать 10</span><span>🔫 По 5 выстрелов каждому</span><span>📱 Друзья играют со своих устройств</span>
             </div>
           </div>
           <div class="hero-orbit orbit-one">🦝</div><div class="hero-orbit orbit-two">🐧</div><div class="hero-orbit orbit-three">🎯</div>
@@ -2434,6 +2446,68 @@ class SvoyaIgraApp {
     inp.click();
   }
 
+  _appendChatMessage(message) {
+    if (!message || typeof message.text !== 'string') return;
+    this.chatMessages.push({
+      senderId: String(message.senderId || ''),
+      senderName: String(message.senderName || 'Игрок').slice(0, 24),
+      text: message.text.slice(0, 240),
+      ts: Number(message.ts) || Date.now()
+    });
+    this.chatMessages = this.chatMessages.slice(-100);
+  }
+
+  _receiveChatFromPlayer(playerId, rawText) {
+    if (!this.engine || !this.hostNet) return;
+    const player = this.engine.state.players.find((item) => item.id === playerId);
+    if (!player || typeof rawText !== 'string') return;
+    const text = rawText.trim().slice(0, 240);
+    if (!text) return;
+    const message = { senderId: playerId, senderName: player.name || 'Игрок', text, ts: Date.now() };
+    this._appendChatMessage(message);
+    this.render();
+    const packet = { type: 'CHAT_MESSAGE', message };
+    for (const member of this.engine.state.players) this.hostNet.sendToPlayer(member.id, packet);
+    this.hostNet.sendToPlayer('__spectator__', packet);
+  }
+
+  _sendChatText(rawText) {
+    const text = String(rawText || '').trim().slice(0, 240);
+    if (!text) return;
+    if (this.role === 'host') {
+      const message = { senderId: '__host__', senderName: 'Ведущий', text, ts: Date.now() };
+      this._appendChatMessage(message);
+      this.render();
+      const packet = { type: 'CHAT_MESSAGE', message };
+      for (const member of (this.engine?.state.players || [])) this.hostNet?.sendToPlayer(member.id, packet);
+      this.hostNet?.sendToPlayer('__spectator__', packet);
+    } else if (this.role === 'player') {
+      this.playerNet?.send({ action: 'CHAT_MESSAGE', text });
+    }
+  }
+
+  _renderRoomChat() {
+    const rows = this.chatMessages.slice(-60).map((message) => `
+      <div class="room-chat-message ${message.senderId === (this.role === 'host' ? '__host__' : this.playerId) ? 'mine' : ''}">
+        <span class="chat-author">${escapeHtml(message.senderName)}</span>
+        <span class="chat-text">${escapeHtml(message.text)}</span>
+        <time>${new Date(message.ts).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</time>
+      </div>`).join('');
+    return `
+      <aside class="room-chat ${this.chatOpen ? 'is-open' : 'is-closed'}" aria-label="Чат комнаты">
+        <button type="button" class="room-chat-toggle" id="btn-chat-toggle">💬 Чат <span>${this.chatMessages.length ? `· ${this.chatMessages.length}` : '· общий'}</span>${this.chatOpen ? '⌄' : '⌃'}</button>
+        ${this.chatOpen ? `
+          <div class="room-chat-body">
+            <div class="room-chat-messages" id="room-chat-messages">${rows || '<div class="chat-empty">Поздоровайтесь с компанией 👋</div>'}</div>
+            <div class="chat-emoji-row" aria-label="Быстрые эмодзи">${['😀','😂','🔥','👏','❤️','🤔','🎉','👍'].map((emoji) => `<button type="button" data-chat-emoji="${emoji}">${emoji}</button>`).join('')}</div>
+            <form class="room-chat-form" id="room-chat-form">
+              <input id="room-chat-input" data-keep-focus="chat" maxlength="240" autocomplete="off" placeholder="Напишите сообщение…" aria-label="Сообщение в чат">
+              <button type="submit" aria-label="Отправить">➤</button>
+            </form>
+          </div>` : ''}
+      </aside>`;
+  }
+
   // --- 2. Игровая студия: ИГРОКИ СВЕРХУ -> ТАЙМЕР -> БОЛЬШОЕ ОКНО ВОПРОСА СНИЗУ! ---
 
   _renderRoomShell() {
@@ -2503,6 +2577,7 @@ class SvoyaIgraApp {
           ${this._renderMainStage(v)}
         </main>
 
+        ${this._renderRoomChat()}
         ${isHost && this.hostModalOpen ? this._renderHostToolsModal(v) : ''}
 
         ${this.zoomedImageUrl ? `
@@ -2738,39 +2813,29 @@ class SvoyaIgraApp {
     const isHost = this.role === 'host';
     const count = selection.selectedThemeIndexes.length;
     const required = selection.requiredCount;
-    const currentTurnId = selection.currentTurnPlayerId;
-    const currentTurn = v.players.find((p) => p.id === currentTurnId);
-    const isMyShot = this.role === 'player' && !this.isSpectator && currentTurnId === this.playerId;
-    const isHostShot = isHost && currentTurnId === '__host__';
+    const isShooter = this.role === 'host' || (this.role === 'player' && !this.isSpectator);
+    const myId = this.role === 'host' ? '__host__' : this.playerId;
+    const shotsUsed = Number(selection.shotsByPlayer?.[myId]) || 0;
+    const shotsLeft = Math.max(0, (selection.maxShotsPerPlayer || 5) - shotsUsed);
     const canUndo = isHost && count > 0;
     const canSkip = isHost && count < required;
     const canConfirm = isHost && count === required && this.categoryExplosions.size === 0;
-    const turnCandidates = (selection.turnPlayerIds || []).map((id) => id === '__host__'
-      ? { id, avatar: '🎙️', name: 'Ведущий' }
-      : v.players.find((p) => p.id === id)).filter(Boolean);
-    const turnCaption = currentTurnId === '__host__'
-      ? `Ход ведущего${isHostShot ? ' — стреляй!' : ''}`
-      : currentTurn
-        ? `Ход игрока: ${avatarMarkup(currentTurn.avatar, 'turn-avatar')} ${escapeHtml(currentTurn.name)}${isMyShot ? ' — стреляй!' : ''}`
-        : 'Ведущий выбирает первого стрелка';
+    const shooterRows = (selection.turnPlayerIds || []).map((id) => {
+      const player = id === '__host__' ? { id, name: 'Ведущий', avatar: '🎙️' } : v.players.find((p) => p.id === id);
+      if (!player) return '';
+      const remaining = Math.max(0, (selection.maxShotsPerPlayer || 5) - (Number(selection.shotsByPlayer?.[id]) || 0));
+      return `<span class="magazine-chip ${remaining === 0 ? 'empty' : ''}">${escapeHtml(avatarGlyph(player.avatar))} ${escapeHtml(player.name)} <b>${'●'.repeat(remaining)}${'○'.repeat(5 - remaining)}</b></span>`;
+    }).join('');
 
     return `
       <section class="category-select-screen">
         <header class="category-select-header">
           <div>
             <div class="panel-tag">🎯 ПОДГОТОВКА ${escapeHtml(selection.roundName)}</div>
-            <h2>Выстрели по ${required} категориям</h2>
-            <p>${turnCaption} На табло ${selection.themes.length} тем — нужно выбрать ${required}. ${isHost ? 'Игроки и ведущий стреляют по очереди; промах не меняет порядок.' : ''}</p>
+            <h2>Выберите ${required} тем из ${selection.themes.length}</h2>
+            <p>Никакой очереди: стреляйте, когда удобно. У каждого своя обойма на 5 выстрелов; у вас осталось ${shotsLeft}.</p>
+            <div class="category-magazines">${shooterRows}</div>
             ${selection.rules ? `<div class="readonly-rules-summary pack-rules-note"><strong>📖 Правила этого пака</strong><div>${escapeHtml(selection.rules)}</div></div>` : ''}
-            ${isHost ? `
-              <div class="category-starter-picker">
-                <label for="sel-category-starter">Первый стрелок:</label>
-                <select id="sel-category-starter" ${count > 0 ? 'disabled' : ''}>
-                  ${turnCandidates.map((p) => `<option value="${escapeHtml(p.id)}" ${selection.starterPlayerId === p.id ? 'selected' : ''}>${escapeHtml(avatarGlyph(p.avatar))} ${escapeHtml(p.name)}</option>`).join('')}
-                </select>
-                <button type="button" class="btn btn-secondary" id="btn-set-category-starter" ${count > 0 || !turnCandidates.length ? 'disabled' : ''}>Назначить</button>
-              </div>
-            ` : ''}
           </div>
           <div class="category-hit-counter"><strong>${count}</strong><span>из ${required}</span></div>
         </header>
@@ -2792,7 +2857,7 @@ class SvoyaIgraApp {
               const exploding = hit && activeExplosion && activeExplosion.roundIndex === selection.roundIndex;
               const targetPosition = `--target-left:${left.toFixed(2)}%;--target-top:${top.toFixed(2)}%`;
               if (hit && !exploding) return '';
-              const canShoot = !hit && (isMyShot || isHostShot) && count < required;
+              const canShoot = !hit && isShooter && shotsLeft > 0 && count < required;
               return `
                 <button type="button" class="category-target ${hit ? 'target-hit target-exploding' : ''}"
                   style="${targetPosition}"
@@ -2818,14 +2883,14 @@ class SvoyaIgraApp {
         </div>
 
         <footer class="category-select-actions">
-          <div class="category-select-note">${count < required ? `Осталось выбрать: ${required - count}` : 'Шесть тем готовы к игре!'}</div>
+          <div class="category-select-note">${count < required ? `Осталось выбрать: ${required - count}` : '10 тем готовы к игре!'}</div>
           ${isHost ? `
             <div class="category-action-buttons">
               <button type="button" class="btn btn-secondary" id="btn-undo-category-shot" ${canUndo ? '' : 'disabled'}>↶ Отменить выстрел</button>
               ${canSkip ? `<button type="button" class="btn btn-secondary" id="btn-skip-categories" title="Остальные темы будут выбраны случайно">⏭️ Пропустить · случайные темы</button>` : ''}
               <button type="button" class="btn btn-gold btn-lg" id="btn-confirm-categories" ${canConfirm ? '' : 'disabled'}>Начать раунд →</button>
             </div>
-          ` : `<div class="muted-sm">${isMyShot ? 'Ваш ход — выберите мишень!' : 'Ожидаем своего хода…'}</div>`}
+          ` : `<div class="muted-sm">${shotsLeft ? 'Можно стрелять в любую свободную мишень.' : 'Ваша обойма пуста — ждите остальных игроков.'}</div>`}
         </footer>
       </section>
     `;
@@ -4046,6 +4111,23 @@ class SvoyaIgraApp {
   // --- События игровой комнаты ---
 
   _bindRoomEvents() {
+    document.getElementById('btn-chat-toggle')?.addEventListener('click', () => { this.chatOpen = !this.chatOpen; this.render(); });
+    document.getElementById('room-chat-form')?.addEventListener('submit', (event) => {
+      event.preventDefault();
+      const input = document.getElementById('room-chat-input');
+      if (!input) return;
+      const text = input.value;
+      input.value = '';
+      this._sendChatText(text);
+    });
+    document.querySelectorAll('[data-chat-emoji]').forEach((button) => button.addEventListener('click', () => {
+      const input = document.getElementById('room-chat-input');
+      if (!input) return;
+      input.value += button.dataset.chatEmoji;
+      input.focus();
+    }));
+    const chatMessages = document.getElementById('room-chat-messages');
+    if (chatMessages) chatMessages.scrollTop = chatMessages.scrollHeight;
     document.getElementById('btn-cancel-connect')?.addEventListener('click', () => this._leaveRoom());
     document.getElementById('btn-leave-room')?.addEventListener('click', () => {
       if (confirm('Выйти из текущей комнаты?')) this._leaveRoom();
@@ -4145,10 +4227,6 @@ class SvoyaIgraApp {
       this.engine?.startGame();
     });
 
-    document.getElementById('btn-set-category-starter')?.addEventListener('click', () => {
-      const starterPlayerId = document.getElementById('sel-category-starter')?.value;
-      if (starterPlayerId) this.engine?.setCategoryStarter('__host__', starterPlayerId);
-    });
     document.querySelectorAll('[data-shoot-theme]').forEach((btn) => {
       btn.addEventListener('click', () => {
         const themeIndex = Number(btn.dataset.shootTheme);

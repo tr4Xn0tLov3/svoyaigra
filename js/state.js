@@ -506,54 +506,77 @@ export class GameEngine {
     this.state.finalState = null;
     this.state.lastZeroedPlayerId = null;
     this._stopTimer();
-    this._banner(`${this.pack.rounds[0].name}: ведущий выбирает ${Math.min(6, this.pack.rounds[0].themes.length)} категорий`, 'gold');
+    this._banner(`${this.pack.rounds[0].name}: выберите 10 тем из 20`, 'gold');
     this._emit();
   }
 
   _beginCategorySelection(roundIndex) {
-    const themes = this.pack?.rounds?.[roundIndex]?.themes || [];
-    this.state.roundIndex = roundIndex;
-    const turnPlayerIds = [...this.state.players.filter((p) => !p.isSpectator).map((p) => p.id), '__host__'];
-    let starterPlayerId = null;
-    if (this.state.lastCategoryStarterId && turnPlayerIds.length > 0) {
-      const previousIndex = turnPlayerIds.indexOf(this.state.lastCategoryStarterId);
-      starterPlayerId = turnPlayerIds[(previousIndex >= 0 ? previousIndex + 1 : roundIndex) % turnPlayerIds.length];
+    const round = this.pack?.rounds?.[roundIndex];
+    if (!round) return;
+    // A round may contain fewer than 20 themes; supplement its target list with
+    // distinct themes from the same pack. Copies become real board columns in this round.
+    const existing = new Set(round.themes.map((theme) => theme.name));
+    const catalog = this.pack.rounds.flatMap((candidate) => candidate.themes);
+    for (const theme of catalog) {
+      if (round.themes.length >= 20) break;
+      if (existing.has(theme.name)) continue;
+      existing.add(theme.name);
+      const copy = JSON.parse(JSON.stringify(theme));
+      const suffix = `-bonus-r${roundIndex + 1}-${round.themes.length + 1}`;
+      const rotationIds = new Map();
+      const rotationGroups = new Map();
+      for (const list of [copy.questions, copy.questionPool]) {
+        for (const question of Array.isArray(list) ? list : []) {
+          const oldId = String(question.rotationId || question.id || question.text || 'question');
+          if (!rotationIds.has(oldId)) rotationIds.set(oldId, `${oldId}${suffix}`);
+          question.rotationId = rotationIds.get(oldId);
+          if (question.rotationGroup) {
+            const oldGroup = String(question.rotationGroup);
+            if (!rotationGroups.has(oldGroup)) rotationGroups.set(oldGroup, `${oldGroup}${suffix}`);
+            question.rotationGroup = rotationGroups.get(oldGroup);
+          }
+        }
+      }
+      round.themes.push(copy);
+      this.state.playedCells[roundIndex].push(copy.questions.map(() => false));
+      this.state.runtimeModifiers[roundIndex].push(copy.questions.map((q) => q.modifier || null));
     }
+    const themes = round.themes;
+    const shooters = [...this.state.players.filter((p) => !p.isSpectator).map((p) => p.id), '__host__'];
+    const priorShots = Object.fromEntries(shooters.map((id) => [id, 0]));
+    this.state.roundIndex = roundIndex;
     this.state.categorySelection = {
       roundIndex,
       selectedThemeIndexes: [],
-      requiredCount: Math.min(6, themes.length),
+      requiredCount: 10,
+      maxShotsPerPlayer: 5,
+      shotsByPlayer: priorShots,
+      shotActorIds: [],
       lastShotThemeIndex: null,
       shotSeq: 0,
-      turnPlayerIds,
-      starterPlayerId
+      turnPlayerIds: shooters,
+      starterPlayerId: null
     };
     this.state.phase = 'category_select';
   }
 
-  setCategoryStarter(actorId, starterPlayerId) {
-    const cs = this.state.categorySelection;
-    if (actorId !== '__host__' || this.state.phase !== 'category_select' || !cs) return;
-    if (cs.selectedThemeIndexes.length > 0 || !(cs.turnPlayerIds || []).includes(starterPlayerId)) return;
-    cs.starterPlayerId = starterPlayerId;
-    this._emit();
-  }
+  setCategoryStarter() { /* shot order is intentionally disabled */ }
 
   shootCategory(actorId, themeIndex) {
     const cs = this.state.categorySelection;
     if (this.state.phase !== 'category_select' || !cs) return;
-    const turnIds = cs.turnPlayerIds || [];
-    if (!turnIds.length || !cs.starterPlayerId) return;
-    const starterIndex = turnIds.indexOf(cs.starterPlayerId);
-    if (starterIndex < 0) return;
-    const starter = starterIndex;
-    const expectedId = turnIds[(starter + cs.selectedThemeIndexes.length) % turnIds.length];
-    if (actorId !== expectedId) return;
     const themes = this.pack?.rounds?.[cs.roundIndex]?.themes || [];
     const target = Number(themeIndex);
     if (!Number.isInteger(target) || !themes[target]) return;
+    if (!(cs.turnPlayerIds || []).includes(actorId)) return;
+    cs.shotsByPlayer ||= Object.fromEntries((cs.turnPlayerIds || []).map((id) => [id, 0]));
+    const shots = Number(cs.shotsByPlayer[actorId]) || 0;
+    if (shots >= (cs.maxShotsPerPlayer || 5)) return;
     if (cs.selectedThemeIndexes.includes(target) || cs.selectedThemeIndexes.length >= cs.requiredCount) return;
     cs.selectedThemeIndexes.push(target);
+    cs.shotsByPlayer[actorId] = shots + 1;
+    cs.shotActorIds ||= [];
+    cs.shotActorIds.push(actorId);
     cs.lastShotThemeIndex = target;
     cs.shotSeq += 1;
     this._sound('categoryShot');
@@ -572,9 +595,7 @@ export class GameEngine {
     }
     const needed = Math.max(0, cs.requiredCount - cs.selectedThemeIndexes.length);
     cs.selectedThemeIndexes.push(...remaining.slice(0, needed));
-    if (!cs.starterPlayerId) cs.starterPlayerId = '__host__';
     this.state.selectedThemeIndexesByRound[cs.roundIndex] = [...cs.selectedThemeIndexes];
-    this.state.lastCategoryStarterId = cs.starterPlayerId;
     const roundName = this.pack?.rounds?.[cs.roundIndex]?.name || `Раунд ${cs.roundIndex + 1}`;
     const chosenCount = cs.selectedThemeIndexes.length;
     this.state.categorySelection = null;
@@ -589,6 +610,8 @@ export class GameEngine {
     const cs = this.state.categorySelection;
     if (actorId !== '__host__' || this.state.phase !== 'category_select' || !cs || !cs.selectedThemeIndexes.length) return;
     cs.selectedThemeIndexes.pop();
+    const shooterId = cs.shotActorIds?.pop();
+    if (shooterId) cs.shotsByPlayer[shooterId] = Math.max(0, (Number(cs.shotsByPlayer[shooterId]) || 0) - 1);
     cs.lastShotThemeIndex = cs.selectedThemeIndexes.at(-1) ?? null;
     cs.shotSeq += 1;
     this._emit();
@@ -597,9 +620,8 @@ export class GameEngine {
   confirmCategorySelection(actorId) {
     const cs = this.state.categorySelection;
     if (actorId !== '__host__' || this.state.phase !== 'category_select' || !cs) return;
-    if (cs.selectedThemeIndexes.length !== cs.requiredCount || !cs.starterPlayerId) return;
+    if (cs.selectedThemeIndexes.length !== cs.requiredCount) return;
     this.state.selectedThemeIndexesByRound[cs.roundIndex] = [...cs.selectedThemeIndexes];
-    this.state.lastCategoryStarterId = cs.starterPlayerId;
     const roundName = this.pack?.rounds?.[cs.roundIndex]?.name || `Раунд ${cs.roundIndex + 1}`;
     this.state.categorySelection = null;
     this.state.phase = 'board';
@@ -2076,14 +2098,8 @@ export class GameEngine {
         lastShotThemeIndex: s.categorySelection.lastShotThemeIndex,
         shotSeq: s.categorySelection.shotSeq,
         turnPlayerIds: [...(s.categorySelection.turnPlayerIds || [])],
-        starterPlayerId: s.categorySelection.starterPlayerId || null,
-        currentTurnPlayerId: (() => {
-          const ids = s.categorySelection.turnPlayerIds || [];
-          if (!ids.length || !s.categorySelection.starterPlayerId) return null;
-          const starterIndex = ids.indexOf(s.categorySelection.starterPlayerId);
-          if (starterIndex < 0) return null;
-          return ids[(starterIndex + s.categorySelection.selectedThemeIndexes.length) % ids.length] || null;
-        })(),
+        maxShotsPerPlayer: s.categorySelection.maxShotsPerPlayer || 5,
+        shotsByPlayer: { ...(s.categorySelection.shotsByPlayer || {}) },
         themes: (this.pack?.rounds?.[s.categorySelection.roundIndex]?.themes || []).map((theme, themeIndex) => ({
           themeIndex,
           name: theme.name,
