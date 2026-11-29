@@ -3,7 +3,7 @@
   "title": "🎉 Вечеринка с друзьями: 3 уровня, 5 вопросов на табло",
   "author": "Своя Игра Online",
   "difficulty": "Для компании (3 уровня: от 100 до 5000 очков)",
-  "description": "2543 вопросов в пулах. Музыка разнесена по рок-классике, ню-металу, рэпу, поп-хитам, минусовкам, инструменталам и реверсу; аудиофрагменты новых тем — по 15 секунд. Две темы «Шлакоблокунь» — словошлаки по правилу общей склейки: животные + предметы — 26/60, животные + животные — 37/60 карточек готовы.",
+  "description": "2550 вопросов в пулах. Музыка разнесена по рок-классике, ню-металу, рэпу, поп-хитам, минусовкам, инструменталам и реверсу; аудиофрагменты новых тем — по 15 секунд. Две темы «Шлакоблокунь» — словошлаки по правилу общей склейки: животные + предметы — 29/60, животные + животные — 41/60 карточек готовы.",
   "rounds": [
     {
       "name": "Уровень 1. Разгон (цены 100–500)",
@@ -10744,6 +10744,17 @@
             {
               "cost": 100,
               "text": "Что это?",
+              "answer": "Ёжурнал — ёж + журнал",
+              "difficulty": "standard",
+              "image": "./packs/media/images/wordshlak/hybrid-1-14.jpg",
+              "imageCredit": "Оригинальная иллюстрация для игры",
+              "comment": "Общий фрагмент «ж» записан один раз: ёж + журнал.",
+              "rotationId": "friends-party-wordshlak-v6-1-hybrid-1-14",
+              "rotationGroup": "friends-party-wordshlak-v6-1-hybrid-1-14"
+            },
+            {
+              "cost": 200,
+              "text": "Что это?",
               "answer": "Жабатарея — жаба + батарея",
               "difficulty": "standard",
               "image": "./packs/media/images/wordshlak/hybrid-1-15.jpg",
@@ -10753,7 +10764,18 @@
               "rotationGroup": "friends-party-wordshlak-v6-1-hybrid-1-15"
             },
             {
-              "cost": 200,
+              "cost": 300,
+              "text": "Что это?",
+              "answer": "Заяциркуль — заяц + циркуль",
+              "difficulty": "standard",
+              "image": "./packs/media/images/wordshlak/hybrid-1-17.jpg",
+              "imageCredit": "Оригинальная иллюстрация для игры",
+              "comment": "Общий фрагмент «ц» записан один раз: заяц + циркуль.",
+              "rotationId": "friends-party-wordshlak-v6-1-hybrid-1-17",
+              "rotationGroup": "friends-party-wordshlak-v6-1-hybrid-1-17"
+            },
+            {
+              "cost": 400,
               "text": "Что это?",
               "answer": "Кабананас — кабан + ананас",
               "difficulty": "standard",
@@ -10764,7 +10786,7 @@
               "rotationGroup": "friends-party-wordshlak-v6-1-hybrid-1-19"
             },
             {
-              "cost": 300,
+              "cost": 500,
               "text": "Что это?",
               "answer": "Кобраслет — кобра + браслет",
               "difficulty": "pro",
@@ -10775,7 +10797,7 @@
               "rotationGroup": "friends-party-wordshlak-v6-1-hybrid-1-24"
             },
             {
-              "cost": 400,
+              "cost": 100,
               "text": "Что это?",
               "answer": "Рыбанан — рыба + банан",
               "difficulty": "standard",
@@ -10786,7 +10808,7 @@
               "rotationGroup": "friends-party-wordshlak-v6-1-hybrid-1-27"
             },
             {
-              "cost": 500,
+              "cost": 200,
               "text": "Что это?",
               "answer": "Кроторт — крот + торт",
               "difficulty": "standard",
@@ -10797,7 +10819,7 @@
               "rotationGroup": "friends-party-wordshlak-v6-1-hybrid-1-29"
             },
             {
-              "cost": 100,
+              "cost": 300,
               "text": "Что это?",
               "answer": "Медузарядка — медуза + зарядка",
               "difficulty": "standard",
@@ -10808,7 +10830,7 @@
               "rotationGroup": "friends-party-wordshlak-v6-1-hybrid-1-35"
             },
             {
-              "cost": 200,
+              "cost": 400,
               "text": "Что это?",
               "answer": "Моржурнал — морж + журнал",
               "difficulty": "standard",
@@ -10819,7 +10841,18 @@
               "rotationGroup": "friends-party-wordshlak-v6-1-hybrid-1-36"
             },
             {
-              "cost": 300,
+              "cost": 500,
+              "text": "Что это?",
+              "answer": "Носорограбли — носорог + грабли",
+              "difficulty": "standard",
+              "image": "./packs/media/images/wordshlak/hybrid-1-39.jpg",
+              "imageCredit": "Оригинальная иллюстрация для игры",
+              "comment": "Общий фрагмент «г» записан один раз: носорог + грабли.",
+              "rotationId": "friends-party-wordshlak-v6-1-hybrid-1-39",
+              "rotationGroup": "friends-party-wordshlak-v6-1-hybrid-1-39"
+            },
+            {
+              "cost": 100,
               "text": "Что это?",
               "answer": "Осахарница — оса + сахарница",
               "difficulty": "standard",
@@ -10830,7 +10863,7 @@
               "rotationGroup": "friends-party-wordshlak-v6-1-hybrid-1-41"
             },
             {
-              "cost": 400,
+              "cost": 200,
               "text": "Что это?",
               "answer": "Осёлка — осёл + ёлка",
               "difficulty": "standard",
@@ -10841,7 +10874,7 @@
               "rotationGroup": "friends-party-wordshlak-v6-1-hybrid-1-42"
             },
             {
-              "cost": 500,
+              "cost": 300,
               "text": "Что это?",
               "answer": "Павлинейка — павлин + линейка",
               "difficulty": "standard",
@@ -10852,7 +10885,7 @@
               "rotationGroup": "friends-party-wordshlak-v6-1-hybrid-1-44"
             },
             {
-              "cost": 100,
+              "cost": 400,
               "text": "Что это?",
               "answer": "Пеликантенна — пеликан + антенна",
               "difficulty": "standard",
@@ -10863,7 +10896,7 @@
               "rotationGroup": "friends-party-wordshlak-v6-1-hybrid-1-47"
             },
             {
-              "cost": 200,
+              "cost": 500,
               "text": "Что это?",
               "answer": "Пингвинт — пингвин + винт",
               "difficulty": "standard",
@@ -10874,7 +10907,7 @@
               "rotationGroup": "friends-party-wordshlak-v6-1-hybrid-1-48"
             },
             {
-              "cost": 300,
+              "cost": 100,
               "text": "Что это?",
               "answer": "Слоноты — слон + ноты",
               "difficulty": "standard",
@@ -10885,7 +10918,7 @@
               "rotationGroup": "friends-party-wordshlak-v6-1-hybrid-1-51"
             },
             {
-              "cost": 400,
+              "cost": 200,
               "text": "Что это?",
               "answer": "Сомолоток — сом + молоток",
               "difficulty": "standard",
@@ -10896,7 +10929,7 @@
               "rotationGroup": "friends-party-wordshlak-v6-1-hybrid-1-52"
             },
             {
-              "cost": 500,
+              "cost": 300,
               "text": "Что это?",
               "answer": "Тиграбли — тигр + грабли",
               "difficulty": "standard",
@@ -10907,7 +10940,7 @@
               "rotationGroup": "friends-party-wordshlak-v6-1-hybrid-1-55"
             },
             {
-              "cost": 100,
+              "cost": 400,
               "text": "Что это?",
               "answer": "Щукастрюля — щука + кастрюля",
               "difficulty": "standard",
@@ -29920,6 +29953,17 @@
             {
               "cost": 100,
               "text": "Что это?",
+              "answer": "Уткаракал — утка + каракал",
+              "difficulty": "pro",
+              "image": "./packs/media/images/wordshlak/hybrid-2-35.jpg",
+              "imageCredit": "Оригинальная иллюстрация для игры",
+              "comment": "Общий фрагмент «ка» записан один раз: утка + каракал.",
+              "rotationId": "friends-party-wordshlak-v6-2-hybrid-2-35",
+              "rotationGroup": "friends-party-wordshlak-v6-2-hybrid-2-35"
+            },
+            {
+              "cost": 200,
+              "text": "Что это?",
               "answer": "Ракула — рак + акула",
               "difficulty": "standard",
               "image": "./packs/media/images/wordshlak/hybrid-2-37.jpg",
@@ -29929,7 +29973,29 @@
               "rotationGroup": "friends-party-wordshlak-v6-2-hybrid-2-37"
             },
             {
-              "cost": 200,
+              "cost": 300,
+              "text": "Что это?",
+              "answer": "Осаламандра — оса + саламандра",
+              "difficulty": "pro",
+              "image": "./packs/media/images/wordshlak/hybrid-2-38.jpg",
+              "imageCredit": "Оригинальная иллюстрация для игры",
+              "comment": "Общий фрагмент «са» записан один раз: оса + саламандра.",
+              "rotationId": "friends-party-wordshlak-v6-2-hybrid-2-38",
+              "rotationGroup": "friends-party-wordshlak-v6-2-hybrid-2-38"
+            },
+            {
+              "cost": 400,
+              "text": "Что это?",
+              "answer": "Коалань — коала + лань",
+              "difficulty": "standard",
+              "image": "./packs/media/images/wordshlak/hybrid-2-39.jpg",
+              "imageCredit": "Оригинальная иллюстрация для игры",
+              "comment": "Общий фрагмент «ла» записан один раз: коала + лань.",
+              "rotationId": "friends-party-wordshlak-v6-2-hybrid-2-39",
+              "rotationGroup": "friends-party-wordshlak-v6-2-hybrid-2-39"
+            },
+            {
+              "cost": 500,
               "text": "Что это?",
               "answer": "Рыбарсук — рыба + барсук",
               "difficulty": "standard",
@@ -29940,7 +30006,7 @@
               "rotationGroup": "friends-party-wordshlak-v6-2-hybrid-2-40"
             },
             {
-              "cost": 300,
+              "cost": 100,
               "text": "Что это?",
               "answer": "Собакашалот — собака + кашалот",
               "difficulty": "pro",
@@ -29951,7 +30017,7 @@
               "rotationGroup": "friends-party-wordshlak-v6-2-hybrid-2-43"
             },
             {
-              "cost": 400,
+              "cost": 200,
               "text": "Что это?",
               "answer": "Черепахамелеон — черепаха + хамелеон",
               "difficulty": "standard",
@@ -29962,7 +30028,7 @@
               "rotationGroup": "friends-party-wordshlak-v6-2-hybrid-2-45"
             },
             {
-              "cost": 500,
+              "cost": 300,
               "text": "Что это?",
               "answer": "Гусеницапля — гусеница + цапля",
               "difficulty": "standard",
@@ -29973,7 +30039,7 @@
               "rotationGroup": "friends-party-wordshlak-v6-2-hybrid-2-46"
             },
             {
-              "cost": 100,
+              "cost": 400,
               "text": "Что это?",
               "answer": "Филиндюк — филин + индюк",
               "difficulty": "standard",
@@ -29984,7 +30050,18 @@
               "rotationGroup": "friends-party-wordshlak-v6-2-hybrid-2-49"
             },
             {
-              "cost": 200,
+              "cost": 500,
+              "text": "Что это?",
+              "answer": "Короваран — корова + варан",
+              "difficulty": "pro",
+              "image": "./packs/media/images/wordshlak/hybrid-2-50.jpg",
+              "imageCredit": "Оригинальная иллюстрация для игры",
+              "comment": "Общий фрагмент «ва» записан один раз: корова + варан.",
+              "rotationId": "friends-party-wordshlak-v6-2-hybrid-2-50",
+              "rotationGroup": "friends-party-wordshlak-v6-2-hybrid-2-50"
+            },
+            {
+              "cost": 100,
               "text": "Что это?",
               "answer": "Медузаяц — медуза + заяц",
               "difficulty": "standard",
@@ -29995,7 +30072,7 @@
               "rotationGroup": "friends-party-wordshlak-v6-2-hybrid-2-51"
             },
             {
-              "cost": 300,
+              "cost": 200,
               "text": "Что это?",
               "answer": "Ласкат — ласка + скат",
               "difficulty": "standard",
@@ -30006,7 +30083,7 @@
               "rotationGroup": "friends-party-wordshlak-v6-2-hybrid-2-52"
             },
             {
-              "cost": 400,
+              "cost": 300,
               "text": "Что это?",
               "answer": "Павлиндюк — павлин + индюк",
               "difficulty": "standard",
@@ -30017,7 +30094,7 @@
               "rotationGroup": "friends-party-wordshlak-v6-2-hybrid-2-53"
             },
             {
-              "cost": 500,
+              "cost": 400,
               "text": "Что это?",
               "answer": "Курицапля — курица + цапля",
               "difficulty": "standard",
@@ -30028,7 +30105,7 @@
               "rotationGroup": "friends-party-wordshlak-v6-2-hybrid-2-54"
             },
             {
-              "cost": 100,
+              "cost": 500,
               "text": "Что это?",
               "answer": "Сорокабанчик — сорока + кабанчик",
               "difficulty": "standard",
@@ -30039,7 +30116,7 @@
               "rotationGroup": "friends-party-wordshlak-v6-2-hybrid-2-56"
             },
             {
-              "cost": 200,
+              "cost": 100,
               "text": "Что это?",
               "answer": "Акулань — акула + лань",
               "difficulty": "standard",
