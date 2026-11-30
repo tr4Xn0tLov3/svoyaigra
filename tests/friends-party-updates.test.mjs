@@ -551,3 +551,20 @@ test('the wheel spreads across different umbrella themes instead of stacking sub
     `на колесе всего ${perFamily.size} разных тем из 15 мишеней`
   );
 });
+
+test('video clips with a separate voice track are wired to it and have the file', () => {
+  // Плеер синхронизирует отдельный mp3 с клипом. Если путь в таблице
+  // разойдётся с лежащим файлом, звук молча пропадёт — проверяем оба конца.
+  const source = fs.readFileSync(new URL('../js/app.js', import.meta.url).pathname, 'utf8');
+  const block = source.match(/static VIDEO_AUDIO_TRACKS = \{[\s\S]*?\};/);
+  assert.ok(block, 'таблица VIDEO_AUDIO_TRACKS отсутствует');
+  const pairs = [...block[0].matchAll(/'(what-next-[a-z0-9-]+)':\s*'([^']+)'/g)];
+  assert.ok(pairs.length >= 2, 'ожидали минимум две сцены со звуком');
+  for (const [, key, rel] of pairs) {
+    const file = new URL(`../${rel.replace(/^\.\//, '')}`, import.meta.url);
+    assert.ok(fs.existsSync(file.pathname), `нет файла дорожки ${rel} для ${key}`);
+    const stat = fs.statSync(file.pathname);
+    assert.ok(stat.size > 10 * 1024, `дорожка ${rel} подозрительно пустая`);
+  }
+  assert.match(source, /data-video-audio-track=/, 'плеер не передаёт клипу его дорожку');
+});
