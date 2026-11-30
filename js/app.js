@@ -613,6 +613,22 @@ class SvoyaIgraApp {
           const roundBase = [100, 500, 1000][roundIndex] || 100;
           visibleCosts = Array.from({ length: count }, (_, index) => roundBase * (index + 1));
         }
+        // Если в теме есть проиллюстрированные карточки, хотя бы одна должна попасть на доску:
+        // картинка и есть шутка, ради неё тема и сделана.
+        const fixedQuestions = theme.questions || [];
+        const illustratedPool = (pool.length ? pool : fixedQuestions)
+          .filter((question) => question.image && !isMusicQuestion(question));
+        if (illustratedPool.length && !selectedQuestions.some((question) => question.image)) {
+          const fresh = illustratedPool.filter((question) => !selectedQuestions.includes(question)
+            && !previousIds.includes(getId(question)));
+          const candidatesForImage = fresh.length ? fresh : illustratedPool.filter((question) => !selectedQuestions.includes(question));
+          if (candidatesForImage.length) {
+            const pick = candidatesForImage[Math.floor(Math.random() * candidatesForImage.length)];
+            const slot = selectedQuestions.length - 1;
+            if (slot >= 0) selectedQuestions[slot] = pick;
+            else selectedQuestions.push(pick);
+          }
+        }
         theme.questions = selectedQuestions.map((question, index) => ({
           ...question,
           // Keep the original board's ascending stakes even when different prompts are selected.
