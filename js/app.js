@@ -130,8 +130,13 @@ class SvoyaIgraApp {
     this.voiceState = { active: false, micOpen: false, muted: true, forcedMute: false, forcedReason: '', error: '', speaking: [] };
     this.netStatus = { connected: false, mode: 'idle', text: '' };
     this.chatMessages = [];
-    this.chatOpen = true;
+    // Свёрнутая плашка чата — компактная «пилюля» в углу; развёрнутый вид прежний.
+    this.chatOpen = false;
     this.chatUnreadCount = 0;
+    this.lastChatSentAt = 0;
+    this.hostDisplayName = 'Ведущий';
+    this.hostDisplayAvatar = '';
+    this.lastGameChatSignature = '';
     this.chatBubbles = new Map();
     this.chatBubbleTimers = new Map();
     this.categorySkipChoiceOpen = false;
@@ -1784,6 +1789,8 @@ class SvoyaIgraApp {
           color: msg.color,
           isSpectator: msg.isSpectator
         });
+        // Новый игрок сразу должен видеть имя ведущего в доке.
+        this._broadcastHostName();
         break;
       case 'SELECT_CELL':
         this.engine.selectCell(playerId, Number(msg.themeIndex), Number(msg.qIndex));
@@ -2134,6 +2141,16 @@ class SvoyaIgraApp {
   _onPlayerReceiveSync(payload) {
     if (payload?.type?.startsWith?.('VOICE_')) {
       this._handleVoicePacket('host', payload);
+      return;
+    }
+    if (payload?.type === 'CHAT_HOST') {
+      if (payload.name) this.hostDisplayName = String(payload.name).slice(0, 24);
+      if (payload.avatar) this.hostDisplayAvatar = String(payload.avatar);
+      this.render();
+      return;
+    }
+    if (payload?.type === 'HOST_CHAT_ECHO') {
+      this._handleHostChatEcho(payload.message);
       return;
     }
     if (payload?.type === 'CHAT_MESSAGE') {
@@ -2497,6 +2514,7 @@ class SvoyaIgraApp {
       this.root.innerHTML = this._renderHomeScreen();
       this._bindHomeEvents();
     } else {
+      this._resetChatForNewGame(this.view);
       this.root.innerHTML = this._renderRoomShell();
       this._bindRoomEvents();
     }
@@ -3055,6 +3073,19 @@ class SvoyaIgraApp {
     }
   }
 
+  _broadcastHostName() {
+    if (!this.hostNet) return;
+    const packet = {
+      type: 'CHAT_HOST',
+      name: (this.profile?.name || '').trim() || this.hostDisplayName || 'Ведущий',
+      // Игроки видят в доке того же ведущего, что и он сам в профиле.
+      avatar: this.profile?.avatar || './packs/media/avatars/animal-eagle.jpg',
+      color: this.profile?.color || '#f5c451'
+    };
+    for (const member of (this.engine?.state.players || [])) this.hostNet.sendToPlayer(member.id, packet);
+    this.hostNet.sendToPlayer('__spectator__', packet);
+  }
+
   _receiveChatFromPlayer(playerId, rawText) {
     if (!this.engine || !this.hostNet) return;
     const player = this.engine.state.players.find((item) => item.id === playerId);
@@ -3064,9 +3095,19 @@ class SvoyaIgraApp {
     const message = { senderId: playerId, senderName: player.name || 'Игрок', text, ts: Date.now() };
     this._appendChatMessage(message);
     this.render();
-    const packet = { type: 'CHAT_MESSAGE', message };
+    const packet = { type: 'HOST_CHAT_ECHO', message };
     for (const member of this.engine.state.players) this.hostNet.sendToPlayer(member.id, packet);
     this.hostNet.sendToPlayer('__spectator__', packet);
+  }
+
+  // Игроки не видят чат друг друга напрямую: сообщение уходит ведущему, а он
+  // рассылает его всей комнате уже проверенным. Этот пакет — та самая рассылка.
+  _handleHostChatEcho(message) {
+    if (!message || typeof message.text !== 'string') return;
+    const ownId = this.role === 'host' ? '__host__' : this.playerId;
+    if (this.chatMessages.some((item) => item.ts === message.ts && item.senderId === String(message.senderId))) return;
+    this._appendChatMessage(message);
+    this.render();
   }
 
   _sendChatText(rawText) {
@@ -3084,6 +3125,24 @@ class SvoyaIgraApp {
     }
   }
 
+  // После партии чат начинает новый лист: старое обсуждение не тянется в
+  // следующую игру. Срабатывает при возврате в лобби (ведущий и игроки).
+  _resetChatForNewGame(v) {
+    if (!v || v.phase !== 'lobby') {
+      this.lastGameChatSignature = '';
+      return;
+    }
+    const signature = `${v.roomCode || ''}:${v.roundIndex || 0}:${(v.players || []).length}`;
+    if (this.lastGameChatSignature === signature) return;
+    this.lastGameChatSignature = signature;
+    if (!this.chatMessages.length) return;
+    this.chatMessages = [];
+    this.chatBubbles.clear();
+    for (const timer of this.chatBubbleTimers.values()) clearTimeout(timer);
+    this.chatBubbleTimers.clear();
+    this.chatUnreadCount = 0;
+  }
+
   _renderRoomChat() {
     const rows = this.chatMessages.slice(-60).map((message) => `
       <div class="room-chat-message ${message.senderId === (this.role === 'host' ? '__host__' : this.playerId) ? 'mine' : ''}">
@@ -3093,7 +3152,14 @@ class SvoyaIgraApp {
       </div>`).join('');
     return `
       <aside class="room-chat ${this.chatOpen ? 'is-open' : 'is-closed'}" aria-label="Чат комнаты">
-        <button type="button" class="room-chat-toggle" id="btn-chat-toggle" aria-label="Чат комнаты${this.chatUnreadCount ? `, ${this.chatUnreadCount} новых сообщений` : ''}">💬 Чат <span>${this.chatMessages.length ? `· ${this.chatMessages.length} сообщений` : '· общий'}</span>${this.chatUnreadCount ? `<b class="chat-unread-badge" aria-live="polite">${this.chatUnreadCount > 99 ? '99+' : this.chatUnreadCount}</b>` : ''}${this.chatOpen ? '⌄' : '⌃'}</button>
+        <button type="button" class="room-chat-toggle" id="btn-chat-toggle" aria-label="Чат комнаты${this.chatUnreadCount ? `, ${this.chatUnreadCount} новых сообщений` : ''}">
+          💬${this.chatOpen
+            ? ` Чат <span>${this.chatMessages.length ? `· ${this.chatMessages.length} сообщений` : '· общий'}</span>`
+            : ` <span class="chat-toggle-caption">Чат</span>`}
+          <i class="chat-unread-dot ${this.chatUnreadCount && !this.chatOpen ? 'is-on' : ''}" aria-hidden="true"></i>
+          ${this.chatUnreadCount ? `<b class="chat-unread-badge" aria-live="polite">${this.chatUnreadCount > 99 ? '99+' : this.chatUnreadCount}</b>` : ''}
+          <span class="chat-toggle-chevron" aria-hidden="true">${this.chatOpen ? '⌄' : '⌃'}</span>
+        </button>
         ${this.chatOpen ? `
           <div class="room-chat-body">
             <div class="room-chat-messages" id="room-chat-messages">${rows || '<div class="chat-empty">Поздоровайтесь с компанией 👋</div>'}</div>
@@ -4974,11 +5040,39 @@ class SvoyaIgraApp {
     `;
   }
 
+  // Ведущий стоит слева от игроков отдельной карточкой с короной: он не игрок,
+  // но в доке должно быть видно, кто ведёт партию.
+  _renderHostSeat(v) {
+    if (this.soloMode || this.role !== 'player') return '';
+    const name = this.hostDisplayName || 'Ведущий';
+    const hostAvatar = this.hostDisplayAvatar || './packs/media/avatars/animal-eagle.jpg';
+    return `
+      <div class="player-podium host-seat" data-host-seat data-avatar-stage data-avatar="${escapeHtml(hostAvatar)}"
+        data-color="#f5c451" data-score="0" data-rotatable="true" style="--p-color:#f5c451">
+        <span class="host-seat-crown" aria-hidden="true">👑</span>
+        <span class="host-seat-tag">ВЕДУЩИЙ</span>
+        <div class="podium-avatar-stage host-avatar-stage">
+          <div class="podium-stage-glow" aria-hidden="true"></div>
+          ${avatarMarkup(hostAvatar, 'avatar-3d-fallback')}
+          <span class="online-dot on" title="Онлайн"></span>
+        </div>
+        <div class="podium-info-overlay">
+          <div class="podium-name">${escapeHtml(name)}</div>
+          <div class="host-seat-note">ведёт партию</div>
+        </div>
+      </div>
+    `;
+  }
+
   _renderPlayerPodiums(v) {
+    const hostSeat = this._renderHostSeat(v);
     if (!v.players || v.players.length === 0) {
       return `
-        <div class="empty-podiums-hint">
-          👥 Игроки и их баллы появятся здесь сверху сразу после входа в комнату
+        <div class="podiums-row">
+          ${hostSeat}
+          <div class="empty-podiums-hint">
+            👥 Игроки и их баллы появятся здесь сверху сразу после входа в комнату
+          </div>
         </div>
       `;
     }
@@ -4996,6 +5090,7 @@ class SvoyaIgraApp {
       : './packs/media/ui/cursed-mark-frame.webp?v=cursed-frame-v2';
     return `
       <div class="podiums-row">
+        ${hostSeat}
         ${v.players.map((p) => {
           const isMe = this.role === 'player' && p.id === this.playerId;
           const isChooser = v.chooserId === p.id;
