@@ -3,7 +3,7 @@
 import { sound } from './audio.js';
 import { selectUniqueImageQuestions } from './question-frame-rotation.js?v=frame-mixer-deezer-vfx-v2';
 import { HostNetwork, PlayerNetwork, generateRoomCode, generateHostToken } from './network.js?v=host-recovery-20261128';
-import { GameEngine, AVATARS, COLORS, MODIFIER_CATALOG, SCORE_ZERO_VFX_DURATION_MS, SCORE_ZERO_CHARGE_MS, SCORE_ZERO_PAUSE_MS } from './state.js?v=wheel-spread-v1';
+import { GameEngine, AVATARS, COLORS, MODIFIER_CATALOG, SCORE_ZERO_VFX_DURATION_MS, SCORE_ZERO_CHARGE_MS, SCORE_ZERO_PAUSE_MS } from './state.js?v=video-audio-v1';
 import { PackBuilderModal } from './editor.js';
 import { REALTIME_WS_URL } from './config.js';
 
@@ -1973,6 +1973,81 @@ class SvoyaIgraApp {
     requestAnimationFrame(step);
   }
 
+  // Сопоставление видеоклипа и его звуковой дорожки. Большинство видеомемов и
+  // клипов «Что было дальше?» существуют только как беззвучные файлы: дорожки
+  // в исходниках физически нет. Здесь перечислены те, у которых она есть.
+  static VIDEO_AUDIO_TRACKS = {
+    'what-next-what-next-cheer-stunt': './packs/media/video/what-next/audio/cheer-stunt.mp3',
+    'what-next-what-next-dog-cat-play': './packs/media/video/what-next/audio/dog-cat-play.mp3'
+  };
+
+  _videoAudioFor(videoSrc) {
+    if (!videoSrc) return '';
+    const clean = String(videoSrc).split('?')[0].replace(/\\/g, '/');
+    const base = clean.split('/').pop().replace(/\.(webm|mp4|mov|m4v|ogv)$/i, '');
+    const key = `what-next-${base.replace(/-answer|-joined/g, '')}`;
+    return this.constructor.VIDEO_AUDIO_TRACKS[key] || '';
+  }
+
+  // Звук в видеомемах. Клип маленький и локальный, поэтому звучит сразу —
+  // если только игрок сам не выключил звук игры.
+  get gameMuted() {
+    return typeof sound !== 'undefined' && Boolean(sound.muted);
+  }
+
+  _renderVideoAudioToggle() {
+    return `<button type="button" class="video-audio-toggle" data-video-audio-toggle
+      aria-pressed="${this.gameMuted ? 'false' : 'true'}"
+      title="${this.gameMuted ? 'Включить звук видео' : 'Выключить звук видео'}">${this.gameMuted ? '🔇' : '🔊'}</button>`;
+  }
+
+  _bindVideoAudioToggles() {
+    for (const shell of this.root?.querySelectorAll('[data-video-audio]') || []) {
+      const video = shell.querySelector('video');
+      const toggle = shell.querySelector('[data-video-audio-toggle]');
+      if (!video || !toggle || toggle.dataset.bound === '1') continue;
+      toggle.dataset.bound = '1';
+
+      // Голосовые дорожки идут отдельным mp3 и повторяют воспроизведение клипа
+      // один в один: play/pause/перемотка/громкость. Если дорожки нет, кнопка
+      // просто управляет звуком видеофайла.
+      const trackSrc = video.dataset.videoAudioTrack || '';
+      const track = trackSrc ? new Audio(trackSrc) : null;
+      if (track) {
+        track.preload = 'auto';
+        track.muted = sound.muted;
+        video.addEventListener('play', () => { track.currentTime = video.currentTime || 0; track.play().catch(() => {}); });
+        video.addEventListener('pause', () => track.pause());
+        video.addEventListener('seeking', () => { track.currentTime = video.currentTime || 0; });
+        video.addEventListener('ratechange', () => { track.playbackRate = video.playbackRate; });
+        video.addEventListener('ended', () => track.pause());
+        video.addEventListener('volumechange', () => { track.volume = video.muted ? 0 : video.volume; });
+        track.volume = video.muted ? 0 : video.volume;
+      }
+      const sync = () => {
+        const on = !video.muted && video.volume !== 0;
+        toggle.textContent = on ? '🔊' : '🔇';
+        toggle.setAttribute('aria-pressed', String(on));
+        toggle.title = on ? 'Выключить звук видео' : 'Включить звук видео';
+      };
+      toggle.addEventListener('click', () => {
+        const on = video.muted || video.volume === 0;
+        video.muted = !on;
+        // Громкость поднимаем сами: если браузер приглушил ролик при
+        // автозапуске, одного muted=false недостаточно.
+        if (on && video.volume < 0.2) video.volume = 1;
+        if (track) {
+          track.muted = !on;
+          if (on) { track.volume = 1; track.currentTime = video.currentTime || 0; track.play().catch(() => {}); }
+        }
+        if (on) video.play().catch(() => {});
+        sync();
+      });
+      video.addEventListener('volumechange', sync);
+      sync();
+    }
+  }
+
   _playSoundByName(name) {
     if (typeof name === 'string' && name.startsWith('modifier:')) {
       sound.playModifierSound(name.slice('modifier:'.length));
@@ -2133,6 +2208,7 @@ class SvoyaIgraApp {
     this._animateScoreValues();
     this._syncPlayerAvatarStages();
     this._syncMudOverlay();
+    this._bindVideoAudioToggles();
     this._updateSiteOnlineBadge();
 
     if (activeDataKey) {
@@ -3638,7 +3714,11 @@ class SvoyaIgraApp {
                 </div>
               ` : qv.video && !qv.image ? `
                 <div class="q-media-box">
-                  <video controls autoplay playsinline preload="metadata" src="${escapeHtml(qv.video)}" class="q-video"></video>
+                  <div class="video-audio-shell" data-video-audio>
+                    <video controls autoplay playsinline preload="metadata" src="${escapeHtml(qv.video)}" class="q-video"${this.gameMuted ? ' muted' : ''}
+                      data-video-audio-track="${escapeHtml(this._videoAudioFor(qv.video))}"></video>
+                    ${this._renderVideoAudioToggle()}
+                  </div>
                   ${qv.videoCredit ? `<a class="audio-credit" href="${escapeHtml(qv.videoSourceUrl || '#')}" target="_blank" rel="noopener">Видео: ${escapeHtml(qv.videoCredit)} ↗</a>` : ''}
                 </div>
               ` : ''}
@@ -3658,7 +3738,11 @@ class SvoyaIgraApp {
               <div class="ans-label">${qv.answerVideo ? '🎬 ПРОДОЛЖЕНИЕ С МЕСТА ОСТАНОВКИ:' : 'ПРАВИЛЬНЫЙ ОТВЕТ:'}</div>
               ${qv.answerVideo ? `
                 <div class="answer-video-frame">
-                  <video controls autoplay playsinline preload="metadata" src="${escapeHtml(qv.answerVideo)}" class="q-video answer-reveal-video"></video>
+                  <div class="video-audio-shell" data-video-audio>
+                    <video controls autoplay playsinline preload="metadata" src="${escapeHtml(qv.answerVideo)}" class="q-video answer-reveal-video"${this.gameMuted ? ' muted' : ''}
+                      data-video-audio-track="${escapeHtml(this._videoAudioFor(qv.answerVideo))}"></video>
+                    ${this._renderVideoAudioToggle()}
+                  </div>
                 </div>
               ` : ''}
               <div class="ans-value">${escapeHtml(qv.answer || '')}</div>

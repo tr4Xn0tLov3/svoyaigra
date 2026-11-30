@@ -33,3 +33,14 @@
 - pool-pocket: Tima Miroshnichenko · Pexels — https://www.pexels.com/video/pool-ball-falling-into-pocket-6254173/
 
 - cheer-stunt: cottonbro studio · Pexels — https://www.pexels.com/video/accident-while-practicing-7339543/
+
+## Звуковые дорожки (2026-11-30)
+
+Локальные WebM-фрагменты были перекодированы без звука, а у большинства исходников на Pexels звуковой дорожки нет вообще — проверил каждый файл из манифестов, дорожка есть только у двух сцен. Для них рядом с клипами лежат отдельные mp3:
+
+| Сцена | Файл | Источник |
+|---|---|---|
+| cheer-stunt | `audio/cheer-stunt.mp3` | cottonbro studio · Pexels 7339543 |
+| dog-cat-play | `audio/dog-cat-play.mp3` | Gall Padilla · Pexels 9400102 |
+
+Дорожка воспроизводится синхронно с клипом (play/pause/перемотка/громкость) и отключается вместе со звуком игры или кнопкой 🔊 в углу ролика. У остальных клипов звука нет и взяться ему неоткуда: снимали без звука.
