@@ -918,9 +918,6 @@ input:focus, select:focus, textarea:focus {
   .timer-dial { width: 96px; height: 96px; }
   .timer-dial-sec { font-size: 1.8rem; }
 }
-  .timer-dial { width: 74px; height: 74px; }
-  .timer-dial-sec { font-size: 1.32rem; }
-}
 
 /* Центральная сцена */
 .studio-stage {
