@@ -60,6 +60,9 @@ test('friends-party has exactly 50 complete voice cards and 50 frame/video meme 
   assert.deepEqual(memeThemes.map((theme) => theme.questionPool.length), [17, 17, 16]);
   assert.equal(voices.length, 50);
   assert.equal(memes.length, 50);
+  assert.equal(new Set(memes.map((q) => q.answer)).size, 50);
+  assert.equal(new Set(memes.map((q) => q.image.toLowerCase())).size, 50);
+  assert.equal(new Set(memes.map((q) => q.answerVideo.toLowerCase())).size, 50);
   assert.equal(new Set(voices.map((q) => q.answer)).size, 50);
   for (const q of voices) {
     assert.equal(q.text, 'Кто это?');
@@ -69,12 +72,28 @@ test('friends-party has exactly 50 complete voice cards and 50 frame/video meme 
     assert.ok(fs.existsSync(path.join(root, q.image.replace(/^\.\//, ''))));
   }
   for (const q of memes) {
-    assert.ok(q.image && q.answerVideo && !q.video);
+    assert.ok(q.image && q.answerVideo && !q.video && q.videoSourceUrl?.startsWith('https://tenor.com/'));
     assert.ok(fs.existsSync(path.join(root, q.image.replace(/^\.\//, ''))));
     assert.ok(fs.existsSync(path.join(root, q.answerVideo.replace(/^\.\//, ''))));
   }
   const shlak = pack.rounds.flatMap((round) => round.themes).filter((theme) => theme.name.startsWith('Шлакоблокунь'));
   assert.deepEqual(shlak.map((theme) => theme.questionPool.length), [31, 42]);
+});
+
+test('image-frame deduplication normalizes URL suffixes and Windows path separators', () => {
+  const used = new Set();
+  const first = selectUniqueImageQuestions([
+    { image: './frames/shot-a.jpg?cache=1' },
+    { image: './frames/shot-b.jpg' }
+  ], 1, used, () => 0);
+  const windowsAlias = `.${String.fromCharCode(92)}frames${String.fromCharCode(92)}shot-a.jpg#poster`;
+  const second = selectUniqueImageQuestions([
+    { image: windowsAlias },
+    { image: './frames/shot-c.jpg' }
+  ], 1, used, () => 0);
+  assert.equal(first.length, 1);
+  assert.equal(second.length, 1);
+  assert.equal(second[0].image, './frames/shot-c.jpg');
 });
 
 test('friends-party selects distinct image frames across meme, film, and game-screenshot categories', () => {
