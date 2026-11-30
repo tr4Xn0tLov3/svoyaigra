@@ -2,7 +2,7 @@
 
 import { sound } from './audio.js';
 import { HostNetwork, PlayerNetwork, generateRoomCode, generateHostToken } from './network.js?v=host-recovery-20261128';
-import { GameEngine, AVATARS, COLORS, MODIFIER_CATALOG, SCORE_ZERO_VFX_DURATION_MS } from './state.js?v=round-chat-turns-v1';
+import { GameEngine, AVATARS, COLORS, MODIFIER_CATALOG, SCORE_ZERO_VFX_DURATION_MS } from './state.js?v=solo-modifier-skip-v1';
 import { PackBuilderModal } from './editor.js';
 import { REALTIME_WS_URL } from './config.js';
 
@@ -3193,8 +3193,9 @@ class SvoyaIgraApp {
     }
     const meta = MODIFIER_CATALOG[ms.kind] || MODIFIER_CATALOG.nothing_personal;
     const actor = v.players.find((p) => p.id === ms.actorId);
+    const isSoloHostChoice = this.role === 'host' && ms.actorId === '__host__' && !v.players.some((player) => !player.isSpectator);
     const isMyChoice = this.role === 'player' && !this.isSpectator && ms.actorId === this.playerId;
-    const canDecide = isMyChoice && !ms.resolving;
+    const canDecide = (isMyChoice || isSoloHostChoice) && !ms.resolving;
 
     const targetList = meta.allowSelf
       ? v.players
@@ -3236,12 +3237,17 @@ class SvoyaIgraApp {
         <p class="special-sub">
           ${actor
             ? `Игрок <strong class="gold-text">${avatarMarkup(actor.avatar, 'inline-player-avatar')} ${escapeHtml(actor.name)}</strong> вытянул пакость перед вопросом <b>«${escapeHtml(v.questionView?.themeName || '')}» (${formatScore(v.questionView?.nominalCost || 0)})</b>!<br>${escapeHtml(meta.desc)}`
-            : escapeHtml(meta.desc)}
+            : isSoloHostChoice ? `Ведущий играет соло — модификатор можно пропустить.<br>${escapeHtml(meta.desc)}` : escapeHtml(meta.desc)}
         </p>
 
         ${ms.resolving ? `
           <div class="waiting-note np-pulse">🔥 Снаряд уже летит к жертве. Счёт обнулится после взрыва.</div>
-        ` : canDecide ? `
+        ` : canDecide ? isSoloHostChoice ? `
+          <div class="solo-modifier-skip">
+            <p class="muted-sm">Целей нет — пропустите модификатор и переходите к вопросу.</p>
+            <button type="button" class="btn btn-secondary btn-lg" data-np-target="__spare__">⏭️ Пропустить модификатор</button>
+          </div>
+        ` : `
           <div class="target-players-grid">
             ${targetList.map((p) => `
               <button type="button" class="target-player-btn np-victim-btn" data-np-target="${escapeHtml(p.id)}">

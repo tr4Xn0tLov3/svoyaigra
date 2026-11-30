@@ -2111,6 +2111,8 @@ input:focus, select:focus, textarea:focus {
   margin-bottom: 18px;
 }
 
+.solo-modifier-skip { display:flex; flex-direction:column; align-items:center; gap:12px; margin:24px auto 8px; padding:20px; border:1px dashed rgba(245,203,101,.45); border-radius:16px; background:rgba(245,196,81,.06); text-align:center; }
+.solo-modifier-skip p { margin:0; }
 .target-players-grid {
   display: flex;
   flex-wrap: wrap;

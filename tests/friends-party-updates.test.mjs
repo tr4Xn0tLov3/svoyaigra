@@ -227,6 +227,22 @@ test('each shooter spends their full per-round magazine before the next shooter 
   assert.equal(engine.state.categoryAmmoTotalByPlayer.p1 + engine.state.categoryAmmoTotalByPlayer.p2, 4);
 });
 
+test('a solo host can skip a modifier and continue to the question', (t) => {
+  const engine = new GameEngine({ roomCode: 'TEST', onChange() {}, onSound() {} });
+  engine.setPack(pack);
+  t.after(() => { engine._stopTimer(); clearInterval(engine._tickInterval); });
+  engine.state.chooserId = null;
+  engine._enterModifierPhase('mute_player');
+  assert.equal(engine.state.modifierState.actorId, '__host__');
+  let continued = false;
+  engine._proceedToCellQuestion = () => { continued = true; };
+  engine.resolveNothingPersonal('not-the-host', '__spare__');
+  assert.equal(continued, false, 'only the host acting solo can skip');
+  engine.resolveNothingPersonal('__host__', '__spare__');
+  assert.equal(continued, true);
+  assert.equal(engine.state.modifierState, null);
+});
+
 test('Nothing Personal shield is private, consumes immediately, scores a wrong answer, and blocks next attack', (t) => {
   const engine = makeEngine();
   t.after(() => { engine._stopTimer(); clearInterval(engine._tickInterval); });

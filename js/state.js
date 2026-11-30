@@ -886,9 +886,12 @@ export class GameEngine {
     const meta = MODIFIER_CATALOG[kind] || MODIFIER_CATALOG.nothing_personal;
     this._stopTimer();
     this.state.phase = 'nothing_personal';
+    const activePlayers = this.state.players.filter((player) => !player.isSpectator);
+    const activePlayerIds = new Set(activePlayers.map((player) => player.id));
+    const chooserId = activePlayerIds.has(this.state.chooserId) ? this.state.chooserId : activePlayers[0]?.id;
     this.state.modifierState = {
       kind: meta.id,
-      actorId: this.state.chooserId || this.state.players[0]?.id || null
+      actorId: chooserId || '__host__'
     };
     this._sound(meta.id === 'nothing_personal' ? 'nothingPersonal' : 'sabotage');
     this._banner(`${meta.badge}! ${meta.title}`, 'purple');
