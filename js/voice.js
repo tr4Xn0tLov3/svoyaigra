@@ -22,9 +22,16 @@ const VOICE_VOLUME_KEY = 'si_voice_volume';
 // STUN alone gets most home networks through NAT. Strict corporate networks and
 // some mobile carriers need a TURN relay; set window.SI_TURN_URLS (and the
 // credential) before the app boots to add one.
+// STUN alone only works when both sides can be reached directly. Mobile carriers,
+// symmetric NAT and strict corporate Wi-Fi block that, and the symptom the player
+// sees is exactly "нужен TURN-сервер". So a free public TURN relay ships by
+// default; window.SI_TURN_URLS still overrides it with the owner's own relay.
 const DEFAULT_ICE = [
   { urls: 'stun:stun.l.google.com:19302' },
   { urls: 'stun:stun1.l.google.com:19302' },
+  { urls: 'turn:openrelay.metered.ca:80', username: 'openrelayproject', credential: 'openrelayproject' },
+  { urls: 'turn:openrelay.metered.ca:443', username: 'openrelayproject', credential: 'openrelayproject' },
+  { urls: 'turn:openrelay.metered.ca:443?transport=tcp', username: 'openrelayproject', credential: 'openrelayproject' },
 ];
 
 export function iceServers() {
@@ -43,6 +50,17 @@ export function isSupported() {
     && navigator.mediaDevices?.getUserMedia
     && (window.isSecureContext || location.hostname === 'localhost'),
   );
+}
+
+/** Why voice is off, in words a player can act on. */
+export function unsupportedReason() {
+  if (!window.RTCPeerConnection || !navigator.mediaDevices?.getUserMedia) {
+    return 'Этот браузер не умеет голосовой чат. Откройте страницу в Chrome, Safari или Firefox.';
+  }
+  if (!(window.isSecureContext || location.hostname === 'localhost')) {
+    return 'Микрофон браузер даёт только по https. Откройте сайт по защищённой ссылке https://…';
+  }
+  return '';
 }
 
 // Tracks are only "real" if a microphone is behind them. A muted player still
@@ -293,6 +311,22 @@ export class VoiceMesh {
     };
     pc.onconnectionstatechange = () => {
       if (pc.connectionState === 'failed') {
+        // One silent retry first: the first attempt usually fails because the NAT
+        // mapping expired or the relay was picked too late, and a fresh ICE pass
+        // through TURN tends to go through. Only complain when the retry fails too.
+        if (!entry.iceRetried) {
+          entry.iceRetried = true;
+          try {
+            pc.restartIce?.();
+            entry.pc.createOffer({ iceRestart: true })
+              .then((offer) => entry.pc.setLocalDescription(offer))
+              .then(() => this.send({ type: 'VOICE_OFFER', to: id, sdp: entry.pc.localDescription }))
+              .catch(() => { /* the warning below covers it */ });
+          } catch { /* older browsers: fall through */ }
+          this.warning = 'Связь не с первого раза — пробуем обходной канал…';
+          this._changed();
+          return;
+        }
         this.warning = 'Не удалось пробить прямой канал: сеть слишком строгая. Нужен TURN-сервер — сообщите ведущему.';
         this._changed();
       }
