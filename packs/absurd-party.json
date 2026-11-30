@@ -36646,6 +36646,93 @@
        "rotationId": "absurd-1-cartoon-005"
       }
      ]
+    },
+    {
+     "name": "Угадай персонажа по кадру",
+     "questions": [
+      {
+       "cost": 100,
+       "text": "Кто этот персонаж?",
+       "answer": "Буратино",
+       "hint": "Деревянный мальчик с длинным носом",
+       "comment": "Он сделан из полена и очень любит приключения",
+       "type": "open",
+       "image": "./packs/media/images/absurd/char-wooden-boy.jpg",
+       "rotationId": "absurd-1-char-000"
+      },
+      {
+       "cost": 200,
+       "text": "Кто этот персонаж?",
+       "answer": "Джинн из «Аладдина»",
+       "hint": "Синий великан из лампы",
+       "comment": "Он исполняет три желания и очень любит свободу",
+       "type": "open",
+       "image": "./packs/media/images/absurd/char-blue-genie.jpg",
+       "rotationId": "absurd-1-char-001"
+      },
+      {
+       "cost": 300,
+       "text": "Кто этот персонаж?",
+       "answer": "Симба",
+       "hint": "Львёнок, который станет королём",
+       "comment": "Его поднимали над скалой на глазах у всего прайда",
+       "type": "open",
+       "image": "./packs/media/images/absurd/char-lion-cub.jpg",
+       "rotationId": "absurd-1-char-002"
+      },
+      {
+       "cost": 400,
+       "text": "Кто этот персонаж?",
+       "answer": "Реми из «Рататуя»",
+       "hint": "Крыс-повар из Парижа",
+       "comment": "Он готовит лучше людей, но прячется под колпаком",
+       "type": "open",
+       "image": "./packs/media/images/absurd/char-rat-chef.jpg",
+       "rotationId": "absurd-1-char-003"
+      }
+     ],
+     "questionPool": [
+      {
+       "cost": 100,
+       "text": "Кто этот персонаж?",
+       "answer": "Буратино",
+       "hint": "Деревянный мальчик с длинным носом",
+       "comment": "Он сделан из полена и очень любит приключения",
+       "type": "open",
+       "image": "./packs/media/images/absurd/char-wooden-boy.jpg",
+       "rotationId": "absurd-1-char-000"
+      },
+      {
+       "cost": 200,
+       "text": "Кто этот персонаж?",
+       "answer": "Джинн из «Аладдина»",
+       "hint": "Синий великан из лампы",
+       "comment": "Он исполняет три желания и очень любит свободу",
+       "type": "open",
+       "image": "./packs/media/images/absurd/char-blue-genie.jpg",
+       "rotationId": "absurd-1-char-001"
+      },
+      {
+       "cost": 300,
+       "text": "Кто этот персонаж?",
+       "answer": "Симба",
+       "hint": "Львёнок, который станет королём",
+       "comment": "Его поднимали над скалой на глазах у всего прайда",
+       "type": "open",
+       "image": "./packs/media/images/absurd/char-lion-cub.jpg",
+       "rotationId": "absurd-1-char-002"
+      },
+      {
+       "cost": 400,
+       "text": "Кто этот персонаж?",
+       "answer": "Реми из «Рататуя»",
+       "hint": "Крыс-повар из Парижа",
+       "comment": "Он готовит лучше людей, но прячется под колпаком",
+       "type": "open",
+       "image": "./packs/media/images/absurd/char-rat-chef.jpg",
+       "rotationId": "absurd-1-char-003"
+      }
+     ]
     }
    ]
   },
