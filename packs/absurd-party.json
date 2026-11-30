@@ -37097,6 +37097,26 @@
        "type": "open",
        "image": "./packs/media/images/absurd/charforeign-mom-orange.jpg",
        "rotationId": "absurd-1-char-028"
+      },
+      {
+       "cost": 500,
+       "text": "Кто этот персонаж?",
+       "answer": "Почтальон Печкин",
+       "hint": "Он всегда спрашивает про документы",
+       "comment": "Мужчина в фуражке и длинном пальто стоит с велосипедом и большой посылкой в деревне. Кот на заборе и пёс в шарфе смотрят с подозрением",
+       "type": "open",
+       "image": "./packs/media/images/absurd/char-postman-village.jpg",
+       "rotationId": "absurd-1-char-029"
+      },
+      {
+       "cost": 100,
+       "text": "Кто этот персонаж?",
+       "answer": "Вуди",
+       "hint": "У него есть верёвка на спине и кнопка",
+       "comment": "Игрушечный ковбой в шляпе, жилете со звездой и сапогах стоит у сундука с игрушками. Рядом динозавр и красная машинка",
+       "type": "open",
+       "image": "./packs/media/images/absurd/char-toy-cowboy.jpg",
+       "rotationId": "absurd-1-char-030"
       }
      ]
     },
