@@ -522,3 +522,32 @@ test('video answer is withheld until the answer is revealed', (t) => {
   engine.state.questionRuntime.substate = 'revealed';
   assert.equal(engine.buildViewFor('p2').questionView.answerVideo, './packs/media/video/meme-video/meme-video-01.mp4');
 });
+
+test('the wheel spreads across different umbrella themes instead of stacking sub-topics', (t) => {
+  // «Школьное: математика», «Школьное: биология»… are sub-topics of one umbrella
+  // theme. Drawing 15 random columns used to fill the wheel with siblings, so a
+  // player saw the same topic under five names.
+  const engine = new GameEngine({ roomCode: 'DIVERSITY', onChange() {}, onSound() {} });
+  engine.setPack(pack);
+  engine.handlePlayerJoin('p1', { name: 'Игрок 1' });
+  engine.updateSettings({ subtopicsPerRound: 5 });
+  t.after(() => { engine._stopTimer(); clearInterval(engine._tickInterval); });
+  engine.startGame();
+
+  const round = engine.pack.rounds[0];
+  const names = round.themes.map((theme) => theme.name);
+  const family = (name) => String(name).split(':')[0].trim().toLowerCase();
+  const chosen = engine.state.categorySelection.candidateThemeIndexes.map((index) => names[index]);
+  const perFamily = new Map();
+  for (const name of chosen) perFamily.set(family(name), (perFamily.get(family(name)) || 0) + 1);
+
+  assert.equal(chosen.length, 15);
+  assert.ok(
+    Math.max(...perFamily.values()) <= 2,
+    `одна тема заняла колесо: ${JSON.stringify([...perFamily.entries()])}`
+  );
+  assert.ok(
+    perFamily.size >= 12,
+    `на колесе всего ${perFamily.size} разных тем из 15 мишеней`
+  );
+});

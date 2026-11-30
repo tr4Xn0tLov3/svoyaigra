@@ -699,18 +699,48 @@ export class GameEngine {
       const j = Math.floor(Math.random() * (i + 1));
       [candidateThemeIndexes[i], candidateThemeIndexes[j]] = [candidateThemeIndexes[j], candidateThemeIndexes[i]];
     }
-    // Keep specifically featured categories in the draw pool, then fill the remaining slots randomly.
-    // This lets packs mark must-see categories without changing the 15-theme selection rule.
+    // A pack usually holds several sub-topics of one umbrella theme («Школьное:
+    // математика», «Школьное: биология», «Анаграммы: звери»…). Drawing 15 random
+    // columns used to fill the wheel with those siblings, so the player saw one
+    // topic wearing five hats. Spread the draw across families first: every
+    // umbrella theme gets a slot before any of them gets a second one, and none
+    // gets more than two. This is what makes the wheel read as different topics.
+    const familyOf = (name) => String(name || '').split(':')[0].trim().toLowerCase();
+    const MAX_PER_FAMILY = 2;
     const priorityThemeIndexes = themes
       .map((theme, index) => theme.candidatePriority ? index : -1)
       .filter((index) => index >= 0)
       .slice(0, 15);
     const priorityThemeSet = new Set(priorityThemeIndexes);
+
+    const familyBuckets = new Map();
+    for (const index of candidateThemeIndexes) {
+      if (priorityThemeSet.has(index)) continue;
+      const family = familyOf(themes[index]?.name);
+      if (!familyBuckets.has(family)) familyBuckets.set(family, []);
+      familyBuckets.get(family).push(index);
+    }
+    const spread = [];
+    const takenPerFamily = new Map();
+    let placed = true;
+    while (placed && priorityThemeIndexes.length + spread.length < 15) {
+      placed = false;
+      for (const [family, bucket] of familyBuckets) {
+        if (priorityThemeIndexes.length + spread.length >= 15) break;
+        if (!bucket.length) continue;
+        if ((takenPerFamily.get(family) || 0) >= MAX_PER_FAMILY) continue;
+        const next = bucket.shift();
+        spread.push(next);
+        takenPerFamily.set(family, (takenPerFamily.get(family) || 0) + 1);
+        placed = true;
+      }
+    }
+    // Anything left over still fills the target if the pack is short on families.
+    const leftovers = [...familyBuckets.values()].flat();
     candidateThemeIndexes = [
       ...priorityThemeIndexes,
-      ...candidateThemeIndexes
-        .filter((index) => !priorityThemeSet.has(index))
-        .slice(0, Math.max(0, 15 - priorityThemeIndexes.length))
+      ...spread,
+      ...leftovers.slice(0, Math.max(0, 15 - priorityThemeIndexes.length - spread.length))
     ].sort((a, b) => a - b);
     const playerIds = this.state.players.filter((p) => !p.isSpectator).map((p) => p.id);
     const shooters = [...playerIds, '__host__'];
