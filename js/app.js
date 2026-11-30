@@ -3,7 +3,7 @@
 import { sound } from './audio.js';
 import { selectUniqueImageQuestions } from './question-frame-rotation.js?v=frame-mixer-deezer-vfx-v2';
 import { HostNetwork, PlayerNetwork, generateRoomCode, generateHostToken } from './network.js?v=host-recovery-20261128';
-import { GameEngine, AVATARS, COLORS, MODIFIER_CATALOG, SCORE_ZERO_VFX_DURATION_MS } from './state.js?v=remove-bio-tooltip-20261129';
+import { GameEngine, AVATARS, COLORS, MODIFIER_CATALOG, SCORE_ZERO_VFX_DURATION_MS, SCORE_ZERO_CHARGE_MS, SCORE_ZERO_PAUSE_MS } from './state.js?v=zero-charge-v1';
 import { PackBuilderModal } from './editor.js';
 import { REALTIME_WS_URL } from './config.js';
 
@@ -1315,6 +1315,7 @@ class SvoyaIgraApp {
 
     this.render();
     this._syncWrongAnswerVfx(this.view);
+    this._syncScoreZeroCharge(this.view);
     this._syncScoreZeroVfx(this.view);
     this._syncScoreStealVfx(this.view);
     // Host layouts can finish measuring avatar podiums one frame after the state render.
@@ -1589,6 +1590,52 @@ class SvoyaIgraApp {
     setTimeout(() => overlay.remove(), 1800);
   }
 
+  // Огненная рамка на карточке жертвы. Идёт ПЕРЕД взрывом, чтобы все успели
+  // увидеть, на кого летит пакость. Шар вырезан из референса пользователя.
+  _syncScoreZeroCharge(view) {
+    const event = view?.zeroOutEvent;
+    if (!event || !Number.isFinite(Number(event.seq))) return;
+    const chargeKey = `charge:${event.seq}`;
+    if (chargeKey === this.lastZeroOutChargeKey) return;
+    if (view.phase !== 'nothing_personal' || !view.modifierState?.resolving
+      || view.modifierState.targetId !== event.targetId) return;
+    this.lastZeroOutChargeKey = chargeKey;
+
+    const reduceMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    const delay = Math.max(0, Number(event.ts || Date.now()) - Date.now());
+    document.querySelectorAll('.score-zero-charge').forEach((node) => node.remove());
+
+    const charge = () => {
+      const card = document.querySelector(`[data-np-target="${CSS.escape(String(event.targetId))}"]`);
+      if (!card) return;
+      const ring = document.createElement('span');
+      ring.className = 'score-zero-charge';
+      ring.setAttribute('aria-hidden', 'true');
+      if (!reduceMotion) {
+        const orb = document.createElement('video');
+        orb.className = 'score-zero-charge-orb';
+        orb.src = './packs/media/vfx/score-zero-orb-loop.webm?v=zero-orb-v1';
+        orb.muted = true;
+        orb.loop = true;
+        orb.autoplay = true;
+        orb.playsInline = true;
+        ring.appendChild(orb);
+        orb.play().catch(() => {});
+      }
+      ring.appendChild(Object.assign(document.createElement('span'), { className: 'score-zero-charge-ring' }));
+      card.appendChild(ring);
+      card.classList.add('is-zero-charging');
+      this._playSoundByName('zeroCharge');
+      this.scoreZeroVfxTimers.push(setTimeout(() => {
+        card.classList.remove('is-zero-charging');
+        ring.remove();
+      }, SCORE_ZERO_CHARGE_MS + SCORE_ZERO_PAUSE_MS));
+    };
+
+    if (delay < 120) charge();
+    else this.scoreZeroVfxTimers.push(setTimeout(charge, delay));
+  }
+
   _syncScoreZeroVfx(view) {
     const event = view?.zeroOutEvent;
     if (!event || !Number.isFinite(Number(event.seq))) return;
@@ -1604,6 +1651,10 @@ class SvoyaIgraApp {
     this.scoreZeroVfxOverlay?.remove();
     if (this.scoreZeroVfxBlobUrl) URL.revokeObjectURL(this.scoreZeroVfxBlobUrl);
     this.scoreZeroVfxBlobUrl = null;
+    document.querySelectorAll('.score-zero-charge').forEach((node) => {
+      node.closest('.is-zero-charging')?.classList.remove('is-zero-charging');
+      node.remove();
+    });
 
     const reduceMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
     const overlay = document.createElement('div');
@@ -1617,6 +1668,11 @@ class SvoyaIgraApp {
     document.body.appendChild(overlay);
     this.scoreZeroVfxOverlay = overlay;
 
+    // Взрыв стартует не в момент выбора жертвы, а после огненной рамки и паузы,
+    // чтобы звук удара совпал с первым кадром анимации на всех экранах.
+    const blastDelay = Math.max(0, Number(event.chargeAt || event.ts || Date.now())
+      + SCORE_ZERO_PAUSE_MS - Date.now());
+
     const finish = () => {
       if (this.scoreZeroVfxOverlay !== overlay) return;
       this.scoreZeroVfxOverlay = null;
@@ -1626,14 +1682,29 @@ class SvoyaIgraApp {
       this.scoreZeroVfxBlobUrl = null;
       overlay.remove();
     };
-    blast.onload = () => {
+    let armed = blastDelay <= 0;
+    let assetReady = false;
+    const ignite = () => {
+      if (!armed || !assetReady) return;
       if (this.scoreZeroVfxOverlay !== overlay || !overlay.isConnected) return;
+      this._playSoundByName('zeroedOut');
       overlay.classList.add('is-active');
       this.scoreZeroVfxTimers.push(setTimeout(finish, reduceMotion ? 1500 : 3100));
+    };
+    blast.onload = () => {
+      assetReady = true;
+      ignite();
     };
     blast.onerror = finish;
     const safetyTimer = setTimeout(finish, 7000);
     this.scoreZeroVfxTimers.push(safetyTimer);
+
+    if (!armed) {
+      this.scoreZeroVfxTimers.push(setTimeout(() => {
+        armed = true;
+        ignite();
+      }, blastDelay));
+    }
 
     if (reduceMotion) {
       blast.src = './packs/media/vfx/score-zero-impact-still.webp?v=score-zero-v3';
@@ -1803,6 +1874,7 @@ class SvoyaIgraApp {
 
     this.render();
     this._syncWrongAnswerVfx(this.view);
+    this._syncScoreZeroCharge(this.view);
     this._syncScoreZeroVfx(this.view);
     this._syncScoreStealVfx(this.view);
   }
@@ -1915,6 +1987,7 @@ class SvoyaIgraApp {
       auction: () => sound.playAuction(),
       nothingPersonal: () => sound.playNothingPersonal(),
       zeroedOut: () => sound.playZeroedOut(),
+      zeroCharge: () => sound.playZeroCharge(),
       sabotage: () => sound.playSabotage(),
       effectApplied: () => sound.playEffectApplied(),
       steal: () => sound.playSteal(),

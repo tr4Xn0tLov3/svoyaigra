@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { GameEngine, MODIFIER_IDS } from '../js/state.js';
+import { GameEngine, MODIFIER_IDS, SCORE_ZERO_CHARGE_MS, SCORE_ZERO_PAUSE_MS, SCORE_ZERO_VFX_DURATION_MS } from '../js/state.js';
 
 const AUDIO_DIR = new URL('../packs/media/audio/effects/modifiers/', import.meta.url).pathname;
 
@@ -41,6 +41,10 @@ test('every modifier has its own audio file in the repository', () => {
   }
 });
 
+// «Ничего личного» звучит не в момент выбора жертвы, а вместе с огненной
+// рамкой (клиентский zeroCharge), иначе кадр и звук расходятся на чужих экранах.
+const ZERO_OUT_SILENT_AT_LAUNCH = 'nothing_personal';
+
 test('every modifier plays its own sound instead of a shared clip', () => {
   const played = new Map();
   for (const kind of MODIFIER_IDS) {
@@ -51,20 +55,45 @@ test('every modifier plays its own sound instead of a shared clip', () => {
   }
 
   for (const [kind, sounds] of played) {
+    if (kind === ZERO_OUT_SILENT_AT_LAUNCH) {
+      assert.deepEqual(sounds, [], 'обнуление молчит на старте: звук играет вместе с огненной рамкой');
+      continue;
+    }
     assert.deepEqual(sounds, [`modifier:${kind}`], `${kind} должен играть ровно свой звук, а сыграл ${JSON.stringify(sounds)}`);
   }
-  assert.equal(new Set([...played.values()].flat()).size, MODIFIER_IDS.length, 'все звуки разные');
+  const distinct = new Set([...played.entries()]
+    .filter(([kind]) => kind !== ZERO_OUT_SILENT_AT_LAUNCH)
+    .map(([, sounds]) => sounds[0]));
+  assert.equal(distinct.size, MODIFIER_IDS.length - 1, 'все остальные звуки разные');
 });
 
-test('the zero-out shell impact is audible right after the animation, not a voice clip', () => {
+test('the zero-out blast is a composed clip fired with the animation, not a voice clip', () => {
   const { engine, sounds } = applyModifier('nothing_personal');
-  // Снаряд уже запущен: звук модификатора сыграл на старте полёта.
-  assert.ok(sounds.includes('modifier:nothing_personal'), 'рык должен звучать на старте полёта снаряда');
+  const event = engine.state.zeroOutEvent;
+  assert.ok(event, 'событие обнуления должно быть в состоянии');
+  assert.equal(
+    event.finishAt - event.ts,
+    SCORE_ZERO_CHARGE_MS + SCORE_ZERO_PAUSE_MS + SCORE_ZERO_VFX_DURATION_MS,
+    'счёт обнуляется только после рамки, паузы и самой анимации'
+  );
+  assert.equal(event.chargeAt - event.ts, SCORE_ZERO_CHARGE_MS, 'момент зажигания рамки реплицируется всем');
 
   engine._finishPendingZeroOut(engine.state.pendingZeroOut.seq);
-  assert.ok(sounds.includes('zeroedOut'), 'после анимации должен быть слышен удар');
   assert.ok(!sounds.includes('effectApplied'), 'общий голосовой клип больше не используется');
+  assert.ok(!sounds.includes('zeroedOut'), 'удар играет клиент ровно в момент вспышки, а не движок заранее');
   engine.destroy();
+});
+
+test('the client plays the composed blast file and the charge growl', () => {
+  const appSource = fs.readFileSync(new URL('../js/app.js', import.meta.url).pathname, 'utf8');
+  const audioSource = fs.readFileSync(new URL('../js/audio.js', import.meta.url).pathname, 'utf8');
+  assert.match(appSource, /_playSoundByName\('zeroedOut'\)/, 'взрыв должен озвучиваться в момент вспышки');
+  assert.match(appSource, /_playSoundByName\('zeroCharge'\)/, 'рамка должна звучать вместе с зажиганием');
+  assert.match(audioSource, /effects\/zero-impact-composed\.mp3/, 'удар должен брать составной клип');
+  const blast = new URL('../packs/media/audio/effects/zero-impact-composed.mp3', import.meta.url);
+  assert.ok(fs.existsSync(blast.pathname), 'файл составного удара отсутствует');
+  const orb = new URL('../packs/media/vfx/score-zero-orb-loop.webm', import.meta.url);
+  assert.ok(fs.existsSync(orb.pathname), 'луп огненного шара для рамки отсутствует');
 });
 
 test('the score steal plays the coin clip when the wallet flies', () => {
