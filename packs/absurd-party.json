@@ -37037,6 +37037,66 @@
        "type": "open",
        "image": "./packs/media/images/absurd/charforeign-yellow-guys.jpg",
        "rotationId": "absurd-1-char-022"
+      },
+      {
+       "cost": 400,
+       "text": "Кто этот персонаж?",
+       "answer": "Стэн Смит",
+       "hint": "Он агент ЦРУ и очень серьёзный папа",
+       "comment": "Мужчина с квадратной челюстью, в очках и с флажком на лацкане, с кружкой на кухне, на поясе кобура. Дети завтракают за столом как ни в чём не бывало",
+       "type": "open",
+       "image": "./packs/media/images/absurd/charforeign-agent-dad.jpg",
+       "rotationId": "absurd-1-char-023"
+      },
+      {
+       "cost": 500,
+       "text": "Кто этот персонаж?",
+       "answer": "Франсин Смит",
+       "hint": "Она жена агента и голос разума в доме",
+       "comment": "Блондинка с каре в розовой блузке и фартуке несёт гору носков в корзине. В аквариуме рыбка в шлеме",
+       "type": "open",
+       "image": "./packs/media/images/absurd/charforeign-housewife.jpg",
+       "rotationId": "absurd-1-char-024"
+      },
+      {
+       "cost": 100,
+       "text": "Кто этот персонаж?",
+       "answer": "Стиви Смит",
+       "hint": "У него планы, как у злодея",
+       "comment": "Младенец с большой головой в костюме целится игрушечным бластером. Вокруг кубики и плюшевый мишка",
+       "type": "open",
+       "image": "./packs/media/images/absurd/charforeign-baby-mastermind.jpg",
+       "rotationId": "absurd-1-char-025"
+      },
+      {
+       "cost": 200,
+       "text": "Кто этот персонаж?",
+       "answer": "Роджер-пришелец",
+       "hint": "Он обожает переодеваться",
+       "comment": "Серый пришелец в вязаном свитере лежит на диване с попкорном и пультом. За ним висит целая стойка костюмов и париков",
+       "type": "open",
+       "image": "./packs/media/images/absurd/charforeign-grey-alien-solo.jpg",
+       "rotationId": "absurd-1-char-026"
+      },
+      {
+       "cost": 300,
+       "text": "Кто этот персонаж?",
+       "answer": "Клаус Хайсслер",
+       "hint": "Он говорит по-немецки и хитрит",
+       "comment": "Белый пёс с красным ошейником сидит за столом с газетой и соком. Хозяин в очках злобно смотрит из-за холодильника",
+       "type": "open",
+       "image": "./packs/media/images/absurd/charforeign-pretty-dog.jpg",
+       "rotationId": "absurd-1-char-027"
+      },
+      {
+       "cost": 400,
+       "text": "Кто этот персонаж?",
+       "answer": "Лоис Гриффин",
+       "hint": "Она мама большого семейства из мультфильма",
+       "comment": "Рыжая женщина в зелёной блузке держит противень с печеньем. В дверях дети дерутся за последнее печенье",
+       "type": "open",
+       "image": "./packs/media/images/absurd/charforeign-mom-orange.jpg",
+       "rotationId": "absurd-1-char-028"
       }
      ]
     },
