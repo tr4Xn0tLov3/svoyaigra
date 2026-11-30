@@ -3047,6 +3047,20 @@ class SvoyaIgraApp {
     inp.click();
   }
 
+  // До ответа подпись источника не должна выдавать трек или героя: оставляем
+  // только имя сервиса («Deezer · 30-second preview», «MyInstants»).
+  _redactCredit(credit, url) {
+    const raw = String(credit || '').trim();
+    if (!raw) return '';
+    const keep = raw.split(/\s+[·—–-]\s+|\s*:\s+|\s*\/\s*/)[0].trim();
+    let label = keep.slice(0, 40);
+    // «MyInstants · Ahri voice clip» → «MyInstants», «Deezer — трек» → «Deezer».
+    if (!label || label.toLowerCase() === raw.toLowerCase()) {
+      label = /deezer/i.test(raw) ? 'Deezer' : (/myinstants/i.test(raw) ? 'MyInstants' : 'закрытый источник');
+    }
+    return label;
+  }
+
   _appendChatMessage(message) {
     if (!message || typeof message.text !== 'string') return;
     const entry = {
@@ -4062,7 +4076,19 @@ class SvoyaIgraApp {
                     </div>
                     <span class="muted-sm">При нажатии кнопки ответа аудио ставится на паузу</span>
                     <span id="q-audio-status" class="audio-status" role="status" aria-live="polite" ${this.qAudioLoading || this.qAudioError ? '' : 'hidden'}>${escapeHtml(this.qAudioError || (this.qAudioLoading ? 'Загружаю аудиофрагмент…' : ''))}</span>
-                    ${qv.audioCredit ? `<a class="audio-credit" href="${escapeHtml(qv.audioCreditUrl || '#')}" target="_blank" rel="noopener">${String(qv.audio).startsWith('deezer:') ? '<img src="./packs/media/audio/deezer-brand-logo.png" alt="Deezer" style="height:12px;width:auto;vertical-align:middle;margin-right:4px">' : ''}Источник: ${escapeHtml(qv.audioCredit)}${qv.audioLicense ? ` · ${escapeHtml(qv.audioLicense)}` : ''}</a>` : ''}
+                    ${(() => {
+                      if (!qv.audioCredit) return '';
+                      // Подпись источника видна до ответа, поэтому название трека или
+                      // героя из неё вырезаем — иначе ответ написан прямо в вопросе.
+                      // Полная подпись вернётся после раскрытия ответа.
+                      const creditText = qv.answer ? qv.audioCredit : this._redactCredit(qv.audioCredit, qv.audioCreditUrl);
+                      const creditUrl = qv.answer ? (qv.audioCreditUrl || '#') : null;
+                      const brand = String(qv.audio).startsWith('deezer:') ? '<img src="./packs/media/audio/deezer-brand-logo.png" alt="Deezer" style="height:12px;width:auto;vertical-align:middle;margin-right:4px">' : '';
+                      const license = (qv.answer && qv.audioLicense) ? ` · ${escapeHtml(qv.audioLicense)}` : '';
+                      return creditUrl
+                        ? `<a class="audio-credit" href="${escapeHtml(creditUrl)}" target="_blank" rel="noopener">${brand}Источник: ${escapeHtml(creditText)}${license}</a>`
+                        : `<span class="audio-credit">${brand}Источник: ${escapeHtml(creditText)}${license}</span>`;
+                    })()}
                   </div>
                   <div class="audio-card-btns">
                     <button type="button" class="btn btn-gold" id="btn-toggle-q-audio">
