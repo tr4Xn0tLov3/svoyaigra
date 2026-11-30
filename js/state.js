@@ -196,6 +196,18 @@ export class GameEngine {
     }, Math.max(0, delayMs));
   }
 
+  // The cell preview is a short setTimeout, so a host refresh during it would
+  // otherwise leave the room stuck on a phase that has no exit UI.
+  resumeCellPreview() {
+    const cell = this.state.activeCell;
+    if (this.state.phase !== 'cell_preview' || !cell) return false;
+    const modifier = cell.modifier;
+    clearTimeout(this._cellPreviewTimeout);
+    if (modifier && MODIFIER_CATALOG[modifier]) this._enterModifierPhase(modifier);
+    else this._proceedToCellQuestion(true);
+    return true;
+  }
+
   resumePendingZeroOut() {
     const pending = this.state.pendingZeroOut;
     if (pending) this._schedulePendingZeroOut(pending.seq, Number(pending.finishAt) - Date.now());
@@ -1283,13 +1295,18 @@ export class GameEngine {
       }
     } else if (type === 'bid') {
       const minAllowed = auc.currentBid === 0 ? auc.nominalCost : auc.currentBid + 100;
-      let bidVal = Number(amount) || minAllowed;
-      if (bidVal >= player.score) {
-        bidVal = player.score;
+      // A bid can never be lower than the standing bid: a player with a small
+      // bankroll must either pass or go all-in above it, otherwise the auction
+      // would hand the question to the poorest bidder.
+      if (player.score < minAllowed) return;
+      let bidVal = Math.min(Number(amount) || minAllowed, player.score);
+      if (bidVal < minAllowed) return;
+      const goingAllIn = bidVal >= player.score;
+      if (auc.isAllIn && !goingAllIn) return;
+      if (goingAllIn) {
         auc.isAllIn = true;
         auc.history.push({ text: `🔥 ${player.name}: ВА-БАНК (${bidVal})!` });
       } else {
-        if (bidVal < minAllowed || auc.isAllIn) return;
         auc.history.push({ text: `${player.name}: ${bidVal}` });
       }
       auc.currentBid = bidVal;
@@ -2254,7 +2271,10 @@ export class GameEngine {
           readingReady: Boolean(rt.readingReady),
           specialKind: rt.specialKind,
           activeResponderId: rt.activeResponderId,
-          submittedText: rt.submittedText,
+          // The typed answer is only needed by the host (judging) and by the
+          // responder (to see their own text); other players must not see it
+          // before the answer is revealed.
+          submittedText: (isHost || rt.activeResponderId === viewerId) ? rt.submittedText : null,
           lockedPlayerIds: rt.lockedPlayerIds,
           falseStartUntil: rt.falseStartUntil,
           lateBuzzes: rt.lateBuzzes,

@@ -1197,6 +1197,7 @@ class SvoyaIgraApp {
       this.engine.state = restore.state;
       this.engine.state.roomCode = roomCode;
       this.engine.resumePendingZeroOut();
+      this.engine.resumeCellPreview();
       this.selectedPackMeta = this.repoPacks.find((p) => p.id === restore.pack.id) || this.selectedPackMeta;
       this.engine.onChange = () => this._onHostEngineChange();
     } else {
@@ -1262,12 +1263,19 @@ class SvoyaIgraApp {
   _saveHostBackup() {
     if (this.role !== 'host' || !this.engine?.pack) return;
     try {
+      const state = this.engine.state;
+      // falseStartUntil is an absolute per-player clock: replaying a stale copy
+      // would leave a player unable to buzz after the host restores the room.
+      const players = (state.players || []).map((player) => ({ ...player, falseStartUntil: undefined }));
+      const questionRuntime = state.questionRuntime
+        ? { ...state.questionRuntime, falseStartUntil: {} }
+        : state.questionRuntime || null;
       localStorage.setItem('si_host_room_backup', JSON.stringify({
         roomCode: this.engine.roomCode,
         hostToken: this.hostNet?.hostToken || this.hostToken || null,
         pack: this.engine.pack,
         settings: this.engine.settings,
-        state: this.engine.state,
+        state: { ...state, players, questionRuntime },
         savedAt: Date.now()
       }));
     } catch (err) {
