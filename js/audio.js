@@ -175,6 +175,29 @@ class StudioAudio {
     this._tone(622.25, 0.35, 0.35, 'triangle', 0.32, 466.16);
   }
 
+  // Каждая пакость звучит по-своему, чтобы игрок узнавал её до того, как
+  // увидит картинку. Файлы выровнены по громкости (−16 LUFS).
+  playModifierSound(kind) {
+    if (this.muted || typeof Audio === 'undefined') return;
+    const files = {
+      mute_player: 'mute-shh.mp3',            // «ш-ш-ш» — рот заклеен
+      upside_down: 'upside-down-whoosh.mp3',  // свайп-ракета — мир переворачивается
+      mud_screen: 'mud-splat.mp3',            // влажный шлепок в стекло
+      cursed_mark: 'cursed-mark-trailer.mp3', // нарастание и обрыв — «сейчас будет плохо»
+      nothing_personal: 'nothing-personal-growl.mp3', // рык: «ничего личного»
+      runaway_buzzer: 'runaway-laugh.mp3',    // кнопка ржёт и уворачивается
+      score_steal: 'steal-coins.mp3'          // монеты пересыпаются в карман
+    };
+    const file = files[kind];
+    if (!file) return;
+    try {
+      const url = new URL(`../packs/media/audio/effects/modifiers/${file}`, import.meta.url).href;
+      const clip = new Audio(url);
+      clip.volume = Math.min(1, this.volume + 0.12); // эффекты чуть громче музыки
+      clip.play().catch(() => {});
+    } catch (_) {}
+  }
+
   playEffectApplied() {
     if (this.muted || typeof Audio === 'undefined') return;
     if (!this.effectAppliedAudio) {

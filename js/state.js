@@ -227,7 +227,8 @@ export class GameEngine {
     this.state.pendingZeroOut = null;
     this.state.modifierState = null;
     this._banner(`🕶️ Ничего личного! ${pending.actorName} обнулил счёт ${pending.targetName} (было ${pending.oldScore} → 0)!`, 'red');
-    this._sound('effectApplied');
+    // The shell lands: play the impact, which used to be silent for the whole 1.6 s animation.
+    this._sound('zeroedOut');
     this._proceedToCellQuestion(true);
   }
 
@@ -968,6 +969,7 @@ export class GameEngine {
         this.state.modifierState = { ...this.state.modifierState, resolving: true, targetId: victim.id };
         this.state.zeroOutEvent = { seq, targetId: victim.id, actorId: actorId || null, ts: startedAt, finishAt };
         this._banner(`🕶️ Ничего личного! Снаряд летит к ${victim.name}…`, 'red');
+        this._sound(`modifier:${kind}`);
         this._emit();
         this._schedulePendingZeroOut(seq, finishAt - Date.now());
         return;
@@ -989,6 +991,7 @@ export class GameEngine {
           actorName, targetName: victim.name
         };
         this._banner(`🧛 Грабёж! ${actorName} утащил ${actualTaken} очков у игрока ${victim.name}!`, 'red');
+        this._sound('steal');
       } else if (kind === 'mute_player') {
         this.state.activeCurse = {
           kind: 'mute_player',
@@ -1042,9 +1045,9 @@ export class GameEngine {
       }
 
       this.state.modifierState = null;
+      // Each sabotage now has its own voice clip, so the shared reaction is gone.
+      this._sound(`modifier:${kind}`);
       this._proceedToCellQuestion(true);
-      // Play the user's reaction clip after the target and next question are synced.
-      this._sound('effectApplied');
       this._emit();
       return;
     }
