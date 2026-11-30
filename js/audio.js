@@ -6,6 +6,8 @@ class StudioAudio {
     this.muted = localStorage.getItem('si_muted') === '1';
     this.volume = 0.45;
     this.effectAppliedAudio = null;
+    this.zeroImpactAudio = null;
+    this.zeroChargeAudio = null;
     this.categoryShotAudioPool = [];
     if (typeof Audio !== 'undefined') this.categoryShotAudioPool.push(this._createCategoryShotAudio());
   }
@@ -160,11 +162,39 @@ class StudioAudio {
     this._tone(440.0, 0.22, 0.42, 'sine', 0.36, 415.3);
   }
 
+  // Многослойный звук обнуления: три сухих удара точно по вспышкам
+  // начала анимации (0 / 0.16 / 0.32 с), затем гул, огонь и второй разряд.
+  // Собран из отдельных слоёв, сведён в −14 LUFS.
   playZeroedOut() {
-    // Звук «сгорания / обнуления» чужого счёта
-    this._tone(587.33, 0, 0.12, 'sawtooth', 0.3, 392.0);
-    this._tone(392.0, 0.11, 0.15, 'sawtooth', 0.32, 220.0);
-    this._tone(220.0, 0.24, 0.42, 'sawtooth', 0.36, 98.0);
+    if (this.muted || typeof Audio === 'undefined') return;
+    try {
+      if (!this.zeroImpactAudio) {
+        const url = new URL('../packs/media/audio/effects/zero-impact-composed.mp3', import.meta.url).href;
+        this.zeroImpactAudio = new Audio(url);
+        this.zeroImpactAudio.preload = 'auto';
+      }
+      this.zeroImpactAudio.pause();
+      this.zeroImpactAudio.currentTime = 0;
+      this.zeroImpactAudio.volume = Math.min(1, this.volume + 0.2);
+      this.zeroImpactAudio.play().catch(() => {});
+    } catch (_) {}
+  }
+
+  // Огненная рамка на карточке жертвы идёт за 0.35 с до взрыва,
+  // чтобы удар совпал с появлением полноэкранной анимации.
+  playZeroCharge() {
+    if (this.muted || typeof Audio === 'undefined') return;
+    try {
+      if (!this.zeroChargeAudio) {
+        const url = new URL('../packs/media/audio/effects/modifiers/nothing-personal-growl.mp3', import.meta.url).href;
+        this.zeroChargeAudio = new Audio(url);
+        this.zeroChargeAudio.preload = 'auto';
+      }
+      this.zeroChargeAudio.pause();
+      this.zeroChargeAudio.currentTime = 0;
+      this.zeroChargeAudio.volume = Math.min(1, this.volume + 0.05);
+      this.zeroChargeAudio.play().catch(() => {});
+    } catch (_) {}
   }
 
   playSabotage() {

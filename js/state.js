@@ -16,6 +16,11 @@ export const AVATARS = [
 ];
 export const COLORS = ['#f5c451', '#ef4444', '#22c55e', '#ea580c', '#ec4899', '#a855f7', '#eab308', '#84cc16'];
 export const SCORE_ZERO_VFX_DURATION_MS = 1620;
+// Огненная рамка на карточке жертвы: столько все видят, на кого летит пакость,
+// прежде чем грянет полноэкранный взрыв и счёт обнулится.
+export const SCORE_ZERO_CHARGE_MS = 1400;
+// Пауза между рамкой и взрывом.
+export const SCORE_ZERO_PAUSE_MS = 350;
 
 // Базовый шаг цены вопроса по уровням (Уровень 1 = от 100, Уровень 2 = от 500, Уровень 3 = от 1000)
 export function getComebackBaseUnit(roundIndex) {
@@ -227,8 +232,8 @@ export class GameEngine {
     this.state.pendingZeroOut = null;
     this.state.modifierState = null;
     this._banner(`🕶️ Ничего личного! ${pending.actorName} обнулил счёт ${pending.targetName} (было ${pending.oldScore} → 0)!`, 'red');
-    // The shell lands: play the impact, which used to be silent for the whole 1.6 s animation.
-    this._sound('zeroedOut');
+    // The blast sound is fired by the client at the exact moment the full-screen
+    // animation ignites, so the impact lands with the first frame everywhere.
     this._proceedToCellQuestion(true);
   }
 
@@ -956,7 +961,7 @@ export class GameEngine {
         const oldScore = victim.score;
         const seq = (this.state.zeroOutEvent?.seq || 0) + 1;
         const startedAt = Date.now();
-        const finishAt = startedAt + SCORE_ZERO_VFX_DURATION_MS;
+        const finishAt = startedAt + SCORE_ZERO_CHARGE_MS + SCORE_ZERO_PAUSE_MS + SCORE_ZERO_VFX_DURATION_MS;
         this.state.pendingZeroOut = {
           seq,
           targetId: victim.id,
@@ -967,9 +972,11 @@ export class GameEngine {
           finishAt
         };
         this.state.modifierState = { ...this.state.modifierState, resolving: true, targetId: victim.id };
-        this.state.zeroOutEvent = { seq, targetId: victim.id, actorId: actorId || null, ts: startedAt, finishAt };
+        const chargeAt = startedAt + SCORE_ZERO_CHARGE_MS;
+        this.state.zeroOutEvent = { seq, targetId: victim.id, actorId: actorId || null, ts: startedAt, chargeAt, finishAt };
         this._banner(`🕶️ Ничего личного! Снаряд летит к ${victim.name}…`, 'red');
-        this._sound(`modifier:${kind}`);
+        // Рык «ничего личного» теперь звучит на клиенте вместе с огненной
+        // рамкой (zeroCharge), чтобы кадр и звук совпадали на всех экранах.
         this._emit();
         this._schedulePendingZeroOut(seq, finishAt - Date.now());
         return;
