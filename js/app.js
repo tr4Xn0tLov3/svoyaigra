@@ -4282,7 +4282,7 @@ class SvoyaIgraApp {
                 ${chatBubble ? `<div class="player-chat-bubble" role="status" aria-live="polite" title="Сообщение от ${escapeHtml(chatBubble.senderName)}">${escapeHtml(chatBubble.text)}</div>` : ''}
                 ${isAnswering ? '<span class="podium-answering-indicator" aria-label="Игрок сейчас отвечает">🎙 ОТВЕЧАЕТ</span>' : ''}
                 ${avatarMarkup(p.avatar, 'avatar-3d-fallback')}
-                ${activeCurseOnPlayer?.kind === 'upside_down' ? '<img class="curse-flip-overlay" src="./packs/media/ui/modifier-flip-animation.webp?v=modifier-transparent-orb-v2" alt="Экран перевёрнут" title="Вверх дном: экран перевёрнут" aria-hidden="true">' : ''}
+                ${activeCurseOnPlayer?.kind === 'upside_down' ? '<img class="curse-flip-overlay" src="./packs/media/ui/modifier-flip-animation.webp?v=orb-fill-frame-v3" alt="Экран перевёрнут" title="Вверх дном: экран перевёрнут" aria-hidden="true">' : ''}
                 ${activeCurseOnPlayer?.kind === 'mute_player' ? '<img class="curse-lock-overlay" src="./packs/media/ui/modifier-lock-animation.webp?v=modifier-green-orb-v2" alt="Кнопка ответа заблокирована" title="Кляп: кнопка ответа заблокирована" aria-hidden="true">' : ''}
                 ${showCursedFire ? `<span class="curse-fire-vfx-clip" aria-hidden="true"><img class="curse-fire-vfx" src="${cursedFrameSrc}" alt=""></span>` : ''}
                 ${showCursedAnswerVfx ? '<span class="curse-answer-vfx" aria-hidden="true"><i>✚</i><i>✦</i><i></i></span>' : ''}

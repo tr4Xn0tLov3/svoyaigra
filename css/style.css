@@ -3994,8 +3994,11 @@ input:focus, select:focus, textarea:focus {
   z-index: 11;
   top: 43%;
   left: 50%;
-  display: block;
-  width: min(78%, 190px);
+  /* The source webp is 420x420 but its orb only fills the centre 314px — 53px of
+     transparent padding on every side. Rendering it at the rim width therefore
+     drew a circle at 75% of the frame. The box is now 1/0.7482 larger so the orb
+     itself lands exactly on the avatar rim below. */
+  width: calc(min(78%, 190px) * 1.3365);
   height: auto;
   aspect-ratio: 1;
   object-fit: cover;
@@ -4006,7 +4009,9 @@ input:focus, select:focus, textarea:focus {
   filter: drop-shadow(0 0 8px rgba(43, 157, 164, .32));
   pointer-events: none;
 }
-/* «Замок»: зелёные вспышки поверх аватара; screen-blend сохраняет видимость в тёмных фазах. */
+/* «Замок»: зелёные вспышки поверх аватара; screen-blend сохраняет видимость в тёмных фазах.
+   This webp has no transparent padding (content fills the whole 320x320 frame),
+   which is why it already matches the rim and the flip orb did not. */
 .podium-avatar-stage .curse-lock-overlay {
   position: absolute;
   z-index: 11;
