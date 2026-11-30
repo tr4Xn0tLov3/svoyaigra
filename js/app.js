@@ -3,7 +3,7 @@
 import { sound } from './audio.js';
 import { selectUniqueImageQuestions } from './question-frame-rotation.js?v=frame-mixer-deezer-vfx-v2';
 import { HostNetwork, PlayerNetwork, generateRoomCode, generateHostToken } from './network.js?v=host-recovery-20261128';
-import { GameEngine, AVATARS, COLORS, MODIFIER_CATALOG, SCORE_ZERO_VFX_DURATION_MS } from './state.js?v=frame-mixer-deezer-vfx-v2';
+import { GameEngine, AVATARS, COLORS, MODIFIER_CATALOG, SCORE_ZERO_VFX_DURATION_MS } from './state.js?v=remove-bio-tooltip-20261129';
 import { PackBuilderModal } from './editor.js';
 import { REALTIME_WS_URL } from './config.js';
 
@@ -53,7 +53,7 @@ function avatarGlyph(avatar) {
 function avatarMarkup(avatar, className = '') {
   const meta = AVATAR_META[avatar];
   if (meta) {
-    return `<img src="${escapeHtml(avatar)}" alt="${meta.name}" title="${meta.name}" class="animal-avatar ${className}">`;
+    return `<img loading="lazy" decoding="async" src="${escapeHtml(avatar)}" alt="${meta.name}" title="${meta.name}" class="animal-avatar ${className}">`;
   }
   return `<span class="avatar-emoji ${className}">${escapeHtml(avatar || '')}</span>`;
 }
@@ -2364,7 +2364,7 @@ class SvoyaIgraApp {
           </div>
           <div class="game-menu-side">
             <div class="game-menu-art" aria-hidden="true">
-              <img src="./packs/media/images/absurd/job-capybara-hr.jpg" alt="">
+              <img loading="lazy" decoding="async" src="./packs/media/images/absurd/job-capybara-hr.jpg" alt="">
               <div class="game-menu-art-badge">КОМАНДА ХАОСА <span>★ 15 подтем · лимит задаёт ведущий</span></div>
             </div>
             <div class="menu-feature-list">
@@ -3584,7 +3584,7 @@ class SvoyaIgraApp {
               <div class="ans-value">${escapeHtml(qv.answer || '')}</div>
               ${qv.answerImage ? `
                 <div class="ans-reveal-media">
-                  <img src="${escapeHtml(qv.answerImage)}" alt="Изображение персонажа из ответа" class="ans-reveal-image zoomable" id="btn-zoom-ans-img" title="Нажмите, чтобы увеличить фото ответа">
+                  <img loading="lazy" decoding="async" src="${escapeHtml(qv.answerImage)}" alt="Изображение персонажа из ответа" class="ans-reveal-image zoomable" id="btn-zoom-ans-img" title="Нажмите, чтобы увеличить фото ответа">
                 </div>
               ` : ''}
               ${qv.comment ? `<div class="ans-comment">💡 ${escapeHtml(qv.comment)}</div>` : ''}
@@ -4034,7 +4034,7 @@ class SvoyaIgraApp {
 
         ${fv.questionImage ? `
           <div class="q-media-box">
-            <img src="${escapeHtml(fv.questionImage)}" alt="Финал" class="q-image">
+            <img loading="lazy" decoding="async" src="${escapeHtml(fv.questionImage)}" alt="Финал" class="q-image">
           </div>
         ` : ''}
 

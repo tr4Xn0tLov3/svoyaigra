@@ -8,6 +8,7 @@ const rooms = new Map();
 const deezerPreviewCache = new Map();
 const presenceVisitors = new Map();
 const presenceConnections = new Set();
+const httpBuckets = new Map();
 
 function previewExpiry(url) {
   const match = String(url || '').match(/exp=(\d{9,})/);
@@ -47,6 +48,16 @@ async function resolveDeezerPreview(trackId) {
 
 const server = http.createServer(async (req, res) => {
   const url = new URL(req.url || '/', `http://${req.headers.host || 'localhost'}`);
+  if (url.pathname.startsWith('/api/')) {
+    const ip = clientIp(req);
+    const bucket = httpBuckets.get(ip) || makeBucket(IP_RATE_LIMIT.capacity, IP_RATE_LIMIT.refillPerSec);
+    httpBuckets.set(ip, bucket);
+    if (!takeToken(bucket)) {
+      res.writeHead(429, { 'content-type': 'application/json; charset=utf-8', 'retry-after': '5' });
+      res.end(JSON.stringify({ error: 'Слишком много запросов, попробуйте через несколько секунд' }));
+      return;
+    }
+  }
   if (url.pathname.startsWith('/api/deezer-preview')) {
     const corsHeaders = {
       'access-control-allow-origin': '*',
@@ -109,6 +120,32 @@ function closeWith(ws, code, reason) {
   try { ws.close(code, reason); } catch { /* already closed */ }
 }
 
+// A public relay needs a floor against floods: one tab with a console can
+// otherwise push thousands of packets per second to every player in the room.
+const RATE_LIMIT = { capacity: 40, refillPerSec: 20 };
+const IP_RATE_LIMIT = { capacity: 60, refillPerSec: 30 };
+
+function makeBucket(capacity, refillPerSec) {
+  return { tokens: capacity, capacity, refillPerSec, last: Date.now() };
+}
+
+function takeToken(bucket) {
+  const now = Date.now();
+  const refill = ((now - bucket.last) / 1000) * bucket.refillPerSec;
+  if (refill > 0) {
+    bucket.tokens = Math.min(bucket.capacity, bucket.tokens + refill);
+    bucket.last = now;
+  }
+  if (bucket.tokens < 1) return false;
+  bucket.tokens -= 1;
+  return true;
+}
+
+function clientIp(req) {
+  const forwarded = String(req.headers['x-forwarded-for'] || '').split(',')[0].trim();
+  return forwarded || req.socket?.remoteAddress || 'unknown';
+}
+
 function broadcastOnlineCount() {
   const packet = { type: 'ONLINE_COUNT', count: presenceVisitors.size };
   for (const client of presenceConnections) send(client, packet);
@@ -154,6 +191,7 @@ server.on('upgrade', (req, socket, head) => {
 
 wss.on('connection', (ws) => {
   ws.isAlive = true;
+  ws.rateBucket = makeBucket(RATE_LIMIT.capacity, RATE_LIMIT.refillPerSec);
   ws.on('pong', () => { ws.isAlive = true; });
 
   if (ws.role === 'presence') {
@@ -214,6 +252,7 @@ wss.on('connection', (ws) => {
   }
 
   ws.on('message', (raw) => {
+    if (!takeToken(ws.rateBucket)) return;
     room.updatedAt = Date.now();
     let packet;
     try { packet = JSON.parse(raw.toString()); } catch { return; }
@@ -270,6 +309,12 @@ const heartbeat = setInterval(() => {
   }
   for (const [code, room] of rooms) {
     if (!room.host && room.players.size === 0 && now - room.updatedAt > ROOM_TTL_MS) rooms.delete(code);
+  }
+  // Buckets are refilled lazily, so stale IP entries can be dropped after a minute.
+  if (httpBuckets.size > 5000) {
+    for (const [ip, bucket] of httpBuckets) {
+      if (now - bucket.last > 60_000) httpBuckets.delete(ip);
+    }
   }
 }, HEARTBEAT_MS);
 
