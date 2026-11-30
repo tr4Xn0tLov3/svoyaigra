@@ -36857,6 +36857,66 @@
        "type": "open",
        "image": "./packs/media/images/absurd/char-tiny-hat-boy.jpg",
        "rotationId": "absurd-1-char-004"
+      },
+      {
+       "cost": 100,
+       "text": "Кто этот персонаж?",
+       "answer": "Кот Леопольд",
+       "hint": "Он всегда говорит одну и ту же фразу про дружбу",
+       "comment": "Белый кот в очках и бабочке спокойно читает газету, а две мыши в тельняшках поливают его из шланга. Мыши не унимаются, кот невозмутим",
+       "type": "open",
+       "image": "./packs/media/images/absurd/char-polite-cat.jpg",
+       "rotationId": "absurd-1-char-005"
+      },
+      {
+       "cost": 200,
+       "text": "Кто этот персонаж?",
+       "answer": "Винни-Пух",
+       "hint": "Он любит мёд и сочиняет пыхтелки",
+       "comment": "Медвежонок с горшком мёда сидит на пне и облизывает лапу. Рядом жужжит пчела, а он и не против",
+       "type": "open",
+       "image": "./packs/media/images/absurd/char-honey-bear.jpg",
+       "rotationId": "absurd-1-char-006"
+      },
+      {
+       "cost": 300,
+       "text": "Кто этот персонаж?",
+       "answer": "Пятачок",
+       "hint": "Он очень боится, но всё равно летит",
+       "comment": "Розовый поросёнок улетает на синем воздушном шарике, медвежонок держит верёвку. Затея была про мёд и пчёл",
+       "type": "open",
+       "image": "./packs/media/images/absurd/char-piglet-balloon.jpg",
+       "rotationId": "absurd-1-char-007"
+      },
+      {
+       "cost": 400,
+       "text": "Кто этот персонаж?",
+       "answer": "Кот в сапогах",
+       "hint": "Он достался младшему сыну в наследство",
+       "comment": "Рыжий кот в шляпе с пером, плаще и сапогах стоит на бочке со шпагой. Мельник и сын смотрят на него с надеждой",
+       "type": "open",
+       "image": "./packs/media/images/absurd/char-booted-cat.jpg",
+       "rotationId": "absurd-1-char-008"
+      },
+      {
+       "cost": 500,
+       "text": "Кто этот персонаж?",
+       "answer": "Мальвина",
+       "hint": "Она учит его хорошим манерам",
+       "comment": "Девочка с голубыми волосами и бантом наливает чай деревянному мальчику с длинным носом. Рядом сидит пудель в бантике",
+       "type": "open",
+       "image": "./packs/media/images/absurd/char-blue-haired-girl.jpg",
+       "rotationId": "absurd-1-char-009"
+      },
+      {
+       "cost": 100,
+       "text": "Кто этот персонаж?",
+       "answer": "Дюймовочка",
+       "hint": "Она родилась из цветка",
+       "comment": "Крошечная девочка в платье из лепестка сидит в тюльпане. К ней летит ласточка, а в траве ждут мышь и жук",
+       "type": "open",
+       "image": "./packs/media/images/absurd/char-tiny-flower-girl.jpg",
+       "rotationId": "absurd-1-char-010"
       }
      ]
     },
