@@ -123,6 +123,9 @@ class SvoyaIgraApp {
     // Voice chat: mesh over WebRTC, signaling rides the game relay.
     this.voice = null;
     this.voiceRoom = null;
+    // Одиночная игра: тот же движок, но локально, без ведущего и без сети.
+    this.soloMode = false;
+    this._lastSoloVerdict = null;
     this.voiceOn = false;
     this.voiceState = { active: false, micOpen: false, muted: true, forcedMute: false, forcedReason: '', error: '', speaking: [] };
     this.netStatus = { connected: false, mode: 'idle', text: '' };
@@ -738,7 +741,7 @@ class SvoyaIgraApp {
       }
     }
 
-    this.playerNet?.send({ action: 'BUZZ' });
+    this._act('BUZZ');
   }
 
   _clearRunawayBuzzerFx() {
@@ -1798,6 +1801,246 @@ class SvoyaIgraApp {
 
   // --- Вход в комнату (Игрок / Зритель) ---
 
+  /** В одиночной игре сеть не нужна: действие уходит прямо в локальный движок. */
+  _act(action, extra = {}) {
+    if (this.soloMode && this.engine) {
+      this._handlePlayerActionOnHost(String(this.playerId), { action, ...extra });
+      this._refreshSoloView();
+      return;
+    }
+    this.playerNet?.send({ action, ...extra });
+  }
+
+  /** После локального действия пересобираем вид и запускаем все синхронизации. */
+  _refreshSoloView() {
+    if (!this.engine) return;
+    this.view = this.engine.buildViewFor(String(this.playerId));
+    this._syncLocalTimerFromView();
+    this._syncQuestionAudio(this.view);
+    this._syncCurseProgress(this.view);
+    this.render();
+    this._syncWrongAnswerVfx(this.view);
+    this._syncScoreZeroCharge(this.view);
+  }
+
+  /**
+   * Одиночная игра: тот же движок, но в роли ведущего выступает сам браузер —
+   * без сети, без релея и без второго человека. Вопросы показываются игроку,
+   * ответ он вводит сам, и игра сама решает, верно ли.
+   */
+  async _startSoloGame() {
+    if (!this.profile.name.trim()) {
+      this._toast('Сначала укажите имя персонажа в настройках', 'red');
+      return;
+    }
+    sound.init();
+    this.soloMode = true;
+    this.role = 'player';
+    this.isSpectator = false;
+    this.netStatus = { connected: true, text: 'Одиночная игра' };
+
+    const roomCode = `SOLO${Math.floor(Math.random() * 900 + 100)}`;
+    const packJson = this.customUploadedPack || (this.selectedPackMeta ? await this._fetchPackJson(this.selectedPackMeta) : null);
+    if (!packJson) {
+      this._toast('Не удалось загрузить пак вопросов', 'red');
+      this.soloMode = false;
+      return;
+    }
+    const engine = new GameEngine({ roomCode, onChange: () => {}, onSound: (name) => this._playSoundByName(name) });
+    engine.onChange = () => this._onSoloEngineChange();
+    this.engine = engine;
+
+    // В одиночке пакости били бы по единственному игроку: выбор жертвы без
+    // ведущего просто вешает игру. Настройки применяются к паку, поэтому задаём
+    // их до загрузки пака — иначе они не успевают отфильтровать модификаторы.
+    engine.updateSettings({ nothingPersonalMode: '0', modifiersPerRound: [], hintsMode: 'standard' });
+    engine.setPack(this._preparePackForGame(packJson));
+    engine.handlePlayerJoin(String(this.playerId), {
+      name: this.profile.name.trim(),
+      bio: this.profile.bio || '',
+      avatar: this.profile.avatar,
+      color: this.profile.color
+    });
+    this.soloModeEngine = engine;
+    engine.startGame();
+    // Рулетку подтем настраивает ведущий; в одиночке его нет, поэтому берём
+    // весь набор подтем раунда и идём прямо к табло.
+    if (engine.state.phase === 'category_select') {
+      // skipCategorySelection требует розданного боезапаса — без него молча
+      // ничего не делает. Раздаём и сразу пропускаем рулетку.
+      engine.distributeCategoryAmmo('__host__');
+      engine.startCategoryBattle('__host__');
+      engine.skipCategorySelection('__host__');
+    }
+    this._startSoloTicker();
+    this._refreshSoloView();
+    // Голосовой чат работает в режиме «только слушать»: микрофон не спрашиваем,
+    // но если позже зайдёт друг — его будет слышно.
+    if (voiceSupported()) this._ensureSoloVoice();
+  }
+
+  _ensureSoloVoice() {
+    if (this.voice) return;
+    this.voice = new VoiceMesh({
+      selfId: String(this.playerId),
+      isHost: false,
+      mic: false,
+      send: (packet) => this.playerNet?.send({ action: 'VOICE_SIGNAL', signal: packet }),
+      onChange: (state) => this._onVoiceState(state)
+    });
+  }
+
+  /**
+   * Судит ответ в одиночной игре. `judgeCurrentAnswer` требует паузы
+   * `judgeAvailableAt` — она нужна, чтобы ведущий не нажал раньше времени;
+   * здесь ждать некого, поэтому вызываем сразу и показываем вердикт.
+   */
+  _judgeSoloAnswer(typedText) {
+    if (!this.engine || !this.soloMode) return;
+    const verdict = this.engine.checkSoloAnswer(typedText);
+    const rt = this.engine.state.questionRuntime;
+    if (rt) rt.judgeAvailableAt = 0;
+    this.engine.judgeCurrentAnswer(verdict.correct);
+    this._lastSoloVerdict = { typed: typedText, ...verdict };
+    this._refreshSoloView();
+    if (verdict.correct) {
+      this._toast(`✅ Верно! «${verdict.key}»`, 'gold');
+    } else {
+      const truth = this.engine.pack?.rounds?.[this.engine.state.roundIndex]
+        ?.themes?.[this.engine.state.activeCell?.themeIndex]
+        ?.questions?.[this.engine.state.activeCell?.qIndex]?.answer;
+      this._toast(`❌ Не то. Правильный ответ: «${truth || '—'}»`, 'red');
+    }
+  }
+
+  /**
+   * В одиночке после выбора ячейки нет ведущего, который нажмёт «Показать
+   * вопрос», а кнопка ответа заблокирована до прихода вопроса. Поэтому после
+   * короткой паузы с подсветкой ячейки открываем вопрос сами.
+   */
+  _soloConfirmCell() {
+    clearTimeout(this._soloCellTimer);
+    this._soloCellTimer = setTimeout(() => {
+      if (!this.soloMode || !this.engine) return;
+      if (this.engine.state.phase !== 'cell_preview') return;
+      // resumeCellPreview() and resume() share the same guard rail: the engine
+      // knows how to leave the preview phase, so reuse it instead of guessing.
+      this.engine.resumeCellPreview();
+      this._refreshSoloView();
+    }, 900);
+  }
+
+  /** Финал: в одиночке ставка и ответ проверяются без ведущего. */
+  _submitSoloFinal() {
+    if (!this.engine || !this.soloMode) return;
+    const text = String(this.drafts.finalAnswer || '').trim();
+    if (!text) return;
+    this._act('SUBMIT_ANSWER_TEXT', { text });
+    const fs = this.engine.state.finalState;
+    if (!fs) return;
+    const question = this._soloFinalQuestion();
+    const verdict = this._checkFinalText(text, question);
+    // Дальше игрока ведёт тикер: он покажет ответ и засчитает его.
+    this._toast(verdict.correct ? '✅ Похоже на правду — открываем ответ…' : '❌ Мимо — сейчас увидите правильный ответ', verdict.correct ? 'gold' : 'red');
+  }
+
+  _soloFinalQuestion() {
+    const fin = this.engine?.pack?.final;
+    if (!fin) return { answer: '' };
+    const fs = this.engine.state.finalState;
+    const themeIndex = fs?.chosenThemeIndex ?? 0;
+    return fin.themes?.[themeIndex] || fin.themes?.[0] || { answer: '' };
+  }
+
+  _checkFinalText(text, question) {
+    const keys = GameEngine.answerKeys(question.answer);
+    const typed = GameEngine.normalizeAnswer(text);
+    if (!typed) return { correct: false };
+    for (const key of keys) {
+      if (typed === key || (typed.length >= 4 && (key.includes(typed) || typed.includes(key)))) return { correct: true, key };
+    }
+    return { correct: false };
+  }
+
+  /**
+   * В сетевой игре обратный отсчёт рисует каждый клиент сам по времени из вида.
+   * В одиночке клиент и движок — одно и то же окно, поэтому запускаем тот же
+   * локальный тик, что и у игрока в комнате.
+   */
+  _startSoloTicker() {
+    clearInterval(this._soloTicker);
+    // Обратный отсчёт уже рисует _startSmoothTimerLoop для игрока, а истечение
+    // времени движок обрабатывает у себя в _onTick. Здесь достаточно следить,
+    // чтобы вид не отставал от состояния: сам движок зовёт onChange только на
+    // осмысленных переходах, а таймер меняется каждые 200 мс.
+    this._soloTicker = setInterval(() => {
+      if (!this.soloMode || !this.engine) return;
+      // Рулетка подтем открывается в каждом раунде — в одиночке её некому
+      // настраивать, поэтому проходим её сами, как только она появляется.
+      if (this.engine.state.phase === 'category_select' && !this._soloSkippingCategories) {
+        this._soloSkippingCategories = true;
+        this.engine.distributeCategoryAmmo('__host__');
+        this.engine.startCategoryBattle('__host__');
+        this.engine.skipCategorySelection('__host__');
+        this._soloSkippingCategories = false;
+        this._refreshSoloView();
+      }
+      // Финал: ведущего нет, поэтому ответ раскрывается и судится сам.
+      this._soloDriveFinalReveal();
+      const phaseBefore = this.view?.phase;
+      const substateBefore = this.view?.questionView?.runtime?.substate;
+      this.view = this.engine.buildViewFor(String(this.playerId));
+      this._syncLocalTimerFromView();
+      const sub = this.view.questionView?.runtime?.substate;
+      if (this.soloModeEngine?.state?.phase === 'question' && this.soloModeEngine.state.questionRuntime?.readingReady
+        && (sub === 'reading' || sub === 'special_reading')) {
+        // В комнате кнопку открывает ведущий. В одиночке открываем сами, как
+        // только вопрос прочитан.
+        this.soloModeEngine.unlockBuzzing?.();
+      }
+      if (this.view.phase !== phaseBefore || sub !== substateBefore) {
+        this.render();
+      }
+    }, 300);
+  }
+
+  /** Ведёт финальное раскрытие в одиночке: показать ответ → засчитать → следующий. */
+  _soloDriveFinalReveal() {
+    if (!this.soloMode || !this.engine) return;
+    const e = this.engine;
+    if (e.state.phase !== 'final_reveal' || !e.state.finalState) return;
+    const fs = e.state.finalState;
+    const pid = fs.revealOrder?.[fs.revealCursor];
+    if (!pid) return;
+    const judgment = fs.judgments?.[pid] || {};
+    if (judgment.judged) return;
+    const now = Date.now();
+    if (this._soloFinalStepAt && now - this._soloFinalStepAt < 1400) return;
+    this._soloFinalStepAt = now;
+    if (!judgment.answerOpened) {
+      e.revealNextFinalistAnswer();
+      this._refreshSoloView();
+      return;
+    }
+    // Пак хранит вопрос финала внутри выбранной темы, а не на верхнем уровне.
+    const question = this._soloFinalQuestion();
+    const verdict = this._checkFinalText(fs.answers?.[pid]?.text || '', question);
+    e.judgeFinalist(verdict.correct);
+    this._refreshSoloView();
+    this._toast(verdict.correct ? '✅ Ответ верный' : `❌ Правильный ответ: «${question.answer || '—'}»`, verdict.correct ? 'gold' : 'red');
+  }
+
+  _stopSoloTicker() {
+    clearInterval(this._soloTicker);
+    this._soloTicker = null;
+  }
+
+  _onSoloEngineChange() {
+    if (!this.soloMode) return;
+    this._refreshSoloView();
+    this._syncVoiceForcedMute(this.view);
+  }
+
   _joinRoomAsPlayer(rawCode) {
     const code = (rawCode || '').trim().toUpperCase();
     if (code.length < 3) {
@@ -1899,6 +2142,8 @@ class SvoyaIgraApp {
 
   _leaveRoom() {
     const wasHost = this.role === 'host';
+    this._stopSoloTicker();
+    this.soloMode = false;
     sessionStorage.removeItem('si_active_player_session');
     if (wasHost) {
       sessionStorage.removeItem('si_host_room_active');
@@ -2384,7 +2629,7 @@ class SvoyaIgraApp {
       if (percent >= 80 && this.mudCompletionSentKey !== key) {
         this.mudCompletionSentKey = key;
         canvas.style.pointerEvents = 'none';
-        this.playerNet?.send({ action: 'WIPE_MUD_SCREEN', erasedPercent: percent });
+        this._act('WIPE_MUD_SCREEN', { erasedPercent: percent });
       }
       event.preventDefault();
     });
@@ -2583,9 +2828,17 @@ class SvoyaIgraApp {
       content = `
         <section class="home-flow-panel glass-panel">
           <button class="btn btn-ghost btn-sm home-back-button" data-home-view="role">← Выбор роли</button>
-          <div class="panel-tag">🎯 ПОДКЛЮЧЕНИЕ К ИГРЕ</div><h2>Войти как игрок</h2>
-          <p class="panel-desc">Откройте приглашение от хоста или введите код комнаты.</p>
-          <div class="player-entry-layout"><div class="player-entry-form form-stack">
+          <div class="panel-tag">🎯 ИГРАТЬ</div><h2>Один или с компанией?</h2>
+          <p class="panel-desc">Можно играть сразу, без ведущего: игра сама показывает вопросы и засчитывает ответы.</p>
+          <div class="solo-lobby-card">
+            <div class="solo-lobby-copy">
+              <strong>🙋 Одиночная игра</strong>
+              <p>Ведущий не нужен. Выбираете подтемы, читаете вопрос и вводите ответ — игра проверяет сама. Пакости и модификаторы в одиночке отключены, чтобы не мешали себе же.</p>
+            </div>
+            <button class="btn btn-gold btn-lg" id="btn-start-solo">▶ Играть одному</button>
+          </div>
+          <div class="player-entry-layout" style="margin-top:18px"><div class="player-entry-form form-stack">
+            <span class="field-label">Или подключиться к комнате ведущего</span>
             <label><span>Код комнаты</span><input type="text" maxlength="8" class="code-input" id="inp-join-code" data-keep-focus="joinCode" placeholder="K7M4P" value="${escapeHtml(this.drafts.joinCode)}"></label>
             <label class="checkbox-row"><input type="checkbox" id="chk-spectator" ${this.isSpectator ? 'checked' : ''}><span>Зайти просто посмотреть (зритель)</span></label>
             <button class="btn btn-primary btn-lg full-w" id="btn-join-room">🚀 Влететь в комнату</button>
@@ -2658,6 +2911,7 @@ class SvoyaIgraApp {
     });
     document.getElementById('chk-spectator')?.addEventListener('change', (event) => { this.isSpectator = event.target.checked; });
     document.getElementById('btn-join-room')?.addEventListener('click', () => this._joinRoomAsPlayer(this.drafts.joinCode));
+    document.getElementById('btn-start-solo')?.addEventListener('click', () => this._startSoloGame());
 
     const profileName = document.getElementById('inp-profile-name');
     profileName?.addEventListener('input', () => {
@@ -2865,7 +3119,7 @@ class SvoyaIgraApp {
         <!-- ИГРОКИ И ИХ БАЛЛЫ ПРЯМО НАД ОКНОМ ВОПРОСА И НАД ТАБЛО! -->
         <section class="players-top-dock" aria-label="Счёт игроков">
           ${this._renderPlayerPodiums(v)}
-          ${this._renderVoiceBar()}
+          ${this.soloMode ? '' : this._renderVoiceBar()}
         </section>
 
         <!-- Полоса таймера между игроками и большим окном вопроса -->
@@ -2886,7 +3140,7 @@ class SvoyaIgraApp {
           ${this._renderMainStage(v)}
         </main>
 
-        ${this._renderRoomChat()}
+        ${this.soloMode ? '' : this._renderRoomChat()}
         ${isHost && this.hostModalOpen ? this._renderHostToolsModal(v) : ''}
 
         ${this.zoomedImageUrl ? `
@@ -3768,9 +4022,9 @@ class SvoyaIgraApp {
                 </div>
               ` : ''}
               ${qv.comment ? `<div class="ans-comment">💡 ${escapeHtml(qv.comment)}</div>` : ''}
-              ${isHost ? `
+              ${(isHost || this.soloMode) ? `
                 <button class="btn btn-gold btn-lg mt-sm" id="btn-back-to-board">
-                  Вернуться на табло (Пробел) →
+                  Вернуться на табло${isHost ? ' (Пробел)' : ''} →
                 </button>
               ` : ''}
             </div>
@@ -4324,7 +4578,7 @@ class SvoyaIgraApp {
             <div class="ans-label">ПРАВИЛЬНЫЙ ОТВЕТ ФИНАЛА:</div>
             <div class="ans-value">${escapeHtml(fv.correctAnswer || '')}</div>
             ${fv.comment ? `<div class="ans-comment">💡 ${escapeHtml(fv.comment)}</div>` : ''}
-            ${isHost ? `<button class="btn btn-gold btn-lg mt-sm" id="btn-show-podium">🏆 Показать победителя!</button>` : ''}
+            ${(isHost || this.soloMode) ? `<button class="btn btn-gold btn-lg mt-sm" id="btn-show-podium">🏆 Показать победителя!</button>` : ''}
           </div>
         ` : isHost && currentPlayer ? `
           <div class="host-control-bar mt-sm">
@@ -4400,9 +4654,9 @@ class SvoyaIgraApp {
           ${awardWinners.map((award) => `<div class="award-chip"><span>${award.icon} ${award.title}:</span> <strong>${award.winners.map((p) => `${avatarMarkup(p.avatar || '', 'award-avatar-image')} ${escapeHtml(p.name)}`).join(' / ')}</strong> <small>(${award.formatted})</small></div>`).join('')}
         </div>` : ''}
 
-        ${this.role === 'host' ? `
+        ${(this.role === 'host' || this.soloMode) ? `
           <div class="btn-row center mt-sm">
-            <button class="btn btn-gold btn-lg" id="btn-play-again-lobby">🔄 Выбрать следующий пак в этой же комнате</button>
+            <button class="btn btn-gold btn-lg" id="btn-play-again-lobby">${this.soloMode ? '🔄 Сыграть ещё раз' : '🔄 Выбрать следующий пак в этой же комнате'}</button>
           </div>
         ` : `<p class="muted-sm mt-sm">Ведущий может запустить следующий пак прямо в этой комнате!</p>`}
       </div>
@@ -4955,13 +5209,14 @@ class SvoyaIgraApp {
 
     document.getElementById('btn-start-game')?.addEventListener('click', () => {
       this.engine?.startGame();
+      if (this.soloMode) this._refreshSoloView();
     });
 
     document.querySelectorAll('[data-shoot-theme]').forEach((btn) => {
       btn.addEventListener('click', () => {
         const themeIndex = Number(btn.dataset.shootTheme);
         if (this.role === 'host') this.engine?.shootCategory('__host__', themeIndex);
-        else if (this.role === 'player') this.playerNet?.send({ action: 'SHOOT_CATEGORY', themeIndex });
+        else if (this.role === 'player') this._act('SHOOT_CATEGORY', { themeIndex });
       });
     });
     document.getElementById('btn-undo-category-shot')?.addEventListener('click', () => {
@@ -4993,7 +5248,8 @@ class SvoyaIgraApp {
         if (this.role === 'host') {
           this.engine?.selectCell('__host__', tIdx, qIdx);
         } else if (this.role === 'player') {
-          this.playerNet?.send({ action: 'SELECT_CELL', themeIndex: tIdx, qIndex: qIdx });
+          this._act('SELECT_CELL', { themeIndex: tIdx, qIndex: qIdx });
+          if (this.soloMode) this._soloConfirmCell();
         }
       });
     });
@@ -5011,7 +5267,7 @@ class SvoyaIgraApp {
         if (this.role === 'host') {
           this.engine?.resolveNothingPersonal('__host__', targetId);
         } else {
-          this.playerNet?.send({ action: 'RESOLVE_NOTHING_PERSONAL', targetId });
+          this._act('RESOLVE_NOTHING_PERSONAL', { targetId });
         }
       });
     });
@@ -5032,7 +5288,7 @@ class SvoyaIgraApp {
         if (this.role === 'host') {
           this.engine?.assignCatTarget('__host__', targetId, cost);
         } else {
-          this.playerNet?.send({ action: 'ASSIGN_CAT', targetId, cost });
+          this._act('ASSIGN_CAT', { targetId, cost });
         }
       });
     });
@@ -5048,7 +5304,7 @@ class SvoyaIgraApp {
       if (this.role === 'host') {
         this.engine?.handleAuctionAction('__host__', { type, amount });
       } else {
-        this.playerNet?.send({ action: 'AUCTION_ACTION', type, amount });
+        this._act('AUCTION_ACTION', { type, amount });
       }
     };
 
@@ -5078,10 +5334,13 @@ class SvoyaIgraApp {
     document.getElementById('form-player-answer')?.addEventListener('submit', (e) => {
       e.preventDefault();
       if (!this.drafts.answerText.trim()) return;
-      this.playerNet?.send({ action: 'SUBMIT_ANSWER_TEXT', text: this.drafts.answerText.trim() });
+      const typed = this.drafts.answerText.trim();
+      this._act('SUBMIT_ANSWER_TEXT', { text: typed });
+      // В одиночке судить некому — проверяем ответ сами и сразу показываем итог.
+      if (this.soloMode) this._judgeSoloAnswer(typed);
     });
     document.getElementById('btn-player-answer-done')?.addEventListener('click', () => {
-      this.playerNet?.send({ action: 'ANSWER_DONE' });
+      this._act('ANSWER_DONE');
     });
 
     // Кнопки подсказок игроков
@@ -5091,7 +5350,7 @@ class SvoyaIgraApp {
         if (!hintKind) return;
         sound.init();
         if (this.role === 'player') {
-          this.playerNet?.send({ action: 'USE_HINT', hintKind });
+          this._act('USE_HINT', { hintKind });
         }
       });
     });
@@ -5103,7 +5362,10 @@ class SvoyaIgraApp {
     document.getElementById('btn-judge-no')?.addEventListener('click', () => this.engine?.judgeCurrentAnswer(false));
     document.getElementById('btn-pause-timer')?.addEventListener('click', () => this.engine?.togglePauseTimer());
     document.getElementById('btn-skip-question')?.addEventListener('click', () => this.engine?.skipOrRevealQuestion());
-    document.getElementById('btn-back-to-board')?.addEventListener('click', () => this.engine?.returnToBoard());
+    document.getElementById('btn-back-to-board')?.addEventListener('click', () => {
+      this.engine?.returnToBoard();
+      if (this.soloMode) this._refreshSoloView();
+    });
 
     // Финал
     document.getElementById('btn-rescue-final')?.addEventListener('click', () => this.engine?.grantFinalRescueBonus());
@@ -5115,7 +5377,7 @@ class SvoyaIgraApp {
         if (this.role === 'host') {
           this.engine?.eliminateFinalTheme('__host__', idx);
         } else {
-          this.playerNet?.send({ action: 'ELIMINATE_FINAL_THEME', themeIndex: idx });
+          this._act('ELIMINATE_FINAL_THEME', { themeIndex: idx });
         }
       });
     });
@@ -5134,7 +5396,7 @@ class SvoyaIgraApp {
 
     document.getElementById('btn-submit-final-bet')?.addEventListener('click', () => {
       const val = Number(finBetInp?.value || this.drafts.finalBet || 1);
-      this.playerNet?.send({ action: 'SUBMIT_FINAL_BET', amount: val });
+      this._act('SUBMIT_FINAL_BET', { amount: val });
     });
 
     document.getElementById('btn-host-force-final-q')?.addEventListener('click', () => {
@@ -5144,12 +5406,13 @@ class SvoyaIgraApp {
     const finAnsInp = document.getElementById('inp-final-answer');
     finAnsInp?.addEventListener('input', () => {
       this.drafts.finalAnswer = finAnsInp.value;
-      this.playerNet?.send({ action: 'FINAL_DRAFT', text: finAnsInp.value });
+      this._act('FINAL_DRAFT', { text: finAnsInp.value });
     });
 
     document.getElementById('form-final-answer')?.addEventListener('submit', (e) => {
       e.preventDefault();
-      this.playerNet?.send({ action: 'SUBMIT_ANSWER_TEXT', text: this.drafts.finalAnswer });
+      if (this.soloMode) { this._submitSoloFinal(); return; }
+      this._act('SUBMIT_ANSWER_TEXT', { text: this.drafts.finalAnswer });
     });
 
     document.getElementById('btn-host-force-reveal')?.addEventListener('click', () => {
@@ -5167,8 +5430,26 @@ class SvoyaIgraApp {
     });
     document.getElementById('btn-show-podium')?.addEventListener('click', () => {
       this.engine?.finishGameToPodium();
+      if (this.soloMode) this._refreshSoloView();
     });
     document.getElementById('btn-play-again-lobby')?.addEventListener('click', () => {
+      if (this.soloMode) {
+        // В одиночке лобби бессмысленно: сразу начинаем новый заход. Игрок
+        // остаётся тем же, поэтому просто возвращаем его в состав.
+        this.engine?.resetToLobby();
+        this.engine?.handlePlayerJoin(String(this.playerId), {
+          name: this.profile.name.trim(),
+          bio: this.profile.bio || '',
+          avatar: this.profile.avatar,
+          color: this.profile.color
+        });
+        this.engine?.startGame();
+        this.engine?.distributeCategoryAmmo('__host__');
+        this.engine?.startCategoryBattle('__host__');
+        this.engine?.skipCategorySelection('__host__');
+        this._refreshSoloView();
+        return;
+      }
       this.engine?.resetToLobby();
     });
 

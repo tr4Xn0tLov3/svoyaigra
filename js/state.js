@@ -2218,6 +2218,62 @@ export class GameEngine {
     this.onChange(this.state);
   }
 
+  /**
+   * Solo play: there is no host to judge, so the game answers for the player.
+   * Matching is deliberately forgiving — answers are typed by hand and mixes of
+   * Latin/Cyrillic, «ё» and punctuation are the norm, not the exception.
+   */
+  static normalizeAnswer(value) {
+    return String(value || '')
+      .toLowerCase()
+      .replace(/ё/g, 'е')
+      .replace(/[«»"'`„“”]/g, ' ')
+      // Latin letters that look identical to Cyrillic ones: «Bad Guy» typed on a
+      // Russian layout can arrive as «Вad Guy», and that must still count.
+      .replace(/[a-z]/g, (ch) => ({ a: 'а', b: 'в', c: 'с', e: 'е', h: 'н', k: 'к', m: 'м', o: 'о', p: 'р', t: 'т', x: 'х', y: 'у' }[ch] || ch))
+      .replace(/[^\p{L}\p{N}]+/gu, ' ')
+      .trim();
+  }
+
+  /** Key phrases of an answer: everything except bracketed asides and artist tails. */
+  static answerKeys(answer) {
+    const raw = String(answer || '');
+    const keys = new Set();
+    const push = (value) => {
+      const normalized = GameEngine.normalizeAnswer(value);
+      if (normalized.length >= 2) keys.add(normalized);
+    };
+    push(raw);
+    // «Billie Eilish — «Bad Guy» (мелодия)» yields the full string, the track name
+    // and the artist: any of them is a fair answer.
+    raw.replace(/\([^)]*\)/g, ' ').split(/[—–-]|\bft\.?\b|\bfeat\.?\b/).forEach(push);
+    return [...keys];
+  }
+
+  /**
+   * Returns { correct, key } where `key` is the matched phrase, or null when the
+   * answer is nothing like the real one.
+   */
+  checkSoloAnswer(text) {
+    const q = this.pack?.rounds?.[this.state.roundIndex]?.themes?.[this.state.activeCell?.themeIndex]?.questions?.[this.state.activeCell?.qIndex];
+    const truth = q?.answer;
+    if (!truth) return { correct: false, key: null };
+    const typed = GameEngine.normalizeAnswer(text);
+    if (!typed) return { correct: false, key: null };
+    for (const key of GameEngine.answerKeys(truth)) {
+      if (typed === key) return { correct: true, key };
+      // Typed answer may be a fragment («bad guy» for «Billie Eilish — Bad Guy»).
+      if (typed.length >= 4 && (key.includes(typed) || typed.includes(key))) return { correct: true, key };
+    }
+    // Last resort: a single distinctive word that is long enough to be meaningful.
+    const typedWords = typed.split(' ').filter((w) => w.length >= 5);
+    for (const key of GameEngine.answerKeys(truth)) {
+      const truthWords = key.split(' ').filter((w) => w.length >= 5);
+      if (typedWords.some((w) => truthWords.includes(w))) return { correct: true, key };
+    }
+    return { correct: false, key: null };
+  }
+
   buildViewFor(viewerId) {
     const isHost = viewerId === '__host__';
     const s = this.state;
