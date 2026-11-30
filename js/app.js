@@ -163,6 +163,7 @@ class SvoyaIgraApp {
     this.qAudioError = '';
     this.qAudioPlayRequested = false;
     this.qAudioRawSource = '';
+    this.qAudioAutoRetryKey = '';
     this.qAudioVolume = 0.85;
     this.qAudio.volume = this.qAudioVolume;
     this.qAudio.addEventListener('play', () => this._updateAudioUiBadge(true));
@@ -174,6 +175,13 @@ class SvoyaIgraApp {
     });
     this.qAudio.addEventListener('error', () => {
       this.qAudioLoading = false;
+      const isDeezer = /^deezer:\d+$/.test(this.qAudioRawSource);
+      if (this.qAudio.error && isDeezer && this.qAudioKey && this.qAudioAutoRetryKey !== this.qAudioKey) {
+        // Signed Deezer preview URLs can expire or fail transiently. Refresh once per question,
+        // then leave the manual «Сначала» retry available if the fresh URL also fails.
+        this.qAudioAutoRetryKey = this.qAudioKey;
+        if (this._retryQuestionAudioLoad()) return;
+      }
       this._setQuestionAudioStatus('Не удалось загрузить аудио. Нажмите «Сначала» или попробуйте ещё раз.');
     });
     this.qAudio.addEventListener('timeupdate', () => this._updateAudioProgressUi());
@@ -1067,6 +1075,8 @@ class SvoyaIgraApp {
     if (!match || !this.qAudioKey) return false;
     const trackId = match[1];
     const audioKey = this.qAudioKey;
+    const retrySubstate = this.qAudioSubstate;
+    const shouldResume = !sound.muted && !['answering', 'special_answering', 'revealed'].includes(retrySubstate);
     this.deezerPreviewCache.delete(trackId);
     try { sessionStorage.removeItem(`bb_deezer_preview_${trackId}`); } catch (_) {}
     this.qAudio.pause();
@@ -1085,11 +1095,17 @@ class SvoyaIgraApp {
         this.qAudioLoading = false;
         this._setQuestionAudioStatus('');
         this.qAudioPlayRequested = false;
-        this.qAudio.play().catch((error) => {
-          this._setQuestionAudioStatus(error?.name === 'NotAllowedError'
-            ? 'Нажмите «Включить трек», чтобы разрешить воспроизведение.'
-            : 'Не удалось воспроизвести этот фрагмент. Попробуйте ещё раз.');
-        });
+        if (retrySubstate === 'answering' || retrySubstate === 'special_answering') {
+          this.qAudioPausedByBuzz = true;
+        } else if (retrySubstate === 'revealed') {
+          this.qAudio.pause();
+        } else if (shouldResume) {
+          this.qAudio.play().catch((error) => {
+            this._setQuestionAudioStatus(error?.name === 'NotAllowedError'
+              ? 'Нажмите «Включить трек», чтобы разрешить воспроизведение.'
+              : 'Не удалось воспроизвести этот фрагмент. Попробуйте ещё раз.');
+          });
+        }
       };
       this.qAudio.addEventListener('loadedmetadata', onMetadata, { once: true });
       this.qAudio.load();
@@ -4259,11 +4275,11 @@ class SvoyaIgraApp {
                 ${showCursedFire ? `<span class="curse-fire-vfx-clip" aria-hidden="true"><img class="curse-fire-vfx" src="${cursedFrameSrc}" alt=""></span>` : ''}
                 ${showCursedAnswerVfx ? '<span class="curse-answer-vfx" aria-hidden="true"><i>✚</i><i>✦</i><i></i></span>' : ''}
                 ${activeCurseOnPlayer?.kind === 'mud_screen' ? '<img class="curse-avatar-overlay" src="./packs/media/ui/mud-victim-red.gif" alt="" aria-hidden="true">' : ''}
-                ${activeCurseOnPlayer?.kind === 'mute_player' ? '<img class="modifier-frame-badge modifier-lock-badge" src="./packs/media/ui/modifier-lock-animation.webp?v=frame-vfx-v2" alt="Заблокирована кнопка ответа" title="Кляп: кнопка ответа заблокирована" aria-hidden="true">' : ''}
-                ${activeCurseOnPlayer?.kind === 'upside_down' ? '<img class="modifier-frame-badge modifier-flip-badge" src="./packs/media/ui/modifier-flip-animation.webp?v=frame-vfx-v2" alt="Экран перевёрнут" title="Вверх дном: экран перевёрнут" aria-hidden="true">' : ''}
                 <span class="online-dot ${p.online ? 'on' : 'off'}" title="${p.online ? 'Онлайн' : 'Оффлайн'}"></span>
                 ${curseIcon && activeCurseOnPlayer?.kind !== 'mud_screen' && activeCurseOnPlayer?.kind !== 'mute_player' && activeCurseOnPlayer?.kind !== 'upside_down' && !hasCursedMark ? `<span class="curse-target-marker" title="${escapeHtml(MODIFIER_CATALOG[activeCurseOnPlayer.kind]?.shortName || 'Модификатор')}">${escapeHtml(curseIcon)}</span>` : ''}
               </div>
+              ${activeCurseOnPlayer?.kind === 'mute_player' ? '<img class="modifier-frame-badge modifier-lock-badge" src="./packs/media/ui/modifier-lock-animation.webp?v=modifier-badge-size-v3" alt="Заблокирована кнопка ответа" title="Кляп: кнопка ответа заблокирована" aria-hidden="true">' : ''}
+              ${activeCurseOnPlayer?.kind === 'upside_down' ? '<img class="modifier-frame-badge modifier-flip-badge" src="./packs/media/ui/modifier-flip-animation.webp?v=modifier-badge-size-v3" alt="Экран перевёрнут" title="Вверх дном: экран перевёрнут" aria-hidden="true">' : ''}
               <div class="podium-info-overlay">
                 <div class="podium-name">
                   ${isChooser ? `<span class="chooser-crown" title="Выбирает вопрос">👑</span> ` : ''}

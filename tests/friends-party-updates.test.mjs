@@ -80,6 +80,35 @@ test('friends-party has exactly 50 complete voice cards and 50 frame/video meme 
   assert.deepEqual(shlak.map((theme) => theme.questionPool.length), [31, 42]);
 });
 
+test('Russia-facing Deezer pools exclude tracks with no preview in the room relay', () => {
+  const blockedByTheme = {
+    'Инструментальные версии': ['923175682', '429971622', '8773860', '8773852', '84729177'],
+    'Русский рок и поп': ['1834480707', '1883795537', '3920984661'],
+    'Ню-метал и рок 2000-х': ['13711280', '15523781', '15523790', '15523793', '15523799', '16663429', '80274512', '80274516', '136408134', '136408148'],
+    'Хип-хоп золотой эры': ['2793753', '2384325465'],
+    'Русский рэп': ['143572242', '614840892', '786353292', '3233016451', '3233016461', '3233016471', '3233016481', '3976560361', '4006993971'],
+    'Стадионный рок': ['963098', '84885581', '116914022', '116914026', '116914042', '116914094', '2431707315', '4091932171', '4091937401', '4092324041', '4092326581', '4092326601', '4092326741', '4092329741', '4092348411', '4404379551', '4404379561'],
+    'Поп на танцполе': ['1685337397', '2338371075', '2444176345', '2661514912', '2690050002', '2743578151', '2831602002', '2947516331', '3387508461', '3454677991', '3580188661', '3786096922', '3801542962', '3862691491', '3920984661', '4015341011', '4045817471', '4173612762', '4350411742', '4417978021']
+  };
+  for (const round of pack.rounds) {
+    for (const theme of round.themes) {
+      const group = Object.keys(blockedByTheme).find((name) => theme.name.toLowerCase().includes(name.toLowerCase()));
+      if (!group) continue;
+      const blocked = new Set(blockedByTheme[group]);
+      assert.ok(theme.questionPool.length > theme.questions.length, `${theme.name} retains a healthy random pool`);
+      for (const question of [...theme.questions, ...theme.questionPool]) {
+        const audio = String(question.audio || '');
+        const id = audio.startsWith('deezer:') ? audio.slice('deezer:'.length) : '';
+        assert.ok(!blocked.has(id), `${theme.name} must not select unavailable Deezer ID ${id}`);
+      }
+    }
+  }
+  const russianRap = pack.rounds.flatMap((round) => round.themes).find((theme) => theme.name === 'Русский рэп: от классики до сейчас');
+  const stadiumRock = pack.rounds.flatMap((round) => round.themes).find((theme) => theme.name === 'Стадионный рок: громкие припевы');
+  assert.equal(russianRap.questions[4].audio, 'deezer:119494040');
+  assert.equal(stadiumRock.questions[4].audio, 'deezer:858371');
+});
+
 test('image-frame deduplication normalizes URL suffixes and Windows path separators', () => {
   const used = new Set();
   const first = selectUniqueImageQuestions([
