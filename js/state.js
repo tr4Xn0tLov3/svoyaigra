@@ -2387,7 +2387,8 @@ export class GameEngine {
         audioClipSeconds: showQuestionBody ? (q.audioClipSeconds || 0) : 0,
         audioCredit: showQuestionBody ? (q.audioCredit || '') : '',
         audioCreditUrl: showQuestionBody ? (q.audioCreditUrl || '') : '',
-        audioLicense: showQuestionBody ? (q.audioLicense || '') : '',
+        // Лицензия часто называет правообладателя героя — показываем только после ответа.
+        audioLicense: (showQuestionBody && isRevealed) ? (q.audioLicense || '') : '',
         video: showQuestionBody ? q.video : '',
         videoEmbedUrl: showQuestionBody ? (q.videoEmbedUrl || '') : '',
         videoSourceUrl: showQuestionBody ? (q.videoSourceUrl || '') : '',
