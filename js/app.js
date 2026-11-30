@@ -6,6 +6,7 @@ import { HostNetwork, PlayerNetwork, generateRoomCode, generateHostToken } from 
 import { GameEngine, AVATARS, COLORS, MODIFIER_CATALOG, SCORE_ZERO_VFX_DURATION_MS, SCORE_ZERO_CHARGE_MS, SCORE_ZERO_PAUSE_MS } from './state.js?v=video-audio-v1';
 import { PackBuilderModal } from './editor.js';
 import { REALTIME_WS_URL } from './config.js';
+import { VoiceMesh, VoiceRoom, isSupported as voiceSupported, loadEnabled as loadVoiceEnabled, saveEnabled as saveVoiceEnabled } from './voice.js?v=voice-v1';
 
 function escapeHtml(str) {
   return String(str ?? '')
@@ -119,6 +120,11 @@ class SvoyaIgraApp {
     this.engine = null;
     this.hostNet = null;
     this.playerNet = null;
+    // Voice chat: mesh over WebRTC, signaling rides the game relay.
+    this.voice = null;
+    this.voiceRoom = null;
+    this.voiceOn = false;
+    this.voiceState = { active: false, micOpen: false, muted: true, forcedMute: false, forcedReason: '', error: '', speaking: [] };
     this.netStatus = { connected: false, mode: 'idle', text: '' };
     this.chatMessages = [];
     this.chatOpen = true;
@@ -1231,6 +1237,9 @@ class SvoyaIgraApp {
       }
     });
     this.hostNet.start();
+    this.voiceRoom = new VoiceRoom({ sendToPlayer: (pid, payload) => this.hostNet.sendToPlayer(pid, payload) });
+    this._voiceSelfId = () => 'host';
+    if (loadVoiceEnabled()) this._toggleVoice();
 
     this._onHostEngineChange();
   }
@@ -1747,6 +1756,9 @@ class SvoyaIgraApp {
       case 'CHAT_MESSAGE':
         this._receiveChatFromPlayer(playerId, msg.text);
         break;
+      case 'VOICE_SIGNAL':
+        this._voiceOnHostPacket(playerId, msg.signal);
+        break;
       case 'RESOLVE_NOTHING_PERSONAL':
         this.engine.resolveNothingPersonal(playerId, msg.targetId);
         break;
@@ -1830,6 +1842,7 @@ class SvoyaIgraApp {
     });
 
     this.playerNet.start();
+    if (loadVoiceEnabled()) this._toggleVoice();
     this.playerNet.sendHello({
       name: this.profile.name.trim() || 'Зритель',
       bio: this.profile.bio || '',
@@ -1842,6 +1855,10 @@ class SvoyaIgraApp {
   }
 
   _onPlayerReceiveSync(payload) {
+    if (payload?.type?.startsWith?.('VOICE_')) {
+      this._handleVoicePacket('host', payload);
+      return;
+    }
     if (payload?.type === 'CHAT_MESSAGE') {
       this._appendChatMessage(payload.message);
       this.render();
@@ -2850,6 +2867,7 @@ class SvoyaIgraApp {
         <!-- ИГРОКИ И ИХ БАЛЛЫ ПРЯМО НАД ОКНОМ ВОПРОСА И НАД ТАБЛО! -->
         <section class="players-top-dock" aria-label="Счёт игроков">
           ${this._renderPlayerPodiums(v)}
+          ${this._renderVoiceBar()}
         </section>
 
         <!-- Полоса таймера между игроками и большим окном вопроса -->
@@ -4395,6 +4413,271 @@ class SvoyaIgraApp {
 
   // --- Верхняя панель игроков с баллами (НАД окном вопроса!) ---
 
+  // ── Голосовой чат ────────────────────────────────────────────────────────
+  // Каждый участник держит прямой WebRTC-канал до остальных; игровой сервер
+  // пересылает только сигналинг. Хост — центр mesh: он сводит новых игроков
+  // с остальными и следит, у кого микрофон вообще включён.
+  _voiceSelfId() {
+    return this.role === 'host' ? 'host' : String(this.playerId || '');
+  }
+
+  _voiceSend(packet) {
+    if (this.role === 'host') {
+      if (!this.hostNet) return;
+      if (packet.to) {
+        this.hostNet.sendToPlayer(packet.to, packet);
+      } else if (packet.type === 'VOICE_ROSTER' || packet.type === 'VOICE_PEERS' || packet.type === 'VOICE_PEER_JOIN' || packet.type === 'VOICE_PEER_LEAVE') {
+        this.voiceRoom?.broadcastState();
+      }
+      return;
+    }
+    this.playerNet?.send({ action: 'VOICE_SIGNAL', signal: packet });
+  }
+
+  /** Хост: пакет от игрока — либо сигналинг для пересылки, либо состояние. */
+  _voiceOnHostPacket(fromId, signal) {
+    if (!signal || !this.voiceRoom) return;
+    if (signal.type === 'VOICE_HELLO') {
+      this.voiceRoom.setMember(fromId, { enabled: true, name: this._voiceNameOf(fromId) });
+      this._syncVoiceChrome();
+      return;
+    }
+    if (signal.type === 'VOICE_LEAVE') {
+      this.voiceRoom.removeMember(fromId);
+      this._syncVoiceChrome();
+      return;
+    }
+    if (signal.type === 'VOICE_MUTE') {
+      this.voiceRoom.setMuted(fromId, signal.muted, signal.forced, signal.reason);
+      this._handleVoicePacket(fromId, signal);
+      return;
+    }
+    if (signal.type === 'VOICE_SPEAKING') {
+      for (const pid of this.voiceRoom.members.keys()) {
+        if (pid !== fromId) this.hostNet?.sendToPlayer(pid, { ...signal, from: fromId });
+      }
+      this._handleVoicePacket(fromId, signal);
+      return;
+    }
+    if (signal.to === 'host') {
+      this._handleVoicePacket(fromId, signal);
+      return;
+    }
+    if (signal.to) this.voiceRoom.relay(fromId, signal.to, signal);
+  }
+
+  _voiceNameOf(playerId) {
+    if (playerId === 'host') return this.profile?.name || 'Ведущий';
+    const player = this.engine?.state?.players?.find((p) => String(p.id) === String(playerId));
+    return player?.name || 'Игрок';
+  }
+
+  /** Любая сторона: входящий голосовой пакет из сети. */
+  _handleVoicePacket(fromId, payload) {
+    const signal = { ...payload, from: fromId };
+    if (signal.type === 'VOICE_PEERS') {
+      for (const peer of signal.peers || []) {
+        this.voice?.addPeer(peer.id, { initiator: Boolean(peer.initiator) });
+      }
+      return;
+    }
+    if (signal.type === 'VOICE_PEER_JOIN') {
+      this.voice?.addPeer(signal.peerId, { initiator: Boolean(signal.initiate) });
+      return;
+    }
+    if (signal.type === 'VOICE_PEER_LEAVE') {
+      this.voice?._dropPeer(signal.peerId);
+      return;
+    }
+    if (signal.type === 'VOICE_ROSTER') {
+      this.voiceRoster = signal.members || [];
+      this._syncVoiceChrome();
+      return;
+    }
+    this.voice?.handleSignal(signal);
+  }
+
+  _ensureVoice() {
+    if (this.voice) return this.voice;
+    this.voice = new VoiceMesh({
+      selfId: this._voiceSelfId(),
+      isHost: this.role === 'host',
+      send: (packet) => this._voiceSend(packet),
+      onChange: (state) => this._onVoiceState(state)
+    });
+    return this.voice;
+  }
+
+  _onVoiceState(state) {
+    this.voiceState = state;
+    this._syncVoiceChrome();
+    if (state.error) this._toast(state.error, 'warn');
+    if (state.warning && !this._voiceWarned) {
+      this._voiceWarned = true;
+      this._toast(state.warning, 'warn');
+    }
+    if (!state.warning) this._voiceWarned = false;
+  }
+
+  async _toggleVoice() {
+    if (!voiceSupported()) {
+      this._toast('Голосовой чат требует https и браузер с поддержкой WebRTC.', 'warn');
+      return;
+    }
+    if (!this.voiceOn) {
+      this.voiceOn = true;
+      saveVoiceEnabled(true);
+      const voice = this._ensureVoice();
+      await voice.start();
+      if (voice.error) { this.voiceOn = false; saveVoiceEnabled(false); } else if (this.role === 'host') {
+        for (const pid of this.voiceRoom?.members.keys() || []) {
+          voice.addPeer(pid, { initiator: true });
+        }
+      }
+      // Включаемся с закрытым микрофоном: вход в голосовой чат не должен
+      // сразу транслировать комнату.
+      voice.setMuted(true);
+    } else {
+      this.voiceOn = false;
+      saveVoiceEnabled(false);
+      this.voice?.destroy();
+      this.voice = null;
+      this.voiceState = { active: false, micOpen: false, muted: true, forcedMute: false, forcedReason: '', error: '', speaking: [] };
+    }
+    this.render();
+  }
+
+  _toggleMic() {
+    if (!this.voiceOn) { this._toggleVoice(); return; }
+    const muted = this.voice.toggleMuted();
+    this._toast(muted ? '🎙️ Микрофон выключен' : '🎙️ Микрофон включён — вас слышно');
+  }
+
+  /**
+   * Автоглушение на музыкальных и звуковых вопросах: трек — это и есть вопрос,
+   * поэтому открытые микрофоны и подсказывают ответ, и перекрывают звук.
+   */
+  _syncVoiceForcedMute(v) {
+    if (!this.voiceOn || !this.voice) return;
+    const qv = v?.phase === 'question' ? v.questionView : null;
+    const hasAudioQuestion = Boolean(qv?.audio);
+    const revealing = qv?.runtime?.substate === 'revealed';
+    const reason = hasAudioQuestion && !revealing
+      ? (qv.audioType === 'voice' ? 'Голосовая загадка — микрофоны приглушены' : 'Играет музыка — микрофоны приглушены')
+      : '';
+    this.voice.setForcedMute(Boolean(reason), reason);
+  }
+
+  /** Перерисовывает только голосовые элементы, не весь экран (не рвёт видео и 3D). */
+  _refreshVoiceRoster() {
+    if (this.role === 'host' && this.voiceRoom) {
+      this.voiceRoster = [...this.voiceRoom.members.keys()].map((id) => ({ id }));
+    }
+  }
+
+  _syncVoiceChrome() {
+    this._refreshVoiceRoster();
+    const state = this.voiceState || {};
+    const speaking = new Set((state.speaking || []).map(String));
+    const micOpen = Boolean(state.micOpen);
+
+    const bar = document.querySelector('.voice-bar');
+    if (bar) {
+      bar.classList.toggle('voice-forced', Boolean(state.forcedMute));
+      bar.classList.toggle('voice-deaf', Boolean(this.voice?.deafened));
+    }
+    const micBtn = document.querySelector('[data-voice-mic]');
+    if (micBtn) {
+      micBtn.classList.toggle('voice-open', micOpen);
+      micBtn.setAttribute('aria-pressed', micOpen ? 'true' : 'false');
+      micBtn.title = micOpen ? 'Выключить микрофон' : 'Включить микрофон';
+      micBtn.textContent = micOpen ? '🎙️' : '🔇';
+    }
+    const label = document.querySelector('.voice-label');
+    if (label && this.voiceOn) {
+      const peers = (state.connectedPeers || []).length;
+      label.textContent = state.forcedMute
+        ? 'Приглушены'
+        : (micOpen ? 'Вас слышно' : 'Микрофон выключен');
+      label.title = peers ? `В голосовом чате: ${peers}` : 'Ждём остальных участников';
+    }
+
+    document.querySelectorAll('.player-podium').forEach((node) => {
+      const id = String(node.getAttribute('data-player-id'));
+      const isSpeaking = speaking.has(id);
+      node.classList.toggle('voice-speaking', isSpeaking);
+
+      const nameRow = node.querySelector('.podium-name');
+      if (!nameRow) return;
+      let flag = nameRow.querySelector('.podium-voice-flag');
+      const inVoice = this._isInVoice(id);
+      if (inVoice && !flag) {
+        flag = document.createElement('span');
+        flag.className = 'podium-voice-flag';
+        nameRow.insertBefore(flag, nameRow.firstChild);
+      } else if (!inVoice && flag) {
+        flag.remove();
+        flag = null;
+      }
+      if (flag) {
+        flag.classList.toggle('speaking', isSpeaking);
+        flag.textContent = isSpeaking ? '🔊' : '🎙️';
+        flag.title = isSpeaking ? 'Говорит сейчас' : 'В голосовом чате';
+      }
+    });
+
+    document.body.classList.toggle('voice-forced-muted', Boolean(state.forcedMute));
+    const hint = document.getElementById('voice-forced-hint');
+    if (hint) {
+      hint.textContent = state.forcedReason || '';
+      hint.classList.toggle('visible', Boolean(state.forcedReason));
+    }
+  }
+
+  /** Кто сейчас в голосовом чате — по возможно более раннему признаку. */
+  _isInVoice(playerId) {
+    const id = String(playerId);
+    if (!this.voiceOn) return false;
+    if (id === String(this._voiceSelfId())) return true;
+    if ((this.voiceState?.speaking || []).includes(id)) return true;
+    if ((this.voiceState?.connectedPeers || []).includes(id)) return true;
+    // Хост знает состав точно; игрок получает его списком от хоста.
+    if (this.voiceRoom?.members?.has(id)) return true;
+    return (this.voiceRoster || []).some((m) => String(m.id) === id);
+  }
+
+  _renderVoiceBar() {
+    if (!voiceSupported()) {
+      return `<div class="voice-bar voice-unsupported" title="Голосовой чат доступен только по https">🎧 Голосовой чат недоступен в этом браузере</div>`;
+    }
+    if (!this.voiceOn) {
+      return `
+        <div class="voice-bar" role="group" aria-label="Голосовой чат">
+          <button type="button" class="voice-btn" data-voice-join title="Включить голосовой чат">🎧</button>
+          <span class="voice-label">Голосовой чат</span>
+          <span class="voice-forced" id="voice-forced-hint" aria-live="polite"></span>
+        </div>
+      `;
+    }
+    return `
+      <div class="voice-bar voice-active" role="group" aria-label="Голосовой чат">
+        <button type="button" class="voice-btn voice-on ${this.voiceState.micOpen ? 'voice-open' : ''}"
+          data-voice-mic aria-pressed="${this.voiceState.micOpen ? 'true' : 'false'}"
+          title="${this.voiceState.micOpen ? 'Выключить микрофон' : 'Включить микрофон'}">${this.voiceState.micOpen ? '🎙️' : '🔇'}</button>
+        <span class="voice-label">${this.voiceState.micOpen ? 'Вас слышно' : 'Микрофон выключен'}</span>
+        <label class="voice-volume" title="Громкость голоса">
+          <span aria-hidden="true">🔈</span>
+          <input type="range" min="5" max="100" value="${Math.round((this.voice?.volume || 0.9) * 100)}" data-voice-volume aria-label="Громкость голосов">
+        </label>
+        <button type="button" class="voice-btn voice-deafen ${this.voice?.deafened ? 'active' : ''}" data-voice-deafen
+          aria-pressed="${this.voice?.deafened ? 'true' : 'false'}"
+          title="${this.voice?.deafened ? 'Включить звук' : 'Заглушить голоса, оставив игру'}">${this.voice?.deafened ? '🔇' : '🔉'}</button>
+        <button type="button" class="voice-btn voice-leave" data-voice-leave title="Выйти из голосового чата">✕</button>
+        <span class="voice-forced" id="voice-forced-hint" aria-live="polite"></span>
+      </div>
+    `;
+  }
+
   _renderPlayerPodiums(v) {
     if (!v.players || v.players.length === 0) {
       return `
@@ -4435,9 +4718,11 @@ class SvoyaIgraApp {
           const playerColor = /^#[0-9a-f]{6}$/i.test(p.color || '') ? p.color : '#f5c451';
           const chatBubble = this.chatBubbles.get(p.id);
           const isCategoryShooter = v.phase === 'category_select' && v.categorySelection?.battleStarted && v.categorySelection.activeShooterId === p.id;
+          const isVoiceConnected = this._isInVoice(p.id);
+          const isSpeaking = (this.voiceState?.speaking || []).includes(String(p.id));
           return `
             <div class="player-podium ${fireLeaderId === p.id ? 'leader-fire-active' : ''} ${showCursedFire ? 'cursed-mark-active' : ''} ${isAnswering ? 'answering' : ''} ${answeredCorrectly ? 'correct-answer' : ''} ${isChooser ? 'choosing' : ''} ${wasJustZeroed || (activeCurseOnPlayer && !isAnswering) ? 'zeroed-flash' : ''} ${isMe ? 'me' : ''} ${!p.online ? 'offline' : ''} ${isCategoryShooter ? 'category-turn-active' : ''}"
-              data-player-id="${escapeHtml(p.id)}" style="--p-color: ${playerColor}">
+              data-player-id="${escapeHtml(p.id)}" style="--p-color: ${playerColor}" data-voice-connected="${isVoiceConnected ? 'true' : 'false'}">
               ${fireLeaderId === p.id ? '<span class="leader-fire-vfx-clip" aria-hidden="true"><img class="leader-fire-vfx" src="./packs/media/ui/leader-fire-vfx.gif?v=pin-2Zvlnhndc-20261127" alt=""></span>' : ''}
               <div class="podium-avatar-stage" data-avatar-stage data-player-id="${escapeHtml(p.id)}"
                 data-avatar="${escapeHtml(p.avatar || '')}" data-color="${playerColor}" data-score="${Number(p.score) || 0}"
@@ -4452,11 +4737,13 @@ class SvoyaIgraApp {
                 ${showCursedAnswerVfx ? '<span class="curse-answer-vfx" aria-hidden="true"><i>✚</i><i>✦</i><i></i></span>' : ''}
                 ${activeCurseOnPlayer?.kind === 'mud_screen' ? '<img class="curse-avatar-overlay" src="./packs/media/ui/mud-victim-red.gif" alt="" aria-hidden="true">' : ''}
                 <span class="online-dot ${p.online ? 'on' : 'off'}" title="${p.online ? 'Онлайн' : 'Оффлайн'}"></span>
+
                 ${curseIcon && activeCurseOnPlayer?.kind !== 'mud_screen' && activeCurseOnPlayer?.kind !== 'mute_player' && activeCurseOnPlayer?.kind !== 'upside_down' && !hasCursedMark ? `<span class="curse-target-marker" title="${escapeHtml(MODIFIER_CATALOG[activeCurseOnPlayer.kind]?.shortName || 'Модификатор')}">${escapeHtml(curseIcon)}</span>` : ''}
               </div>
               <div class="podium-info-overlay">
                 <div class="podium-name">
                   ${isChooser ? `<span class="chooser-crown" title="Выбирает вопрос">👑</span> ` : ''}
+                  ${isVoiceConnected ? `<span class="podium-voice-flag ${isSpeaking ? 'speaking' : ''}" title="${isSpeaking ? 'Говорит сейчас' : 'В голосовом чате'}">${isSpeaking ? '🔊' : '🎙️'}</span>` : ''}
                   ${escapeHtml(p.name)}${isMe ? ' (Вы)' : ''}
                 </div>
                 <div class="podium-score-card" aria-label="Счёт игрока">
@@ -4547,6 +4834,22 @@ class SvoyaIgraApp {
     document.getElementById('btn-leave-room')?.addEventListener('click', () => {
       if (confirm('Выйти из текущей комнаты?')) this._leaveRoom();
     });
+
+    document.querySelector('[data-voice-join]')?.addEventListener('click', () => this._toggleVoice());
+    document.querySelector('[data-voice-leave]')?.addEventListener('click', () => this._toggleVoice());
+    document.querySelector('[data-voice-mic]')?.addEventListener('click', () => this._toggleMic());
+    document.querySelector('[data-voice-deafen]')?.addEventListener('click', () => {
+      const deaf = !this.voice?.deafened;
+      this.voice?.setDeafened(deaf);
+      this._toast(deaf ? '🔇 Все голоса заглушены' : '🔉 Голоса снова слышны');
+    });
+    document.querySelector('[data-voice-volume]')?.addEventListener('input', (event) => {
+      this.voice?.setVolume(Number(event.target.value) / 100);
+    });
+    // Долгое нажатие на кнопку микрофона в доке открывает микрофон сразу,
+    // без промежуточного «включить чат».
+    this._syncVoiceChrome();
+    this._syncVoiceForcedMute(this.view);
 
     document.getElementById('btn-mute-room')?.addEventListener('click', () => {
       const muted = sound.toggleMute();
