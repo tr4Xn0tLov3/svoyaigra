@@ -13,3 +13,9 @@ Third batch: eight new animal scenes — goose traffic cop, capybara yoga coach,
 Сделано: `job-hedgehog-conflict`, `job-beaver-infra`, `job-goose-museum`, `job-hamster-manager`, `job-snail-courier`, `job-turtle-hr`, `job-parrot-office`, `job-bear-tireshop`, `job-peacock-presentation`, `job-squid-universal`, `job-mole-architect`, `job-capybara-boss`, `alien-office-firstday`, `alien-earth-presentation`.
 
 Правило: картинка иллюстрирует ситуацию, а не ответ. Каждый файл перед привязкой смотрим глазами; старые плоские `job-capybara-boss`, `job-mole-architect`, `alien-scooter-commute`, `alien-explain-alarm`, `alien-castaway-earth` заменены на 3D-версии.
+
+## Правило шутки в кадре
+
+Картинка должна быть смешной сама по себе, а вопрос — добивать. В кадре обязателен нелепый поступок или деталь: пришелец тушит торт огнетушителем, носок плачет под стеклом в музее, пульт спрятался за витриной, подушка сползает на кактус, тост прилетает в раскрытый зонт. Сухая иллюстрация «профессия + животное» не годится.
+
+Заодно: если в теме есть карточки с картинками, движок гарантирует, что хотя бы одна попадёт на доску (`js/app.js`, блок `illustratedPool`), иначе шутка не показывается вообще. Картинка на карточке ограничена 330 px, чтобы вопрос оставался в кадре.
