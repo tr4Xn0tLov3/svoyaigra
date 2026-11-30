@@ -617,8 +617,42 @@ export class GameEngine {
     return true;
   }
 
+  // Живая проверка: ведущий не должен знать ответов заранее. Пак выбирает 5 карточек
+  // из пула темы, а здесь мы ещё и перемешиваем их между блоками и заново
+  // раздаём цены по возрастанию — место и цена вопроса меняются каждую партию.
+  _reshuffleQuestionsForNewGame() {
+    if (!this.pack?.rounds) return;
+    const keyOf = (question) => String(
+      question.rotationGroup || question.rotationId || question.musicId || question.audio || question.image || question.text || ''
+    );
+    for (const round of this.pack.rounds) {
+      for (const theme of round.themes || []) {
+        const list = Array.isArray(theme.questions) ? theme.questions : [];
+        if (list.length < 2) continue;
+        const seen = new Set();
+        const picked = [];
+        for (const question of list) {
+          const key = keyOf(question);
+          if (seen.has(key)) continue;
+          seen.add(key);
+          picked.push(question);
+        }
+        for (let i = picked.length - 1; i > 0; i -= 1) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [picked[i], picked[j]] = [picked[j], picked[i]];
+        }
+        const costs = list.map((question) => Number(question.cost) || 0).sort((a, b) => a - b);
+        picked.forEach((question, index) => {
+          if (costs[index]) question.cost = costs[index];
+        });
+        theme.questions = picked;
+      }
+    }
+  }
+
   startGame() {
     if (!this.pack) return;
+    this._reshuffleQuestionsForNewGame();
     this.state.roundIndex = 0;
     this.privateNothingPersonalShields.clear();
     this.state.lastCategoryStarterId = null;
@@ -2144,7 +2178,24 @@ export class GameEngine {
     return Math.max(0, t.remainingMs - (Date.now() - t.startedAt));
   }
 
+  _expireFalseStarts() {
+    const rt = this.state.questionRuntime;
+    if (!rt || !rt.falseStartUntil) return false;
+    const now = Date.now();
+    let changed = false;
+    for (const [playerId, until] of Object.entries(rt.falseStartUntil)) {
+      if (!(until > now)) {
+        delete rt.falseStartUntil[playerId];
+        changed = true;
+      }
+    }
+    return changed;
+  }
+
   _onTick() {
+    // Блокировка за фальстарт живёт ровно falseStartLockSec: по истечении срока
+    // кнопка обязана снова стать доступной, иначе игрок застревает на весь вопрос.
+    if (this._expireFalseStarts()) this._emit();
     const t = this.state.timer;
     if (!t.running || !t.kind) return;
     const rem = this._getCurrentRemainingMs();
@@ -2373,6 +2424,9 @@ export class GameEngine {
           submittedText: (isHost || rt.activeResponderId === viewerId) ? rt.submittedText : null,
           lockedPlayerIds: rt.lockedPlayerIds,
           falseStartUntil: rt.falseStartUntil,
+          // Оставшееся время блокировки за фальстарт — клиенту незачем сверять
+          // абсолютные метки на разных часах.
+          falseStartRemainingMs: Math.max(0, (rt.falseStartUntil?.[viewerId] || 0) - Date.now()),
           lateBuzzes: rt.lateBuzzes,
           reactionMs: rt.reactionMs,
           judgeAvailableAt: rt.judgeAvailableAt || 0,

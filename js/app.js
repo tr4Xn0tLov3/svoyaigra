@@ -636,8 +636,15 @@ class SvoyaIgraApp {
 
   // --- Управление звуковым фрагментом вопроса («Угадай звук») ---
 
+  _resetFalseStartLock() {
+    if (this._falseStartTicker) clearInterval(this._falseStartTicker);
+    this._falseStartTicker = null;
+    this._falseStartLocalUntil = null;
+  }
+
   _syncCurseProgress(v) {
     if (!v || v.phase !== 'question' || !v.questionView) {
+      this._resetFalseStartLock();
       this.curseQuestionKey = null;
       this.localWipesDone = 0;
       this.localBuzzerDodges = 0;
@@ -648,6 +655,7 @@ class SvoyaIgraApp {
     }
     const key = v.questionView.questionKey || `${v.questionView.themeName}::${v.questionView.nominalCost}`;
     if (this.curseQuestionKey !== key) {
+      this._resetFalseStartLock();
       this.curseQuestionKey = key;
       this.localWipesDone = 0;
       this.localBuzzerDodges = 0;
@@ -657,9 +665,37 @@ class SvoyaIgraApp {
     }
   }
 
+  // Перерисовывает кнопку, пока идёт блокировка за фальстарт, и отпускает её,
+  // когда срок вышел, — без этого игрок оставался с заблокированной кнопкой.
+  _startFalseStartTicker() {
+    if (this._falseStartTicker) clearInterval(this._falseStartTicker);
+    const tick = () => {
+      const localLeft = Number.isFinite(this._falseStartLocalUntil) ? this._falseStartLocalUntil - Date.now() : 0;
+      const viewLeft = Number(this.view?.questionView?.runtime?.falseStartRemainingMs) || 0;
+      if (localLeft > 0 || viewLeft > 0) {
+        this.render();
+        return;
+      }
+      clearInterval(this._falseStartTicker);
+      this._falseStartTicker = null;
+      this._falseStartLocalUntil = null;
+      this.render();
+    };
+    this._falseStartTicker = setInterval(tick, 250);
+    setTimeout(tick, 300);
+  }
+
   _handlePlayerBuzzAttempt() {
     if (this.role !== 'player' || this.isSpectator || !this.view) return;
     sound.init();
+    // Фальстарт в фазе чтения: блокируем кнопку локально в тот же миг, чтобы
+    // игрок видел «3… 2… 1…» даже если состояние от ведущего идёт с задержкой.
+    if (this.view.questionView?.runtime?.substate === 'reading') {
+      const lockMs = Number(this.engine?.settings?.falseStartLockSec ?? 3) * 1000 || 3000;
+      this._falseStartLocalUntil = Date.now() + lockMs;
+      this._startFalseStartTicker();
+      this.render();
+    }
     const curse = this.view.activeCurse;
     const sub = this.view.questionView?.runtime?.substate;
 
@@ -4258,7 +4294,12 @@ class SvoyaIgraApp {
     const isMeAnswering = rt.activeResponderId === this.playerId &&
       (rt.substate === 'answering' || rt.substate === 'special_answering');
     const isLocked = rt.lockedPlayerIds?.includes(this.playerId);
-    const isFalseStartLocked = rt.falseStartUntil?.[this.playerId] && Date.now() < rt.falseStartUntil[this.playerId];
+    // Блокировка за фальстарт: считаем по оставшимся миллисекундам, а не по
+    // абсолютной метке — часы клиента и ведущего могут расходиться.
+    const readableRem = Number(rt.falseStartRemainingMs) || 0;
+    const fallbackRem = Number.isFinite(this._falseStartLocalUntil) ? this._falseStartLocalUntil - Date.now() : 0;
+    const falseStartRem = Math.max(readableRem, fallbackRem, 0);
+    const isFalseStartLocked = falseStartRem > 0;
 
     if (isMeAnswering) {
       return `
@@ -4308,8 +4349,13 @@ class SvoyaIgraApp {
     }
 
     if (isFalseStartLocked) {
-      return `<div class="buzzer-btn falsestart" aria-disabled="true">⚡ ФАЛЬСТАРТ! КНОПКА ЗАБЛОКИРОВАНА НА 3 СЕК…</div>`;
+      const secLeft = Math.max(1, Math.ceil(falseStartRem / 1000));
+      return `<div class="buzzer-btn falsestart" role="status" aria-live="polite">
+        ⚡ ФАЛЬСТАРТ! КНОПКА ВЕРНЁТСЯ ЧЕРЕЗ ${secLeft} СЕК…
+      </div>`;
     }
+
+    if (isFalseStartLocked && !this._falseStartTicker) this._startFalseStartTicker();
 
     const waitingRead = rt.substate === 'reading';
     const someoneElseAnswering = rt.substate === 'answering';
