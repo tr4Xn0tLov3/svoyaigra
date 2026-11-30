@@ -2296,21 +2296,39 @@ class SvoyaIgraApp {
         // точки против часовой стрелки и она тает справа налево.
         const circumference = 2 * Math.PI * 42;
         ring.style.strokeDasharray = `${circumference * ratio} ${circumference}`;
-        const urgent = rem <= 4500 && rem > 0;
-        ring.classList.toggle('urgent', urgent);
-        dial?.classList.toggle('urgent', urgent);
-        // Последние секунды: кольцо тикает вместе с цифрой, как метроном.
-        if (urgent) {
-          const seconds = Math.max(1, Math.ceil(rem / 1000));
-          if (seconds !== this._dialTick) {
-            this._dialTick = seconds;
+        // Первые десять секунд — красная зона: кольцо раскаляется, цифра
+        // пульсирует, вокруг кольца вспыхивают искры.
+        const danger = rem <= 10000 && rem > 0;
+        const seconds = Math.max(0, Math.ceil(rem / 1000));
+        ring.classList.toggle('urgent', danger);
+        dial?.classList.toggle('urgent', danger);
+        dial?.classList.toggle('final', rem <= 3000 && rem > 0);
+        if (danger && this.timerSync.running) {
+          // Перезапускаем анимацию искры и «прыжок» цифры на каждой смене.
+          const spark = document.getElementById('live-timer-spark');
+          if (label && seconds !== this._dialTick) {
+            label.textContent = String(seconds);
+            label.classList.remove('digit-pop');
+            void label.offsetWidth;
+            label.classList.add('digit-pop');
+            spark?.classList.remove('spark-flash');
+            void spark?.offsetWidth;
+            spark?.classList.add('spark-flash');
             this.sound?.playTick?.();
+            this._dialTick = seconds;
           }
-        } else {
+        } else if (label) {
+          if (label.textContent !== String(seconds)) {
+            label.textContent = String(seconds);
+            if (this.timerSync.running) {
+              label.classList.remove('digit-pop');
+              void label.offsetWidth;
+              label.classList.add('digit-pop');
+            }
+          }
           this._dialTick = 0;
         }
-        if (label) label.textContent = String(Math.max(0, Math.ceil(rem / 1000)));
-        if (caption) caption.textContent = this.timerSync.running ? 'осталось' : 'пауза';
+        if (caption) caption.textContent = this.timerSync.running ? (danger ? 'успей!' : 'осталось') : 'пауза';
       }
 
       if (card) {
@@ -3277,11 +3295,16 @@ class SvoyaIgraApp {
         <!-- Полоса таймера между игроками и большим окном вопроса -->
         <div class="timer-dock ${v.timer?.kind ? 'visible' : ''}" role="timer" aria-live="off">
           <div class="timer-dial ${v.timer?.running ? 'running' : 'paused'}" id="live-timer-dial">
+            <span class="timer-dial-halo" aria-hidden="true"></span>
             <svg viewBox="0 0 100 100" aria-hidden="true">
               <circle class="timer-dial-track" cx="50" cy="50" r="42"></circle>
               <circle id="live-timer-fill" class="timer-dial-fill" cx="50" cy="50" r="42"></circle>
+              <circle id="live-timer-spark" class="timer-dial-spark" cx="50" cy="50" r="42"></circle>
             </svg>
             <span id="live-timer-sec" class="timer-dial-sec">${Math.ceil((v.timer?.remainingMs || 0) / 1000)}</span>
+            <span class="timer-dial-ember ember-1" aria-hidden="true"></span>
+            <span class="timer-dial-ember ember-2" aria-hidden="true"></span>
+            <span class="timer-dial-ember ember-3" aria-hidden="true"></span>
           </div>
           <span class="timer-dial-caption" id="live-timer-caption">${v.timer?.running ? 'осталось' : 'пауза'}</span>
         </div>
