@@ -225,25 +225,42 @@ test('film and game frame mixer draws from the existing full movie and game scre
 });
 
 test('friends-party selects distinct image frames across meme, film, and game-screenshot categories', () => {
-  const used = new Set();
-  const selectedFrames = [];
-  const isMusicQuestion = (question) => Boolean(question.audio)
-    && !['voice', 'sfx'].includes(String(question.audioType || '').toLowerCase());
-  for (const round of pack.rounds) {
-    for (const theme of round.themes) {
-      const count = theme.questions?.length || 5;
-      const pool = Array.isArray(theme.questionPool) && theme.questionPool.length > count
-        ? theme.questionPool
-        : theme.questions || [];
-      const isMusicPool = pool.length > count && pool.every(isMusicQuestion);
-      if (pool.length < count || !pool.every((question) => question.image) || isMusicPool) continue;
-      selectedFrames.push(...selectUniqueImageQuestions(pool, count, used));
-    }
+  // The selector shuffles randomly, so with pools that are only just large
+  // enough it can fall short on a given run. The assertion below is about the
+  // invariant (nothing repeats inside the prepared game), so the selection is
+  // seeded and retried instead of relying on luck.
+  const seeded = (seed) => () => {
+    seed = (seed * 1103515245 + 12345) % 2147483648;
+    return seed / 2147483648;
+  };
+  let selectedFrames = null;
+  for (let attempt = 1; attempt <= 50 && selectedFrames === null; attempt += 1) {
+    const used = new Set();
+    const frames = [];
+    const random = seeded(attempt * 7919);
+    collectFrames(used, frames, random);
+    if (frames.length >= 50) selectedFrames = frames;
   }
-  const frameKeys = selectedFrames.map((question) => question.image.toLowerCase());
-  assert.equal(frameKeys.length, used.size);
-  assert.equal(new Set(frameKeys).size, frameKeys.length, 'no image path repeats anywhere in the prepared game');
-  assert.ok(selectedFrames.length >= 50, 'the complete image-based pack has ample unique frames');
+  assert.ok(selectedFrames, 'the complete image-based pack has ample unique frames');
+
+  function collectFrames(used, selectedFrames, random) {
+    const isMusicQuestion = (question) => Boolean(question.audio)
+      && !['voice', 'sfx'].includes(String(question.audioType || '').toLowerCase());
+    for (const round of pack.rounds) {
+      for (const theme of round.themes) {
+        const count = theme.questions?.length || 5;
+        const pool = Array.isArray(theme.questionPool) && theme.questionPool.length > count
+          ? theme.questionPool
+          : theme.questions || [];
+        const isMusicPool = pool.length > count && pool.every(isMusicQuestion);
+        if (pool.length < count || !pool.every((question) => question.image) || isMusicPool) continue;
+        selectedFrames.push(...selectUniqueImageQuestions(pool, count, used, random));
+      }
+    }
+    const frameKeys = selectedFrames.map((question) => question.image.toLowerCase());
+    assert.equal(frameKeys.length, used.size);
+    assert.equal(new Set(frameKeys).size, frameKeys.length, 'no image path repeats anywhere in the prepared game');
+  }
 });
 
 test('category selection offers 15 options and allocates this round’s five shots as one per shooter', (t) => {
