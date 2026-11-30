@@ -1,9 +1,9 @@
 // Главный контроллер интерфейса «Своя Игра Онлайн» (Ведущий + Игрок + Зритель)
 
 import { sound } from './audio.js';
-import { selectUniqueImageQuestions } from './question-frame-rotation.js?v=unique-frames-badges-v1';
+import { selectUniqueImageQuestions } from './question-frame-rotation.js?v=frame-mixer-deezer-vfx-v2';
 import { HostNetwork, PlayerNetwork, generateRoomCode, generateHostToken } from './network.js?v=host-recovery-20261128';
-import { GameEngine, AVATARS, COLORS, MODIFIER_CATALOG, SCORE_ZERO_VFX_DURATION_MS } from './state.js?v=unique-frames-badges-v1';
+import { GameEngine, AVATARS, COLORS, MODIFIER_CATALOG, SCORE_ZERO_VFX_DURATION_MS } from './state.js?v=frame-mixer-deezer-vfx-v2';
 import { PackBuilderModal } from './editor.js';
 import { REALTIME_WS_URL } from './config.js';
 
@@ -865,10 +865,14 @@ class SvoyaIgraApp {
           script.remove();
           clearTimeout(timer);
         };
-        timer = setTimeout(() => {
+        const retryOrReject = (error) => {
           cleanup();
-          reject(new Error('Deezer preview lookup timed out'));
-        }, 12000);
+          if (attempt < 2) {
+            attempt += 1;
+            setTimeout(request, attempt * 700);
+          } else reject(error);
+        };
+        timer = setTimeout(() => retryOrReject(new Error('Deezer preview lookup timed out')), 8000);
         window[callbackName] = (data) => {
           cleanup();
           if (data?.preview) {
@@ -881,7 +885,8 @@ class SvoyaIgraApp {
             setTimeout(request, attempt * 1200);
           } else reject(new Error(reason));
         };
-        script.onerror = () => { cleanup(); reject(new Error('Deezer preview lookup failed')); };
+        script.async = true;
+        script.onerror = () => retryOrReject(new Error('Deezer preview lookup failed'));
         script.src = `https://api.deezer.com/track/${encodeURIComponent(id)}?output=jsonp&callback=${encodeURIComponent(callbackName)}`;
         document.head.appendChild(script);
       };
@@ -906,9 +911,9 @@ class SvoyaIgraApp {
       ]).finally(() => clearTimeout(timeoutId));
     };
 
-    // The relay shares Deezer's rate-limited lookup cache across all players in a room;
-    // direct JSONP remains a fallback when the relay is unreachable.
-    const promise = lookupRelay().catch(() => lookupDirect()).then((previewUrl) => {
+    // Deezer can omit playable previews in the relay's server region even when the
+    // browser's region has them. Try client-region JSONP first; the room relay is fallback.
+    const promise = lookupDirect().catch(() => lookupRelay()).then((previewUrl) => {
       const expiresAt = previewExpiry(previewUrl);
       this.deezerPreviewCache.set(id, { promise, expiresAt });
       try { sessionStorage.setItem(storageKey, JSON.stringify({ url: previewUrl, expiresAt })); } catch (_) {}
@@ -4254,8 +4259,8 @@ class SvoyaIgraApp {
                 ${showCursedFire ? `<span class="curse-fire-vfx-clip" aria-hidden="true"><img class="curse-fire-vfx" src="${cursedFrameSrc}" alt=""></span>` : ''}
                 ${showCursedAnswerVfx ? '<span class="curse-answer-vfx" aria-hidden="true"><i>✚</i><i>✦</i><i></i></span>' : ''}
                 ${activeCurseOnPlayer?.kind === 'mud_screen' ? '<img class="curse-avatar-overlay" src="./packs/media/ui/mud-victim-red.gif" alt="" aria-hidden="true">' : ''}
-                ${activeCurseOnPlayer?.kind === 'mute_player' ? '<img class="modifier-frame-badge modifier-lock-badge" src="./packs/media/ui/modifier-lock-icon.png" alt="Заблокирована кнопка ответа" title="Кляп: кнопка ответа заблокирована" aria-hidden="true">' : ''}
-                ${activeCurseOnPlayer?.kind === 'upside_down' ? '<img class="modifier-frame-badge modifier-flip-badge" src="./packs/media/ui/modifier-flip-icon.png" alt="Экран перевёрнут" title="Вверх дном: экран перевёрнут" aria-hidden="true">' : ''}
+                ${activeCurseOnPlayer?.kind === 'mute_player' ? '<img class="modifier-frame-badge modifier-lock-badge" src="./packs/media/ui/modifier-lock-animation.webp?v=frame-vfx-v2" alt="Заблокирована кнопка ответа" title="Кляп: кнопка ответа заблокирована" aria-hidden="true">' : ''}
+                ${activeCurseOnPlayer?.kind === 'upside_down' ? '<img class="modifier-frame-badge modifier-flip-badge" src="./packs/media/ui/modifier-flip-animation.webp?v=frame-vfx-v2" alt="Экран перевёрнут" title="Вверх дном: экран перевёрнут" aria-hidden="true">' : ''}
                 <span class="online-dot ${p.online ? 'on' : 'off'}" title="${p.online ? 'Онлайн' : 'Оффлайн'}"></span>
                 ${curseIcon && activeCurseOnPlayer?.kind !== 'mud_screen' && activeCurseOnPlayer?.kind !== 'mute_player' && activeCurseOnPlayer?.kind !== 'upside_down' && !hasCursedMark ? `<span class="curse-target-marker" title="${escapeHtml(MODIFIER_CATALOG[activeCurseOnPlayer.kind]?.shortName || 'Модификатор')}">${escapeHtml(curseIcon)}</span>` : ''}
               </div>

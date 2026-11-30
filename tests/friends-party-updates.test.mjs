@@ -96,6 +96,19 @@ test('image-frame deduplication normalizes URL suffixes and Windows path separat
   assert.equal(second[0].image, './frames/shot-c.jpg');
 });
 
+test('film and game frame mixer draws from the existing full movie and game screenshot pools', () => {
+  const mixer = pack.rounds.flatMap((round) => round.themes).find((theme) => theme.name === 'Кадры кино и игр');
+  assert.ok(mixer);
+  assert.ok(mixer.questionPool.length >= 1000);
+  assert.equal(new Set(mixer.questionPool.map((question) => question.image.toLowerCase())).size, mixer.questionPool.length);
+  assert.ok(mixer.questionPool.filter((question) => question.sourceFrameCollection === 'games').length >= 500);
+  assert.ok(mixer.questionPool.filter((question) => question.sourceFrameCollection === 'movies').length >= 500);
+  for (const question of mixer.questionPool) {
+    assert.ok(question.image && question.answer);
+    assert.ok(fs.existsSync(path.join(root, question.image)));
+  }
+});
+
 test('friends-party selects distinct image frames across meme, film, and game-screenshot categories', () => {
   const used = new Set();
   const selectedFrames = [];
