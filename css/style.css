@@ -4019,20 +4019,17 @@ input:focus, select:focus, textarea:focus {
      its edges are covered by the burst rays, so a plain alpha bbox reads 100%.
      Measuring the mean alpha per frame instead shows the lock ring itself is
      only 203px of the 320px canvas (63.1%). The box is scaled by 1/0.631 so the
-     ring sits on the rim. Scaled in the base rule and both media overrides
-     below, otherwise the smaller breakpoints would undo the fix. */
+     ring sits on the rim. The rays stay visible on purpose. */
   width: calc(min(78%, 190px) * 1.5842);
   height: auto;
   aspect-ratio: 1;
   object-fit: cover;
   transform: translate(-50%, -50%);
   opacity: .9;
-  border-radius: 50%;
-  /* The lock is drawn with burst rays that reach the canvas corners. Scaling the
-     box up so the ring matches the rim would otherwise throw those rays over the
-     neighbouring player cards, so the visible circle is cropped back to the rim:
-     0.5 / 1.5842 = 31.56% of the scaled box. */
-  clip-path: circle(31.56%);
+  /* The lock ring is scaled to the avatar rim, and the burst rays are meant to
+     spill past that circle onto the card — no clip here. The card itself keeps
+     overflow:hidden, so the rays stop at its edge instead of covering the
+     neighbouring players. */
   mix-blend-mode: screen;
   filter: saturate(1.12) drop-shadow(0 0 9px rgba(30, 255, 155, .48));
   pointer-events: none;
