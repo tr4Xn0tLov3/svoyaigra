@@ -5,3 +5,11 @@ These ten original images were generated for the game, then compressed to JPEG f
 Second batch: five animal-at-work illustrations and five absurd-tech-support illustrations. Reused in the main party pack where those question candidates appear.
 
 Third batch: eight new animal scenes — goose traffic cop, capybara yoga coach, penguin meeting manager, raccoon chef, owl tech support, hamster fitness coach, squirrel astronaut, and rabbit judge. Used as rotating image-question candidates in both party packs.
+
+## Батч «пластилиновый 3D» (ноябрь)
+
+Новые карточки абсурд-пака рисуем в стиле темы «Суд над бытовыми предметами», а не в плоском cream/navy/rust: стилизованный 3D, «пластилиновый» вид, округлые формы, огромные эмоциональные глаза, утрированно-смешные пропорции, тёплая домашняя светотень, диорама с мягкими тенями. Реализм и фотореалистичные шерсти/кожа — мимо.
+
+Сделано: `job-hedgehog-conflict`, `job-beaver-infra`, `job-goose-museum`, `job-hamster-manager`, `job-snail-courier`, `job-turtle-hr`, `job-parrot-office`, `job-bear-tireshop`, `job-peacock-presentation`, `job-squid-universal`, `job-mole-architect`, `job-capybara-boss`, `alien-office-firstday`, `alien-earth-presentation`.
+
+Правило: картинка иллюстрирует ситуацию, а не ответ. Каждый файл перед привязкой смотрим глазами; старые плоские `job-capybara-boss`, `job-mole-architect`, `alien-scooter-commute`, `alien-explain-alarm`, `alien-castaway-earth` заменены на 3D-версии.

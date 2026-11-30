@@ -19858,7 +19858,8 @@
        "answer": "Никогда не повышает голос — просто подходит ближе, и все сразу соглашаются",
        "comment": "HR отметил: «умеет создать давление без единого слова».",
        "rotationId": "absurd-0-new-001",
-       "rotationGroup": "absurd-0-new-001"
+       "rotationGroup": "absurd-0-new-001",
+       "image": "./packs/media/images/absurd/job-hedgehog-conflict.jpg"
       },
       {
        "cost": 200,
@@ -19866,14 +19867,15 @@
        "answer": "За ночь согласовал плотину без единого созвона",
        "comment": "Планёрки заменены звуком падающего дерева.",
        "rotationId": "absurd-0-new-002",
-       "rotationGroup": "absurd-0-new-002"
+       "rotationGroup": "absurd-0-new-002",
+       "image": "./packs/media/images/absurd/job-beaver-infra.jpg"
       },
       {
        "cost": 300,
        "text": "Крот пришёл на вакансию архитектора. Как он показывает проект заказчику?",
        "answer": "Выносит чертёж, сшитый из обоев соседа снизу",
        "comment": "Заказчик в восторге: «наконец-то кто-то думает о подземных парковках».",
-       "image": "./packs/media/images/absurd/job-capybara-boss.jpg",
+       "image": "./packs/media/images/absurd/job-mole-architect.jpg",
        "imageCredit": "Оригинальная иллюстрация для игры",
        "rotationId": "absurd-0-new-003",
        "rotationGroup": "absurd-0-new-003"
@@ -19883,7 +19885,7 @@
        "text": "Капибара — новый CEO. Какая первая реформа?",
        "answer": "Все совещания теперь проходят лёжа, в тёплой воде, без повестки",
        "comment": "KPI вырос: никто не хочет уходить с работы.",
-       "image": "./packs/media/images/absurd/job-mole-architect.jpg",
+       "image": "./packs/media/images/absurd/job-capybara-boss.jpg",
        "imageCredit": "Оригинальная иллюстрация для игры",
        "rotationId": "absurd-0-new-004",
        "rotationGroup": "absurd-0-new-004"
@@ -19894,7 +19896,8 @@
        "answer": "Просто идёт навстречу с таким лицом, что экскурсия сама разворачивается",
        "comment": "Ни одного нарушения: все выходят добровольно.",
        "rotationId": "absurd-0-new-005",
-       "rotationGroup": "absurd-0-new-005"
+       "rotationGroup": "absurd-0-new-005",
+       "image": "./packs/media/images/absurd/job-goose-museum.jpg"
       }
      ],
      "questionPool": [
@@ -19904,7 +19907,8 @@
        "answer": "Никогда не повышает голос — просто подходит ближе, и все сразу соглашаются",
        "comment": "HR отметил: «умеет создать давление без единого слова».",
        "rotationId": "absurd-0-new-001",
-       "rotationGroup": "absurd-0-new-001"
+       "rotationGroup": "absurd-0-new-001",
+       "image": "./packs/media/images/absurd/job-hedgehog-conflict.jpg"
       },
       {
        "cost": 100,
@@ -19912,14 +19916,15 @@
        "answer": "За ночь согласовал плотину без единого созвона",
        "comment": "Планёрки заменены звуком падающего дерева.",
        "rotationId": "absurd-0-new-002",
-       "rotationGroup": "absurd-0-new-002"
+       "rotationGroup": "absurd-0-new-002",
+       "image": "./packs/media/images/absurd/job-beaver-infra.jpg"
       },
       {
        "cost": 100,
        "text": "Крот пришёл на вакансию архитектора. Как он показывает проект заказчику?",
        "answer": "Выносит чертёж, сшитый из обоев соседа снизу",
        "comment": "Заказчик в восторге: «наконец-то кто-то думает о подземных парковках».",
-       "image": "./packs/media/images/absurd/job-capybara-boss.jpg",
+       "image": "./packs/media/images/absurd/job-mole-architect.jpg",
        "imageCredit": "Оригинальная иллюстрация для игры",
        "rotationId": "absurd-0-new-003",
        "rotationGroup": "absurd-0-new-003"
@@ -19929,7 +19934,7 @@
        "text": "Капибара — новый CEO. Какая первая реформа?",
        "answer": "Все совещания теперь проходят лёжа, в тёплой воде, без повестки",
        "comment": "KPI вырос: никто не хочет уходить с работы.",
-       "image": "./packs/media/images/absurd/job-mole-architect.jpg",
+       "image": "./packs/media/images/absurd/job-capybara-boss.jpg",
        "imageCredit": "Оригинальная иллюстрация для игры",
        "rotationId": "absurd-0-new-004",
        "rotationGroup": "absurd-0-new-004"
@@ -19940,7 +19945,8 @@
        "answer": "Просто идёт навстречу с таким лицом, что экскурсия сама разворачивается",
        "comment": "Ни одного нарушения: все выходят добровольно.",
        "rotationId": "absurd-0-new-005",
-       "rotationGroup": "absurd-0-new-005"
+       "rotationGroup": "absurd-0-new-005",
+       "image": "./packs/media/images/absurd/job-goose-museum.jpg"
       },
       {
        "cost": 100,
@@ -19972,7 +19978,8 @@
        "answer": "Сносит всё в щёки и говорит, что теперь это стратегический запас",
        "comment": "Через месяц компания жива, но всё в одном месте и наполовину пережёвано.",
        "rotationId": "absurd-0-new-009",
-       "rotationGroup": "absurd-0-new-009"
+       "rotationGroup": "absurd-0-new-009",
+       "image": "./packs/media/images/absurd/job-hamster-manager.jpg"
       },
       {
        "cost": 100,
@@ -19988,7 +19995,8 @@
        "answer": "Восемь рук — можно одновременно работать и делать вид, что работаешь",
        "comment": "Собеседование прошло в шесть рук, ещё две печатали протокол.",
        "rotationId": "absurd-0-new-011",
-       "rotationGroup": "absurd-0-new-011"
+       "rotationGroup": "absurd-0-new-011",
+       "image": "./packs/media/images/absurd/job-squid-universal.jpg"
       },
       {
        "cost": 100,
@@ -19996,7 +20004,8 @@
        "answer": "Договаривается о новых, более гуманных сроках — и все соглашаются",
        "comment": "Курьер года: ещё никто так не наслаждался дорогой.",
        "rotationId": "absurd-0-new-012",
-       "rotationGroup": "absurd-0-new-012"
+       "rotationGroup": "absurd-0-new-012",
+       "image": "./packs/media/images/absurd/job-snail-courier.jpg"
       },
       {
        "cost": 100,
@@ -20044,7 +20053,8 @@
        "answer": "Себя, но с большого ракурса — и это сработало",
        "comment": "Презентация запомнилась, бюджет не потрачен.",
        "rotationId": "absurd-0-new-018",
-       "rotationGroup": "absurd-0-new-018"
+       "rotationGroup": "absurd-0-new-018",
+       "image": "./packs/media/images/absurd/job-peacock-presentation.jpg"
       },
       {
        "cost": 100,
@@ -20052,7 +20062,8 @@
        "answer": "Уходит в спячку прямо на рабочем месте, но с табличкой «на обеде»",
        "comment": "Клиенты уважают: не каждый умеет так отдыхать по ТК.",
        "rotationId": "absurd-0-new-019",
-       "rotationGroup": "absurd-0-new-019"
+       "rotationGroup": "absurd-0-new-019",
+       "image": "./packs/media/images/absurd/job-bear-tireshop.jpg"
       },
       {
        "cost": 100,
@@ -20084,7 +20095,8 @@
        "answer": "Он повторяет всё, что сказал директор, но громче и с большим смыслом",
        "comment": "Коллектив впервые понял задачи.",
        "rotationId": "absurd-0-new-023",
-       "rotationGroup": "absurd-0-new-023"
+       "rotationGroup": "absurd-0-new-023",
+       "image": "./packs/media/images/absurd/job-parrot-office.jpg"
       },
       {
        "cost": 100,
@@ -20148,7 +20160,8 @@
        "answer": "Спрашивает один вопрос в час, но ни разу не забывает, что вы ответили",
        "comment": "Лучший отдел кадров: никто не уходит из компании случайно.",
        "rotationId": "absurd-0-new-031",
-       "rotationGroup": "absurd-0-new-031"
+       "rotationGroup": "absurd-0-new-031",
+       "image": "./packs/media/images/absurd/job-turtle-hr.jpg"
       },
       {
        "cost": 100,
@@ -35455,7 +35468,8 @@
        "answer": "Так называют, когда много людей громко соглашаются подождать",
        "comment": "Он не ошибся.",
        "rotationId": "absurd-1-new-003",
-       "rotationGroup": "absurd-1-new-003"
+       "rotationGroup": "absurd-1-new-003",
+       "image": "./packs/media/images/absurd/alien-office-firstday.jpg"
       },
       {
        "cost": 2000,
@@ -35503,7 +35517,8 @@
        "answer": "Так называют, когда много людей громко соглашаются подождать",
        "comment": "Он не ошибся.",
        "rotationId": "absurd-1-new-003",
-       "rotationGroup": "absurd-1-new-003"
+       "rotationGroup": "absurd-1-new-003",
+       "image": "./packs/media/images/absurd/alien-office-firstday.jpg"
       },
       {
        "cost": 100,
@@ -35601,7 +35616,8 @@
        "answer": "«Существа, которые чистят зубы чужой щёткой»",
        "comment": "Учёный совет хихикал два дня.",
        "rotationId": "absurd-1-new-015",
-       "rotationGroup": "absurd-1-new-015"
+       "rotationGroup": "absurd-1-new-015",
+       "image": "./packs/media/images/absurd/alien-earth-presentation.jpg"
       },
       {
        "cost": 100,
