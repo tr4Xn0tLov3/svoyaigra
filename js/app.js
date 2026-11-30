@@ -3,10 +3,10 @@
 import { sound } from './audio.js';
 import { selectUniqueImageQuestions } from './question-frame-rotation.js?v=frame-mixer-deezer-vfx-v2';
 import { HostNetwork, PlayerNetwork, generateRoomCode, generateHostToken } from './network.js?v=host-recovery-20261128';
-import { GameEngine, AVATARS, COLORS, MODIFIER_CATALOG, SCORE_ZERO_VFX_DURATION_MS, SCORE_ZERO_CHARGE_MS, SCORE_ZERO_PAUSE_MS } from './state.js?v=video-audio-v1';
+import { GameEngine, AVATARS, COLORS, MODIFIER_CATALOG, SCORE_ZERO_VFX_DURATION_MS, SCORE_ZERO_CHARGE_MS, SCORE_ZERO_PAUSE_MS } from './state.js?v=theme-groups-v1';
 import { PackBuilderModal } from './editor.js';
 import { REALTIME_WS_URL } from './config.js';
-import { VoiceMesh, VoiceRoom, isSupported as voiceSupported } from './voice.js?v=voice-v2';
+import { VoiceMesh, VoiceRoom, isSupported as voiceSupported, unsupportedReason as voiceUnsupportedReason } from './voice.js?v=voice-turn-v3';
 
 function escapeHtml(str) {
   return String(str ?? '')
@@ -3560,8 +3560,8 @@ class SvoyaIgraApp {
         <header class="category-select-header">
           <div class="category-select-intro">
             <div class="panel-tag">🎯 ПОДГОТОВКА ${escapeHtml(selection.roundName)}</div>
-            <h2>Выберите до ${required} ${required === 1 ? 'подтемы' : 'подтем'} из ${selection.themes.length}</h2>
-            <p>Подтемы выбирают игроки; начать можно уже с одной. Боезапас выдаётся отдельно на этот раунд: после выстрелов первого участника очередь полностью переходит следующему.</p>
+            <h2>Выберите до ${required} ${required === 1 ? 'темы' : 'тем'} из ${(selection.themeGroups?.length || selection.themes.length)}</h2>
+            <p>Каждая плитка — тема, внутри неё несколько подтем и разные вопросы. Начать можно уже с одной. Боезапас выдаётся отдельно на этот раунд: после выстрелов первого участника очередь полностью переходит следующему.</p>
             ${ammoDistributed ? `<p class="category-personal-ammo">У вас осталось ${shotsLeft} из ${shotsTotal} патронов.</p><p class="category-active-turn">${selection.battleStarted ? `Сейчас стреляет: <strong>${escapeHtml(activeShooterName)}</strong>.` : 'Ведущий выбирает, кто начнёт.'}</p><div class="category-magazines">${shooterRows}</div>` : ''}
             ${selection.rules ? `<div class="readonly-rules-summary pack-rules-note"><strong>📖 Правила этого пака</strong><div>${escapeHtml(selection.rules)}</div></div>` : ''}
           </div>
@@ -3592,28 +3592,33 @@ class SvoyaIgraApp {
             <small>попаданий</small>
           </div>
           <div class="category-targets ${selection.themes.length > 8 ? 'category-targets-many' : ''}">
-            ${selection.themes.map((theme, index) => {
-              const angle = (-90 + (360 * index) / Math.max(1, selection.themes.length)) * Math.PI / 180;
+            ${(selection.themeGroups && selection.themeGroups.length ? selection.themeGroups : selection.themes).map((theme, index, list) => {
+              const angle = (-90 + (360 * index) / Math.max(1, list.length)) * Math.PI / 180;
               const left = 50 + Math.cos(angle) * 37;
               const top = 50 + Math.sin(angle) * 37;
-              const hit = theme.selected;
-              const activeExplosion = this.categoryExplosions.get(theme.themeIndex);
+              const isGroup = Array.isArray(theme.themeIndexes);
+              const hit = isGroup ? theme.fullySelected : theme.selected;
+              const themeIndex = isGroup ? (theme.nextThemeIndex ?? theme.themeIndexes[0]) : theme.themeIndex;
+              const activeExplosion = this.categoryExplosions.get(themeIndex);
               const exploding = hit && activeExplosion && activeExplosion.roundIndex === selection.roundIndex;
               const targetPosition = `--target-left:${left.toFixed(2)}%;--target-top:${top.toFixed(2)}%`;
               if (hit && !exploding) return '';
               const canShoot = !hit && isShooter && selection.battleStarted && activeShooterId === myId && shotsLeft > 0 && count < required;
+              const subtopicNote = isGroup && theme.themeIndexes.length > 1
+                ? `${theme.themeIndexes.length} подтем`
+                : 'подтема';
               return `
                 <button type="button" class="category-target ${hit ? 'target-hit target-exploding' : ''}"
                   style="${targetPosition}"
-                  data-shoot-theme="${theme.themeIndex}" ${canShoot ? '' : 'disabled'}
-                  aria-label="${hit ? 'Попадание: ' : 'Выбрать подтему: '}${escapeHtml(theme.name)}">
+                  data-shoot-theme="${themeIndex}" ${canShoot ? '' : 'disabled'}
+                  aria-label="${hit ? 'Попадание: ' : 'Выбрать тему: '}${escapeHtml(theme.name)}">
                   <span class="category-target-content">
                     <span class="target-art" aria-hidden="true">
                       <span class="target-rings">◎</span>
                       ${hit ? '<span class="target-bullet-hole">●</span>' : '<span class="target-crosshair">＋</span>'}
                     </span>
                     <span class="target-label">${escapeHtml(theme.name)}</span>
-                    <span class="target-state">${hit ? 'ПОПАДАНИЕ' : 'МИШЕНЬ'}</span>
+                    <span class="target-state">${hit ? 'ПОПАДАНИЕ' : subtopicNote}</span>
                   </span>
                   ${exploding && activeExplosion.objectUrl ? `
                     <span class="category-vfx-overlay" aria-hidden="true">
@@ -5054,7 +5059,7 @@ class SvoyaIgraApp {
 
   _renderVoiceBar() {
     if (!voiceSupported()) {
-      return `<div class="voice-bar voice-unsupported" title="Голосовой чат доступен только по https">🎧 Голосовой чат недоступен в этом браузере</div>`;
+      return `<div class="voice-bar voice-unsupported" title="${escapeHtml(voiceUnsupportedReason() || 'Голосовой чат недоступен')}">🎧 ${escapeHtml(voiceUnsupportedReason() || 'Голосовой чат недоступен в этом браузере')}</div>`;
     }
     if (!this.voiceOn) {
       return `
@@ -5090,14 +5095,15 @@ class SvoyaIgraApp {
     if (this.soloMode || this.role !== 'player') return '';
     const name = this.hostDisplayName || 'Ведущий';
     const hostAvatar = this.hostDisplayAvatar || './packs/media/avatars/animal-eagle.jpg';
+    // Круглый мини-аватар у ведущего убран по просьбе пользователя: крупный
+    // аватар остаётся только в рамке на своём экране.
     return `
-      <div class="player-podium host-seat" data-host-seat data-avatar-stage data-avatar="${escapeHtml(hostAvatar)}"
-        data-color="#f5c451" data-score="0" data-rotatable="true" style="--p-color:#f5c451">
+      <div class="player-podium host-seat" data-host-seat
+        data-color="#f5c451" data-score="0" style="--p-color:#f5c451">
+        <img loading="lazy" decoding="async" class="host-seat-avatar" src="${escapeHtml(hostAvatar)}" alt="">
         <span class="host-seat-crown" aria-hidden="true">👑</span>
         <span class="host-seat-tag">ВЕДУЩИЙ</span>
         <div class="podium-avatar-stage host-avatar-stage">
-          <div class="podium-stage-glow" aria-hidden="true"></div>
-          ${avatarMarkup(hostAvatar, 'avatar-3d-fallback')}
           <span class="online-dot on" title="Онлайн"></span>
         </div>
         <div class="podium-info-overlay">

@@ -818,6 +818,49 @@ export class GameEngine {
     return true;
   }
 
+  // Одна плитка выбора = одно семейство подтем. Внутри семейства до пяти
+  // разных подтем, поэтому доска всё равно получится разнообразной.
+  _buildCategoryGroups(s = this.state) {
+    const cs = s.categorySelection;
+    if (!cs) return [];
+    const round = this.pack?.rounds?.[cs.roundIndex];
+    if (!round) return [];
+    const indexes = cs.candidateThemeIndexes
+      || round.themes.map((_, index) => index);
+    const familyOf = (name) => String(name || '').split(':')[0].trim().toLowerCase();
+    const groups = new Map();
+    for (const themeIndex of indexes) {
+      const theme = round.themes[themeIndex];
+      if (!theme) continue;
+      const key = familyOf(theme.name) || `theme-${themeIndex}`;
+      if (!groups.has(key)) {
+        groups.set(key, {
+          key,
+          name: String(theme.name || '').split(':')[0].trim() || `Тема ${themeIndex + 1}`,
+          themeIndexes: [],
+          selectedCount: 0
+        });
+      }
+      const group = groups.get(key);
+      group.themeIndexes.push(themeIndex);
+      if (cs.selectedThemeIndexes.includes(themeIndex)) group.selectedCount += 1;
+    }
+    // На колесе держим не больше восьми плиток: это темы, а не список подтем.
+    const all = [...groups.values()];
+    const MAX_TILES = 8;
+    const trimmed = all.length > MAX_TILES
+      ? [...all].sort((a, b) => b.themeIndexes.length - a.themeIndexes.length)
+        .slice(0, MAX_TILES)
+        .sort((a, b) => a.themeIndexes[0] - b.themeIndexes[0])
+      : all;
+    return trimmed.map((group) => ({
+      ...group,
+      // Что именно попадёт на доску при выборе этой плитки.
+      nextThemeIndex: group.themeIndexes.find((idx) => !cs.selectedThemeIndexes.includes(idx)) ?? null,
+      fullySelected: group.selectedCount >= group.themeIndexes.length
+    }));
+  }
+
   _getActiveCategoryShooter(cs = this.state.categorySelection) {
     if (!cs || !this.state.categoryAmmoDistributed || !cs.battleStarted) return null;
     return (cs.turnPlayerIds || []).find((id) =>
@@ -2522,7 +2565,10 @@ export class GameEngine {
           .map((themeIndex) => {
             const theme = this.pack?.rounds?.[s.categorySelection.roundIndex]?.themes?.[themeIndex];
             return { themeIndex, name: theme?.name || `Тема ${themeIndex + 1}`, selected: s.categorySelection.selectedThemeIndexes.includes(themeIndex) };
-          })
+          }),
+        // Компактный выбор: подтемы одного семейства («Мемы: …», «Торт ли это?»)
+        // собираем в одну плитку, чтобы игрок видел темы, а не 15 мелких мишеней.
+        themeGroups: this._buildCategoryGroups(s)
       } : null,
       packMeta: this.pack ? {
         id: this.pack.id,

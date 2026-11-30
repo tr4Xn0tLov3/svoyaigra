@@ -4387,6 +4387,9 @@ body.voice-forced-muted .voice-btn.voice-on { box-shadow: 0 0 0 3px rgba(245, 19
   white-space: nowrap;
 }
 .host-seat .host-avatar-stage { inset: 0 0 48px; }
+/* У ведущего один крупный аватар в рамке карточки, без круглого мини-аватара. */
+.host-seat-avatar { position: absolute; inset: 0 0 48px; width: 100%; height: calc(100% - 48px); object-fit: cover; object-position: center 28%; border-radius: 14px 14px 0 0; opacity: .92; filter: saturate(1.05); }
+.host-seat .online-dot { position: absolute; top: 8px; right: 8px; }
 .host-seat .podium-name { color: #ffe9ab; text-align: center; }
 .host-seat .podium-info-overlay { align-items: center; }
 .host-seat-note { color: #c9ab6a; font: 800 .56rem/1 'JetBrains Mono', monospace; letter-spacing: .08em; text-transform: uppercase; }
