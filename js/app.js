@@ -495,7 +495,9 @@ class SvoyaIgraApp {
         const legacyMusicStorageKey = `bb_music_rotation:${packId}:${roundIndex}:${themeIndex}`;
         const getId = (question) => String(question.rotationGroup || question.rotationId || question.musicId || question.audio || question.text || '');
         const isMusicPool = pool.length > count && pool.every(isMusicQuestion);
-        const isImagePool = isFriendsPartyPack && !isMusicPool && pool.every((question) => question.image);
+        // Тема, целиком собранная из кадров (мемы, фильмы, персонажи), должна
+        // выдавать на доску разные картинки — одна картинка, одна карточка.
+        const isImagePool = !isMusicPool && pool.every((question) => question.image);
         let previousIds = [];
         if (isMusicPool) {
           previousIds = previousMusicIds;
