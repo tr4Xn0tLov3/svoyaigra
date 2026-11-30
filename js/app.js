@@ -2,7 +2,7 @@
 
 import { sound } from './audio.js';
 import { HostNetwork, PlayerNetwork, generateRoomCode, generateHostToken } from './network.js?v=host-recovery-20261128';
-import { GameEngine, AVATARS, COLORS, MODIFIER_CATALOG, SCORE_ZERO_VFX_DURATION_MS } from './state.js?v=battle-start-flow-v1';
+import { GameEngine, AVATARS, COLORS, MODIFIER_CATALOG, SCORE_ZERO_VFX_DURATION_MS } from './state.js?v=solo-host-budget-v1';
 import { PackBuilderModal } from './editor.js';
 import { REALTIME_WS_URL } from './config.js';
 
@@ -2896,8 +2896,11 @@ class SvoyaIgraApp {
     const shotsLeft = Number(selection.ammoRemainingByPlayer?.[myId]) || 0;
     const shotsTotal = Number(selection.ammoTotalByPlayer?.[myId]) || 0;
     const ammoDistributed = Boolean(v.categoryAmmoDistributed);
+    const hasPlayers = v.players.some((player) => !player.isSpectator);
+    const soloMode = !hasPlayers;
     const canConfigureAmmo = isHost && selection.roundIndex === 0 && !ammoDistributed;
-    const canDistributeAmmo = canConfigureAmmo && v.players.some((player) => !player.isSpectator);
+    const canDistributeAmmo = canConfigureAmmo && hasPlayers;
+    const canStartSolo = canConfigureAmmo && soloMode;
     const canUndo = isHost && selection.battleStarted && count > 0;
     const canStart = isHost && selection.battleStarted && count >= 1;
     const canSkip = isHost && selection.battleStarted && count < required;
@@ -2931,10 +2934,13 @@ class SvoyaIgraApp {
                 <label for="set-subtopics-per-round">🎯 Подтем на каждый раунд</label>
                 <input type="range" class="subtopic-count-range" id="set-subtopics-per-round" min="1" max="15" step="1" value="${required}" aria-label="Максимум подтем в каждом раунде">
                 <small>Лимит: <output id="subtopics-per-round-value">${required}</output> из 15. Боезапас рассчитается на все раунды.</small>
-                <button type="button" class="btn btn-gold" id="btn-distribute-ammo" ${canDistributeAmmo ? '' : 'disabled'}>🔫 Раздать патроны</button>
-                ${canDistributeAmmo ? '' : '<small class="muted-sm">Сначала подключите игроков, затем раздайте боезапас.</small>'}
+                ${soloMode
+                  ? `<button type="button" class="btn btn-gold" id="btn-start-category-battle" ${canStartSolo ? '' : 'disabled'}>🎮 Играть соло</button><small class="muted-sm">Весь боезапас на партию автоматически достанется ведущему.</small>`
+                  : `<button type="button" class="btn btn-gold" id="btn-distribute-ammo" ${canDistributeAmmo ? '' : 'disabled'}>🔫 Раздать патроны</button><small class="muted-sm">Сначала подключите игроков, затем раздайте боезапас.</small>`}
               </div>
-            ` : ammoDistributed ? `
+            ` : ammoDistributed ? soloMode ? `
+              <div class="category-ammo-summary"><strong>🕹️ Соло-режим</strong><span>Весь боезапас ведущего на партию: ${hostAmmo}.</span></div>
+            ` : `
               <div class="category-ammo-summary"><strong>🔫 Патроны розданы</strong><span>Ведущий — ${hostAmmo}; ${ammoRoster || 'игроков нет'}.</span></div>
             ` : `<div class="category-ammo-summary">Ждём, когда ведущий настроит рулетку.</div>`}
           </aside>
@@ -2990,7 +2996,7 @@ class SvoyaIgraApp {
               ${canSkip ? '<button type="button" class="btn btn-secondary" id="btn-skip-category-select">⏭️ Пропустить</button>' : ''}
               <button type="button" class="btn btn-gold btn-lg" id="btn-confirm-categories" ${canStart ? '' : 'disabled'}>Начать раунд${count ? ` · ${count} ${count === 1 ? 'подтема' : count < 5 ? 'подтемы' : 'подтем'}` : ''} →</button>
             </div>
-          ` : `<div class="muted-sm">Сначала настройте лимит и раздайте патроны справа.</div>` : `<div class="muted-sm">${selection.battleStarted ? (shotsLeft ? 'Нажмите на свободную тему, чтобы выбрать её самому.' : 'Ваши патроны на эту игру израсходованы.') : 'Ведущий готовит рулетку и боезапас.'}</div>`}
+          ` : `<div class="muted-sm">${soloMode ? 'Выберите лимит и нажмите «Играть соло».' : 'Сначала настройте лимит и раздайте патроны справа.'}</div>` : `<div class="muted-sm">${selection.battleStarted ? (shotsLeft ? 'Нажмите на свободную тему, чтобы выбрать её самому.' : 'Ваши патроны на эту игру израсходованы.') : 'Ведущий готовит рулетку и боезапас.'}</div>`}
         </footer>
         ${ammoDistributed && !selection.battleStarted ? `
           <div class="modal-backdrop category-battle-backdrop" id="category-battle-backdrop">

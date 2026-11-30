@@ -121,6 +121,23 @@ test('category ammo is distributed after game setup and the host must explicitly
   assert.equal(engine.state.categoryAmmoTotalByPlayer.p1 + engine.state.categoryAmmoTotalByPlayer.p2, 44);
 });
 
+test('a solo host can start without distributing ammo and receives the full match budget', (t) => {
+  const engine = new GameEngine({ roomCode: 'TEST', onChange() {}, onSound() {} });
+  engine.setPack(pack);
+  engine.updateSettings({ subtopicsPerRound: 2 });
+  t.after(() => { engine._stopTimer(); clearInterval(engine._tickInterval); });
+  engine.startGame();
+  assert.equal(engine.state.categoryAmmoDistributed, false);
+  assert.equal(engine.startCategoryBattle('__host__'), true);
+  assert.equal(engine.state.categoryAmmoDistributed, true);
+  assert.equal(engine.state.categorySelection.battleStarted, true);
+  assert.equal(engine.state.categoryAmmoTotalByPlayer.__host__, 6, '2 subtopics × 3 rounds');
+  const target = engine.state.categorySelection.candidateThemeIndexes[0];
+  engine.shootCategory('__host__', target);
+  assert.equal(engine.state.categorySelection.selectedThemeIndexes.length, 1);
+  assert.equal(engine.state.categoryAmmoUsedByPlayer.__host__, 1);
+});
+
 test('with one player, a one-subtopic-per-round limit gives the player two shots and host one', (t) => {
   const engine = new GameEngine({ roomCode: 'TEST', onChange() {}, onSound() {} });
   engine.setPack(pack);

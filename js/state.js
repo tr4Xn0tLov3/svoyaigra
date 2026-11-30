@@ -532,12 +532,13 @@ export class GameEngine {
 
   // --- Старт и ход игры ---
 
-  _allocateCategoryAmmo() {
+  _allocateCategoryAmmo({ soloHost = false } = {}) {
     const playerIds = this.state.players.filter((player) => !player.isSpectator).map((player) => player.id);
     const subtopicsPerRound = Math.max(1, Math.min(15, Math.floor(Number(this.settings.subtopicsPerRound) || 5)));
     const totalCategorySlots = subtopicsPerRound * (this.pack?.rounds?.length || 0);
-    const totalPlayerShots = Math.max(0, totalCategorySlots - Math.min(1, totalCategorySlots));
-    const totals = { __host__: Math.min(1, totalCategorySlots) };
+    const hostShots = soloHost ? totalCategorySlots : Math.min(1, totalCategorySlots);
+    const totalPlayerShots = Math.max(0, totalCategorySlots - hostShots);
+    const totals = { __host__: hostShots };
     const used = { __host__: 0 };
     const shuffled = [...playerIds];
     for (let i = shuffled.length - 1; i > 0; i -= 1) {
@@ -572,9 +573,15 @@ export class GameEngine {
 
   startCategoryBattle(actorId) {
     const cs = this.state.categorySelection;
-    if (actorId !== '__host__' || this.state.phase !== 'category_select' || !cs || !this.state.categoryAmmoDistributed || cs.battleStarted) return false;
+    if (actorId !== '__host__' || this.state.phase !== 'category_select' || !cs || cs.battleStarted) return false;
+    const hasPlayers = this.state.players.some((player) => !player.isSpectator);
+    if (!this.state.categoryAmmoDistributed) {
+      if (hasPlayers || cs.roundIndex !== 0 || cs.selectedThemeIndexes.length > 0) return false;
+      this._allocateCategoryAmmo({ soloHost: true });
+    }
+    if (!this.state.categoryAmmoDistributed) return false;
     cs.battleStarted = true;
-    this._banner('⚔️ Патроны заряжены. Да начнётся битва!', 'gold');
+    this._banner(hasPlayers ? '⚔️ Патроны заряжены. Да начнётся битва!' : '🕹️ Соло-режим: весь боезапас у ведущего. Да начнётся битва!', 'gold');
     this._sound('roundStart');
     this._emit();
     return true;
