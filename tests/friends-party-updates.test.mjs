@@ -568,3 +568,37 @@ test('video clips with a separate voice track are wired to it and have the file'
   }
   assert.match(source, /data-video-audio-track=/, 'плеер не передаёт клипу его дорожку');
 });
+
+test('every meme video question points at a clip that actually has an audio track', async () => {
+  // The old Tenor pool was GIF-based: 46 of 50 clips had no sound at all, so the
+  // answer reveal was silent. The pool now comes from Coub, where every clip has
+  // a soundtrack, and each question must point at one of those clips.
+  const { readFile, stat } = await import('node:fs/promises');
+  const { existsSync } = await import('node:fs');
+  const pack = JSON.parse(await readFile(new URL('../packs/friends-party.json', import.meta.url), 'utf8'));
+  const questions = [];
+  const walk = (node) => {
+    if (Array.isArray(node)) return node.forEach(walk);
+    if (!node || typeof node !== 'object') return;
+    if (String(node.rotationGroup || '').startsWith('meme-video-')) questions.push(node);
+    Object.values(node).forEach(walk);
+  };
+  walk(pack);
+
+  assert.ok(questions.length >= 50, `expected at least 50 meme video questions, got ${questions.length}`);
+  const answers = new Set();
+  for (const question of questions) {
+    const video = new URL(`../${question.answerVideo.replace('./', '')}`, import.meta.url);
+    const poster = new URL(`../${question.image.replace('./', '')}`, import.meta.url);
+    assert.ok(existsSync(video), `missing clip ${question.rotationId}`);
+    assert.ok(existsSync(poster), `missing poster ${question.rotationId}`);
+    assert.match(String(question.videoSourceUrl), /^https:\/\/coub\.com\/view\//, `${question.rotationId} must credit a Coub source`);
+    const bytes = (await stat(video)).size;
+    assert.ok(bytes > 40_000, `${question.rotationId} clip is suspiciously small (${bytes} B)`);
+    const head = await readFile(video);
+    // 'mp4a' box marks the AAC track written by ffmpeg; GIF rips carried none.
+    assert.ok(head.includes(Buffer.from('mp4a')), `${question.rotationId} clip has no audio track`);
+    answers.add(question.answer);
+  }
+  assert.equal(answers.size, questions.length, 'meme answers must be unique');
+});
