@@ -1,0 +1,356 @@
+{
+  "source": "Deezer search/artist results; every track relay-tested for preview availability",
+  "relayEndpoint": "https://igra-smurfrubyy.msk1.amvera.tech/api/deezer-preview/{id}",
+  "tracks": [
+    {
+      "id": "491201752",
+      "theme": "Русский рок и поп: хиты на родном языке",
+      "artist": "Кино",
+      "title": "Кукушка",
+      "relayPreviewVerified": true
+    },
+    {
+      "id": "510905232",
+      "theme": "Русский рок и поп: хиты на родном языке",
+      "artist": "Руки Вверх",
+      "title": "18 Мне уже",
+      "relayPreviewVerified": true
+    },
+    {
+      "id": "105436936",
+      "theme": "Русский рок и поп: хиты на родном языке",
+      "artist": "Наутилус Помпилиус",
+      "title": "Крылья",
+      "relayPreviewVerified": true
+    },
+    {
+      "id": "536587432",
+      "theme": "Русский рок и поп: хиты на родном языке",
+      "artist": "Сплин",
+      "title": "Феллини",
+      "relayPreviewVerified": true
+    },
+    {
+      "id": "3884336651",
+      "theme": "Русский рок и поп: хиты на родном языке",
+      "artist": "Дискотека Авария",
+      "title": "КУКЛА (Remix 2026)",
+      "relayPreviewVerified": true
+    },
+    {
+      "id": "739241012",
+      "theme": "Русский рок и поп: хиты на родном языке",
+      "artist": "Zivert",
+      "title": "Двусмысленно",
+      "relayPreviewVerified": true
+    },
+    {
+      "id": "77619996",
+      "theme": "Русский рок и поп: хиты на родном языке",
+      "artist": "Градусы",
+      "title": "Голая",
+      "relayPreviewVerified": true
+    },
+    {
+      "id": "1520270802",
+      "theme": "Русский рок и поп: хиты на родном языке",
+      "artist": "Земфира",
+      "title": "ЖИТЬ В ТВОЕЙ ГОЛОВЕ",
+      "relayPreviewVerified": true
+    },
+    {
+      "id": "2603546032",
+      "theme": "Русский рок и поп: хиты на родном языке",
+      "artist": "Король и Шут",
+      "title": "Воспоминания о былой любви",
+      "relayPreviewVerified": true
+    },
+    {
+      "id": "97624982",
+      "theme": "Русский рок и поп: хиты на родном языке",
+      "artist": "Винтаж",
+      "title": "Роман",
+      "relayPreviewVerified": true
+    },
+    {
+      "id": "1617848002",
+      "theme": "Русский рок и поп: хиты на родном языке",
+      "artist": "Иванушки International",
+      "title": "Тучи",
+      "relayPreviewVerified": true
+    },
+    {
+      "id": "1006040462",
+      "theme": "Русский рок и поп: хиты на родном языке",
+      "artist": "Ночные Снайперы",
+      "title": "неторопливая любовь",
+      "relayPreviewVerified": true
+    },
+    {
+      "id": "923689662",
+      "theme": "Русский рок и поп: хиты на родном языке",
+      "artist": "Ленинград",
+      "title": "Мне бы в небо",
+      "relayPreviewVerified": true
+    },
+    {
+      "id": "122179230",
+      "theme": "Русский рок и поп: хиты на родном языке",
+      "artist": "Агата Кристи",
+      "title": "Сказочная тайга",
+      "relayPreviewVerified": true
+    },
+    {
+      "id": "2072562337",
+      "theme": "Русский рок и поп: хиты на родном языке",
+      "artist": "Моя Мишель",
+      "title": "Ветер меняет направление",
+      "relayPreviewVerified": true
+    },
+    {
+      "id": "2738179531",
+      "theme": "Русский рок и поп: хиты на родном языке",
+      "artist": "ДДТ",
+      "title": "Метель",
+      "relayPreviewVerified": true
+    },
+    {
+      "id": "66577440",
+      "theme": "Русский рок и поп: хиты на родном языке",
+      "artist": "Ёлка",
+      "title": "Мальчик - Красавчик",
+      "relayPreviewVerified": true
+    },
+    {
+      "id": "75147956",
+      "theme": "Русский рок и поп: хиты на родном языке",
+      "artist": "Ария",
+      "title": "Улица роз",
+      "relayPreviewVerified": true
+    },
+    {
+      "id": "122168498",
+      "theme": "Русский рок и поп: хиты на родном языке",
+      "artist": "Смысловые галлюцинации",
+      "title": "Зачем топтать мою любовь",
+      "relayPreviewVerified": true
+    },
+    {
+      "id": "2602029062",
+      "theme": "Русский рок и поп: хиты на родном языке",
+      "artist": "Звери",
+      "title": "Говори",
+      "relayPreviewVerified": true
+    },
+    {
+      "id": "491201272",
+      "theme": "Русский рок и поп: хиты на родном языке",
+      "artist": "Кино",
+      "title": "Последний герой",
+      "relayPreviewVerified": true
+    },
+    {
+      "id": "510902052",
+      "theme": "Русский рок и поп: хиты на родном языке",
+      "artist": "Руки Вверх",
+      "title": "Песенка",
+      "relayPreviewVerified": true
+    },
+    {
+      "id": "131245188",
+      "theme": "Русский рок и поп: хиты на родном языке",
+      "artist": "Наутилус Помпилиус",
+      "title": "Я хочу быть с тобой",
+      "relayPreviewVerified": true
+    },
+    {
+      "id": "403460602",
+      "theme": "Русский рок и поп: хиты на родном языке",
+      "artist": "Би-2",
+      "title": "Компромисс",
+      "relayPreviewVerified": true
+    },
+    {
+      "id": "763459042",
+      "theme": "Русский рок и поп: хиты на родном языке",
+      "artist": "Сплин",
+      "title": "Танцуй!",
+      "relayPreviewVerified": true
+    },
+    {
+      "id": "3299458491",
+      "theme": "Русский рэп: от классики до сейчас",
+      "artist": "Xcho",
+      "title": "Ты и Я",
+      "relayPreviewVerified": true
+    },
+    {
+      "id": "2618036672",
+      "theme": "Русский рэп: от классики до сейчас",
+      "artist": "MiyaGi & Эндшпиль",
+      "title": "Голгофа",
+      "relayPreviewVerified": true
+    },
+    {
+      "id": "140463219",
+      "theme": "Русский рэп: от классики до сейчас",
+      "artist": "Мот",
+      "title": "Сопрано",
+      "relayPreviewVerified": true
+    },
+    {
+      "id": "3023888571",
+      "theme": "Русский рэп: от классики до сейчас",
+      "artist": "Noize MC",
+      "title": "Светлая полоса",
+      "relayPreviewVerified": true
+    },
+    {
+      "id": "630340912",
+      "theme": "Русский рэп: от классики до сейчас",
+      "artist": "Макс Корж",
+      "title": "Малиновый закат",
+      "relayPreviewVerified": true
+    },
+    {
+      "id": "4005562551",
+      "theme": "Русский рэп: от классики до сейчас",
+      "artist": "Скриптонит",
+      "title": "Космос",
+      "relayPreviewVerified": true
+    },
+    {
+      "id": "4190909672",
+      "theme": "Русский рэп: от классики до сейчас",
+      "artist": "Баста",
+      "title": "Моя Вселенная",
+      "relayPreviewVerified": true
+    },
+    {
+      "id": "1523780842",
+      "theme": "Русский рэп: от классики до сейчас",
+      "artist": "Кравц",
+      "title": "Опять дожди",
+      "relayPreviewVerified": true
+    },
+    {
+      "id": "2080864007",
+      "theme": "Русский рэп: от классики до сейчас",
+      "artist": "FEDUK",
+      "title": "Хлопья летят наверх",
+      "relayPreviewVerified": true
+    },
+    {
+      "id": "3988895381",
+      "theme": "Русский рэп: от классики до сейчас",
+      "artist": "Гуф",
+      "title": "Туман",
+      "relayPreviewVerified": true
+    },
+    {
+      "id": "698029632",
+      "theme": "Русский рэп: от классики до сейчас",
+      "artist": "Элджей",
+      "title": "Sayonara детка",
+      "relayPreviewVerified": true
+    },
+    {
+      "id": "1473507552",
+      "theme": "Русский рэп: от классики до сейчас",
+      "artist": "Каспийский груз",
+      "title": "По ресторанам",
+      "relayPreviewVerified": true
+    },
+    {
+      "id": "2174597567",
+      "theme": "Русский рэп: от классики до сейчас",
+      "artist": "Эндшпиль",
+      "title": "Туда",
+      "relayPreviewVerified": true
+    },
+    {
+      "id": "2449954235",
+      "theme": "Русский рэп: от классики до сейчас",
+      "artist": "ATL",
+      "title": "Душегуб",
+      "relayPreviewVerified": true
+    },
+    {
+      "id": "3032520751",
+      "theme": "Русский рэп: от классики до сейчас",
+      "artist": "Eldzhey",
+      "title": "Музыка",
+      "relayPreviewVerified": true
+    },
+    {
+      "id": "3591319032",
+      "theme": "Русский рэп: от классики до сейчас",
+      "artist": "АК-47",
+      "title": "Фром Москоу",
+      "relayPreviewVerified": true
+    },
+    {
+      "id": "2211668007",
+      "theme": "Русский рэп: от классики до сейчас",
+      "artist": "Кравц",
+      "title": "Прилетай",
+      "relayPreviewVerified": true
+    },
+    {
+      "id": "473592932",
+      "theme": "Русский рэп: от классики до сейчас",
+      "artist": "Эндшпиль",
+      "title": "Под одним солнцем",
+      "relayPreviewVerified": true
+    },
+    {
+      "id": "2618036632",
+      "theme": "Русский рэп: от классики до сейчас",
+      "artist": "MiyaGi & Эндшпиль",
+      "title": "Круговорот",
+      "relayPreviewVerified": true
+    },
+    {
+      "id": "3855913971",
+      "theme": "Русский рэп: от классики до сейчас",
+      "artist": "Мот",
+      "title": "Намёк на нас",
+      "relayPreviewVerified": true
+    },
+    {
+      "id": "735470512",
+      "theme": "Русский рэп: от классики до сейчас",
+      "artist": "Макс Корж",
+      "title": "2 типа людей",
+      "relayPreviewVerified": true
+    },
+    {
+      "id": "4190619122",
+      "theme": "Русский рэп: от классики до сейчас",
+      "artist": "Баста",
+      "title": "Урбан",
+      "relayPreviewVerified": true
+    },
+    {
+      "id": "2223240827",
+      "theme": "Русский рэп: от классики до сейчас",
+      "artist": "Noize MC",
+      "title": "Жвачка (Video Edit)",
+      "relayPreviewVerified": true
+    },
+    {
+      "id": "3319651821",
+      "theme": "Русский рэп: от классики до сейчас",
+      "artist": "Xcho",
+      "title": "Уйду",
+      "relayPreviewVerified": true
+    },
+    {
+      "id": "529108341",
+      "theme": "Русский рэп: от классики до сейчас",
+      "artist": "MiyaGi & Эндшпиль",
+      "title": "Дама",
+      "relayPreviewVerified": true
+    }
+  ]
+}

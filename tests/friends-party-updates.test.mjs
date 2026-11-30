@@ -8,6 +8,8 @@ import { selectUniqueImageQuestions } from '../js/question-frame-rotation.js';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const pack = JSON.parse(fs.readFileSync(path.join(root, 'packs/friends-party.json'), 'utf8'));
+const deezerAudit = JSON.parse(fs.readFileSync(path.join(root, 'tests/fixtures/friends-party-deezer-audit.json'), 'utf8'));
+const russianTracksAudit = JSON.parse(fs.readFileSync(path.join(root, 'tests/fixtures/friends-party-russian-tracks.json'), 'utf8'));
 
 function makeEngine(playerCount = 2) {
   const engine = new GameEngine({ roomCode: 'TEST', onChange() {}, onSound() {} });
@@ -107,6 +109,90 @@ test('Russia-facing Deezer pools exclude tracks with no preview in the room rela
   const stadiumRock = pack.rounds.flatMap((round) => round.themes).find((theme) => theme.name === 'Стадионный рок: громкие припевы');
   assert.equal(russianRap.questions[4].audio, 'deezer:119494040');
   assert.equal(stadiumRock.questions[4].audio, 'deezer:858371');
+});
+
+test('every audited no-preview Deezer track is replaced across all music categories without shrinking their pools', () => {
+  const unavailable = new Set(deezerAudit.unavailableTrackIds);
+  const missing = [];
+  for (const round of pack.rounds) {
+    for (const theme of round.themes) {
+      for (const question of [...theme.questions, ...theme.questionPool]) {
+        const audio = String(question.audio || '');
+        const id = audio.startsWith('deezer:') ? audio.slice('deezer:'.length) : '';
+        if (unavailable.has(id)) missing.push(`${theme.name}: ${id}`);
+      }
+    }
+  }
+  assert.deepEqual(missing, [], 'no unavailable audited ID remains anywhere in the pack');
+  for (const expected of deezerAudit.affectedThemes) {
+    const theme = pack.rounds[expected.round - 1].themes.find((candidate) => candidate.name === expected.name);
+    assert.ok(theme, `round ${expected.round} retains ${expected.name}`);
+    assert.equal(theme.questions.length, expected.questions, `${expected.name} keeps its question count`);
+    assert.equal(theme.questionPool.length, expected.questionPool, `${expected.name} keeps its pool size`);
+  }
+});
+
+test('friends-party adds 50 distinct Russian-language songs with relay-confirmed Deezer previews', () => {
+  const allThemes = pack.rounds.flatMap((round) => round.themes);
+  const additions = russianTracksAudit.tracks;
+  assert.equal(additions.length, 50);
+  assert.equal(new Set(additions.map((track) => track.id)).size, 50);
+  assert.equal(additions.filter((track) => track.theme.startsWith('Русский рок и поп')).length, 25);
+  assert.equal(additions.filter((track) => track.theme.startsWith('Русский рэп')).length, 25);
+  assert.ok(additions.every((track) => track.relayPreviewVerified));
+  const blocked = new Set(deezerAudit.unavailableTrackIds);
+  const addedIds = new Set(additions.map((track) => track.id));
+  assert.ok(additions.every((track) => !blocked.has(track.id)));
+  for (const [themeName, expectedCount] of [
+    ['Русский рок и поп: хиты на родном языке', 25],
+    ['Русский рэп: от классики до сейчас', 25]
+  ]) {
+    const theme = allThemes.find((item) => item.name === themeName);
+    const matches = theme.questionPool.filter((question) => addedIds.has(String(question.audio || '').replace(/^deezer:/, '')));
+    assert.equal(matches.length, expectedCount);
+    assert.equal(new Set(matches.map((question) => question.audio)).size, expectedCount);
+    for (const question of matches) {
+      assert.equal(question.audioType, 'music');
+      assert.equal(question.audioClipSeconds, 25);
+      assert.equal(question.rotationGroup, question.rotationId);
+      assert.match(question.audioCreditUrl, /^https:\/\/www\.deezer\.com\/track\//);
+    }
+  }
+  const titleKey = (text) => String(text || '').toLocaleLowerCase('ru').replace(/ё/g, 'е').replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
+  const addedTitleKeys = additions.map((track) => titleKey(track.title));
+  assert.equal(new Set(addedTitleKeys).size, 50);
+  const currentIds = new Set(additions.map((track) => track.id));
+  const existingSongTitles = new Set(allThemes.flatMap((theme) => theme.questionPool || [])
+    .filter((question) => !currentIds.has(String(question.audio || '').replace(/^deezer:/, '')))
+    .map((question) => titleKey(question.answer?.match(/[«\"](.+?)[»\"]/)?.[1] || '')));
+  assert.ok(addedTitleKeys.every((title) => !existingSongTitles.has(title)), 'added songs do not repeat a title already in the music pool');
+});
+
+test('friends-party expands the wheel with nine easy, non-school, non-music everyday themes', () => {
+  const expectedByRound = [
+    ['Дом, быт и полезные мелочи', 'Еда без загадок', 'Питомцы и знакомые звери'],
+    ['Транспорт и городская жизнь', 'Профессии и рабочие инструменты', 'Отдых и путешествия'],
+    ['Телефон и интернет на каждый день', 'Кино и мультфильмы, которые все знают', 'Спорт и игры без сложных правил']
+  ];
+  let totalQuestions = 0;
+  for (const [roundIndex, names] of expectedByRound.entries()) {
+    const round = pack.rounds[roundIndex];
+    for (const name of names) {
+      const theme = round.themes.find((item) => item.name === name);
+      assert.ok(theme, `round ${roundIndex + 1} includes ${name}`);
+      assert.equal(theme.questions.length, 5);
+      assert.equal(theme.questionPool.length, 20);
+      assert.equal(new Set(theme.questionPool.map((question) => question.rotationId)).size, 20);
+      assert.ok(theme.questionPool.every((question) => question.text && question.answer));
+      assert.ok(theme.questionPool.every((question) => !question.audio && !question.video && !question.image));
+      totalQuestions += theme.questionPool.length;
+    }
+  }
+  assert.equal(totalQuestions, 180);
+  const catalog = JSON.parse(fs.readFileSync(path.join(root, 'packs/index.json'), 'utf8'));
+  const meta = catalog.packs.find((item) => item.id === 'friends-party');
+  assert.match(meta.title, /темы на любой вкус/);
+  assert.match(meta.description, /9 новых бытовых тем/);
 });
 
 test('image-frame deduplication normalizes URL suffixes and Windows path separators', () => {

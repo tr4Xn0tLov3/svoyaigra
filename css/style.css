@@ -3993,3 +3993,68 @@ input:focus, select:focus, textarea:focus {
   .room-chat.is-closed .room-chat-toggle { min-height: 44px; }
   .category-magazines { max-width: 100%; }
 }
+
+/* «Вверх дном»: живой световой след остаётся полупрозрачным поверх аватара и рамки. */
+.podium-avatar-stage .curse-flip-overlay {
+  position: absolute;
+  z-index: 11;
+  top: 43%;
+  left: 50%;
+  display: block;
+  width: min(94%, 190px);
+  height: auto;
+  aspect-ratio: 168 / 140;
+  object-fit: contain;
+  transform: translate(-50%, -50%) scale(1.16);
+  opacity: .62;
+  mix-blend-mode: screen;
+  filter: saturate(1.18) drop-shadow(0 0 12px rgba(35, 194, 255, .62));
+  pointer-events: none;
+}
+
+/* Music playback turns the whole game into a restrained disco; player frames carry the beat. */
+body.music-disco-active::after {
+  content: '';
+  position: fixed;
+  z-index: 999;
+  inset: 0;
+  pointer-events: none;
+  opacity: .26;
+  mix-blend-mode: screen;
+  background:
+    radial-gradient(ellipse at 12% 18%, rgba(43, 218, 255, .22), transparent 34%),
+    radial-gradient(ellipse at 88% 22%, rgba(255, 51, 184, .18), transparent 36%),
+    radial-gradient(ellipse at 73% 88%, rgba(154, 68, 255, .2), transparent 38%),
+    radial-gradient(ellipse at 22% 78%, rgba(255, 205, 51, .12), transparent 34%),
+    radial-gradient(circle, rgba(255,255,255,.56) 0 1px, transparent 1.8px) 0 0 / 57px 61px;
+  animation: disco-screen-pulse 3.8s ease-in-out infinite alternate, disco-screen-hue 11s linear infinite;
+}
+body.music-disco-active .player-podium {
+  animation: disco-frame-neon 1.75s ease-in-out infinite alternate;
+}
+body.music-disco-active .podium-avatar-stage.avatar-3d-ready::after {
+  animation: disco-avatar-ring 1.35s ease-in-out infinite alternate;
+}
+@keyframes disco-screen-pulse {
+  0% { opacity: .12; }
+  45% { opacity: .3; }
+  72% { opacity: .19; }
+  100% { opacity: .34; }
+}
+@keyframes disco-screen-hue { to { filter: hue-rotate(360deg); } }
+@keyframes disco-frame-neon {
+  0% { border-color: #46e6ff; box-shadow: 0 0 5px rgba(70,230,255,.35), 0 0 15px rgba(70,230,255,.25), 0 14px 36px rgba(0,0,0,.28); }
+  35% { border-color: #ff55c8; box-shadow: 0 0 8px rgba(255,85,200,.55), 0 0 25px rgba(255,85,200,.38), 0 14px 36px rgba(0,0,0,.28); }
+  70% { border-color: #b583ff; box-shadow: 0 0 8px rgba(181,131,255,.52), 0 0 24px rgba(181,131,255,.34), 0 14px 36px rgba(0,0,0,.28); }
+  100% { border-color: #ffe16b; box-shadow: 0 0 8px rgba(255,225,107,.48), 0 0 22px rgba(255,225,107,.32), 0 14px 36px rgba(0,0,0,.28); }
+}
+@keyframes disco-avatar-ring {
+  from { filter: drop-shadow(0 0 4px #39e8ff); }
+  to { filter: drop-shadow(0 0 13px #ff4fc8) drop-shadow(0 0 22px rgba(127,75,255,.72)); }
+}
+@media (prefers-reduced-motion: reduce) {
+  body.music-disco-active::after,
+  body.music-disco-active .player-podium,
+  body.music-disco-active .podium-avatar-stage.avatar-3d-ready::after { animation: none !important; }
+  body.music-disco-active::after { opacity: .14; }
+}

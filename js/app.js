@@ -1167,6 +1167,8 @@ class SvoyaIgraApp {
 
   _updateAudioUiBadge(isPlaying) {
     this.qAudioPlaying = isPlaying;
+    const currentAudioType = String(this.view?.questionView?.audioType || 'music').toLowerCase();
+    document.body.classList.toggle('music-disco-active', isPlaying && !['voice', 'sfx'].includes(currentAudioType));
     const eq = document.getElementById('q-audio-visualizer');
     const btn = document.getElementById('btn-toggle-q-audio');
     if (eq) eq.classList.toggle('playing', isPlaying);
@@ -4272,6 +4274,7 @@ class SvoyaIgraApp {
                 ${chatBubble ? `<div class="player-chat-bubble" role="status" aria-live="polite" title="Сообщение от ${escapeHtml(chatBubble.senderName)}">${escapeHtml(chatBubble.text)}</div>` : ''}
                 ${isAnswering ? '<span class="podium-answering-indicator" aria-label="Игрок сейчас отвечает">🎙 ОТВЕЧАЕТ</span>' : ''}
                 ${avatarMarkup(p.avatar, 'avatar-3d-fallback')}
+                ${activeCurseOnPlayer?.kind === 'upside_down' ? '<img class="curse-flip-overlay" src="./packs/media/ui/modifier-flip-animation.webp?v=modifier-transparent-overlay-v1" alt="Экран перевёрнут" title="Вверх дном: экран перевёрнут" aria-hidden="true">' : ''}
                 ${showCursedFire ? `<span class="curse-fire-vfx-clip" aria-hidden="true"><img class="curse-fire-vfx" src="${cursedFrameSrc}" alt=""></span>` : ''}
                 ${showCursedAnswerVfx ? '<span class="curse-answer-vfx" aria-hidden="true"><i>✚</i><i>✦</i><i></i></span>' : ''}
                 ${activeCurseOnPlayer?.kind === 'mud_screen' ? '<img class="curse-avatar-overlay" src="./packs/media/ui/mud-victim-red.gif" alt="" aria-hidden="true">' : ''}
@@ -4279,7 +4282,6 @@ class SvoyaIgraApp {
                 ${curseIcon && activeCurseOnPlayer?.kind !== 'mud_screen' && activeCurseOnPlayer?.kind !== 'mute_player' && activeCurseOnPlayer?.kind !== 'upside_down' && !hasCursedMark ? `<span class="curse-target-marker" title="${escapeHtml(MODIFIER_CATALOG[activeCurseOnPlayer.kind]?.shortName || 'Модификатор')}">${escapeHtml(curseIcon)}</span>` : ''}
               </div>
               ${activeCurseOnPlayer?.kind === 'mute_player' ? '<img class="modifier-frame-badge modifier-lock-badge" src="./packs/media/ui/modifier-lock-animation.webp?v=modifier-badge-size-v3" alt="Заблокирована кнопка ответа" title="Кляп: кнопка ответа заблокирована" aria-hidden="true">' : ''}
-              ${activeCurseOnPlayer?.kind === 'upside_down' ? '<img class="modifier-frame-badge modifier-flip-badge" src="./packs/media/ui/modifier-flip-animation.webp?v=modifier-badge-size-v3" alt="Экран перевёрнут" title="Вверх дном: экран перевёрнут" aria-hidden="true">' : ''}
               <div class="podium-info-overlay">
                 <div class="podium-name">
                   ${isChooser ? `<span class="chooser-crown" title="Выбирает вопрос">👑</span> ` : ''}
