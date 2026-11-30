@@ -4333,3 +4333,95 @@ body.voice-forced-muted .voice-btn.voice-on { box-shadow: 0 0 0 3px rgba(245, 19
   .solo-lobby-card { padding: 14px; gap: 12px; }
   #btn-start-solo { width: 100%; }
 }
+
+/* --- Карточка ведущего слева от игроков ------------------------------- */
+/* Ведущий — не игрок: отдельная золотая карточка с короной и отступом от
+   остальных мест, чтобы док читался как «ведущий + играющие». */
+.podiums-row .host-seat {
+  --p-color: #f5c451;
+  border-color: #f5c451;
+  border-left-width: 2px;
+  background: radial-gradient(ellipse at 50% 34%, rgba(245, 196, 81, .26), transparent 62%), linear-gradient(155deg, #2b2313, #120e06 82%);
+  box-shadow: 0 0 0 2px rgba(245, 196, 81, .3), 0 14px 36px rgba(0, 0, 0, .34);
+  margin-right: 14px;
+}
+.podiums-row .host-seat::after {
+  content: '';
+  position: absolute;
+  z-index: 6;
+  top: 6%;
+  bottom: 6%;
+  right: -9px;
+  width: 2px;
+  border-radius: 2px;
+  background: linear-gradient(180deg, transparent, rgba(245, 196, 81, .55), transparent);
+  pointer-events: none;
+}
+.podiums-row .host-seat::before { background: radial-gradient(ellipse at 50% 92%, rgba(245, 196, 81, .24), transparent 48%); }
+.host-seat-crown {
+  position: absolute;
+  z-index: 13;
+  top: -14px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 1.6rem;
+  line-height: 1;
+  filter: drop-shadow(0 0 10px rgba(245, 196, 81, .8));
+  animation: host-crown-bob 2.6s ease-in-out infinite;
+}
+@keyframes host-crown-bob { 50% { transform: translate(-50%, -3px); } }
+.host-seat-tag {
+  position: absolute;
+  z-index: 12;
+  top: 10px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 3px 9px;
+  border: 1px solid rgba(245, 196, 81, .75);
+  border-radius: 999px;
+  color: #fff3cd;
+  background: rgba(46, 33, 6, .92);
+  box-shadow: 0 0 14px rgba(245, 196, 81, .28);
+  font: 900 .56rem/1 'JetBrains Mono', monospace;
+  letter-spacing: .12em;
+  white-space: nowrap;
+}
+.host-seat .host-avatar-stage { inset: 0 0 48px; }
+.host-seat .podium-name { color: #ffe9ab; text-align: center; }
+.host-seat .podium-info-overlay { align-items: center; }
+.host-seat-note { color: #c9ab6a; font: 800 .56rem/1 'JetBrains Mono', monospace; letter-spacing: .08em; text-transform: uppercase; }
+@media (prefers-reduced-motion: reduce) { .host-seat-crown { animation: none; } }
+
+/* --- Компактная свёрнутая плашка чата -------------------------------- */
+.room-chat.is-closed {
+  width: auto;
+  border-radius: 999px;
+  overflow: visible;
+}
+.room-chat.is-closed .room-chat-toggle {
+  min-height: 34px;
+  gap: 6px;
+  padding: 0 12px;
+  border-radius: 999px;
+  color: #ffd977;
+  background: linear-gradient(100deg, rgba(36, 58, 91, .95), rgba(14, 24, 41, .97));
+  font-size: .78rem;
+  box-shadow: 0 10px 26px rgba(0, 0, 0, .42);
+}
+.room-chat.is-closed .room-chat-toggle span { flex: 0 0 auto; color: #9fb4d1; font-size: .68rem; }
+.room-chat.is-closed .room-chat-toggle .chat-toggle-chevron { color: #f5cb65; font-size: .7rem; }
+.room-chat.is-closed .chat-unread-badge { min-width: 18px; height: 18px; padding: 0 5px; font-size: .62rem; }
+.room-chat .chat-unread-dot {
+  display: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #ff6b6b;
+  box-shadow: 0 0 10px rgba(255, 107, 107, .9);
+}
+.room-chat.is-closed .chat-unread-dot.is-on { display: block; }
+@media (max-width: 700px) {
+  .room-chat.is-closed { width: auto; }
+  .room-chat.is-closed .room-chat-toggle { min-height: 32px; padding: 0 10px; }
+  .podiums-row .host-seat { margin-right: 8px; }
+}
