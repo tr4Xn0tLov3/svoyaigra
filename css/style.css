@@ -3994,10 +3994,9 @@ input:focus, select:focus, textarea:focus {
   z-index: 11;
   top: 43%;
   left: 50%;
-  /* The source webp is 420x420 but its orb only fills the centre 314px — 53px of
-     transparent padding on every side. Rendering it at the rim width therefore
-     drew a circle at 75% of the frame. The box is now 1/0.7482 larger so the orb
-     itself lands exactly on the avatar rim below. */
+  /* The source webp is 420x420 but its orb body only fills the centre 314px.
+     Measured as the mean alpha over all frames, the rim is at 74.8% of the
+     canvas, so the box is 1/0.748 larger and the orb lands on the avatar rim. */
   width: calc(min(78%, 190px) * 1.3365);
   height: auto;
   aspect-ratio: 1;
@@ -4009,23 +4008,31 @@ input:focus, select:focus, textarea:focus {
   filter: drop-shadow(0 0 8px rgba(43, 157, 164, .32));
   pointer-events: none;
 }
-/* «Замок»: зелёные вспышки поверх аватара; screen-blend сохраняет видимость в тёмных фазах.
-   This webp has no transparent padding (content fills the whole 320x320 frame),
-   which is why it already matches the rim and the flip orb did not. */
+/* «Замок»: зелёные вспышки поверх аватара; screen-blend сохраняет видимость в тёмных фазах. */
 .podium-avatar-stage .curse-lock-overlay {
   position: absolute;
   z-index: 11;
   top: 43%;
   left: 50%;
   display: block;
-  width: min(78%, 190px);
+  /* Same story as the flip orb, but the lock has no transparent padding at all:
+     its edges are covered by the burst rays, so a plain alpha bbox reads 100%.
+     Measuring the mean alpha per frame instead shows the lock ring itself is
+     only 203px of the 320px canvas (63.1%). The box is scaled by 1/0.631 so the
+     ring sits on the rim. Scaled in the base rule and both media overrides
+     below, otherwise the smaller breakpoints would undo the fix. */
+  width: calc(min(78%, 190px) * 1.5842);
   height: auto;
   aspect-ratio: 1;
   object-fit: cover;
   transform: translate(-50%, -50%);
   opacity: .9;
   border-radius: 50%;
-  clip-path: circle(50%);
+  /* The lock is drawn with burst rays that reach the canvas corners. Scaling the
+     box up so the ring matches the rim would otherwise throw those rays over the
+     neighbouring player cards, so the visible circle is cropped back to the rim:
+     0.5 / 1.5842 = 31.56% of the scaled box. */
+  clip-path: circle(31.56%);
   mix-blend-mode: screen;
   filter: saturate(1.12) drop-shadow(0 0 9px rgba(30, 255, 155, .48));
   pointer-events: none;
