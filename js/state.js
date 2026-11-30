@@ -18,9 +18,9 @@ export const COLORS = ['#f5c451', '#ef4444', '#22c55e', '#ea580c', '#ec4899', '#
 export const SCORE_ZERO_VFX_DURATION_MS = 1620;
 // Огненная рамка на карточке жертвы: столько все видят, на кого летит пакость,
 // прежде чем грянет полноэкранный взрыв и счёт обнулится.
-export const SCORE_ZERO_CHARGE_MS = 1400;
+export const SCORE_ZERO_CHARGE_MS = 1600;
 // Пауза между рамкой и взрывом.
-export const SCORE_ZERO_PAUSE_MS = 350;
+export const SCORE_ZERO_PAUSE_MS = 800;
 
 // Базовый шаг цены вопроса по уровням (Уровень 1 = от 100, Уровень 2 = от 500, Уровень 3 = от 1000)
 export function getComebackBaseUnit(roundIndex) {
