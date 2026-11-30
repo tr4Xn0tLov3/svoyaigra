@@ -4274,14 +4274,14 @@ class SvoyaIgraApp {
                 ${chatBubble ? `<div class="player-chat-bubble" role="status" aria-live="polite" title="Сообщение от ${escapeHtml(chatBubble.senderName)}">${escapeHtml(chatBubble.text)}</div>` : ''}
                 ${isAnswering ? '<span class="podium-answering-indicator" aria-label="Игрок сейчас отвечает">🎙 ОТВЕЧАЕТ</span>' : ''}
                 ${avatarMarkup(p.avatar, 'avatar-3d-fallback')}
-                ${activeCurseOnPlayer?.kind === 'upside_down' ? '<img class="curse-flip-overlay" src="./packs/media/ui/modifier-flip-animation.webp?v=modifier-transparent-overlay-v1" alt="Экран перевёрнут" title="Вверх дном: экран перевёрнут" aria-hidden="true">' : ''}
+                ${activeCurseOnPlayer?.kind === 'upside_down' ? '<img class="curse-flip-overlay" src="./packs/media/ui/modifier-flip-animation.webp?v=modifier-transparent-orb-v2" alt="Экран перевёрнут" title="Вверх дном: экран перевёрнут" aria-hidden="true">' : ''}
+                ${activeCurseOnPlayer?.kind === 'mute_player' ? '<img class="curse-lock-overlay" src="./packs/media/ui/modifier-lock-animation.webp?v=modifier-green-orb-v2" alt="Кнопка ответа заблокирована" title="Кляп: кнопка ответа заблокирована" aria-hidden="true">' : ''}
                 ${showCursedFire ? `<span class="curse-fire-vfx-clip" aria-hidden="true"><img class="curse-fire-vfx" src="${cursedFrameSrc}" alt=""></span>` : ''}
                 ${showCursedAnswerVfx ? '<span class="curse-answer-vfx" aria-hidden="true"><i>✚</i><i>✦</i><i></i></span>' : ''}
                 ${activeCurseOnPlayer?.kind === 'mud_screen' ? '<img class="curse-avatar-overlay" src="./packs/media/ui/mud-victim-red.gif" alt="" aria-hidden="true">' : ''}
                 <span class="online-dot ${p.online ? 'on' : 'off'}" title="${p.online ? 'Онлайн' : 'Оффлайн'}"></span>
                 ${curseIcon && activeCurseOnPlayer?.kind !== 'mud_screen' && activeCurseOnPlayer?.kind !== 'mute_player' && activeCurseOnPlayer?.kind !== 'upside_down' && !hasCursedMark ? `<span class="curse-target-marker" title="${escapeHtml(MODIFIER_CATALOG[activeCurseOnPlayer.kind]?.shortName || 'Модификатор')}">${escapeHtml(curseIcon)}</span>` : ''}
               </div>
-              ${activeCurseOnPlayer?.kind === 'mute_player' ? '<img class="modifier-frame-badge modifier-lock-badge" src="./packs/media/ui/modifier-lock-animation.webp?v=modifier-badge-size-v3" alt="Заблокирована кнопка ответа" title="Кляп: кнопка ответа заблокирована" aria-hidden="true">' : ''}
               <div class="podium-info-overlay">
                 <div class="podium-name">
                   ${isChooser ? `<span class="chooser-crown" title="Выбирает вопрос">👑</span> ` : ''}

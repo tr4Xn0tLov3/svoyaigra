@@ -3742,12 +3742,6 @@ input:focus, select:focus, textarea:focus {
 .profile-preview-3d-frame .profile-avatar-stage.avatar-3d-ready::after { display:none; }
 .podium-avatar-stage .online-dot { z-index:9; top:14px; right:14px; bottom:auto; left:auto; }
 .curse-target-marker { position:absolute; z-index:12; top:7%; left:50%; display:grid; width:38px; height:38px; place-items:center; transform:translate(-50%,-50%); border:2px solid #ffe4e6; border-radius:50%; color:#fff; background:radial-gradient(circle at 35% 30%,#fb7185,#be123c 72%); box-shadow:0 0 0 4px rgba(244,63,94,.23),0 0 22px rgba(244,63,94,.82); font-size:1.25rem; animation:curse-marker-pulse 1.15s ease-in-out infinite; pointer-events:none; }
-.modifier-frame-badge {
-  position:absolute; z-index:20; top:40px; left:calc(50% + 48px); display:block;
-  width:64px; height:64px; object-fit:contain; pointer-events:none; filter:drop-shadow(0 0 8px rgba(91,174,255,.58));
-}
-.modifier-lock-badge { filter:drop-shadow(0 0 9px rgba(220,237,255,.72)); }
-@media (max-width:700px) { .modifier-frame-badge { top:34px; left:calc(50% + 30px); width:56px; height:56px; } }
 @keyframes curse-marker-pulse { 50% { box-shadow:0 0 0 7px rgba(244,63,94,.12),0 0 30px rgba(244,63,94,.95); transform:translate(-50%,-50%) scale(1.08); } }
 .podium-avatar-stage .curse-fire-vfx-clip { position:absolute; z-index:8; top:43%; left:50%; display:block; width:min(78%,190px); aspect-ratio:1; overflow:visible; transform:translate(-50%,-50%); pointer-events:none; filter:drop-shadow(0 0 12px #8c1235) drop-shadow(0 0 26px rgba(110,16,44,.6)); }
 .podium-avatar-stage .curse-fire-vfx { display:block; width:100%; height:100%; object-fit:contain; transform:scale(1.5); filter:sepia(1) saturate(7) hue-rotate(300deg) brightness(.78) drop-shadow(0 0 10px #8c1235); }
@@ -3994,21 +3988,41 @@ input:focus, select:focus, textarea:focus {
   .category-magazines { max-width: 100%; }
 }
 
-/* «Вверх дном»: живой световой след остаётся полупрозрачным поверх аватара и рамки. */
+/* «Вверх дном»: прозрачная анимированная сфера лежит поверх аватара, но обрезана по его рамке. */
 .podium-avatar-stage .curse-flip-overlay {
   position: absolute;
   z-index: 11;
   top: 43%;
   left: 50%;
   display: block;
-  width: min(94%, 190px);
+  width: min(78%, 190px);
   height: auto;
-  aspect-ratio: 168 / 140;
-  object-fit: contain;
-  transform: translate(-50%, -50%) scale(1.16);
-  opacity: .62;
+  aspect-ratio: 1;
+  object-fit: cover;
+  transform: translate(-50%, -50%);
+  opacity: .92;
+  border-radius: 50%;
+  clip-path: circle(50%);
+  filter: drop-shadow(0 0 8px rgba(43, 157, 164, .32));
+  pointer-events: none;
+}
+/* «Замок»: зелёные вспышки поверх аватара; screen-blend сохраняет видимость в тёмных фазах. */
+.podium-avatar-stage .curse-lock-overlay {
+  position: absolute;
+  z-index: 11;
+  top: 43%;
+  left: 50%;
+  display: block;
+  width: min(78%, 190px);
+  height: auto;
+  aspect-ratio: 1;
+  object-fit: cover;
+  transform: translate(-50%, -50%);
+  opacity: .9;
+  border-radius: 50%;
+  clip-path: circle(50%);
   mix-blend-mode: screen;
-  filter: saturate(1.18) drop-shadow(0 0 12px rgba(35, 194, 255, .62));
+  filter: saturate(1.12) drop-shadow(0 0 9px rgba(30, 255, 155, .48));
   pointer-events: none;
 }
 
