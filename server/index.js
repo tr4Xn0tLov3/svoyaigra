@@ -123,7 +123,19 @@ function closeWith(ws, code, reason) {
 // A public relay needs a floor against floods: one tab with a console can
 // otherwise push thousands of packets per second to every player in the room.
 const RATE_LIMIT = { capacity: 40, refillPerSec: 20 };
+const VOICE_RATE_LIMIT = { capacity: 160, refillPerSec: 60 };
 const IP_RATE_LIMIT = { capacity: 60, refillPerSec: 30 };
+
+// Packets that carry nothing worth replaying to a reconnecting client.
+function isTransient(payload) {
+  const type = String(payload?.type || '');
+  return type === 'CHAT_MESSAGE'
+    || type === 'VOICE_OFFER'
+    || type === 'VOICE_ANSWER'
+    || type === 'VOICE_ICE'
+    || type === 'VOICE_SPEAKING'
+    || type === 'VOICE_MUTE';
+}
 
 function makeBucket(capacity, refillPerSec) {
   return { tokens: capacity, capacity, refillPerSec, last: Date.now() };
@@ -192,6 +204,9 @@ server.on('upgrade', (req, socket, head) => {
 wss.on('connection', (ws) => {
   ws.isAlive = true;
   ws.rateBucket = makeBucket(RATE_LIMIT.capacity, RATE_LIMIT.refillPerSec);
+  // Voice signaling rides the same socket as the game, but ICE trickle can burst.
+  // Media never passes through here, so a wider bucket costs the server nothing.
+  ws.voiceBucket = makeBucket(VOICE_RATE_LIMIT.capacity, VOICE_RATE_LIMIT.refillPerSec);
   ws.on('pong', () => { ws.isAlive = true; });
 
   if (ws.role === 'presence') {
@@ -252,7 +267,8 @@ wss.on('connection', (ws) => {
   }
 
   ws.on('message', (raw) => {
-    if (!takeToken(ws.rateBucket)) return;
+    const isVoice = raw.length && raw[0] === 0x7b && raw.includes('"VOICE_');
+    if (!takeToken(isVoice ? ws.voiceBucket : ws.rateBucket)) return;
     room.updatedAt = Date.now();
     let packet;
     try { packet = JSON.parse(raw.toString()); } catch { return; }
@@ -270,8 +286,10 @@ wss.on('connection', (ws) => {
     if (packet.direction !== 'to_player') return;
     const targetId = packet.targetId;
     if (typeof targetId !== 'string') return;
-    // Transient chat must not replace the persisted game view for reconnecting clients.
-    if (packet.payload?.type !== 'CHAT_MESSAGE') room.views.set(targetId, packet);
+    // Transient chat and voice signaling must not replace the persisted game view
+    // for reconnecting clients. Voice packets are pure transport: a late-joining
+    // player has to get STATE_SYNC, not a leftover offer.
+    if (!isTransient(packet.payload)) room.views.set(targetId, packet);
     if (targetId === '__spectator__') {
       for (const client of room.players.values()) {
         if (client.isSpectator) send(client, packet);
