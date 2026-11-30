@@ -36917,6 +36917,66 @@
        "type": "open",
        "image": "./packs/media/images/absurd/char-tiny-flower-girl.jpg",
        "rotationId": "absurd-1-char-010"
+      },
+      {
+       "cost": 200,
+       "text": "Кто этот персонаж?",
+       "answer": "Крокодил Гена",
+       "hint": "Он работает в зоопарке — и там его знают все дети",
+       "comment": "Зелёный крокодил в шляпе играет на гармошке во дворе, рядом ушастое существо слушает. Он очень вежливый и любит играть во дворе",
+       "type": "open",
+       "image": "./packs/media/images/absurd/char-green-crocodile.jpg",
+       "rotationId": "absurd-1-char-011"
+      },
+      {
+       "cost": 300,
+       "text": "Кто этот персонаж?",
+       "answer": "Старуха Шапокляк",
+       "hint": "Она любит мелкие пакости и всегда с крыской",
+       "comment": "Старушка в круглой шляпе и очках уносит в сумочке большую серую крысу. Её узнают по фразе про хорошие дела",
+       "type": "open",
+       "image": "./packs/media/images/absurd/char-old-lady-rat.jpg",
+       "rotationId": "absurd-1-char-012"
+      },
+      {
+       "cost": 400,
+       "text": "Кто этот персонаж?",
+       "answer": "Илья Муромец",
+       "hint": "Три богатыря и выбор дороги",
+       "comment": "Богатырь в кольчуге и шлеме сидит на коне у камня с надписью, чешет шлем. Ворон на камне тоже думает",
+       "type": "open",
+       "image": "./packs/media/images/absurd/char-epic-knight.jpg",
+       "rotationId": "absurd-1-char-013"
+      },
+      {
+       "cost": 500,
+       "text": "Кто этот персонаж?",
+       "answer": "Емеля",
+       "hint": "Он всё делает «по щучьему велению»",
+       "comment": "Парень лежит на печи, рядом ведро с рыбой и печь на колёсах. Старик у двери не верит своим глазам",
+       "type": "open",
+       "image": "./packs/media/images/absurd/char-lazy-stove-guy.jpg",
+       "rotationId": "absurd-1-char-014"
+      },
+      {
+       "cost": 100,
+       "text": "Кто этот персонаж?",
+       "answer": "Лиса Алиса и Кот Базилио",
+       "hint": "Они ищут монеты в стране дураков",
+       "comment": "Рыжая лиса с тростью и круглый кот в тёмных очках идут под руку. Деревянный мальчик сзади считает монеты",
+       "type": "open",
+       "image": "./packs/media/images/absurd/char-fox-cat-duo.jpg",
+       "rotationId": "absurd-1-char-015"
+      },
+      {
+       "cost": 200,
+       "text": "Кто этот персонаж?",
+       "answer": "Змей Горыныч",
+       "hint": "Одна голова ест, вторая спит, третья спорит",
+       "comment": "Зелёный дракон с тремя головами сидит за столом в пещере. Богатырь у входа растерялся",
+       "type": "open",
+       "image": "./packs/media/images/absurd/char-three-headed-dragon.jpg",
+       "rotationId": "absurd-1-char-016"
       }
      ]
     },
