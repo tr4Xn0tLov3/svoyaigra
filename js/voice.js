@@ -147,10 +147,16 @@ export class SpeechMeter {
  * shape { type: 'VOICE_*', ... }. Incoming ones come back through `handleSignal`.
  */
 export class VoiceMesh {
-  constructor({ selfId, isHost, send, onChange }) {
+  /**
+   * `mic: false` builds a listener-only mesh: it can join other people's voice
+   * but never asks for microphone permission. Used by the solo mode, where there
+   * is nobody to talk to.
+   */
+  constructor({ selfId, isHost, send, onChange, mic = true }) {
     this.selfId = String(selfId);
     this.isHost = Boolean(isHost);
     this.send = send;
+    this.wantsMic = mic !== false;
     this.emitChange = onChange || (() => {});
     this.localStream = null;
     this.meter = null;
@@ -202,6 +208,15 @@ export class VoiceMesh {
 
   async start() {
     if (this.started || this.starting) return this.starting;
+    if (!this.wantsMic) {
+      // Nothing to capture: the mesh only plays other participants.
+      this.started = true;
+      this.muted = true;
+      this.error = '';
+      this._changed();
+      this.send({ type: 'VOICE_HELLO' });
+      return;
+    }
     if (!isSupported()) {
       this.error = 'Голосовой чат работает только на https и в браузере с поддержкой WebRTC.';
       this._changed();
