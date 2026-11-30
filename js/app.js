@@ -6,7 +6,7 @@ import { HostNetwork, PlayerNetwork, generateRoomCode, generateHostToken } from 
 import { GameEngine, AVATARS, COLORS, MODIFIER_CATALOG, SCORE_ZERO_VFX_DURATION_MS, SCORE_ZERO_CHARGE_MS, SCORE_ZERO_PAUSE_MS } from './state.js?v=video-audio-v1';
 import { PackBuilderModal } from './editor.js';
 import { REALTIME_WS_URL } from './config.js';
-import { VoiceMesh, VoiceRoom, isSupported as voiceSupported, loadEnabled as loadVoiceEnabled, saveEnabled as saveVoiceEnabled } from './voice.js?v=voice-v1';
+import { VoiceMesh, VoiceRoom, isSupported as voiceSupported } from './voice.js?v=voice-v2';
 
 function escapeHtml(str) {
   return String(str ?? '')
@@ -1239,7 +1239,6 @@ class SvoyaIgraApp {
     this.hostNet.start();
     this.voiceRoom = new VoiceRoom({ sendToPlayer: (pid, payload) => this.hostNet.sendToPlayer(pid, payload) });
     this._voiceSelfId = () => 'host';
-    if (loadVoiceEnabled()) this._toggleVoice();
 
     this._onHostEngineChange();
   }
@@ -1842,7 +1841,6 @@ class SvoyaIgraApp {
     });
 
     this.playerNet.start();
-    if (loadVoiceEnabled()) this._toggleVoice();
     this.playerNet.sendHello({
       name: this.profile.name.trim() || 'Зритель',
       bio: this.profile.bio || '',
@@ -4526,10 +4524,9 @@ class SvoyaIgraApp {
     }
     if (!this.voiceOn) {
       this.voiceOn = true;
-      saveVoiceEnabled(true);
       const voice = this._ensureVoice();
       await voice.start();
-      if (voice.error) { this.voiceOn = false; saveVoiceEnabled(false); } else if (this.role === 'host') {
+      if (voice.error) { this.voiceOn = false; } else if (this.role === 'host') {
         for (const pid of this.voiceRoom?.members.keys() || []) {
           voice.addPeer(pid, { initiator: true });
         }
@@ -4539,7 +4536,6 @@ class SvoyaIgraApp {
       voice.setMuted(true);
     } else {
       this.voiceOn = false;
-      saveVoiceEnabled(false);
       this.voice?.destroy();
       this.voice = null;
       this.voiceState = { active: false, micOpen: false, muted: true, forcedMute: false, forcedReason: '', error: '', speaking: [] };
