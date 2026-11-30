@@ -2277,8 +2277,10 @@ class SvoyaIgraApp {
 
   _startSmoothTimerLoop() {
     const step = () => {
-      const bar = document.getElementById('live-timer-fill');
+      const ring = document.getElementById('live-timer-fill');
+      const dial = document.getElementById('live-timer-dial');
       const label = document.getElementById('live-timer-sec');
+      const caption = document.getElementById('live-timer-caption');
       const card = this.root.querySelector('.question-card.giant-question-window');
       const duration = this.timerSync.durationMs;
       let rem = this.timerSync.remainingMs;
@@ -2288,11 +2290,27 @@ class SvoyaIgraApp {
       const ratio = duration > 0 ? Math.max(0, Math.min(1, rem / duration)) : 1;
       const timerActive = Boolean(card && this.view?.phase === 'question' && this.timerSync.running && duration > 0);
 
-      if (bar && duration > 0) {
-        const pct = ratio * 100;
-        bar.style.width = `${pct}%`;
-        bar.classList.toggle('urgent', rem <= 4500 && rem > 0);
-        if (label) label.textContent = `${Math.ceil(rem / 1000)} сек`;
+      if (ring && duration > 0) {
+        // Дуга живёт на окружности радиуса 42: длина полного кольца — это длина
+        // видимой части, поэтому время буквально «съедает» линию от правой
+        // точки против часовой стрелки и она тает справа налево.
+        const circumference = 2 * Math.PI * 42;
+        ring.style.strokeDasharray = `${circumference * ratio} ${circumference}`;
+        const urgent = rem <= 4500 && rem > 0;
+        ring.classList.toggle('urgent', urgent);
+        dial?.classList.toggle('urgent', urgent);
+        // Последние секунды: кольцо тикает вместе с цифрой, как метроном.
+        if (urgent) {
+          const seconds = Math.max(1, Math.ceil(rem / 1000));
+          if (seconds !== this._dialTick) {
+            this._dialTick = seconds;
+            this.sound?.playTick?.();
+          }
+        } else {
+          this._dialTick = 0;
+        }
+        if (label) label.textContent = String(Math.max(0, Math.ceil(rem / 1000)));
+        if (caption) caption.textContent = this.timerSync.running ? 'осталось' : 'пауза';
       }
 
       if (card) {
@@ -3257,11 +3275,15 @@ class SvoyaIgraApp {
         </section>
 
         <!-- Полоса таймера между игроками и большим окном вопроса -->
-        <div class="timer-strip ${v.timer?.kind ? 'visible' : ''}">
-          <div class="timer-track">
-            <div id="live-timer-fill" class="timer-fill"></div>
+        <div class="timer-dock ${v.timer?.kind ? 'visible' : ''}" role="timer" aria-live="off">
+          <div class="timer-dial ${v.timer?.running ? 'running' : 'paused'}" id="live-timer-dial">
+            <svg viewBox="0 0 100 100" aria-hidden="true">
+              <circle class="timer-dial-track" cx="50" cy="50" r="42"></circle>
+              <circle id="live-timer-fill" class="timer-dial-fill" cx="50" cy="50" r="42"></circle>
+            </svg>
+            <span id="live-timer-sec" class="timer-dial-sec">${Math.ceil((v.timer?.remainingMs || 0) / 1000)}</span>
           </div>
-          ${v.timer?.kind ? `<span id="live-timer-sec" class="timer-sec-label">${Math.ceil((v.timer.remainingMs || 0) / 1000)} сек</span>` : ''}
+          <span class="timer-dial-caption" id="live-timer-caption">${v.timer?.running ? 'осталось' : 'пауза'}</span>
         </div>
 
         <!-- Огромная центральная сцена с окном вопроса / табло -->
