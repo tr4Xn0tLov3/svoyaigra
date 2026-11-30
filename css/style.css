@@ -3714,9 +3714,12 @@ input:focus, select:focus, textarea:focus {
 .player-avatars-canvas { position:absolute; inset:0; z-index:2; display:block; width:100%; height:100%; pointer-events:none; }
 .player-avatars-canvas.avatar-3d-unavailable { display:none; }
 .player-podium {
-  position:relative; display:block; min-width:0; max-width:none; min-height:278px; overflow:hidden; padding:0;
+  position:relative; display:block; min-width:0; max-width:none; min-height:278px; padding:0;
   border:2px solid var(--p-color,#83b5f1); border-left-width:5px; border-radius:16px;
   background:radial-gradient(ellipse at 50% 38%,rgba(68,105,151,.28),transparent 60%),linear-gradient(155deg,#17243a,#0c1422 80%);
+  /* Огненная рамка обнуления светится снаружи карточки, поэтому её нельзя
+     обрезать по border-radius карточки. */
+  overflow:visible;
   box-shadow:0 14px 36px rgba(0,0,0,.28); transition:transform .22s ease,border-color .18s ease,box-shadow .18s ease;
 }
 .player-podium::before { content:''; position:absolute; inset:0; z-index:0; pointer-events:none; background:radial-gradient(ellipse at 50% 92%,color-mix(in srgb,var(--p-color) 20%,transparent),transparent 48%); }
@@ -3843,6 +3846,7 @@ input:focus, select:focus, textarea:focus {
 
 /* Огненная рамка на карточке жертвы: все видят, на кого летит обнуление,
    ещё до того, как грянет полноэкранный взрыв. */
+.player-podium.is-zero-charging,
 .np-victim-btn.is-zero-charging {
   border-color: #ff8a3d !important;
   box-shadow: 0 0 0 2px rgba(255, 138, 61, 0.85), 0 0 34px 10px rgba(255, 96, 24, 0.55);
@@ -3850,12 +3854,13 @@ input:focus, select:focus, textarea:focus {
 }
 .score-zero-charge {
   position: absolute;
-  inset: -30px;
+  inset: -22px;
   display: grid;
   place-items: center;
   pointer-events: none;
   z-index: 3;
 }
+
 .np-victim-btn { position: relative; }
 .score-zero-charge-orb {
   width: 190px;
@@ -3883,6 +3888,7 @@ input:focus, select:focus, textarea:focus {
 }
 @keyframes zero-charge-spin { to { transform: rotate(360deg); } }
 @media (prefers-reduced-motion: reduce) {
+  .player-podium.is-zero-charging,
   .np-victim-btn.is-zero-charging { animation: none; }
   .score-zero-charge-orb,
   .score-zero-charge-ring { animation: none; }
@@ -4055,28 +4061,24 @@ input:focus, select:focus, textarea:focus {
   filter: drop-shadow(0 0 8px rgba(43, 157, 164, .32));
   pointer-events: none;
 }
-/* «Замок»: зелёные вспышки поверх аватара; screen-blend сохраняет видимость в тёмных фазах. */
+/* «Замок» (модификатор «Помолчи»): зелёные вспышки поверх аватара; screen-blend
+   сохраняет видимость в тёмных фазах. Гифка целиком уходит внутрь круга
+   аватара и обрезается по его границе — так она выглядит резко, без
+   растянутого «мыла» по краям кадра. */
 .podium-avatar-stage .curse-lock-overlay {
   position: absolute;
   z-index: 11;
   top: 43%;
   left: 50%;
   display: block;
-  /* Same story as the flip orb, but the lock has no transparent padding at all:
-     its edges are covered by the burst rays, so a plain alpha bbox reads 100%.
-     Measuring the mean alpha per frame instead shows the lock ring itself is
-     only 203px of the 320px canvas (63.1%). The box is scaled by 1/0.631 so the
-     ring sits on the rim. The rays stay visible on purpose. */
-  width: calc(min(78%, 190px) * 1.5842);
+  width: min(78%, 190px);
   height: auto;
   aspect-ratio: 1;
   object-fit: cover;
   transform: translate(-50%, -50%);
   opacity: .9;
-  /* The lock ring is scaled to the avatar rim, and the burst rays are meant to
-     spill past that circle onto the card — no clip here. The card itself keeps
-     overflow:hidden, so the rays stop at its edge instead of covering the
-     neighbouring players. */
+  border-radius: 50%;
+  clip-path: circle(50%);
   mix-blend-mode: screen;
   filter: saturate(1.12) drop-shadow(0 0 9px rgba(30, 255, 155, .48));
   pointer-events: none;
