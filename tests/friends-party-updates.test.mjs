@@ -4,6 +4,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { GameEngine } from '../js/state.js';
+import { selectUniqueImageQuestions } from '../js/question-frame-rotation.js';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const pack = JSON.parse(fs.readFileSync(path.join(root, 'packs/friends-party.json'), 'utf8'));
@@ -74,6 +75,28 @@ test('friends-party has exactly 50 complete voice cards and 50 frame/video meme 
   }
   const shlak = pack.rounds.flatMap((round) => round.themes).filter((theme) => theme.name.startsWith('Шлакоблокунь'));
   assert.deepEqual(shlak.map((theme) => theme.questionPool.length), [31, 42]);
+});
+
+test('friends-party selects distinct image frames across meme, film, and game-screenshot categories', () => {
+  const used = new Set();
+  const selectedFrames = [];
+  const isMusicQuestion = (question) => Boolean(question.audio)
+    && !['voice', 'sfx'].includes(String(question.audioType || '').toLowerCase());
+  for (const round of pack.rounds) {
+    for (const theme of round.themes) {
+      const count = theme.questions?.length || 5;
+      const pool = Array.isArray(theme.questionPool) && theme.questionPool.length > count
+        ? theme.questionPool
+        : theme.questions || [];
+      const isMusicPool = pool.length > count && pool.every(isMusicQuestion);
+      if (pool.length < count || !pool.every((question) => question.image) || isMusicPool) continue;
+      selectedFrames.push(...selectUniqueImageQuestions(pool, count, used));
+    }
+  }
+  const frameKeys = selectedFrames.map((question) => question.image.toLowerCase());
+  assert.equal(frameKeys.length, used.size);
+  assert.equal(new Set(frameKeys).size, frameKeys.length, 'no image path repeats anywhere in the prepared game');
+  assert.ok(selectedFrames.length >= 50, 'the complete image-based pack has ample unique frames');
 });
 
 test('category selection offers 15 options and allocates this round’s five shots as one per shooter', (t) => {

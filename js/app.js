@@ -1,8 +1,9 @@
 // Главный контроллер интерфейса «Своя Игра Онлайн» (Ведущий + Игрок + Зритель)
 
 import { sound } from './audio.js';
+import { selectUniqueImageQuestions } from './question-frame-rotation.js?v=unique-frames-badges-v1';
 import { HostNetwork, PlayerNetwork, generateRoomCode, generateHostToken } from './network.js?v=host-recovery-20261128';
-import { GameEngine, AVATARS, COLORS, MODIFIER_CATALOG, SCORE_ZERO_VFX_DURATION_MS } from './state.js?v=solo-modifier-skip-v1';
+import { GameEngine, AVATARS, COLORS, MODIFIER_CATALOG, SCORE_ZERO_VFX_DURATION_MS } from './state.js?v=unique-frames-badges-v1';
 import { PackBuilderModal } from './editor.js';
 import { REALTIME_WS_URL } from './config.js';
 
@@ -380,6 +381,8 @@ class SvoyaIgraApp {
     const musicHistoryKey = `bb_music_rotation:${packId}:all-rounds`;
     const usedMusicThisGame = new Set();
     const usedArtistsThisGame = new Set();
+    const usedImageFramesThisGame = new Set();
+    const isFriendsPartyPack = packId === 'friends-party';
     // Alternate excerpts, karaoke, instrumental and reversed editions share one song ID.
     const getMusicId = (question) => String(question.rotationGroup || question.rotationId || question.musicId || question.audio || question.text || '');
     const normalizeArtistId = (value) => String(value || '').toLowerCase()
@@ -457,12 +460,20 @@ class SvoyaIgraApp {
     pack.rounds?.forEach((round, roundIndex) => {
       round.themes?.forEach((theme, themeIndex) => {
         const pool = theme.questionPool;
-        if (!Array.isArray(pool) || pool.length <= (theme.questions?.length || 5)) return;
         const count = theme.questions?.length || 5;
+        if (!Array.isArray(pool) || pool.length <= count) {
+          const fixedQuestions = theme.questions || [];
+          if (isFriendsPartyPack && fixedQuestions.length >= count && fixedQuestions.every((question) => question.image)
+            && !fixedQuestions.every(isMusicQuestion)) {
+            theme.questions = selectUniqueImageQuestions(fixedQuestions, count, usedImageFramesThisGame);
+          }
+          return;
+        }
         const storageKey = `bb_question_rotation:${packId}:${roundIndex}:${themeIndex}`;
         const legacyMusicStorageKey = `bb_music_rotation:${packId}:${roundIndex}:${themeIndex}`;
         const getId = (question) => String(question.rotationGroup || question.rotationId || question.musicId || question.audio || question.text || '');
         const isMusicPool = pool.length > count && pool.every(isMusicQuestion);
+        const isImagePool = isFriendsPartyPack && !isMusicPool && pool.every((question) => question.image);
         let previousIds = [];
         if (isMusicPool) {
           previousIds = previousMusicIds;
@@ -476,7 +487,10 @@ class SvoyaIgraApp {
         const groupedPool = pool.every((question) => typeof question.rotationGroup === 'string' && question.rotationGroup);
         let selectedQuestions = [];
         let hadEnoughFreshQuestions = false;
-        if (groupedPool) {
+        if (isImagePool) {
+          selectedQuestions = selectUniqueImageQuestions(pool, count, usedImageFramesThisGame);
+          hadEnoughFreshQuestions = true;
+        } else if (groupedPool) {
           const groupMap = new Map();
           for (const question of pool) {
             if (!groupMap.has(question.rotationGroup)) groupMap.set(question.rotationGroup, []);
@@ -4240,8 +4254,10 @@ class SvoyaIgraApp {
                 ${showCursedFire ? `<span class="curse-fire-vfx-clip" aria-hidden="true"><img class="curse-fire-vfx" src="${cursedFrameSrc}" alt=""></span>` : ''}
                 ${showCursedAnswerVfx ? '<span class="curse-answer-vfx" aria-hidden="true"><i>✚</i><i>✦</i><i></i></span>' : ''}
                 ${activeCurseOnPlayer?.kind === 'mud_screen' ? '<img class="curse-avatar-overlay" src="./packs/media/ui/mud-victim-red.gif" alt="" aria-hidden="true">' : ''}
+                ${activeCurseOnPlayer?.kind === 'mute_player' ? '<img class="modifier-frame-badge modifier-lock-badge" src="./packs/media/ui/modifier-lock-icon.png" alt="Заблокирована кнопка ответа" title="Кляп: кнопка ответа заблокирована" aria-hidden="true">' : ''}
+                ${activeCurseOnPlayer?.kind === 'upside_down' ? '<img class="modifier-frame-badge modifier-flip-badge" src="./packs/media/ui/modifier-flip-icon.png" alt="Экран перевёрнут" title="Вверх дном: экран перевёрнут" aria-hidden="true">' : ''}
                 <span class="online-dot ${p.online ? 'on' : 'off'}" title="${p.online ? 'Онлайн' : 'Оффлайн'}"></span>
-                ${curseIcon && activeCurseOnPlayer?.kind !== 'mud_screen' && !hasCursedMark ? `<span class="curse-target-marker" title="${escapeHtml(MODIFIER_CATALOG[activeCurseOnPlayer.kind]?.shortName || 'Модификатор')}">${escapeHtml(curseIcon)}</span>` : ''}
+                ${curseIcon && activeCurseOnPlayer?.kind !== 'mud_screen' && activeCurseOnPlayer?.kind !== 'mute_player' && activeCurseOnPlayer?.kind !== 'upside_down' && !hasCursedMark ? `<span class="curse-target-marker" title="${escapeHtml(MODIFIER_CATALOG[activeCurseOnPlayer.kind]?.shortName || 'Модификатор')}">${escapeHtml(curseIcon)}</span>` : ''}
               </div>
               <div class="podium-info-overlay">
                 <div class="podium-name">
