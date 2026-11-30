@@ -54,6 +54,21 @@ async function closeSocket(ws) {
   });
 }
 
+// ws emits 'close' on the client before the server has finished its own
+// close handler, so reading /health straight after close() is a race: the
+// presence map may still hold the visitor for a few milliseconds.
+async function waitForOnline(port, expected) {
+  const deadline = Date.now() + 3000;
+  let last = null;
+  while (Date.now() < deadline) {
+    last = await fetch(`http://127.0.0.1:${port}/health`).then((r) => r.json());
+    if (last.online === expected) return last;
+    await new Promise((resolve) => setTimeout(resolve, 15));
+  }
+  assert.equal(last?.online, expected, `health online must settle at ${expected}`);
+  return last;
+}
+
 test('site online counter counts unique browser IDs across tabs and removes disconnected visitors', async (t) => {
   const port = await unusedPort();
   const server = spawn(process.execPath, ['server/index.js'], {
@@ -79,9 +94,9 @@ test('site online counter counts unique browser IDs across tabs and removes disc
   await waitForCount(otherBrowser, 2);
 
   await closeSocket(firstTab);
-  assert.equal((await fetch(`http://127.0.0.1:${port}/health`).then((r) => r.json())).online, 2);
+  await waitForOnline(port, 2);
   await closeSocket(secondTab);
   await waitForCount(otherBrowser, 1);
   await closeSocket(otherBrowser);
-  assert.equal((await fetch(`http://127.0.0.1:${port}/health`).then((r) => r.json())).online, 0);
+  await waitForOnline(port, 0);
 });
