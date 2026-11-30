@@ -535,7 +535,8 @@ export class GameEngine {
   _allocateCategoryAmmo({ soloHost = false } = {}) {
     const playerIds = this.state.players.filter((player) => !player.isSpectator).map((player) => player.id);
     const subtopicsPerRound = Math.max(1, Math.min(15, Math.floor(Number(this.settings.subtopicsPerRound) || 5)));
-    const totalCategorySlots = subtopicsPerRound * (this.pack?.rounds?.length || 0);
+    // Each round gets its own magazine budget, capped at the configured number of selected themes.
+    const totalCategorySlots = subtopicsPerRound;
     const hostShots = soloHost ? totalCategorySlots : Math.min(1, totalCategorySlots);
     const totalPlayerShots = Math.max(0, totalCategorySlots - hostShots);
     const totals = { __host__: hostShots };
@@ -565,8 +566,10 @@ export class GameEngine {
     if (!this.state.players.some((player) => !player.isSpectator)) return false;
     this._allocateCategoryAmmo();
     cs.battleStarted = false;
+    const firstArmedShooter = cs.turnPlayerIds.find((id) => (Number(this.state.categoryAmmoTotalByPlayer[id]) || 0) > 0);
+    if (firstArmedShooter) cs.starterPlayerId = firstArmedShooter;
     const playerShots = this.state.players.reduce((sum, player) => sum + (Number(this.state.categoryAmmoTotalByPlayer[player.id]) || 0), 0);
-    this._banner(`🔫 Патроны розданы: ведущему ${this.state.categoryAmmoTotalByPlayer.__host__ || 0}, игрокам ${playerShots}`, 'gold');
+    this._banner(`🔫 Раунд ${cs.roundIndex + 1}: ведущему ${this.state.categoryAmmoTotalByPlayer.__host__ || 0}, игрокам ${playerShots}`, 'gold');
     this._emit();
     return true;
   }
@@ -580,6 +583,15 @@ export class GameEngine {
       this._allocateCategoryAmmo({ soloHost: true });
     }
     if (!this.state.categoryAmmoDistributed) return false;
+    const eligibleStarter = (id) => (Number(this.state.categoryAmmoTotalByPlayer[id]) || 0)
+      > (Number(this.state.categoryAmmoUsedByPlayer[id]) || 0);
+    const starterId = eligibleStarter(cs.starterPlayerId)
+      ? cs.starterPlayerId
+      : (cs.turnPlayerIds || []).find(eligibleStarter);
+    if (!starterId) return false;
+    const starterIndex = cs.turnPlayerIds.indexOf(starterId);
+    if (starterIndex > 0) cs.turnPlayerIds = [...cs.turnPlayerIds.slice(starterIndex), ...cs.turnPlayerIds.slice(0, starterIndex)];
+    cs.starterPlayerId = starterId;
     cs.battleStarted = true;
     this._banner(hasPlayers ? '⚔️ Патроны заряжены. Да начнётся битва!' : '🕹️ Соло-режим: весь боезапас у ведущего. Да начнётся битва!', 'gold');
     this._sound('roundStart');
@@ -628,7 +640,7 @@ export class GameEngine {
     this.state.finalState = null;
     this.state.lastZeroedPlayerId = null;
     this._stopTimer();
-    this._banner(`${this.pack.rounds[0].name}: настройте лимит подтем, раздайте патроны и начните битву`, 'gold');
+    this._banner(`${this.pack.rounds[0].name}: настройте лимит, распределите боезапас на раунд и начните битву`, 'gold');
     this._emit();
   }
 
@@ -684,13 +696,10 @@ export class GameEngine {
     ].sort((a, b) => a - b);
     const playerIds = this.state.players.filter((p) => !p.isSpectator).map((p) => p.id);
     const shooters = [...playerIds, '__host__'];
-    this.state.categoryAmmoTotalByPlayer ||= { __host__: 1 };
-    this.state.categoryAmmoUsedByPlayer ||= { __host__: 0 };
-    for (const id of playerIds) {
-      this.state.categoryAmmoTotalByPlayer[id] ??= 0; // Late joiners join the game, but not the frozen starting ammo allocation.
-      this.state.categoryAmmoUsedByPlayer[id] ??= 0;
-    }
-    const shotsByPlayer = Object.fromEntries(shooters.map((id) => [id, Number(this.state.categoryAmmoUsedByPlayer[id]) || 0]));
+    this.state.categoryAmmoDistributed = false;
+    this.state.categoryAmmoTotalByPlayer = Object.fromEntries(shooters.map((id) => [id, 0]));
+    this.state.categoryAmmoUsedByPlayer = Object.fromEntries(shooters.map((id) => [id, 0]));
+    const shotsByPlayer = Object.fromEntries(shooters.map((id) => [id, 0]));
     this.state.roundIndex = roundIndex;
     this.state.categorySelection = {
       roundIndex,
@@ -703,13 +712,37 @@ export class GameEngine {
       lastShotThemeIndex: null,
       shotSeq: 0,
       turnPlayerIds: shooters,
-      starterPlayerId: null,
-      battleStarted: Boolean(this.state.categoryAmmoDistributed)
+      starterPlayerId: shooters[0] || '__host__',
+      battleStarted: false
     };
     this.state.phase = 'category_select';
+    if (roundIndex > 0) {
+      this._allocateCategoryAmmo({ soloHost: playerIds.length === 0 });
+      const firstArmedShooter = shooters.find((id) => (Number(this.state.categoryAmmoTotalByPlayer[id]) || 0) > 0);
+      if (firstArmedShooter) this.state.categorySelection.starterPlayerId = firstArmedShooter;
+    }
   }
 
-  setCategoryStarter() { /* shot order is intentionally disabled */ }
+  setCategoryStarter(actorId, starterId) {
+    const cs = this.state.categorySelection;
+    if (actorId !== '__host__' || this.state.phase !== 'category_select' || !cs || cs.battleStarted) return false;
+    const order = cs.turnPlayerIds || [];
+    const index = order.indexOf(starterId);
+    if (index < 0 || (Number(this.state.categoryAmmoTotalByPlayer?.[starterId]) || 0)
+      <= (Number(this.state.categoryAmmoUsedByPlayer?.[starterId]) || 0)) return false;
+    cs.turnPlayerIds = [...order.slice(index), ...order.slice(0, index)];
+    cs.starterPlayerId = starterId;
+    this._emit();
+    return true;
+  }
+
+  _getActiveCategoryShooter(cs = this.state.categorySelection) {
+    if (!cs || !this.state.categoryAmmoDistributed || !cs.battleStarted) return null;
+    return (cs.turnPlayerIds || []).find((id) =>
+      (Number(this.state.categoryAmmoTotalByPlayer?.[id]) || 0)
+      > (Number(this.state.categoryAmmoUsedByPlayer?.[id]) || 0)
+    ) || null;
+  }
 
   shootCategory(actorId, themeIndex) {
     const cs = this.state.categorySelection;
@@ -717,7 +750,7 @@ export class GameEngine {
     const themes = this.pack?.rounds?.[cs.roundIndex]?.themes || [];
     const target = Number(themeIndex);
     if (!Number.isInteger(target) || !themes[target]) return;
-    if (!(cs.turnPlayerIds || []).includes(actorId)) return;
+    if (this._getActiveCategoryShooter(cs) !== actorId) return;
     if (!(cs.candidateThemeIndexes || themes.map((_, index) => index)).includes(target)) return;
     cs.shotsByPlayer ||= Object.fromEntries((cs.turnPlayerIds || []).map((id) => [id, 0]));
     const ammoTotal = Number(this.state.categoryAmmoTotalByPlayer?.[actorId]) || 0;
@@ -1782,7 +1815,7 @@ export class GameEngine {
       }
       this._beginCategorySelection(nextRoundIndex);
       const nextRoundName = this.pack.rounds[nextRoundIndex].name;
-      this._banner(`${nextRoundName}: игроки выбирают 5 тем из 15`, 'gold');
+      this._banner(`${nextRoundName}: патроны на раунд готовы — выберите первого стрелка и начните битву`, 'gold');
       this._emit();
       return;
     }
@@ -2301,6 +2334,8 @@ export class GameEngine {
         rules: this.pack?.rules || '',
         requiredCount: s.categorySelection.requiredCount,
         battleStarted: Boolean(s.categorySelection.battleStarted),
+        activeShooterId: this._getActiveCategoryShooter(s.categorySelection),
+        starterPlayerId: s.categorySelection.starterPlayerId || null,
         selectedThemeIndexes: [...s.categorySelection.selectedThemeIndexes],
         lastShotThemeIndex: s.categorySelection.lastShotThemeIndex,
         shotSeq: s.categorySelection.shotSeq,

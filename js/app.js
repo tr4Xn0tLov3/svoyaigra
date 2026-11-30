@@ -2,7 +2,7 @@
 
 import { sound } from './audio.js';
 import { HostNetwork, PlayerNetwork, generateRoomCode, generateHostToken } from './network.js?v=host-recovery-20261128';
-import { GameEngine, AVATARS, COLORS, MODIFIER_CATALOG, SCORE_ZERO_VFX_DURATION_MS } from './state.js?v=solo-host-budget-v1';
+import { GameEngine, AVATARS, COLORS, MODIFIER_CATALOG, SCORE_ZERO_VFX_DURATION_MS } from './state.js?v=round-chat-turns-v1';
 import { PackBuilderModal } from './editor.js';
 import { REALTIME_WS_URL } from './config.js';
 
@@ -121,6 +121,9 @@ class SvoyaIgraApp {
     this.netStatus = { connected: false, mode: 'idle', text: '' };
     this.chatMessages = [];
     this.chatOpen = true;
+    this.chatUnreadCount = 0;
+    this.chatBubbles = new Map();
+    this.chatBubbleTimers = new Map();
     this.categorySkipChoiceOpen = false;
 
     this.view = null;
@@ -2320,7 +2323,7 @@ class SvoyaIgraApp {
               <div class="game-menu-art-badge">КОМАНДА ХАОСА <span>★ 15 подтем · лимит задаёт ведущий</span></div>
             </div>
             <div class="menu-feature-list">
-              <span>🎯 15 подтем; лимит задаёт ведущий перед рулеткой</span><span>🔫 Общий боезапас на всю партию</span><span>📱 Друзья играют со своих устройств</span>
+              <span>🎯 15 подтем; лимит задаёт ведущий перед рулеткой</span><span>🔫 Боезапас раздаётся на каждый раунд</span><span>📱 Друзья играют со своих устройств</span>
             </div>
           </div>
           <div class="hero-orbit orbit-one">🦝</div><div class="hero-orbit orbit-two">🐧</div><div class="hero-orbit orbit-three">🎯</div>
@@ -2522,13 +2525,28 @@ class SvoyaIgraApp {
 
   _appendChatMessage(message) {
     if (!message || typeof message.text !== 'string') return;
-    this.chatMessages.push({
+    const entry = {
       senderId: String(message.senderId || ''),
       senderName: String(message.senderName || 'Игрок').slice(0, 24),
       text: message.text.slice(0, 240),
       ts: Number(message.ts) || Date.now()
-    });
+    };
+    this.chatMessages.push(entry);
     this.chatMessages = this.chatMessages.slice(-100);
+    const ownId = this.role === 'host' ? '__host__' : this.playerId;
+    if (entry.senderId !== ownId && !this.chatOpen) this.chatUnreadCount += 1;
+    if (entry.senderId && entry.senderId !== '__host__') {
+      clearTimeout(this.chatBubbleTimers.get(entry.senderId));
+      this.chatBubbles.set(entry.senderId, entry);
+      const timer = setTimeout(() => {
+        if (this.chatBubbles.get(entry.senderId) === entry) {
+          this.chatBubbles.delete(entry.senderId);
+          this.chatBubbleTimers.delete(entry.senderId);
+          if (this.view) this.render();
+        }
+      }, 6000);
+      this.chatBubbleTimers.set(entry.senderId, timer);
+    }
   }
 
   _receiveChatFromPlayer(playerId, rawText) {
@@ -2569,7 +2587,7 @@ class SvoyaIgraApp {
       </div>`).join('');
     return `
       <aside class="room-chat ${this.chatOpen ? 'is-open' : 'is-closed'}" aria-label="Чат комнаты">
-        <button type="button" class="room-chat-toggle" id="btn-chat-toggle">💬 Чат <span>${this.chatMessages.length ? `· ${this.chatMessages.length}` : '· общий'}</span>${this.chatOpen ? '⌄' : '⌃'}</button>
+        <button type="button" class="room-chat-toggle" id="btn-chat-toggle" aria-label="Чат комнаты${this.chatUnreadCount ? `, ${this.chatUnreadCount} новых сообщений` : ''}">💬 Чат <span>${this.chatMessages.length ? `· ${this.chatMessages.length} сообщений` : '· общий'}</span>${this.chatUnreadCount ? `<b class="chat-unread-badge" aria-live="polite">${this.chatUnreadCount > 99 ? '99+' : this.chatUnreadCount}</b>` : ''}${this.chatOpen ? '⌄' : '⌃'}</button>
         ${this.chatOpen ? `
           <div class="room-chat-body">
             <div class="room-chat-messages" id="room-chat-messages">${rows || '<div class="chat-empty">Поздоровайтесь с компанией 👋</div>'}</div>
@@ -2901,6 +2919,21 @@ class SvoyaIgraApp {
     const canConfigureAmmo = isHost && selection.roundIndex === 0 && !ammoDistributed;
     const canDistributeAmmo = canConfigureAmmo && hasPlayers;
     const canStartSolo = canConfigureAmmo && soloMode;
+    const activeShooterId = selection.activeShooterId;
+    const activeShooterName = activeShooterId === '__host__'
+      ? 'Ведущий'
+      : (v.players.find((player) => player.id === activeShooterId)?.name || 'Игрок');
+    const eligibleStarterIds = selection.turnPlayerIds.filter((id) =>
+      (Number(selection.ammoTotalByPlayer?.[id]) || 0) > (Number(selection.ammoUsedByPlayer?.[id]) || 0)
+    );
+    const selectedStarterId = eligibleStarterIds.includes(selection.starterPlayerId) ? selection.starterPlayerId : eligibleStarterIds[0];
+    const selectedStarterName = selectedStarterId === '__host__'
+      ? 'Ведущий'
+      : (v.players.find((player) => player.id === selectedStarterId)?.name || 'Игрок');
+    const starterOptions = eligibleStarterIds.map((id) => {
+      const player = id === '__host__' ? { name: 'Ведущий' } : v.players.find((item) => item.id === id);
+      return player ? `<option value="${escapeHtml(id)}" ${id === selectedStarterId ? 'selected' : ''}>${escapeHtml(player.name)}</option>` : '';
+    }).join('');
     const canUndo = isHost && selection.battleStarted && count > 0;
     const canStart = isHost && selection.battleStarted && count >= 1;
     const canSkip = isHost && selection.battleStarted && count < required;
@@ -2914,7 +2947,7 @@ class SvoyaIgraApp {
       if (!player) return '';
       const remaining = Number(selection.ammoRemainingByPlayer?.[id]) || 0;
       const total = Number(selection.ammoTotalByPlayer?.[id]) || 0;
-      return `<span class="magazine-chip ${remaining === 0 ? 'empty' : ''}">${escapeHtml(avatarGlyph(player.avatar))} ${escapeHtml(player.name)} <b>${remaining}/${total}</b></span>`;
+      return `<span class="magazine-chip ${remaining === 0 ? 'empty' : ''} ${selection.battleStarted && id === activeShooterId ? 'active-turn' : ''}">${escapeHtml(avatarGlyph(player.avatar))} ${escapeHtml(player.name)} <b>${remaining}/${total}</b>${selection.battleStarted && id === activeShooterId ? ' 🎯' : ''}</span>`;
     }).join('');
 
     return `
@@ -2923,8 +2956,8 @@ class SvoyaIgraApp {
           <div class="category-select-intro">
             <div class="panel-tag">🎯 ПОДГОТОВКА ${escapeHtml(selection.roundName)}</div>
             <h2>Выберите до ${required} ${required === 1 ? 'подтемы' : 'подтем'} из ${selection.themes.length}</h2>
-            <p>Подтемы выбирают игроки; начать можно уже с одной. Обойма общая на всю партию и не пополняется между раундами.</p>
-            ${ammoDistributed ? `<p class="category-personal-ammo">У вас осталось ${shotsLeft} из ${shotsTotal} патронов.</p><div class="category-magazines">${shooterRows}</div>` : ''}
+            <p>Подтемы выбирают игроки; начать можно уже с одной. Боезапас выдаётся отдельно на этот раунд: после выстрелов первого участника очередь полностью переходит следующему.</p>
+            ${ammoDistributed ? `<p class="category-personal-ammo">У вас осталось ${shotsLeft} из ${shotsTotal} патронов.</p><p class="category-active-turn">${selection.battleStarted ? `Сейчас стреляет: <strong>${escapeHtml(activeShooterName)}</strong>.` : 'Ведущий выбирает, кто начнёт.'}</p><div class="category-magazines">${shooterRows}</div>` : ''}
             ${selection.rules ? `<div class="readonly-rules-summary pack-rules-note"><strong>📖 Правила этого пака</strong><div>${escapeHtml(selection.rules)}</div></div>` : ''}
           </div>
           <aside class="category-select-tools">
@@ -2933,13 +2966,13 @@ class SvoyaIgraApp {
               <div class="subtopic-slider-setting category-select-ammo-setup">
                 <label for="set-subtopics-per-round">🎯 Подтем на каждый раунд</label>
                 <input type="range" class="subtopic-count-range" id="set-subtopics-per-round" min="1" max="15" step="1" value="${required}" aria-label="Максимум подтем в каждом раунде">
-                <small>Лимит: <output id="subtopics-per-round-value">${required}</output> из 15. Боезапас рассчитается на все раунды.</small>
+                <small>Лимит: <output id="subtopics-per-round-value">${required}</output> из 15. Боезапас раздаётся отдельно на каждый раунд.</small>
                 ${soloMode
-                  ? `<button type="button" class="btn btn-gold" id="btn-start-category-battle" ${canStartSolo ? '' : 'disabled'}>🎮 Играть соло</button><small class="muted-sm">Весь боезапас на партию автоматически достанется ведущему.</small>`
+                  ? `<button type="button" class="btn btn-gold" id="btn-start-category-battle" ${canStartSolo ? '' : 'disabled'}>🎮 Играть соло</button><small class="muted-sm">Весь боезапас этого раунда автоматически достанется ведущему.</small>`
                   : `<button type="button" class="btn btn-gold" id="btn-distribute-ammo" ${canDistributeAmmo ? '' : 'disabled'}>🔫 Раздать патроны</button><small class="muted-sm">Сначала подключите игроков, затем раздайте боезапас.</small>`}
               </div>
             ` : ammoDistributed ? soloMode ? `
-              <div class="category-ammo-summary"><strong>🕹️ Соло-режим</strong><span>Весь боезапас ведущего на партию: ${hostAmmo}.</span></div>
+              <div class="category-ammo-summary"><strong>🕹️ Соло-режим</strong><span>Боезапас ведущего на этот раунд: ${hostAmmo}.</span></div>
             ` : `
               <div class="category-ammo-summary"><strong>🔫 Патроны розданы</strong><span>Ведущий — ${hostAmmo}; ${ammoRoster || 'игроков нет'}.</span></div>
             ` : `<div class="category-ammo-summary">Ждём, когда ведущий настроит рулетку.</div>`}
@@ -2963,7 +2996,7 @@ class SvoyaIgraApp {
               const exploding = hit && activeExplosion && activeExplosion.roundIndex === selection.roundIndex;
               const targetPosition = `--target-left:${left.toFixed(2)}%;--target-top:${top.toFixed(2)}%`;
               if (hit && !exploding) return '';
-              const canShoot = !hit && isShooter && selection.battleStarted && shotsLeft > 0 && count < required;
+              const canShoot = !hit && isShooter && selection.battleStarted && activeShooterId === myId && shotsLeft > 0 && count < required;
               return `
                 <button type="button" class="category-target ${hit ? 'target-hit target-exploding' : ''}"
                   style="${targetPosition}"
@@ -2996,14 +3029,19 @@ class SvoyaIgraApp {
               ${canSkip ? '<button type="button" class="btn btn-secondary" id="btn-skip-category-select">⏭️ Пропустить</button>' : ''}
               <button type="button" class="btn btn-gold btn-lg" id="btn-confirm-categories" ${canStart ? '' : 'disabled'}>Начать раунд${count ? ` · ${count} ${count === 1 ? 'подтема' : count < 5 ? 'подтемы' : 'подтем'}` : ''} →</button>
             </div>
-          ` : `<div class="muted-sm">${soloMode ? 'Выберите лимит и нажмите «Играть соло».' : 'Сначала настройте лимит и раздайте патроны справа.'}</div>` : `<div class="muted-sm">${selection.battleStarted ? (shotsLeft ? 'Нажмите на свободную тему, чтобы выбрать её самому.' : 'Ваши патроны на эту игру израсходованы.') : 'Ведущий готовит рулетку и боезапас.'}</div>`}
+          ` : `<div class="muted-sm">${soloMode ? 'Выберите лимит и нажмите «Играть соло».' : 'Сначала настройте лимит и раздайте патроны справа.'}</div>` : `<div class="muted-sm">${selection.battleStarted ? (activeShooterId === myId ? 'Нажмите на свободную тему, чтобы выстрелить.' : shotsLeft ? `Сейчас стреляет ${escapeHtml(activeShooterName)}; дождитесь своей очереди.` : 'Ваш боезапас на этот раунд исчерпан.') : 'Ведущий готовит рулетку и боезапас.'}</div>`}
         </footer>
         ${ammoDistributed && !selection.battleStarted ? `
           <div class="modal-backdrop category-battle-backdrop" id="category-battle-backdrop">
             <section class="modal-card category-battle-modal" role="dialog" aria-modal="true" aria-labelledby="category-battle-title">
               <div class="modal-header"><h3 id="category-battle-title">⚔️ Да начнётся битва!</h3></div>
-              <p class="muted-sm">Ведущий — ${hostAmmo} патрон. ${ammoRoster || 'Игроков пока нет.'} Боезапас готов — пора выбирать подтемы.</p>
-              ${isHost ? '<button type="button" class="btn btn-gold btn-lg full-w" id="btn-start-category-battle">⚔️ Начать битву</button>' : '<div class="waiting-note">Ждём сигнала ведущего…</div>'}
+              <p class="muted-sm">Боезапас на этот раунд: ведущему — ${hostAmmo}; ${ammoRoster || 'игроков нет.'} Каждый стреляет, пока не израсходует свои патроны, затем ход переходит дальше.</p>
+              ${isHost ? `
+                ${eligibleStarterIds.length > 1
+                  ? `<label class="category-starter-picker"><span>Кто начнёт стрелять?</span><select id="sel-category-starter">${starterOptions}</select></label>`
+                  : `<p class="category-starter-picker">Первым стреляет: <strong>${escapeHtml(selectedStarterName)}</strong>.</p>`}
+                <button type="button" class="btn btn-gold btn-lg full-w" id="btn-start-category-battle">⚔️ Начать битву</button>
+              ` : '<div class="waiting-note">Ждём сигнала ведущего…</div>'}
             </section>
           </div>
         ` : ''}
@@ -4180,14 +4218,17 @@ class SvoyaIgraApp {
           const totalHintsLeft = p.hints ? ((p.hints.clue || 0) + (p.hints.letters || 0) + (p.hints.shield || 0)) : 0;
           const hasShieldOnQ = Boolean(v.questionView?.hints?.shieldUsedBy?.includes(p.id) && rt?.substate !== 'revealed');
           const playerColor = /^#[0-9a-f]{6}$/i.test(p.color || '') ? p.color : '#f5c451';
+          const chatBubble = this.chatBubbles.get(p.id);
+          const isCategoryShooter = v.phase === 'category_select' && v.categorySelection?.battleStarted && v.categorySelection.activeShooterId === p.id;
           return `
-            <div class="player-podium ${fireLeaderId === p.id ? 'leader-fire-active' : ''} ${showCursedFire ? 'cursed-mark-active' : ''} ${isAnswering ? 'answering' : ''} ${answeredCorrectly ? 'correct-answer' : ''} ${isChooser ? 'choosing' : ''} ${wasJustZeroed || (activeCurseOnPlayer && !isAnswering) ? 'zeroed-flash' : ''} ${isMe ? 'me' : ''} ${!p.online ? 'offline' : ''}"
+            <div class="player-podium ${fireLeaderId === p.id ? 'leader-fire-active' : ''} ${showCursedFire ? 'cursed-mark-active' : ''} ${isAnswering ? 'answering' : ''} ${answeredCorrectly ? 'correct-answer' : ''} ${isChooser ? 'choosing' : ''} ${wasJustZeroed || (activeCurseOnPlayer && !isAnswering) ? 'zeroed-flash' : ''} ${isMe ? 'me' : ''} ${!p.online ? 'offline' : ''} ${isCategoryShooter ? 'category-turn-active' : ''}"
               data-player-id="${escapeHtml(p.id)}" style="--p-color: ${playerColor}">
               ${fireLeaderId === p.id ? '<span class="leader-fire-vfx-clip" aria-hidden="true"><img class="leader-fire-vfx" src="./packs/media/ui/leader-fire-vfx.gif?v=pin-2Zvlnhndc-20261127" alt=""></span>' : ''}
               <div class="podium-avatar-stage" data-avatar-stage data-player-id="${escapeHtml(p.id)}"
                 data-avatar="${escapeHtml(p.avatar || '')}" data-color="${playerColor}" data-score="${Number(p.score) || 0}"
                 data-answering="${isAnswering ? 'true' : 'false'}" data-rotatable="true">
                 <div class="podium-stage-glow" aria-hidden="true"></div>
+                ${chatBubble ? `<div class="player-chat-bubble" role="status" aria-live="polite" title="Сообщение от ${escapeHtml(chatBubble.senderName)}">${escapeHtml(chatBubble.text)}</div>` : ''}
                 ${isAnswering ? '<span class="podium-answering-indicator" aria-label="Игрок сейчас отвечает">🎙 ОТВЕЧАЕТ</span>' : ''}
                 ${avatarMarkup(p.avatar, 'avatar-3d-fallback')}
                 ${showCursedFire ? `<span class="curse-fire-vfx-clip" aria-hidden="true"><img class="curse-fire-vfx" src="${cursedFrameSrc}" alt=""></span>` : ''}
@@ -4264,7 +4305,11 @@ class SvoyaIgraApp {
   // --- События игровой комнаты ---
 
   _bindRoomEvents() {
-    document.getElementById('btn-chat-toggle')?.addEventListener('click', () => { this.chatOpen = !this.chatOpen; this.render(); });
+    document.getElementById('btn-chat-toggle')?.addEventListener('click', () => {
+      this.chatOpen = !this.chatOpen;
+      if (this.chatOpen) this.chatUnreadCount = 0;
+      this.render();
+    });
     document.getElementById('room-chat-form')?.addEventListener('submit', (event) => {
       event.preventDefault();
       const input = document.getElementById('room-chat-input');
@@ -4354,6 +4399,9 @@ class SvoyaIgraApp {
     });
     document.getElementById('btn-distribute-ammo')?.addEventListener('click', () => {
       this.engine?.distributeCategoryAmmo('__host__');
+    });
+    document.getElementById('sel-category-starter')?.addEventListener('change', (e) => {
+      this.engine?.setCategoryStarter('__host__', e.target.value);
     });
     document.getElementById('btn-start-category-battle')?.addEventListener('click', () => {
       this.engine?.startCategoryBattle('__host__');
