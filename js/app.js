@@ -2392,6 +2392,8 @@ class SvoyaIgraApp {
             void spark?.offsetWidth;
             spark?.classList.add('spark-flash');
             this._dialTick = seconds;
+            // Нарастающий тик: от тихого на 10-й секунде до громкого на 1-й.
+            sound.playVfxTick(1 - (seconds - 1) / 9);
           }
         } else if (label) {
           if (label.textContent !== String(seconds)) {
@@ -2515,10 +2517,9 @@ class SvoyaIgraApp {
       strikeTheme: () => sound.playStrikeTheme(),
       hint: () => sound.playHint(),
       // VFX-режим: разряд. Голосовой режим оставляет только голос, без щелчков.
-      tick: () => {
-        if (sound.timerMode === 'voice') return;
-        sound.playVfxTick(this._dialAudio?.danger ? 1 : 0.3);
-      },
+      // Тик играет кольцо, а не движок: так он попадает точно в смену цифры и
+      // нарастает по громкости к нулю (движковый тик умел только «вкл/выкл»).
+      tick: () => {},
       // Голос «время вышло» уже звучит из кольца — второй сигнал только мешает.
       timeUp: () => sound.playDialStop(),
       roundStart: () => sound.playRoundStart(),
