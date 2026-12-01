@@ -518,11 +518,11 @@ class StudioAudio {
   }
 
   /** Разряд: щелчок, свист вниз и треск — «зип» как у электрического эффекта. */
-  playVfxTick(level = 0.35) {
+  playVfxTick(level = 0.35, at = 0) {
     if (this.muted) return;
     this.init();
     if (!this.ctx) return;
-    const now = this.ctx.currentTime;
+    const now = this.ctx.currentTime + at;
     const pitch = 1 + level * 0.75;
 
     // Свист разряда вниз.
@@ -532,7 +532,8 @@ class StudioAudio {
     zap.frequency.setValueAtTime(1650 * pitch, now);
     zap.frequency.exponentialRampToValueAtTime(260 * pitch, now + 0.11);
     zapGain.gain.setValueAtTime(0.0001, now);
-    zapGain.gain.linearRampToValueAtTime(0.16 * this.volume, now + 0.005);
+    // Уровень 0..1 задаёт и громкость, и яркость: у нуля тик почти шёпот.
+    zapGain.gain.linearRampToValueAtTime((0.05 + 0.13 * level) * this.volume, now + 0.005);
     zapGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.13);
     zap.connect(this._saturate(1.4)).connect(zapGain).connect(this.ctx.destination);
     zap.start(now);
@@ -547,13 +548,13 @@ class StudioAudio {
     band.frequency.exponentialRampToValueAtTime(1200, now + 0.09);
     band.Q.value = 0.9;
     const noiseGain = this.ctx.createGain();
-    noiseGain.gain.setValueAtTime(0.13 * this.volume, now);
+    noiseGain.gain.setValueAtTime((0.04 + 0.11 * level) * this.volume, now);
     noiseGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.1);
     noise.connect(band).connect(noiseGain).connect(this.ctx.destination);
     noise.start(now);
 
     // Низкий «удар в грудь» под разрядом, чтобы тик не был писклявым.
-    this._tone(148 * pitch, 0, 0.1, 'sine', 0.12, 90 * pitch);
+    this._tone(148 * pitch, 0, 0.1, 'sine', 0.05 + 0.09 * level, 90 * pitch);
   }
 
   /** Райзер на входе в последние секунды: подъём шума и тона, как перед взрывом. */
