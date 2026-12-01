@@ -1598,6 +1598,72 @@ export class GameEngine {
     this._scheduleJudgeAvailability(rt);
   }
 
+  /** Окончательный ответ после истечения времени на кнопку. */
+  submitFinalAnswer(playerId, text) {
+    if (this.state.phase !== 'question' || !this.state.questionRuntime) return;
+    const rt = this.state.questionRuntime;
+    const fa = rt.finalAnswer;
+    if (!fa || rt.substate !== 'final_answer') return;
+    const player = this.state.players.find((p) => p.id === playerId);
+    if (!player) return;
+    const value = String(text || '').trim().slice(0, 180);
+    if (!value) return;
+    fa.answers[playerId] = { name: player.name, text: value, at: Date.now() };
+    if (!fa.submittedOrder.includes(playerId)) fa.submittedOrder.push(playerId);
+    rt.submittedText = value;
+    this._emit();
+  }
+
+  /**
+   * Ведущий разбирает окончательные ответы: правильный получает полные очки
+   * (как при обычном ответе), неправильный — без штрафа, потому что время на
+   * кнопку уже истекло.
+   */
+  judgeFinalAnswer(playerId, isCorrect) {
+    if (this.state.phase !== 'question' || !this.state.questionRuntime) return;
+    const rt = this.state.questionRuntime;
+    const fa = rt.finalAnswer;
+    if (!fa || rt.substate !== 'final_review') return;
+    const player = this.state.players.find((p) => p.id === playerId);
+    if (!player || !fa.answers[playerId]) return;
+    const hasCursedMark = this.state.cursedMark?.targetId === playerId
+      || (this.state.activeCurse?.kind === 'cursed_mark' && this.state.activeCurse.targetId === playerId);
+    const cost = rt.effectiveCost * (hasCursedMark ? 2 : 1);
+    if (isCorrect) {
+      player.score += cost;
+      player.stats.correct += 1;
+      this.state.chooserId = player.id;
+      rt.lastJudgment = { playerId, name: player.name, correct: true, delta: cost, finalAnswer: true };
+      this._sound('correct');
+    } else {
+      player.stats.wrong = (player.stats.wrong || 0) + 1;
+      rt.lastJudgment = { playerId, name: player.name, correct: false, delta: 0, finalAnswer: true, noPenalty: true };
+      this._sound('wrong');
+    }
+    fa.answers[playerId].judged = isCorrect;
+    const left = Object.values(fa.answers).some((a) => a.judged === undefined);
+    this._emit();
+    // Все ответы разобраны — раскрываем вопрос, как обычно.
+    if (!left && isCorrect) this._revealAfterFinalAnswers();
+  }
+
+  /** Закрыть окно окончательных ответов вручную (ведущий) и раскрыть вопрос. */
+  finishFinalAnswers() {
+    if (this.state.phase !== 'question' || !this.state.questionRuntime) return;
+    const rt = this.state.questionRuntime;
+    if (!rt.finalAnswer) return;
+    this._revealAfterFinalAnswers();
+  }
+
+  _revealAfterFinalAnswers() {
+    const rt = this.state.questionRuntime;
+    if (!rt) return;
+    rt.substate = 'revealed';
+    rt.activeResponderId = null;
+    this._stopTimer();
+    this._emit();
+  }
+
   submitPlayerAnswerText(playerId, text) {
     if (this.state.phase === 'question' && this.state.questionRuntime) {
       const rt = this.state.questionRuntime;
@@ -2277,11 +2343,46 @@ export class GameEngine {
     }
     if (kind === 'buzzing') {
       if (this.state.phase === 'question' && this.state.questionRuntime) {
-        this.state.questionRuntime.substate = 'revealed';
-        this.state.questionRuntime.activeResponderId = null;
+        const rt = this.state.questionRuntime;
+        // Время на кнопку вышло, но это не приговор: сначала короткая пауза,
+        // затем у всех игроков открывается «Ваш окончательный ответ».
+        const window = this.settings.finalAnswerWindowSec || 12;
+        if (window > 0) {
+          rt.substate = 'final_answer';
+          rt.finalAnswer = {
+            openedAt: Date.now(),
+            closesAt: Date.now() + 900 + window * 1000,
+            pauseMs: 900,
+            answers: {},
+            submittedOrder: []
+          };
+          this._stopTimer();
+          this._sound('timeUp');
+          this._emit();
+          setTimeout(() => {
+            if (this.state.phase === 'question' && this.state.questionRuntime === rt && rt.substate === 'final_answer') {
+              this._startTimer('final_answers', window * 1000);
+              this._emit();
+            }
+          }, 900);
+          return;
+        }
+        rt.substate = 'revealed';
+        rt.activeResponderId = null;
         this._stopTimer();
         this._sound('timeUp');
         this._banner('⏰ Время вышло! Никто не нажал кнопку', 'gold');
+        this._emit();
+      }
+      return;
+    }
+    if (kind === 'final_answers') {
+      // Окно окончательных ответов закрылось: содержимое уходит ведущему.
+      const rt = this.state.questionRuntime;
+      if (this.state.phase === 'question' && rt?.substate === 'final_answer') {
+        rt.substate = 'final_review';
+        this._stopTimer();
+        this._sound('buzzReady');
         this._emit();
       }
       return;
@@ -2474,7 +2575,20 @@ export class GameEngine {
           lateBuzzes: rt.lateBuzzes,
           reactionMs: rt.reactionMs,
           judgeAvailableAt: rt.judgeAvailableAt || 0,
-          lastJudgment: rt.lastJudgment
+          lastJudgment: rt.lastJudgment,
+          // Окно «Ваш окончательный ответ»: игрок видит только свой текст,
+          // остальные ответы открываются ведущему для судейства.
+          finalAnswer: rt.finalAnswer ? {
+            openedAt: rt.finalAnswer.openedAt,
+            closesAt: rt.finalAnswer.closesAt,
+            pauseMs: rt.finalAnswer.pauseMs,
+            myText: rt.finalAnswer.answers?.[viewerId]?.text || null,
+            myJudged: rt.finalAnswer.answers?.[viewerId]?.judged,
+            submittedCount: Object.keys(rt.finalAnswer.answers || {}).length,
+            answers: isHost
+              ? Object.entries(rt.finalAnswer.answers || {}).map(([id, a]) => ({ id, name: a.name, text: a.text, judged: a.judged }))
+              : undefined
+          } : null
         } : null
       };
     }
