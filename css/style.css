@@ -941,45 +941,80 @@ input:focus, select:focus, textarea:focus {
 .final-answer-row-actions { display: flex; gap: 6px; flex-shrink: 0; }
 
 
-/* ── Импульс по квадратной рамке отвечающего ──────────────────────────────
-   Отвечающий виден сразу: рамка подсвечивается волной — по периметру
-   прокатывается участок яркого свечения (без отдельной «летящей точки»).
-   Работает без SVG-масок: conic-gradient + маска по кольцу. */
+/* ── Импульс по самой рамке отвечающего ───────────────────────────────────
+   По контуру карточки бежит энергетический импульс: яркая голова + шлейф.
+   Рисуется SVG-обводкой прямоугольника (pathLength=100), поэтому работает
+   на любом браузере и на карточке любого размера — никакой заливки внутрь. */
 .player-podium.answering::before {
   content: '';
   position: absolute;
-  inset: -3px;
+  inset: -2px;
   border-radius: inherit;
-  /* Тонкое светящееся кольцо по контуру рамки */
-  box-shadow:
-    inset 0 0 0 2px rgba(245, 196, 81, 0.32),
-    0 0 12px rgba(245, 196, 81, 0.28);
-  background: conic-gradient(from 0turn,
-    rgba(255, 252, 235, 0.95) 0turn,
-    rgba(255, 226, 150, 0.7) 0.05turn,
-    rgba(245, 196, 81, 0.35) 0.14turn,
-    rgba(245, 196, 81, 0.14) 0.26turn,
-    rgba(245, 196, 81, 0.05) 0.4turn,
-    rgba(245, 196, 81, 0) 0.55turn,
-    rgba(245, 196, 81, 0) 0.92turn,
-    rgba(255, 252, 235, 0.6) 1turn);
-  -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 6px), #000 calc(100% - 5px));
-  mask: radial-gradient(farthest-side, transparent calc(100% - 6px), #000 calc(100% - 5px));
-  filter: drop-shadow(0 0 7px rgba(255, 226, 150, 0.8));
-  /* Импульс идёт по самой рамке — медленно, с плавным ускорением на витках */
-  animation: podiumImpulseSweep 4.2s cubic-bezier(0.45, 0, 0.55, 1) infinite;
+  box-shadow: inset 0 0 0 1px rgba(245, 196, 81, 0.18);
   pointer-events: none;
   z-index: 3;
 }
+
+.podium-frame-runner {
+  position: absolute;
+  inset: -2px;
+  width: calc(100% + 4px);
+  height: calc(100% + 4px);
+  pointer-events: none;
+  z-index: 12;
+  overflow: visible;
+  filter: drop-shadow(0 0 5px rgba(255, 232, 160, 0.9)) drop-shadow(0 0 12px rgba(245, 196, 81, 0.55));
+}
+.pfr-head,
+.pfr-mid,
+.pfr-tail {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+/* Голова импульса — яркий белый сегмент */
+.pfr-head {
+  stroke: #ffffff;
+  stroke-width: 5;
+  stroke-dasharray: 4 96;
+  animation: podiumFrameRun 3s linear infinite;
+}
+/* Ядро шлейфа — тёплое золото, чуть длиннее и тоньше */
+.pfr-mid {
+  stroke: rgba(255, 226, 140, 0.85);
+  stroke-width: 6;
+  stroke-dasharray: 9 91;
+  animation: podiumFrameMid 3s linear infinite;
+}
+/* Хвост — длинный затухающий след */
+.pfr-tail {
+  stroke: rgba(245, 196, 81, 0.34);
+  stroke-width: 8;
+  stroke-dasharray: 18 82;
+  animation: podiumFrameTail 3s linear infinite;
+}
+@keyframes podiumFrameRun {
+  from { stroke-dashoffset: 100; }
+  to { stroke-dashoffset: 0; }
+}
+@keyframes podiumFrameMid {
+  from { stroke-dashoffset: 101; }
+  to { stroke-dashoffset: 1; }
+}
+@keyframes podiumFrameTail {
+  from { stroke-dashoffset: 104; }
+  to { stroke-dashoffset: 4; }
+}
+/* Мягкое дыхание рамки, чтобы отвечающего было видно даже без импульса */
 .player-podium.answering {
   animation: podiumImpulseBreathe 2.4s ease-in-out infinite;
 }
 @keyframes podiumImpulseBreathe {
-  0%, 100% { box-shadow: 0 0 0 2px rgba(34, 197, 94, .62), 0 0 20px rgba(34, 197, 94, .3); }
-  50% { box-shadow: 0 0 0 3px rgba(80, 255, 160, .8), 0 0 32px rgba(34, 197, 94, .55); }
+  0%, 100% { box-shadow: 0 0 0 1px rgba(245, 196, 81, .34), 0 0 14px rgba(245, 196, 81, .18); }
+  50% { box-shadow: 0 0 0 2px rgba(255, 226, 150, .5), 0 0 24px rgba(245, 196, 81, .34); }
 }
 @media (prefers-reduced-motion: reduce) {
-  .player-podium.answering::before { animation: none; opacity: 0.55; }
+  .pfr-head, .pfr-mid, .pfr-tail { animation: none; }
   .player-podium.answering { animation: none; }
 }
 .player-podium.answering { overflow: visible; }
@@ -4128,7 +4163,6 @@ input:focus, select:focus, textarea:focus {
 .player-podium.cursed-mark-active::after { content:''; position:absolute; z-index:10; inset:-1px; border:4px solid transparent; border-radius:inherit; background:linear-gradient(135deg,#5c0a25,#bc2045,#6e102c,#e0435b,#5c0a25) border-box; -webkit-mask:linear-gradient(#000 0 0) padding-box,linear-gradient(#000 0 0); -webkit-mask-composite:xor; mask-composite:exclude; opacity:.92; filter:drop-shadow(0 0 9px #8c1235); animation:curse-border-glow 1.2s ease-in-out infinite alternate; pointer-events:none; }
 @keyframes curse-border-glow { from { opacity:.62; filter:drop-shadow(0 0 4px #6e102c); } to { opacity:1; filter:drop-shadow(0 0 14px #b91c4a); } }
 .player-podium.answering { z-index:auto; transform:none; border-color:#f5c451; box-shadow:0 0 0 2px rgba(245,196,81,.58),0 0 22px rgba(245,196,81,.2); animation:none; }
-.player-podium.answering::before { background:radial-gradient(ellipse at 50% 38%,rgba(245,196,81,.16),transparent 66%); }
 .player-podium.answering .podium-stage-glow { width:86%; height:48%; background:radial-gradient(ellipse,rgba(245,196,81,.16),transparent 70%); animation:none; }
 .player-podium.answering .podium-avatar-stage.avatar-3d-ready::after { border-color:#f5c451; box-shadow:0 0 0 2px rgba(245,196,81,.38),0 0 16px rgba(245,196,81,.48); animation:none; }
 .player-podium.answering .avatar-3d-fallback { border-color:#f5c451; box-shadow:0 0 0 2px rgba(245,196,81,.32),0 0 18px rgba(245,196,81,.48); }
@@ -4138,7 +4172,10 @@ input:focus, select:focus, textarea:focus {
 .player-podium.correct-answer .podium-avatar-stage.avatar-3d-ready::after { border-color:#9cffb7; box-shadow:0 0 0 3px rgba(77,255,140,.68),0 0 28px rgba(57,255,122,.92); }
 .player-podium.correct-answer .avatar-3d-fallback { border-color:#9cffb7; box-shadow:0 0 0 3px rgba(77,255,140,.52),0 0 24px rgba(57,255,122,.9); }
 .podium-answering-indicator { position:absolute; z-index:11; top:10px; left:10px; display:inline-flex; align-items:center; gap:4px; max-width:calc(100% - 54px); padding:4px 8px; border:1px solid rgba(245,196,81,.78); border-radius:999px; color:#ffedb3; background:rgba(36,26,7,.9); box-shadow:0 0 10px rgba(245,196,81,.28); font:900 .6rem/1 'Montserrat',sans-serif; letter-spacing:.06em; white-space:nowrap; pointer-events:none; }
-@keyframes correct-answer-confirm { 0% { border-color:#f5c451; box-shadow:0 0 0 0 rgba(57,255,122,0),0 0 0 rgba(57,255,122,0); } 18% { border-color:#9cffb7; box-shadow:0 0 0 6px rgba(77,255,140,.82),0 0 54px rgba(57,255,122,.9),0 0 96px rgba(34,197,94,.42); } 65% { box-shadow:0 0 0 4px rgba(77,255,140,.52),0 0 38px rgba(57,255,122,.68),0 0 70px rgba(34,197,94,.28); } 100% { border-color:#f5c451; box-shadow:0 0 0 0 rgba(57,255,122,0),0 0 0 rgba(57,255,122,0); } }
+
+
+
+}@keyframes correct-answer-confirm { 0% { border-color:#f5c451; box-shadow:0 0 0 0 rgba(57,255,122,0),0 0 0 rgba(57,255,122,0); } 18% { border-color:#9cffb7; box-shadow:0 0 0 6px rgba(77,255,140,.82),0 0 54px rgba(57,255,122,.9),0 0 96px rgba(34,197,94,.42); } 65% { box-shadow:0 0 0 4px rgba(77,255,140,.52),0 0 38px rgba(57,255,122,.68),0 0 70px rgba(34,197,94,.28); } 100% { border-color:#f5c451; box-shadow:0 0 0 0 rgba(57,255,122,0),0 0 0 rgba(57,255,122,0); } }
 @media (prefers-reduced-motion:reduce) { .player-podium.answering,.player-podium.answering .podium-stage-glow,.player-podium.answering .podium-avatar-stage.avatar-3d-ready::after,.player-podium.correct-answer,.player-podium.cursed-mark-active::after,.podium-answering-indicator { animation:none !important; } .player-podium.correct-answer { border-color:#9cffb7; box-shadow:0 0 0 3px rgba(77,255,140,.68),0 0 22px rgba(57,255,122,.75); } .player-podium.cursed-mark-active::after { opacity:1; } }
 .player-podium.zeroed-flash { border-color:var(--p-color); box-shadow:0 0 0 2px rgba(244,63,94,.78),0 0 30px rgba(244,63,94,.24); }
 

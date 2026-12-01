@@ -5445,7 +5445,11 @@ class SvoyaIgraApp {
                 data-answering="${isAnswering ? 'true' : 'false'}" data-rotatable="true">
                 <div class="podium-stage-glow" aria-hidden="true"></div>
                 ${chatBubble ? `<div class="player-chat-bubble" role="status" aria-live="polite" title="Сообщение от ${escapeHtml(chatBubble.senderName)}">${escapeHtml(chatBubble.text)}</div>` : ''}
-                ${isAnswering ? '<span class="podium-answering-indicator" aria-label="Игрок сейчас отвечает">🎙 ОТВЕЧАЕТ</span>' : ''}
+                ${isAnswering ? `<svg class="podium-frame-runner" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+                  <rect class="pfr-tail" x="1" y="1" width="98" height="98" rx="4" pathLength="100" vector-effect="non-scaling-stroke"></rect>
+                  <rect class="pfr-mid" x="1" y="1" width="98" height="98" rx="4" pathLength="100" vector-effect="non-scaling-stroke"></rect>
+                  <rect class="pfr-head" x="1" y="1" width="98" height="98" rx="4" pathLength="100" vector-effect="non-scaling-stroke"></rect>
+                </svg><span class="podium-answering-indicator" aria-label="Игрок сейчас отвечает">🎙 ОТВЕЧАЕТ</span>` : ''}
                 ${avatarMarkup(p.avatar, 'avatar-3d-fallback')}
                 ${activeCurseOnPlayer?.kind === 'upside_down' ? '<img class="curse-flip-overlay" src="./packs/media/ui/modifier-flip-animation.webp?v=modifier-audio-v1" alt="Экран перевёрнут" title="Вверх дном: экран перевёрнут" aria-hidden="true">' : ''}
                 ${activeCurseOnPlayer?.kind === 'mute_player' ? '<img class="curse-lock-overlay" src="./packs/media/ui/modifier-lock-animation.webp?v=modifier-audio-v1" alt="Кнопка ответа заблокирована" title="Кляп: кнопка ответа заблокирована" aria-hidden="true">' : ''}
