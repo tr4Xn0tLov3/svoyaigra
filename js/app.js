@@ -2266,6 +2266,14 @@ class SvoyaIgraApp {
 
   _syncLocalTimerFromView() {
     if (!this.view?.timer) return;
+    // Новый таймер (новый вопрос, чтение, ответ) — это новый отсчёт: сбрасываем
+    // звуковую память круга, иначе тревога срабатывает в первую же секунду.
+    const nextKey = `${this.view.timer.kind || ''}:${this.view.timer.durationMs || 0}`;
+    if (nextKey !== this._dialKey) {
+      this._dialKey = nextKey;
+      this._dialAudio = { danger: false, stopped: false, warmAt: performance.now() };
+      this._dialTick = 0;
+    }
     this.timerSync = {
       kind: this.view.timer.kind || '',
       durationMs: this.view.timer.durationMs || 0,
@@ -2278,6 +2286,17 @@ class SvoyaIgraApp {
   _startSmoothTimerLoop() {
     const step = () => {
       const ring = document.getElementById('live-timer-fill');
+      if (!this._dialAudio) this._dialAudio = { danger: false, lastSec: 0, stopped: false };
+      // Вид приносит новый отсчёт (новый вопрос, чтение, ответ) — опорную точку
+      // нужно переставить, иначе кольцо продолжает считать от прошлого таймера
+      // и стартует почти пустым.
+      const vt = this.view?.timer;
+      if (vt && this.timerSync
+        && (vt.kind !== this.timerSync.kind
+          || Boolean(vt.running) !== Boolean(this.timerSync.running)
+          || (Number(vt.remainingMs) || 0) > (Number(this.timerSync.remainingMs) || 0) + 400)) {
+        this._syncLocalTimerFromView();
+      }
       const dial = document.getElementById('live-timer-dial');
       const label = document.getElementById('live-timer-sec');
       const caption = document.getElementById('live-timer-caption');
@@ -2298,11 +2317,38 @@ class SvoyaIgraApp {
         ring.style.strokeDasharray = `${circumference * ratio} ${circumference}`;
         // Первые десять секунд — красная зона: кольцо раскаляется, цифра
         // пульсирует, вокруг кольца вспыхивают искры.
-        const danger = rem <= 10000 && rem > 0;
+        // Красная зона включается только если она подтвердилась несколькими
+        // кадрами подряд: в момент перехода между вопросами остаток на кадр
+        // бывает «чужим», и без этой проверки тревога пищит на старте.
+        const dangerNow = rem <= 10000 && rem > 0;
+        const audioState = this._dialAudio || (this._dialAudio = { danger: false, stopped: false, warmAt: performance.now() });
+        audioState.dangerFrames = dangerNow ? (audioState.dangerFrames || 0) + 1 : 0;
+        const danger = dangerNow && audioState.dangerFrames >= 4;
         const seconds = Math.max(0, Math.ceil(rem / 1000));
         ring.classList.toggle('urgent', danger);
         dial?.classList.toggle('urgent', danger);
         dial?.classList.toggle('final', rem <= 3000 && rem > 0);
+        // Первые полсекунды нового отсчёта кольцо просто «прогревается»: в этот
+        // момент синхронизация ещё догоняет и остаток может выглядеть нулевым.
+        const warming = !this._dialAudio || performance.now() - (this._dialAudio.warmAt || 0) < 600;
+        // Один тик на секунду и только из движка (штатный тик последних секунд),
+        // иначе он слышен дважды: и здесь, и из игрового состояния.
+        // Тревога — только для настоящих отсчётов (вопрос/ответ), а не для
+        // короткого «чтения», которое само по себе длится три секунды.
+        const longRun = (this.timerSync.durationMs || 0) >= 8000;
+        if (danger && longRun && !warming && this.timerSync.running && !this._dialAudio.danger) {
+          this._dialAudio.danger = true;
+          sound.playDialAlarm();
+        }
+        if (!danger) this._dialAudio.danger = false;
+        // Звук «время вышло» — только у отсчёта, который закрывает вопрос.
+        const closingKind = ['buzzing', 'answering', 'final_think'].includes(this.timerSync.kind);
+        if (rem <= 0 && closingKind && !this._dialAudio.stopped) {
+          this._dialAudio.stopped = true;
+          // Движок пришлёт свой «timeUp», звук круга — только подстраховка.
+          setTimeout(() => sound.playDialStop(), 120);
+        }
+        if (rem > 0) this._dialAudio.stopped = false;
         if (danger && this.timerSync.running) {
           // Перезапускаем анимацию искры и «прыжок» цифры на каждой смене.
           const spark = document.getElementById('live-timer-spark');
@@ -2314,7 +2360,6 @@ class SvoyaIgraApp {
             spark?.classList.remove('spark-flash');
             void spark?.offsetWidth;
             spark?.classList.add('spark-flash');
-            this.sound?.playTick?.();
             this._dialTick = seconds;
           }
         } else if (label) {
@@ -2438,7 +2483,7 @@ class SvoyaIgraApp {
       steal: () => sound.playSteal(),
       strikeTheme: () => sound.playStrikeTheme(),
       hint: () => sound.playHint(),
-      tick: () => sound.playTick(),
+      tick: () => sound.playDialWarn(),
       timeUp: () => sound.playTimeUp(),
       roundStart: () => sound.playRoundStart(),
       victory: () => sound.playVictory()
