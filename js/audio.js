@@ -463,6 +463,164 @@ class StudioAudio {
     audio.play().catch(() => { this.playDialStop(); });
   }
 
+  // --- VFX-озвучка таймера ---
+  // Собрана как звуковой дизайн к эффектам: разряды с треском, райзер на входе в
+  // красную зону и взрыв в ноль. Всё синтезируется, поэтому файлов не нужно.
+
+  static TIMER_AUDIO_KEY = 'si_timer_audio';
+
+  get timerMode() {
+    try {
+      return localStorage.getItem(StudioAudio.TIMER_AUDIO_KEY) === 'voice' ? 'voice' : 'vfx';
+    } catch { return 'vfx'; }
+  }
+
+  set timerMode(mode) {
+    try { localStorage.setItem(StudioAudio.TIMER_AUDIO_KEY, mode === 'voice' ? 'voice' : 'vfx'); } catch { /* приватный режим */ }
+  }
+
+  toggleTimerMode() {
+    this.timerMode = this.timerMode === 'vfx' ? 'voice' : 'vfx';
+    if (this.timerMode === 'vfx') this.stopTimerVoice();
+    return this.timerMode;
+  }
+
+  /** Общий шумовой буфер: из него собираются треск, райзер и взрыв. */
+  _noiseBuffer(seconds = 1.2) {
+    if (!this.ctx) return null;
+    const length = Math.max(1, Math.floor(this.ctx.sampleRate * seconds));
+    const buffer = this.ctx.createBuffer(1, length, this.ctx.sampleRate);
+    const data = buffer.getChannelData(0);
+    for (let i = 0; i < length; i += 1) data[i] = Math.random() * 2 - 1;
+    return buffer;
+  }
+
+  /** Мягкое насыщение: делает синтез «жирнее», не срываясь в клиппинг. */
+  _saturate(amount = 1.6) {
+    const curve = new Float32Array(1024);
+    for (let i = 0; i < 1024; i += 1) {
+      const x = (i / 1023) * 2 - 1;
+      curve[i] = Math.tanh(x * amount);
+    }
+    const shaper = this.ctx.createWaveShaper();
+    shaper.curve = curve;
+    shaper.oversample = '2x';
+    return shaper;
+  }
+
+  /** Разряд: щелчок, свист вниз и треск — «зип» как у электрического эффекта. */
+  playVfxTick(level = 0.35) {
+    if (this.muted) return;
+    this.init();
+    if (!this.ctx) return;
+    const now = this.ctx.currentTime;
+    const pitch = 1 + level * 0.75;
+
+    // Свист разряда вниз.
+    const zap = this.ctx.createOscillator();
+    const zapGain = this.ctx.createGain();
+    zap.type = 'sawtooth';
+    zap.frequency.setValueAtTime(1650 * pitch, now);
+    zap.frequency.exponentialRampToValueAtTime(260 * pitch, now + 0.11);
+    zapGain.gain.setValueAtTime(0.0001, now);
+    zapGain.gain.linearRampToValueAtTime(0.16 * this.volume, now + 0.005);
+    zapGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.13);
+    zap.connect(this._saturate(1.4)).connect(zapGain).connect(this.ctx.destination);
+    zap.start(now);
+    zap.stop(now + 0.15);
+
+    // Треск: короткий шумовой всплеск с высоким фильтром.
+    const noise = this.ctx.createBufferSource();
+    noise.buffer = this._noiseBuffer(0.12);
+    const band = this.ctx.createBiquadFilter();
+    band.type = 'bandpass';
+    band.frequency.setValueAtTime(3200 * pitch, now);
+    band.frequency.exponentialRampToValueAtTime(1200, now + 0.09);
+    band.Q.value = 0.9;
+    const noiseGain = this.ctx.createGain();
+    noiseGain.gain.setValueAtTime(0.13 * this.volume, now);
+    noiseGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.1);
+    noise.connect(band).connect(noiseGain).connect(this.ctx.destination);
+    noise.start(now);
+
+    // Низкий «удар в грудь» под разрядом, чтобы тик не был писклявым.
+    this._tone(148 * pitch, 0, 0.1, 'sine', 0.12, 90 * pitch);
+  }
+
+  /** Райзер на входе в последние секунды: подъём шума и тона, как перед взрывом. */
+  playVfxRiser(duration = 1.6) {
+    if (this.muted) return;
+    this.init();
+    if (!this.ctx) return;
+    const now = this.ctx.currentTime;
+
+    const noise = this.ctx.createBufferSource();
+    noise.buffer = this._noiseBuffer(duration + 0.1);
+    const band = this.ctx.createBiquadFilter();
+    band.type = 'bandpass';
+    band.Q.value = 2.2;
+    band.frequency.setValueAtTime(320, now);
+    band.frequency.exponentialRampToValueAtTime(5200, now + duration);
+    const noiseGain = this.ctx.createGain();
+    noiseGain.gain.setValueAtTime(0.0001, now);
+    noiseGain.gain.linearRampToValueAtTime(0.2 * this.volume, now + duration * 0.85);
+    noiseGain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+    noise.connect(band).connect(noiseGain).connect(this.ctx.destination);
+    noise.start(now);
+
+    // Тон поднимается вместе с шумом — узнаваемый «взведённый» звук.
+    const osc = this.ctx.createOscillator();
+    const gain = this.ctx.createGain();
+    osc.type = 'triangle';
+    osc.frequency.setValueAtTime(180, now);
+    osc.frequency.exponentialRampToValueAtTime(880, now + duration);
+    gain.gain.setValueAtTime(0.0001, now);
+    gain.gain.linearRampToValueAtTime(0.15 * this.volume, now + duration * 0.9);
+    gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+    osc.connect(gain).connect(this.ctx.destination);
+    osc.start(now);
+    osc.stop(now + duration + 0.02);
+  }
+
+  /** Взрыв в ноль: бум, шумовой хвост и «стеклянный» звон сверху. */
+  playVfxBoom() {
+    if (this.muted) return;
+    this.init();
+    if (!this.ctx) return;
+    const now = this.ctx.currentTime;
+
+    // Низ: падающая синусоида + насыщение = удар в грудь.
+    const sub = this.ctx.createOscillator();
+    const subGain = this.ctx.createGain();
+    sub.type = 'sine';
+    sub.frequency.setValueAtTime(160, now);
+    sub.frequency.exponentialRampToValueAtTime(38, now + 0.55);
+    subGain.gain.setValueAtTime(0.0001, now);
+    subGain.gain.linearRampToValueAtTime(0.42 * this.volume, now + 0.01);
+    subGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.85);
+    sub.connect(this._saturate(1.8)).connect(subGain).connect(this.ctx.destination);
+    sub.start(now);
+    sub.stop(now + 0.9);
+
+    // Тело взрыва: шум с падающим фильтром.
+    const blast = this.ctx.createBufferSource();
+    blast.buffer = this._noiseBuffer(0.9);
+    const lowpass = this.ctx.createBiquadFilter();
+    lowpass.type = 'lowpass';
+    lowpass.frequency.setValueAtTime(4800, now);
+    lowpass.frequency.exponentialRampToValueAtTime(180, now + 0.7);
+    const blastGain = this.ctx.createGain();
+    blastGain.gain.setValueAtTime(0.34 * this.volume, now);
+    blastGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.8);
+    blast.connect(lowpass).connect(blastGain).connect(this.ctx.destination);
+    blast.start(now);
+
+    // Осколки: два коротких высоких звона, будто разлетелись искры.
+    this._tone(2350, 0.02, 0.16, 'sine', 0.12);
+    this._tone(3130, 0.06, 0.14, 'sine', 0.09);
+    this._tone(1560, 0.12, 0.2, 'triangle', 0.07);
+  }
+
   playTimeUp() {
     this._tone(349.23, 0, 0.22, 'triangle', 0.35);
     this._tone(261.63, 0.22, 0.45, 'triangle', 0.38);

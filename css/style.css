@@ -2524,6 +2524,41 @@ input:focus, select:focus, textarea:focus {
 
 /* --- ВЕРХНЯЯ ПАНЕЛЬ ИГРОКОВ И БАЛЛОВ (ПРЯМО НАД ОКНОМ ВОПРОСА!) --- */
 
+.dock-extras {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  position: relative;
+  /* Голосовой бар занимает всю ширину дока: переключатель звука встаёт справа,
+     не сдвигая его с центра. */
+}
+.dock-extras > .timer-audio-toggle {
+  position: absolute;
+  right: 2px;
+  top: 50%;
+  transform: translateY(-50%);
+}
+.timer-audio-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 12px;
+  border-radius: 999px;
+  border: 1px solid rgba(120, 146, 190, .3);
+  background: rgba(16, 26, 44, .85);
+  color: #cfe0ff;
+  font: 700 .72rem/1 'JetBrains Mono', monospace;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: border-color .18s ease, box-shadow .18s ease, transform .12s ease;
+}
+.timer-audio-toggle:hover { transform: translateY(-1px); }
+.timer-audio-toggle.is-vfx { border-color: rgba(255, 176, 82, .45); box-shadow: 0 0 14px rgba(255, 150, 60, .18); color: #ffd9a3; }
+.timer-audio-toggle.is-voice { border-color: rgba(126, 200, 255, .42); box-shadow: 0 0 14px rgba(90, 170, 255, .16); color: #cfe6ff; }
+
 .players-top-dock {
   background: linear-gradient(180deg, #111c30, #0b1324);
   border-bottom: 1.5px solid rgba(92, 145, 210, 0.25);
