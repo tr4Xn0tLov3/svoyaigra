@@ -942,65 +942,44 @@ input:focus, select:focus, textarea:focus {
 
 
 /* ── Импульс по квадратной рамке отвечающего ──────────────────────────────
-   Отвечающий виден сразу: по периметру его карточки бежит световая точка,
-   а сама рамка мягко пульсирует. Работает без SVG-масок — только CSS. */
+   Отвечающий виден сразу: рамка подсвечивается волной — по периметру
+   прокатывается участок яркого свечения (без отдельной «летящей точки»).
+   Работает без SVG-масок: conic-gradient + маска по кольцу. */
 .player-podium.answering::before {
   content: '';
   position: absolute;
-  inset: -2px;
+  inset: -3px;
   border-radius: inherit;
-  padding: 2px;
-  /* Хвост импульса: яркая голова и затухающий след за ней */
+  /* Тонкое светящееся кольцо по контуру рамки */
+  box-shadow:
+    inset 0 0 0 2px rgba(245, 196, 81, 0.32),
+    0 0 12px rgba(245, 196, 81, 0.28);
   background: conic-gradient(from 0turn,
-    #f2fff8 0turn,
-    rgba(160, 255, 205, 0.85) 0.05turn,
-    rgba(120, 255, 180, 0.35) 0.14turn,
-    rgba(120, 255, 180, 0) 0.3turn,
-    rgba(120, 255, 180, 0) 0.99turn,
-    #f2fff8 1turn);
-  filter: drop-shadow(0 0 6px rgba(120, 255, 185, 0.85));
-  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
-  -webkit-mask-composite: xor;
-  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
-  mask-composite: exclude;
-  animation: podiumImpulseSweep 1.5s linear infinite;
+    rgba(255, 252, 235, 0.95) 0turn,
+    rgba(255, 226, 150, 0.7) 0.05turn,
+    rgba(245, 196, 81, 0.35) 0.14turn,
+    rgba(245, 196, 81, 0.14) 0.26turn,
+    rgba(245, 196, 81, 0.05) 0.4turn,
+    rgba(245, 196, 81, 0) 0.55turn,
+    rgba(245, 196, 81, 0) 0.92turn,
+    rgba(255, 252, 235, 0.6) 1turn);
+  -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 6px), #000 calc(100% - 5px));
+  mask: radial-gradient(farthest-side, transparent calc(100% - 6px), #000 calc(100% - 5px));
+  filter: drop-shadow(0 0 7px rgba(255, 226, 150, 0.8));
+  /* Импульс идёт по самой рамке — медленно, с плавным ускорением на витках */
+  animation: podiumImpulseSweep 4.2s cubic-bezier(0.45, 0, 0.55, 1) infinite;
   pointer-events: none;
   z-index: 3;
 }
 .player-podium.answering {
-  animation: podiumImpulseBreathe 1.5s ease-in-out infinite;
-}
-/* Светящаяся точка в углу, чтобы импульс читался и на маленькой карточке */
-.player-podium.answering::after {
-  content: '';
-  position: absolute;
-  top: -5px; left: -5px;
-  width: 12px; height: 12px;
-  border-radius: 50%;
-  background: radial-gradient(circle, #eafff2 0%, #66ffb0 45%, rgba(80, 255, 160, 0) 72%);
-  box-shadow: 0 0 12px 3px rgba(80, 255, 160, 0.65);
-  animation: podiumImpulseDot 1.5s linear infinite;
-  pointer-events: none;
-  z-index: 4;
-}
-@keyframes podiumImpulseSweep {
-  from { transform: rotate(0turn); }
-  to { transform: rotate(1turn); }
-}
-@keyframes podiumImpulseDot {
-  0%   { top: -5px; left: -5px; }
-  25%  { top: -5px; left: calc(100% - 7px); }
-  50%  { top: calc(100% - 7px); left: calc(100% - 7px); }
-  75%  { top: calc(100% - 7px); left: -5px; }
-  100% { top: -5px; left: -5px; }
+  animation: podiumImpulseBreathe 2.4s ease-in-out infinite;
 }
 @keyframes podiumImpulseBreathe {
   0%, 100% { box-shadow: 0 0 0 2px rgba(34, 197, 94, .62), 0 0 20px rgba(34, 197, 94, .3); }
   50% { box-shadow: 0 0 0 3px rgba(80, 255, 160, .8), 0 0 32px rgba(34, 197, 94, .55); }
 }
 @media (prefers-reduced-motion: reduce) {
-  .player-podium.answering::before,
-  .player-podium.answering::after { animation: none; }
+  .player-podium.answering::before { animation: none; opacity: 0.55; }
   .player-podium.answering { animation: none; }
 }
 .player-podium.answering { overflow: visible; }
