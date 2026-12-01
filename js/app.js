@@ -2483,7 +2483,7 @@ class SvoyaIgraApp {
       steal: () => sound.playSteal(),
       strikeTheme: () => sound.playStrikeTheme(),
       hint: () => sound.playHint(),
-      tick: () => sound.playDialWarn(),
+      tick: () => (this._dialAudio?.danger ? sound.playDialUrgent() : sound.playDialWarn()),
       timeUp: () => sound.playTimeUp(),
       roundStart: () => sound.playRoundStart(),
       victory: () => sound.playVictory()
@@ -3338,21 +3338,7 @@ class SvoyaIgraApp {
         </section>
 
         <!-- Полоса таймера между игроками и большим окном вопроса -->
-        <div class="timer-dock ${v.timer?.kind ? 'visible' : ''}" role="timer" aria-live="off">
-          <div class="timer-dial ${v.timer?.running ? 'running' : 'paused'}" id="live-timer-dial">
-            <span class="timer-dial-halo" aria-hidden="true"></span>
-            <svg viewBox="0 0 100 100" aria-hidden="true">
-              <circle class="timer-dial-track" cx="50" cy="50" r="42"></circle>
-              <circle id="live-timer-fill" class="timer-dial-fill" cx="50" cy="50" r="42"></circle>
-              <circle id="live-timer-spark" class="timer-dial-spark" cx="50" cy="50" r="42"></circle>
-            </svg>
-            <span id="live-timer-sec" class="timer-dial-sec">${Math.ceil((v.timer?.remainingMs || 0) / 1000)}</span>
-            <span class="timer-dial-ember ember-1" aria-hidden="true"></span>
-            <span class="timer-dial-ember ember-2" aria-hidden="true"></span>
-            <span class="timer-dial-ember ember-3" aria-hidden="true"></span>
-          </div>
-          <span class="timer-dial-caption" id="live-timer-caption">${v.timer?.running ? 'осталось' : 'пауза'}</span>
-        </div>
+        <div class="timer-dock" data-timer-dock hidden aria-hidden="true"></div>
 
         <!-- Огромная центральная сцена с окном вопроса / табло -->
         <main class="studio-stage">
@@ -4157,7 +4143,24 @@ class SvoyaIgraApp {
               ${badges.join('')}
               <span>${escapeHtml(qv.themeName)}</span>
             </div>
-            <div class="q-cost-badge">${formatScore(qv.effectiveCost)}</div>
+            <div class="question-head-right">
+              ${v.timer?.kind ? `
+                <div class="timer-dial-inline ${v.timer.running ? 'running' : 'paused'}" id="live-timer-dial" role="timer" aria-live="off">
+                  <span class="timer-dial-halo" aria-hidden="true"></span>
+                  <svg viewBox="0 0 100 100" aria-hidden="true">
+                    <circle class="timer-dial-track" cx="50" cy="50" r="42"></circle>
+                    <circle id="live-timer-fill" class="timer-dial-fill" cx="50" cy="50" r="42"></circle>
+                    <circle id="live-timer-spark" class="timer-dial-spark" cx="50" cy="50" r="42"></circle>
+                  </svg>
+                  <span id="live-timer-sec" class="timer-dial-sec">${Math.ceil((v.timer.remainingMs || 0) / 1000)}</span>
+                  <span class="timer-dial-ember ember-1" aria-hidden="true"></span>
+                  <span class="timer-dial-ember ember-2" aria-hidden="true"></span>
+                  <span class="timer-dial-ember ember-3" aria-hidden="true"></span>
+                  <span class="timer-dial-caption" id="live-timer-caption">${v.timer.running ? 'осталось' : 'пауза'}</span>
+                </div>
+              ` : ''}
+              <div class="q-cost-badge">${formatScore(qv.effectiveCost)}</div>
+            </div>
           </div>
 
           ${isUpsideDownMe ? `
