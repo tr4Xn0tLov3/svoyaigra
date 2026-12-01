@@ -1831,6 +1831,9 @@ class SvoyaIgraApp {
         this.engine.wipeMudScreen(playerId, Number(msg.erasedPercent));
         break;
       case 'BUZZ':
+        // В окне окончательного ответа кнопка не открывает обычный ответ:
+        // иначе время ответа продлевается и табличка «пропадает».
+        if (this.engine.isFinalAnswerWindow?.()) break;
         this.engine.handleBuzz(playerId);
         break;
       case 'USE_HINT':
@@ -2350,33 +2353,17 @@ class SvoyaIgraApp {
         // Тревога — только для настоящих отсчётов (вопрос/ответ), а не для
         // короткого «чтения», которое само по себе длится три секунды.
         const longRun = (this.timerSync.durationMs || 0) >= 8000;
-        const voiceZone = longRun && !warming && this.timerSync.running && rem > 0 && rem <= 10000;
-        if (voiceZone) {
-          // По умолчанию таймер звучит сочно (разряды + райзер), голосовой отсчёт —
-          // запасной режим, включается кнопкой в доке игроков.
-          if (sound.timerMode === 'voice') {
-            sound.syncTimerVoice(seconds);
-            if (!this._dialAudio.alarmPlayed) {
-              // Гул входа — ровно один раз на отсчёт, иначе он накладывается сам на себя.
-              this._dialAudio.alarmPlayed = true;
-              sound.playDialAlarm();
-            }
-          } else if (!this._dialAudio.alarmPlayed) {
-            this._dialAudio.alarmPlayed = true;
-            sound.playVfxRiser(1.8);
-          }
-        } else if (!voiceZone && this._dialAudio.danger) {
-          this._dialAudio.danger = false;
-          sound.stopTimerVoice();
-        }
+        // Кольцо тихое: никакого тика, райзера и голоса. Хозяин попросил убрать
+        // озвучку таймера целиком — журнал последних секунд остаётся визуальным.
+        if (!warming && !this.timerSync.running) sound.stopTimerVoice();
         if (!danger) this._dialAudio.danger = false;
         // Звук «время вышло» — только у отсчёта, который закрывает вопрос.
         const closingKind = ['buzzing', 'answering', 'final_think'].includes(this.timerSync.kind);
         if (rem <= 0 && closingKind && !this._dialAudio.stopped) {
           this._dialAudio.stopped = true;
           // Движок пришлёт свой «timeUp», звук круга — только подстраховка.
-          if (sound.timerMode === 'voice') setTimeout(() => sound.playTimeUpVoice(), 120);
-          else sound.playVfxBoom();
+          // Взрыв/голос в ноль тоже убраны: таймер больше не звучит.
+
         }
         if (rem > 0) this._dialAudio.stopped = false;
         if (!this.timerSync.running) sound.stopTimerVoice();
@@ -2392,8 +2379,6 @@ class SvoyaIgraApp {
             void spark?.offsetWidth;
             spark?.classList.add('spark-flash');
             this._dialTick = seconds;
-            // Нарастающий тик: от тихого на 10-й секунде до громкого на 1-й.
-            sound.playVfxTick(1 - (seconds - 1) / 9);
           }
         } else if (label) {
           if (label.textContent !== String(seconds)) {
@@ -2517,8 +2502,6 @@ class SvoyaIgraApp {
       strikeTheme: () => sound.playStrikeTheme(),
       hint: () => sound.playHint(),
       // VFX-режим: разряд. Голосовой режим оставляет только голос, без щелчков.
-      // Тик играет кольцо, а не движок: так он попадает точно в смену цифры и
-      // нарастает по громкости к нулю (движковый тик умел только «вкл/выкл»).
       tick: () => {},
       // Голос «время вышло» уже звучит из кольца — второй сигнал только мешает.
       timeUp: () => sound.playDialStop(),
@@ -3382,7 +3365,6 @@ class SvoyaIgraApp {
           ${this._renderPlayerPodiums(v)}
           <div class="dock-extras">
             ${this.soloMode ? '' : this._renderVoiceBar()}
-            ${this._renderTimerAudioToggle()}
           </div>
         </section>
 
@@ -4571,16 +4553,6 @@ class SvoyaIgraApp {
     // Окно «Ваш окончательный ответ»: время на кнопку вышло, но шанс остался.
     const fa = rt.finalAnswer;
     if (fa && (rt.substate === 'final_answer' || rt.substate === 'final_review')) {
-      const pausingNow = rt.substate === 'final_answer' && Date.now() < (fa.openedAt || 0) + (fa.pauseMs || 900);
-      if (pausingNow) {
-        return `
-          <div class="final-answer-pause" role="status" aria-live="polite">
-            <span class="final-answer-pause-pulse" aria-hidden="true"></span>
-            <strong>Время на кнопку вышло…</strong>
-            <span>Сейчас откроется окно окончательного ответа</span>
-          </div>
-        `;
-      }
       if (rt.substate === 'final_review') {
         return `
           <div class="final-answer-box final-answer-done">
@@ -5668,6 +5640,18 @@ class SvoyaIgraApp {
         this.render();
       });
     });
+
+    // Окно окончательного ответа может оказаться ниже линии прокрутки —
+    // подводим к нему один раз, когда оно появляется.
+    const faBox = document.querySelector('.final-answer-box');
+    if (faBox) {
+      if (!this._faShown) {
+        this._faShown = true;
+        faBox.scrollIntoView({ block: 'center', behavior: 'smooth' });
+      }
+    } else {
+      this._faShown = false;
+    }
 
     document.getElementById('form-final-answer')?.addEventListener('submit', (e) => {
       e.preventDefault();

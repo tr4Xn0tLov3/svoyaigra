@@ -910,6 +910,10 @@ input:focus, select:focus, textarea:focus {
   100% { transform: scale(1.15); box-shadow: 0 0 0 18px rgba(255, 168, 82, 0); }
 }
 .final-answer-box {
+  /* Окно висит у нижнего края, чтобы его не прятал скролл на телефоне */
+  position: sticky;
+  bottom: 10px;
+  z-index: 40;
   margin-top: 10px; padding: 16px 18px; border-radius: 16px;
   background: linear-gradient(160deg, rgba(255, 176, 82, .12), rgba(20, 32, 52, .92));
   border: 1px solid rgba(255, 176, 82, .38);

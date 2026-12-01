@@ -1598,6 +1598,12 @@ export class GameEngine {
     this._scheduleJudgeAvailability(rt);
   }
 
+  /** Сейчас идёт окно окончательного ответа? Нужно, чтобы кнопка ответа молчала. */
+  isFinalAnswerWindow() {
+    const rt = this.state.questionRuntime;
+    return Boolean(rt?.finalAnswer && (rt.substate === 'final_answer' || rt.substate === 'final_review'));
+  }
+
   /** Окончательный ответ после истечения времени на кнопку. */
   submitFinalAnswer(playerId, text) {
     if (this.state.phase !== 'question' || !this.state.questionRuntime) return;
@@ -2351,20 +2357,16 @@ export class GameEngine {
           rt.substate = 'final_answer';
           rt.finalAnswer = {
             openedAt: Date.now(),
-            closesAt: Date.now() + 900 + window * 1000,
-            pauseMs: 900,
+            closesAt: Date.now() + window * 1000,
+            pauseMs: 350,
             answers: {},
             submittedOrder: []
           };
-          this._stopTimer();
           this._sound('timeUp');
+          // Окно и его таймер стартуют сразу: раньше между «время вышло» и
+          // табличкой была пауза, и игроки успевали нажать кнопку ответа.
+          this._startTimer('final_answers', window * 1000);
           this._emit();
-          setTimeout(() => {
-            if (this.state.phase === 'question' && this.state.questionRuntime === rt && rt.substate === 'final_answer') {
-              this._startTimer('final_answers', window * 1000);
-              this._emit();
-            }
-          }, 900);
           return;
         }
         rt.substate = 'revealed';
