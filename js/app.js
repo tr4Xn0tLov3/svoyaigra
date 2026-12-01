@@ -2347,12 +2347,18 @@ class SvoyaIgraApp {
         const longRun = (this.timerSync.durationMs || 0) >= 8000;
         const voiceZone = longRun && !warming && this.timerSync.running && rem > 0 && rem <= 10000;
         if (voiceZone) {
-          // Голос ведёт последние десять секунд; гул — один раз на входе.
-          sound.syncTimerVoice(seconds);
-          if (!this._dialAudio.alarmPlayed) {
-            // Гул входа — ровно один раз на отсчёт, иначе он накладывается сам на себя.
+          // По умолчанию таймер звучит сочно (разряды + райзер), голосовой отсчёт —
+          // запасной режим, включается кнопкой в доке игроков.
+          if (sound.timerMode === 'voice') {
+            sound.syncTimerVoice(seconds);
+            if (!this._dialAudio.alarmPlayed) {
+              // Гул входа — ровно один раз на отсчёт, иначе он накладывается сам на себя.
+              this._dialAudio.alarmPlayed = true;
+              sound.playDialAlarm();
+            }
+          } else if (!this._dialAudio.alarmPlayed) {
             this._dialAudio.alarmPlayed = true;
-            sound.playDialAlarm();
+            sound.playVfxRiser(1.8);
           }
         } else if (!voiceZone && this._dialAudio.danger) {
           this._dialAudio.danger = false;
@@ -2364,7 +2370,8 @@ class SvoyaIgraApp {
         if (rem <= 0 && closingKind && !this._dialAudio.stopped) {
           this._dialAudio.stopped = true;
           // Движок пришлёт свой «timeUp», звук круга — только подстраховка.
-          setTimeout(() => sound.playTimeUpVoice(), 120);
+          if (sound.timerMode === 'voice') setTimeout(() => sound.playTimeUpVoice(), 120);
+          else sound.playVfxBoom();
         }
         if (rem > 0) this._dialAudio.stopped = false;
         if (!this.timerSync.running) sound.stopTimerVoice();
@@ -2502,7 +2509,11 @@ class SvoyaIgraApp {
       steal: () => sound.playSteal(),
       strikeTheme: () => sound.playStrikeTheme(),
       hint: () => sound.playHint(),
-      tick: () => (this._dialAudio?.danger ? sound.playDialUrgent() : sound.playDialWarn()),
+      // VFX-режим: разряд. Голосовой режим оставляет только голос, без щелчков.
+      tick: () => {
+        if (sound.timerMode === 'voice') return;
+        sound.playVfxTick(this._dialAudio?.danger ? 1 : 0.3);
+      },
       // Голос «время вышло» уже звучит из кольца — второй сигнал только мешает.
       timeUp: () => sound.playDialStop(),
       roundStart: () => sound.playRoundStart(),
@@ -3361,7 +3372,10 @@ class SvoyaIgraApp {
         <!-- ИГРОКИ И ИХ БАЛЛЫ ПРЯМО НАД ОКНОМ ВОПРОСА И НАД ТАБЛО! -->
         <section class="players-top-dock" aria-label="Счёт игроков">
           ${this._renderPlayerPodiums(v)}
-          ${this.soloMode ? '' : this._renderVoiceBar()}
+          <div class="dock-extras">
+            ${this.soloMode ? '' : this._renderVoiceBar()}
+            ${this._renderTimerAudioToggle()}
+          </div>
         </section>
 
         <!-- Полоса таймера между игроками и большим окном вопроса -->
@@ -5177,6 +5191,20 @@ class SvoyaIgraApp {
     return (this.voiceRoster || []).some((m) => String(m.id) === id);
   }
 
+  // Переключатель озвучки таймера: сочный VFX (по умолчанию) или голосовой отсчёт.
+  _renderTimerAudioToggle() {
+    const mode = sound.timerMode;
+    const isVoice = mode === 'voice';
+    return `
+      <button type="button" class="timer-audio-toggle ${isVoice ? 'is-voice' : 'is-vfx'}"
+        data-timer-audio-toggle
+        title="${isVoice ? 'Отсчёт говорит голосом. Нажмите — будет сочный звуковой эффект' : 'Сочный звуковой отсчёт. Нажмите — будет голос'}"
+        aria-label="Озвучка таймера: ${isVoice ? 'голос' : 'звуковые эффекты'}">
+        ${isVoice ? '🗣️' : '⚡'} <span>${isVoice ? 'Голос' : 'VFX'}</span>
+      </button>
+    `;
+  }
+
   _renderVoiceBar() {
     if (!voiceSupported()) {
       return `<div class="voice-bar voice-unsupported" title="${escapeHtml(voiceUnsupportedReason() || 'Голосовой чат недоступен')}">🎧 ${escapeHtml(voiceUnsupportedReason() || 'Голосовой чат недоступен в этом браузере')}</div>`;
@@ -5562,6 +5590,14 @@ class SvoyaIgraApp {
           this._act('SELECT_CELL', { themeIndex: tIdx, qIndex: qIdx });
           if (this.soloMode) this._soloConfirmCell();
         }
+      });
+    });
+
+    document.querySelectorAll('[data-timer-audio-toggle]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const mode = sound.toggleTimerMode();
+        this._toast(mode === 'voice' ? 'Отсчёт теперь голосом' : 'Отсчёт теперь сочным звуком', 'emerald');
+        this.render();
       });
     });
 
