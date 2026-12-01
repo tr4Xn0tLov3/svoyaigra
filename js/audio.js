@@ -269,29 +269,102 @@ class StudioAudio {
     this._tone(920, 0, 0.05, 'sine', 0.16);
   }
 
-  // Круглый таймер: отдельная озвучка красной зоны, чтобы она не сливалась
-  // с обычным тиком и не дублировала движковый тик последних секунд.
+  // --- Озвучка круглого таймера ---
+  // Набор звуков собран как у телевизионного отсчёта, а не как «пик» будильника:
+  // деревянный щелчок метронома, гул на входе в красную зону и мягкий удар в ноль.
+
+  /** Деревянный щелчок: короткий шумовой всплеск + низкий корпус. */
+  _woodClick(gainPeak = 0.16, pitch = 1) {
+    if (this.muted) return;
+    this.init();
+    if (!this.ctx) return;
+    const now = this.ctx.currentTime;
+    // Корпус щелчка — быстрый спад тона.
+    const osc = this.ctx.createOscillator();
+    const oscGain = this.ctx.createGain();
+    osc.type = 'triangle';
+    osc.frequency.setValueAtTime(1150 * pitch, now);
+    osc.frequency.exponentialRampToValueAtTime(320 * pitch, now + 0.05);
+    oscGain.gain.setValueAtTime(0.0001, now);
+    oscGain.gain.linearRampToValueAtTime(gainPeak * this.volume, now + 0.004);
+    oscGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.07);
+    osc.connect(oscGain).connect(this.ctx.destination);
+    osc.start(now);
+    osc.stop(now + 0.09);
+    // Дерево — короткий шумовой «ток» поверх.
+    const length = Math.floor(this.ctx.sampleRate * 0.03);
+    const buffer = this.ctx.createBuffer(1, length, this.ctx.sampleRate);
+    const data = buffer.getChannelData(0);
+    for (let i = 0; i < length; i += 1) {
+      data[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / length, 3);
+    }
+    const noise = this.ctx.createBufferSource();
+    noise.buffer = buffer;
+    const band = this.ctx.createBiquadFilter();
+    band.type = 'bandpass';
+    band.frequency.value = 2100 * pitch;
+    band.Q.value = 1.1;
+    const noiseGain = this.ctx.createGain();
+    noiseGain.gain.value = gainPeak * 0.55 * this.volume;
+    noise.connect(band).connect(noiseGain).connect(this.ctx.destination);
+    noise.start(now);
+  }
+
+  /** Тик обычного отсчёта: ровный, тихий, не раздражает на 30-секундном вопросе. */
   playDialWarn() {
-    // Глухой короткий «ток» — как метроном в студии, тише обычного тика.
-    this._tone(430, 0, 0.045, 'triangle', 0.13);
-    this._tone(215, 0.004, 0.06, 'sine', 0.09);
+    this._woodClick(0.1, 1);
   }
 
-  playDialAlarm() {
-    // Вход в красную зону: короткий подъём, предупреждение без паники.
-    this._tone(392, 0, 0.12, 'triangle', 0.22, 523.25);
-  }
-
+  /** Тик красной зоны: тот же щелчок, но выше и звонче — слышно, что время уходит. */
   playDialUrgent() {
-    // Последние секунды: сухой высокий щелчок поверх движкового тика не нужен,
-    // поэтому здесь только «сердце» — низкий удар, слышный даже на телефоне.
-    this._tone(150, 0, 0.09, 'sine', 0.2);
-    this._tone(600, 0.01, 0.05, 'square', 0.07);
+    this._woodClick(0.17, 1.28);
+    this._tone(2350, 0, 0.035, 'sine', 0.05);
   }
 
+  /** Вход в красную зону: низкий гул с подъёмом, как «внимание» в студии. */
+  playDialAlarm() {
+    if (this.muted) return;
+    this.init();
+    if (!this.ctx) return;
+    const now = this.ctx.currentTime;
+    const osc = this.ctx.createOscillator();
+    const gain = this.ctx.createGain();
+    osc.type = 'sawtooth';
+    osc.frequency.setValueAtTime(148, now);
+    osc.frequency.linearRampToValueAtTime(196, now + 0.32);
+    const filter = this.ctx.createBiquadFilter();
+    filter.type = 'lowpass';
+    filter.frequency.setValueAtTime(700, now);
+    filter.frequency.linearRampToValueAtTime(1500, now + 0.3);
+    gain.gain.setValueAtTime(0.0001, now);
+    gain.gain.linearRampToValueAtTime(0.19 * this.volume, now + 0.06);
+    gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.42);
+    osc.connect(filter).connect(gain).connect(this.ctx.destination);
+    osc.start(now);
+    osc.stop(now + 0.46);
+    // Мягкий колокольчик сверху — метка начала финала.
+    this._tone(1174.66, 0.02, 0.34, 'sine', 0.1);
+  }
+
+  /** Время вышло: удар с оседанием, а не резкий сигнал. */
   playDialStop() {
-    // Время вышло: оседающий удар, если движок не прислал свой «timeUp».
-    this._tone(220, 0, 0.18, 'triangle', 0.3, 110);
+    if (this.muted) return;
+    this.init();
+    if (!this.ctx) return;
+    const now = this.ctx.currentTime;
+    const osc = this.ctx.createOscillator();
+    const gain = this.ctx.createGain();
+    osc.type = 'triangle';
+    osc.frequency.setValueAtTime(196, now);
+    osc.frequency.exponentialRampToValueAtTime(74, now + 0.55);
+    gain.gain.setValueAtTime(0.0001, now);
+    gain.gain.linearRampToValueAtTime(0.28 * this.volume, now + 0.02);
+    gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.72);
+    osc.connect(gain).connect(this.ctx.destination);
+    osc.start(now);
+    osc.stop(now + 0.8);
+    // Деревянный щелчок в начале удара, чтобы звук не был «электронным».
+    this._woodClick(0.14, 0.86);
   }
 
   playTimeUp() {
