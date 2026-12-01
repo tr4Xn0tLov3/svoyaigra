@@ -2294,7 +2294,7 @@ class SvoyaIgraApp {
 
   _startSmoothTimerLoop() {
     const step = () => {
-      const ring = document.getElementById('live-timer-fill');
+      const ring = this._dialVfxRing || (this._dialVfxRing = document.getElementById('live-timer-fill'));
       if (!this._dialAudio) this._dialAudio = { danger: false, lastSec: 0, stopped: false };
       // Вид приносит новый отсчёт (новый вопрос, чтение, ответ) — опорную точку
       // нужно переставить, иначе кольцо продолжает считать от прошлого таймера
@@ -2306,9 +2306,11 @@ class SvoyaIgraApp {
           || (Number(vt.remainingMs) || 0) > (Number(this.timerSync.remainingMs) || 0) + 400)) {
         this._syncLocalTimerFromView();
       }
-      const dial = document.getElementById('live-timer-dial');
-      const label = document.getElementById('live-timer-sec');
-      const caption = document.getElementById('live-timer-caption');
+      const dial = this._dialVfxDial || (this._dialVfxDial = document.getElementById('live-timer-dial'));
+      const label = this._dialVfxLabel || (this._dialVfxLabel = document.getElementById('live-timer-sec'));
+      const caption = this._dialVfxCaption || (this._dialVfxCaption = document.getElementById('live-timer-caption'));
+      // Между вопросами карточка перерисовывается — кэш узлов сбрасываем.
+      if (ring && !ring.isConnected) { this._dialVfxRing = this._dialVfxDial = this._dialVfxLabel = this._dialVfxCaption = null; }
       const card = this.root.querySelector('.question-card.giant-question-window');
       const duration = this.timerSync.durationMs;
       let rem = this.timerSync.remainingMs;
@@ -2377,7 +2379,7 @@ class SvoyaIgraApp {
         if (!this.timerSync.running) sound.stopTimerVoice();
         if (danger && this.timerSync.running) {
           // Перезапускаем анимацию искры и «прыжок» цифры на каждой смене.
-          const spark = document.getElementById('live-timer-spark');
+          const spark = this._dialVfxSpark || (this._dialVfxSpark = document.getElementById('live-timer-spark'));
           if (label && seconds !== this._dialTick) {
             label.textContent = String(seconds);
             label.classList.remove('digit-pop');
@@ -2641,6 +2643,8 @@ class SvoyaIgraApp {
   // =========================================================================
 
   render() {
+    // Карточка вопроса перерисовывается целиком — кэш узлов кольца устаревает.
+    this._dialVfxRing = this._dialVfxDial = this._dialVfxLabel = this._dialVfxCaption = this._dialVfxSpark = null;
     const activeEl = document.activeElement;
     const activeDataKey = activeEl?.dataset?.keepFocus || null;
     const activeValue = activeDataKey && 'value' in (activeEl || {}) ? activeEl.value : null;
