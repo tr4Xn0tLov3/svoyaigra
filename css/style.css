@@ -3936,6 +3936,73 @@ input:focus, select:focus, textarea:focus {
 .player-podium.answering { box-shadow: 0 0 0 2px rgba(34,197,94,.76), 0 0 26px rgba(34,197,94,.38); }
 .player-podium.zeroed-flash { box-shadow: 0 0 0 2px rgba(244,63,94,.76), 0 0 24px rgba(244,63,94,.38); }
 
+/* Фальстарт: рамка игрока целиком наливается красным «стеклом».
+   Слой лежит над подложкой, но под аватаром и подписями. */
+.player-podium.false-start {
+  border-color: rgba(248, 113, 113, 0.92);
+  border-left-color: rgba(248, 113, 113, 0.92);
+  box-shadow: 0 0 0 2px rgba(239, 68, 68, 0.55), 0 0 26px rgba(239, 68, 68, 0.42);
+  animation: podiumFalseStartPulse 1s ease-in-out infinite;
+}
+.player-podium.false-start::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(160deg, rgba(239, 68, 68, 0.42), rgba(153, 27, 27, 0.5));
+  backdrop-filter: blur(1px) saturate(135%);
+  -webkit-backdrop-filter: blur(1px) saturate(135%);
+  pointer-events: none;
+  z-index: 1;
+}
+.player-podium.false-start > * { position: relative; z-index: 2; }
+@keyframes podiumFalseStartPulse {
+  0%, 100% { box-shadow: 0 0 0 2px rgba(239, 68, 68, 0.5), 0 0 18px rgba(239, 68, 68, 0.34); }
+  50% { box-shadow: 0 0 0 3px rgba(248, 113, 113, 0.75), 0 0 30px rgba(239, 68, 68, 0.52); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .player-podium.false-start { animation: none; }
+}
+
+/* Кольцо-таймер внутри кнопки ответа во время фальстарта */
+.buzzer-btn.falsestart {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+.fs-timer-dial {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 58px;
+  height: 58px;
+}
+.fs-timer-dial svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  transform: rotate(-90deg);
+}
+.fs-dial-track { fill: none; stroke: rgba(248, 113, 113, 0.22); stroke-width: 8; }
+.fs-dial-fill {
+  fill: none;
+  stroke: #f87171;
+  stroke-width: 8;
+  stroke-linecap: round;
+  transition: stroke-dashoffset 0.25s linear;
+  filter: drop-shadow(0 0 6px rgba(248, 113, 113, 0.6));
+}
+.fs-dial-sec {
+  font-size: 20px;
+  font-weight: 900;
+  color: #fecaca;
+  line-height: 1;
+}
+.fs-copy { font-size: 13px; letter-spacing: 0.02em; }
+
 @media (max-width: 760px) {
   .home-page { padding: 15px 12px 24px; gap: 16px; }
   .game-menu-hero { grid-template-columns: 1fr; min-height: unset; padding: 26px 20px; }

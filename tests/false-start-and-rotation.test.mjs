@@ -34,15 +34,31 @@ function setup(lockSec) {
   return engine;
 }
 
-test('нажатие во время чтения вопроса ничего не блокирует и не запускает второй таймер', () => {
+test('фальстарт запускает свой таймер блокировки и виден остальным', () => {
   const engine = setup(3);
-  const before = engine.state.timer?.kind;
   engine.handleBuzz('p1');
   const rt = engine.state.questionRuntime;
-  assert.deepEqual(Object.keys(rt.falseStartUntil), [], 'блокировка не выставляется');
-  assert.equal(engine.state.timer?.kind, before, 'таймер не перезапускается');
-  const view = engine.buildViewFor('p1');
-  assert.equal(view.questionView.runtime.falseStartRemainingMs, 0, 'клиенту нечего отсчитывать');
+  const until = rt.falseStartUntil.p1;
+  assert.ok(until > Date.now(), 'игрок заблокирован сразу');
+  assert.ok(until - Date.now() <= 3100, 'блокировка не дольше falseStartLockSec');
+  const mine = engine.buildViewFor('p1');
+  assert.ok(mine.questionView.runtime.falseStartRemainingMs > 0, 'сам игрок видит свой отсчёт');
+  const other = engine.buildViewFor('p2');
+  assert.ok(Number(other.questionView.runtime.falseStartUntil?.p1) > Date.now(), 'рамку красным видят все');
+  assert.equal(other.questionView.runtime.substate, 'reading', 'фаза не меняется — ждём открытия кнопки');
+  engine.destroy();
+});
+
+test('пока идёт фальстарт ответить нельзя, после — можно', async () => {
+  const engine = setup(1);
+  engine.handleBuzz('p1');
+  engine.state.questionRuntime.substate = 'buzzing';
+  engine.state.questionRuntime.buzzOpenedAt = Date.now();
+  engine.handleBuzz('p1');
+  assert.equal(engine.state.questionRuntime.activeResponderId, null, 'во время блокировки ответ запрещён');
+  await new Promise((resolve) => setTimeout(resolve, 1150));
+  engine.handleBuzz('p1');
+  assert.equal(engine.state.questionRuntime.activeResponderId, 'p1', 'после блокировки кнопка работает');
   engine.destroy();
 });
 
@@ -86,5 +102,31 @@ test('окно окончательного ответа короткое: по 
   const windowMs = rt.finalAnswer.closesAt - rt.finalAnswer.openedAt;
   assert.ok(windowMs <= 7000, `окно не должно тянуться: ${windowMs} мс`);
   assert.equal(engine.state.timer.kind, 'final_answers', 'таймер окна стартует синхронно');
+  engine.destroy();
+});
+
+test('супер-игра: ведущий может открыть ответы всех финалистов сразу', () => {
+  const engine = setup(3);
+  const fs = {
+    finalistIds: ['p1', 'p2'],
+    revealOrder: ['p1', 'p2'],
+    revealCursor: 0,
+    revealStep: 'hidden',
+    bets: { p1: 100, p2: 200 },
+    answers: { p1: { text: 'первый', locked: true }, p2: { text: 'второй', locked: true } },
+    judgments: {},
+    themes: [],
+    turnIndex: 0
+  };
+  engine.state.finalState = fs;
+  engine.state.phase = 'final_reveal';
+  engine.pack.final = { name: 'F', themes: [{ name: 'T', text: 'q', answer: 'a' }] };
+  engine.revealAllFinalistAnswers();
+  assert.ok(fs.allAnswersOpened, 'флаг «все ответы открыты» выставлен');
+  assert.ok(fs.judgments.p1.answerOpened && fs.judgments.p2.answerOpened, 'открыты оба');
+  const view = engine.buildViewFor('p2');
+  assert.equal(view.finalView.revealedData.p1.answerText, 'первый', 'игрок видит чужой ответ');
+  assert.equal(view.finalView.revealedData.p1.bet, null, 'ставка при этом остаётся скрытой');
+  assert.equal(view.finalView.correctAnswer, null, 'правильный ответ игрокам не утекает');
   engine.destroy();
 });
