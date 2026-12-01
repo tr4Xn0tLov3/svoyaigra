@@ -142,6 +142,8 @@ class SvoyaIgraApp {
     this.categorySkipChoiceOpen = false;
 
     this.view = null;
+    // Голос отсчёта предзагружаем на старте: к первому вопросу файлы уже в кэше.
+    this._primeTimerVoiceOnFirstGesture();
     this.timerSync = { kind: '', durationMs: 0, remainingMs: 0, running: false, syncedAt: 0 };
     this.scoreValues = new Map();
     this.lastPlayedSoundSeq = 0;
@@ -2264,6 +2266,13 @@ class SvoyaIgraApp {
 
   // --- Таймер 60fps и звуки ---
 
+  /** Голос таймера грузим заранее: отсчёт не должен начинаться с тишины. */
+  _primeTimerVoice() {
+    if (this._timerVoicePrimed) return;
+    this._timerVoicePrimed = true;
+    sound.primeTimerVoice();
+  }
+
   _syncLocalTimerFromView() {
     if (!this.view?.timer) return;
     // Новый таймер (новый вопрос, чтение, ответ) — это новый отсчёт: сбрасываем
@@ -2336,9 +2345,18 @@ class SvoyaIgraApp {
         // Тревога — только для настоящих отсчётов (вопрос/ответ), а не для
         // короткого «чтения», которое само по себе длится три секунды.
         const longRun = (this.timerSync.durationMs || 0) >= 8000;
-        if (danger && longRun && !warming && this.timerSync.running && !this._dialAudio.danger) {
-          this._dialAudio.danger = true;
-          sound.playDialAlarm();
+        const voiceZone = longRun && !warming && this.timerSync.running && rem > 0 && rem <= 10000;
+        if (voiceZone) {
+          // Голос ведёт последние десять секунд; гул — один раз на входе.
+          sound.syncTimerVoice(seconds);
+          if (!this._dialAudio.alarmPlayed) {
+            // Гул входа — ровно один раз на отсчёт, иначе он накладывается сам на себя.
+            this._dialAudio.alarmPlayed = true;
+            sound.playDialAlarm();
+          }
+        } else if (!voiceZone && this._dialAudio.danger) {
+          this._dialAudio.danger = false;
+          sound.stopTimerVoice();
         }
         if (!danger) this._dialAudio.danger = false;
         // Звук «время вышло» — только у отсчёта, который закрывает вопрос.
@@ -2346,9 +2364,10 @@ class SvoyaIgraApp {
         if (rem <= 0 && closingKind && !this._dialAudio.stopped) {
           this._dialAudio.stopped = true;
           // Движок пришлёт свой «timeUp», звук круга — только подстраховка.
-          setTimeout(() => sound.playDialStop(), 120);
+          setTimeout(() => sound.playTimeUpVoice(), 120);
         }
         if (rem > 0) this._dialAudio.stopped = false;
+        if (!this.timerSync.running) sound.stopTimerVoice();
         if (danger && this.timerSync.running) {
           // Перезапускаем анимацию искры и «прыжок» цифры на каждой смене.
           const spark = document.getElementById('live-timer-spark');
@@ -2484,11 +2503,19 @@ class SvoyaIgraApp {
       strikeTheme: () => sound.playStrikeTheme(),
       hint: () => sound.playHint(),
       tick: () => (this._dialAudio?.danger ? sound.playDialUrgent() : sound.playDialWarn()),
-      timeUp: () => sound.playTimeUp(),
+      // Голос «время вышло» уже звучит из кольца — второй сигнал только мешает.
+      timeUp: () => sound.playDialStop(),
       roundStart: () => sound.playRoundStart(),
       victory: () => sound.playVictory()
     };
     if (map[name]) map[name]();
+  }
+
+  _primeTimerVoiceOnFirstGesture() {
+    const run = () => this._primeTimerVoice();
+    document.addEventListener('pointerdown', run, { once: true, passive: true });
+    document.addEventListener('keydown', run, { once: true });
+    this._primeTimerVoice();
   }
 
   _bindGlobalKeys() {

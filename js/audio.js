@@ -367,6 +367,102 @@ class StudioAudio {
     this._woodClick(0.14, 0.86);
   }
 
+  // --- Голосовой отсчёт ---
+  // Изучил, как это делают в играх и на ТВ: последние секунды озвучивает голос
+  // («десять… девять…»), а в ноль звучит короткая реплика. Файлы — собственная
+  // генерация, по одному на каждое слово; паузы между словами уже внутри
+  // файла, поэтому он просто играет с реальным ходом таймера.
+
+  // Каждый файл — три слова подряд (последний — четыре). Голос склеивается в
+  // живую цепочку: 10-9-8, 7-6-5, 4-3-2-1, а потом реплика «время вышло».
+  static TIMER_VOICE_FILES = {
+    'ru-10-8.wav': { start: 10, onsets: [0.03, 1.21, 2.36] },
+    'ru-7-5.wav': { start: 7, onsets: [0.04, 1.15, 2.4] },
+    'ru-4-1.wav': { start: 4, onsets: [0.04, 1.14, 2.07, 2.95] },
+    'ru-timeup.wav': { start: 0, onsets: [0.03] }
+  };
+
+  _timerVoiceSrc(name) {
+    return `./packs/media/audio/voice/timer/${name}`;
+  }
+
+  /** Предзагрузка: отсчёт должен звучать мгновенно, а не грузиться в тишине. */
+  primeTimerVoice() {
+    if (this._timerVoicePool) return this._timerVoicePool;
+    this._timerVoicePool = {};
+    if (typeof Audio === 'undefined') return this._timerVoicePool;
+    for (const name of Object.keys(StudioAudio.TIMER_VOICE_FILES)) {
+      const audio = new Audio();
+      audio.preload = 'auto';
+      audio.src = this._timerVoiceSrc(name);
+      this._timerVoicePool[name] = audio;
+    }
+    return this._timerVoicePool;
+  }
+
+  /** Какой файл должен звучать при таком остатке (и с какого слова). */
+  _timerVoiceCue(secondsLeft) {
+    let best = null;
+    for (const [name, info] of Object.entries(StudioAudio.TIMER_VOICE_FILES)) {
+      if (!info.start) continue;
+      if (secondsLeft > info.start) continue;
+      const words = info.onsets.length;
+      if (secondsLeft <= info.start - words) continue; // этот файл уже отзвучал
+      if (!best || info.start < best.info.start) best = { name, info };
+    }
+    if (!best) return null;
+    const wordIndex = best.info.start - secondsLeft;
+    return {
+      name: best.name,
+      offset: best.info.onsets[Math.min(Math.max(wordIndex, 0), best.info.onsets.length - 1)] || 0
+    };
+  }
+
+  /**
+   * Держим голос синхронным с кольцом. Вызывается каждый кадр: если нужный
+   * файл уже звучит — ничего не делает, иначе перематывает на нужное слово.
+   * Так отсчёт идёт непрерывно, а при рассинхроне (вкладка уснула) догоняет.
+   */
+  syncTimerVoice(secondsLeft, { loud = false } = {}) {
+    if (this.muted) return;
+    const cue = this._timerVoiceCue(secondsLeft);
+    if (!cue) return this.stopTimerVoice();
+    const pool = this.primeTimerVoice();
+    const audio = pool[cue.name];
+    if (!audio) return;
+    const current = this._timerVoicePlaying;
+    if (current === audio && !audio.paused) {
+      // Мягкая подстройка: голос ушёл больше чем на полсекунды — подтягиваем.
+      if (Math.abs(audio.currentTime - cue.offset) > 0.55) audio.currentTime = cue.offset;
+      return;
+    }
+    this.stopTimerVoice();
+    try { audio.currentTime = cue.offset; } catch { /* ещё не готов */ }
+    audio.volume = Math.min(1, (loud ? 0.95 : 0.75) * this.volume * 2);
+    this._timerVoicePlaying = audio;
+    audio.play().catch(() => { /* браузер не дал звук до первого клика */ });
+  }
+
+  stopTimerVoice() {
+    const audio = this._timerVoicePlaying;
+    if (!audio) return;
+    try { audio.pause(); } catch { /* уже остановлен */ }
+    this._timerVoicePlaying = null;
+  }
+
+  /** Финальная реплика «время вышло» — вместо пищалки. */
+  playTimeUpVoice() {
+    if (this.muted) return;
+    const pool = this.primeTimerVoice();
+    const audio = pool['ru-timeup.wav'];
+    if (!audio) return;
+    this.stopTimerVoice();
+    try { audio.currentTime = 0; } catch { /* ещё не загрузился */ }
+    audio.volume = this.muted ? 0 : Math.min(1, 0.9 * this.volume * 2);
+    this._timerVoicePlaying = audio;
+    audio.play().catch(() => { this.playDialStop(); });
+  }
+
   playTimeUp() {
     this._tone(349.23, 0, 0.22, 'triangle', 0.35);
     this._tone(261.63, 0.22, 0.45, 'triangle', 0.38);
