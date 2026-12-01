@@ -1551,6 +1551,19 @@ export class GameEngine {
       return;
     }
 
+    if (rt.substate === 'reading') {
+      // Фальстарт: нажал до открытия кнопки — получил свой таймер блокировки.
+      // Это единственный случай, когда запускается отдельный отсчёт.
+      if (rt.falseStartUntil?.[playerId] && now < rt.falseStartUntil[playerId]) return;
+      const lockSec = Math.max(1, Number(this.settings.falseStartLockSec) || 3);
+      rt.falseStartUntil = rt.falseStartUntil || {};
+      rt.falseStartUntil[playerId] = now + lockSec * 1000;
+      this._sound('falseStart');
+      this._banner(`⚡ Фальстарт: ${player.name} (кнопка вернётся через ${lockSec} с)`, 'red');
+      this._emit();
+      return;
+    }
+
     if (rt.substate !== 'buzzing') return;
     if (rt.lockedPlayerIds.includes(playerId)) return;
     if (rt.falseStartUntil[playerId] && now < rt.falseStartUntil[playerId]) return;
@@ -2188,6 +2201,21 @@ export class GameEngine {
     this._emit();
   }
 
+  /**
+   * Супер-игра: ведущий может открыть ответы всех финалистов одним нажатием —
+   * не по одному, а сразу. Ставки при этом остаются скрытыми до судейства.
+   */
+  revealAllFinalistAnswers() {
+    if (this.state.phase !== 'final_reveal' || !this.state.finalState) return;
+    const fs = this.state.finalState;
+    for (const id of fs.revealOrder) {
+      fs.judgments[id] = { ...(fs.judgments[id] || {}), answerOpened: true };
+    }
+    fs.allAnswersOpened = true;
+    this._sound('cellOpen');
+    this._emit();
+  }
+
   revealNextFinalistAnswer() {
     if (this.state.phase !== 'final_reveal' || !this.state.finalState) return;
     const fs = this.state.finalState;
@@ -2570,6 +2598,9 @@ export class GameEngine {
           // Оставшееся время блокировки за фальстарт — клиенту незачем сверять
           // абсолютные метки на разных часах.
           falseStartRemainingMs: Math.max(0, (rt.falseStartUntil?.[viewerId] || 0) - Date.now()),
+          // Подиум подсвечивает красным рамку того, у кого идёт фальстарт, —
+          // это видят все, а не только наказанный.
+          falseStartUntil: rt.falseStartUntil || {},
           lateBuzzes: rt.lateBuzzes,
           reactionMs: rt.reactionMs,
           judgeAvailableAt: rt.judgeAvailableAt || 0,
@@ -2622,14 +2653,17 @@ export class GameEngine {
         revealOrder: fs.revealOrder,
         revealCursor: fs.revealCursor,
         revealStep: fs.revealStep,
+        allAnswersOpened: Boolean(fs.allAnswersOpened),
         revealedData: Object.fromEntries(
           fs.revealOrder.map((id) => {
             const j = fs.judgments[id] || {};
             return [
               id,
               {
-                answerOpened: Boolean(j.answerOpened),
-                answerText: (isHost || j.answerOpened) ? (fs.answers[id]?.text || '—') : null,
+                answerOpened: Boolean(j.answerOpened || fs.allAnswersOpened),
+                // Ведущий видит всегда; игрокам текст открывается, когда ведущий
+                // показал ответ этого финалиста или нажал «открыть ответы у всех».
+                answerText: (isHost || j.answerOpened || fs.allAnswersOpened) ? (fs.answers[id]?.text || '—') : null,
                 judged: Boolean(j.judged),
                 correct: j.correct ?? null,
                 bet: (isHost || j.judged) ? (fs.bets[id] ?? 1) : null,

@@ -753,9 +753,15 @@ class SvoyaIgraApp {
   _handlePlayerBuzzAttempt() {
     if (this.role !== 'player' || this.isSpectator || !this.view) return;
     sound.init();
-    // Нажатие до открытия кнопки ничего не блокирует: раньше здесь включался
-    // локальный фальстарт на 3 секунды со своим таймером, игрок видел второй
-    // отсчёт сразу после открытия вопроса. Теперь просто ждём сигнала.
+    // Фальстарт: нажатие до открытия кнопки блокирует её и запускает свой
+    // таймер — рамка краснеет, в кольце идёт обратный отсчёт.
+    if (this.view.questionView?.runtime?.substate === 'reading') {
+      const lockMs = Math.max(1, Number(this.engine?.settings?.falseStartLockSec) || 3) * 1000;
+      this._falseStartLocalUntil = Date.now() + lockMs;
+      sound.playFalseStart?.();
+      this._startFalseStartTicker();
+      this.render();
+    }
     const curse = this.view.activeCurse;
     const sub = this.view.questionView?.runtime?.substate;
 
@@ -4234,7 +4240,7 @@ class SvoyaIgraApp {
               <span>${escapeHtml(qv.themeName)}</span>
             </div>
             <div class="question-head-right">
-              ${v.timer?.kind && v.timer.kind !== 'reading' ? `
+              ${v.timer?.kind && (v.timer.kind !== 'reading' || rt.falseStartRemainingMs > 0) ? `
                 <div class="timer-dial-inline ${v.timer.running ? 'running' : 'paused'}" id="live-timer-dial" role="timer" aria-live="off">
                   <span class="timer-dial-halo" aria-hidden="true"></span>
                   <svg viewBox="0 0 100 100" aria-hidden="true">
@@ -4642,8 +4648,12 @@ class SvoyaIgraApp {
     const isMeAnswering = rt.activeResponderId === this.playerId &&
       (rt.substate === 'answering' || rt.substate === 'special_answering');
     const isLocked = rt.lockedPlayerIds?.includes(this.playerId);
-    // Фальстарт отключён: в фазе чтения кнопка просто показывает «ЖДИТЕ РАМКУ»,
-    // без второго трёхсекундного отсчёта.
+    // Блокировка за фальстарт: считаем по оставшимся миллисекундам, чтобы
+    // расхождение часов клиента и ведущего не растягивало наказание.
+    const readableRem = Number(rt.falseStartRemainingMs) || 0;
+    const fallbackRem = Number.isFinite(this._falseStartLocalUntil) ? this._falseStartLocalUntil - Date.now() : 0;
+    const falseStartRem = Math.max(readableRem, fallbackRem, 0);
+    const isFalseStartLocked = falseStartRem > 0;
 
     if (isMeAnswering) {
       return `
@@ -4662,6 +4672,22 @@ class SvoyaIgraApp {
           </button>
         </div>
       `;
+    }
+
+    if (isFalseStartLocked) {
+      const secLeft = Math.max(1, Math.ceil(falseStartRem / 1000));
+      const lockTotal = Math.max(1, Number(this.engine?.settings?.falseStartLockSec) || 3);
+      return `<div class="buzzer-btn falsestart" role="status" aria-live="polite">
+        <span class="fs-timer-dial" aria-hidden="true">
+          <svg viewBox="0 0 100 100">
+            <circle class="fs-dial-track" cx="50" cy="50" r="42"></circle>
+            <circle class="fs-dial-fill" cx="50" cy="50" r="42"
+              style="stroke-dasharray:264;stroke-dashoffset:${(264 * (1 - Math.min(1, falseStartRem / (lockTotal * 1000)))).toFixed(1)}"></circle>
+          </svg>
+          <span class="fs-dial-sec">${secLeft}</span>
+        </span>
+        <span class="fs-copy">⚡ ФАЛЬСТАРТ! КНОПКА ВЕРНЁТСЯ ЧЕРЕЗ ${secLeft} СЕК…</span>
+      </div>`;
     }
 
     if (rt.substate === 'special_reading') {
@@ -4957,6 +4983,12 @@ class SvoyaIgraApp {
           }).join('')}
         </div>
 
+        ${isHost && !fv.allAnswersOpened && fv.revealStep !== 'done' && fv.revealStep !== 'hidden' ? `
+          <div class="btn-row center mt-sm">
+            <button class="btn btn-secondary" id="btn-reveal-all-fin-ans-2">📢 Открыть ответы у всех сразу</button>
+          </div>
+        ` : ''}
+
         ${fv.revealStep === 'done' ? `
           <div class="revealed-answer-banner mt-sm">
             <div class="ans-label">ПРАВИЛЬНЫЙ ОТВЕТ ФИНАЛА:</div>
@@ -4974,6 +5006,9 @@ class SvoyaIgraApp {
               ${fv.revealStep === 'hidden' ? `
                 <button class="btn btn-gold btn-lg" id="btn-reveal-fin-ans">
                   👁️ Открыть ответ игрока ${escapeHtml(currentPlayer.name)}
+                </button>
+                <button class="btn btn-secondary btn-lg" id="btn-reveal-all-fin-ans" title="Показать ответы всех финалистов сразу">
+                  📢 Открыть ответы у всех
                 </button>
               ` : `
                 <button class="btn btn-correct btn-lg" id="btn-fin-judge-yes">✅ Верно!</button>
@@ -5382,6 +5417,9 @@ class SvoyaIgraApp {
           const isMe = this.role === 'player' && p.id === this.playerId;
           const isChooser = v.chooserId === p.id;
           const isAnswering = rt && rt.activeResponderId === p.id && (rt.substate === 'answering' || rt.substate === 'special_answering');
+          // Фальстарт: рамка игрока наливается красным «стеклом», пока идёт его таймер.
+          const isFalseStart = Boolean(rt?.falseStartRemainingMs > 0 && v.questionView?.runtime?.falseStartPlayerId === p.id)
+            || Boolean(rt?.falseStartUntil && Number(rt.falseStartUntil[p.id]) > Date.now());
           const isLocked = rt?.lockedPlayerIds?.includes(p.id);
           const wasJustZeroed = v.lastZeroedPlayerId === p.id;
           const activeCurseOnPlayer = v.activeCurse?.targetId === p.id ? v.activeCurse : null;
@@ -5399,7 +5437,7 @@ class SvoyaIgraApp {
           const isVoiceConnected = this._isInVoice(p.id);
           const isSpeaking = (this.voiceState?.speaking || []).includes(String(p.id));
           return `
-            <div class="player-podium ${fireLeaderId === p.id ? 'leader-fire-active' : ''} ${showCursedFire ? 'cursed-mark-active' : ''} ${isAnswering ? 'answering' : ''} ${answeredCorrectly ? 'correct-answer' : ''} ${isChooser ? 'choosing' : ''} ${wasJustZeroed || (activeCurseOnPlayer && !isAnswering) ? 'zeroed-flash' : ''} ${isMe ? 'me' : ''} ${!p.online ? 'offline' : ''} ${isCategoryShooter ? 'category-turn-active' : ''}"
+            <div class="player-podium ${isFalseStart ? 'false-start' : ''} ${fireLeaderId === p.id ? 'leader-fire-active' : ''} ${showCursedFire ? 'cursed-mark-active' : ''} ${isAnswering ? 'answering' : ''} ${answeredCorrectly ? 'correct-answer' : ''} ${isChooser ? 'choosing' : ''} ${wasJustZeroed || (activeCurseOnPlayer && !isAnswering) ? 'zeroed-flash' : ''} ${isMe ? 'me' : ''} ${!p.online ? 'offline' : ''} ${isCategoryShooter ? 'category-turn-active' : ''}"
               data-player-id="${escapeHtml(p.id)}" style="--p-color: ${playerColor}" data-voice-connected="${isVoiceConnected ? 'true' : 'false'}">
               ${fireLeaderId === p.id ? '<span class="leader-fire-vfx-clip" aria-hidden="true"><img class="leader-fire-vfx" src="./packs/media/ui/leader-fire-vfx.gif?v=pin-2Zvlnhndc-20261127" alt=""></span>' : ''}
               <div class="podium-avatar-stage" data-avatar-stage data-player-id="${escapeHtml(p.id)}"
@@ -5891,6 +5929,9 @@ class SvoyaIgraApp {
       this.engine?.hostForceFinalReveal();
     });
 
+    const revealAllFinalAnswers = () => this.engine?.revealAllFinalistAnswers?.();
+    document.getElementById('btn-reveal-all-fin-ans')?.addEventListener('click', revealAllFinalAnswers);
+    document.getElementById('btn-reveal-all-fin-ans-2')?.addEventListener('click', revealAllFinalAnswers);
     document.getElementById('btn-reveal-fin-ans')?.addEventListener('click', () => {
       this.engine?.revealNextFinalistAnswer();
     });
