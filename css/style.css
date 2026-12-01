@@ -3944,24 +3944,67 @@ input:focus, select:focus, textarea:focus {
   box-shadow: 0 0 0 2px rgba(239, 68, 68, 0.55), 0 0 26px rgba(239, 68, 68, 0.42);
   animation: podiumFalseStartPulse 1s ease-in-out infinite;
 }
+/* Стекло поверх ВСЕГО подиума, включая аватар:
+   морозная подложка (blur + красный оттенок), поверх — блик, отражение
+   и внутренняя кромка, как у настоящего тонированного стекла. */
+.player-podium.false-start::before {
+  content: '';
+  position: absolute;
+  inset: -2px;
+  border-radius: inherit;
+  background:
+    radial-gradient(120% 90% at 50% 0%, rgba(255, 214, 214, 0.22), transparent 62%),
+    linear-gradient(160deg, rgba(239, 68, 68, 0.34), rgba(120, 20, 20, 0.52));
+  backdrop-filter: blur(2.5px) saturate(165%) brightness(0.9);
+  -webkit-backdrop-filter: blur(2.5px) saturate(165%) brightness(0.9);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.45),
+    inset 0 -18px 26px rgba(90, 10, 10, 0.42),
+    inset 0 0 40px rgba(255, 150, 150, 0.18);
+  pointer-events: none;
+  z-index: 6;
+  animation: falseStartGlassBreathe 1.6s ease-in-out infinite;
+}
 .player-podium.false-start::after {
   content: '';
   position: absolute;
-  inset: 0;
+  inset: -2px;
   border-radius: inherit;
-  background: linear-gradient(160deg, rgba(239, 68, 68, 0.42), rgba(153, 27, 27, 0.5));
-  backdrop-filter: blur(1px) saturate(135%);
-  -webkit-backdrop-filter: blur(1px) saturate(135%);
   pointer-events: none;
-  z-index: 1;
+  z-index: 7;
+  /* диагональный блик + тонкая полоса отражения */
+  background:
+    /* верхняя глянцевая кромка */
+    linear-gradient(180deg, rgba(255, 255, 255, 0.42), rgba(255, 255, 255, 0.06) 14%, transparent 26%),
+    /* широкий диагональный блик */
+    linear-gradient(118deg, transparent 12%, rgba(255, 255, 255, 0.46) 24%, rgba(255, 255, 255, 0.10) 33%, transparent 46%),
+    /* тонкое второе отражение */
+    linear-gradient(118deg, transparent 60%, rgba(255, 255, 255, 0.26) 67%, transparent 73%);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.28);
+  mix-blend-mode: screen;
+  opacity: 0.95;
+  animation: falseStartGlassShine 2.4s ease-in-out infinite;
 }
-.player-podium.false-start > * { position: relative; z-index: 2; }
+.player-podium.false-start > * { z-index: 8; }
+/* Изоляция стека: подложка и блик не проваливаются под соседние карточки. */
+.player-podium.false-start { isolation: isolate; }
+@keyframes falseStartGlassBreathe {
+  0%, 100% { opacity: 0.92; }
+  50% { opacity: 1; }
+}
+@keyframes falseStartGlassShine {
+  0% { transform: translateX(-6%); opacity: 0.55; }
+  50% { transform: translateX(4%); opacity: 0.95; }
+  100% { transform: translateX(-6%); opacity: 0.55; }
+}
 @keyframes podiumFalseStartPulse {
   0%, 100% { box-shadow: 0 0 0 2px rgba(239, 68, 68, 0.5), 0 0 18px rgba(239, 68, 68, 0.34); }
   50% { box-shadow: 0 0 0 3px rgba(248, 113, 113, 0.75), 0 0 30px rgba(239, 68, 68, 0.52); }
 }
 @media (prefers-reduced-motion: reduce) {
   .player-podium.false-start { animation: none; }
+  .player-podium.false-start::before,
+  .player-podium.false-start::after { animation: none; }
 }
 
 /* Кольцо-таймер внутри кнопки ответа во время фальстарта */
@@ -4119,6 +4162,20 @@ input:focus, select:focus, textarea:focus {
 @keyframes correct-answer-confirm { 0% { border-color:#f5c451; box-shadow:0 0 0 0 rgba(57,255,122,0),0 0 0 rgba(57,255,122,0); } 18% { border-color:#9cffb7; box-shadow:0 0 0 6px rgba(77,255,140,.82),0 0 54px rgba(57,255,122,.9),0 0 96px rgba(34,197,94,.42); } 65% { box-shadow:0 0 0 4px rgba(77,255,140,.52),0 0 38px rgba(57,255,122,.68),0 0 70px rgba(34,197,94,.28); } 100% { border-color:#f5c451; box-shadow:0 0 0 0 rgba(57,255,122,0),0 0 0 rgba(57,255,122,0); } }
 @media (prefers-reduced-motion:reduce) { .player-podium.answering,.player-podium.answering .podium-stage-glow,.player-podium.answering .podium-avatar-stage.avatar-3d-ready::after,.player-podium.correct-answer,.player-podium.cursed-mark-active::after,.podium-answering-indicator { animation:none !important; } .player-podium.correct-answer { border-color:#9cffb7; box-shadow:0 0 0 3px rgba(77,255,140,.68),0 0 22px rgba(57,255,122,.75); } .player-podium.cursed-mark-active::after { opacity:1; } }
 .player-podium.zeroed-flash { border-color:var(--p-color); box-shadow:0 0 0 2px rgba(244,63,94,.78),0 0 30px rgba(244,63,94,.24); }
+
+/* Фальстарт побеждает любые состояния карточки (отвечает / выбирает / проклят):
+   красное стекло должно читаться всегда. */
+.player-podium.false-start,
+.player-podium.false-start.choosing,
+.player-podium.false-start.answering,
+.player-podium.false-start.correct-answer,
+.player-podium.false-start.zeroed-flash,
+.player-podium.false-start.cursed-mark-active,
+.player-podium.false-start.category-turn-active {
+  border-color: rgba(248, 113, 113, 0.92) !important;
+  border-left-color: rgba(248, 113, 113, 0.92) !important;
+}
+.player-podium.false-start.cursed-mark-active::after { opacity: 0; }
 .player-podium.offline { opacity:.65; }
 @media (max-width:700px) {
   .players-top-dock { position:relative; overflow:hidden; padding:5px 8px 7px; }
