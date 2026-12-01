@@ -1539,13 +1539,6 @@ export class GameEngine {
 
     const now = Date.now();
 
-    if (rt.substate === 'reading') {
-      rt.falseStartUntil[playerId] = now + this.settings.falseStartLockSec * 1000;
-      this._sound('falseStart');
-      this._banner(`⚡ Фальстарт: ${player.name} (блокировка ${this.settings.falseStartLockSec} сек)`, 'red');
-      this._emit();
-      return;
-    }
 
     if (rt.substate === 'answering' && rt.activeResponderId && rt.activeResponderId !== playerId) {
       if (!rt.lockedPlayerIds.includes(playerId) && !rt.lateBuzzes.some((b) => b.playerId === playerId)) {
@@ -2352,8 +2345,11 @@ export class GameEngine {
         const rt = this.state.questionRuntime;
         // Время на кнопку вышло, но это не приговор: сначала короткая пауза,
         // затем у всех игроков открывается «Ваш окончательный ответ».
-        const window = this.settings.finalAnswerWindowSec || 12;
-        if (window > 0) {
+        // Окно окончательного ответа — короткий второй шанс, а не второй раунд:
+        // по умолчанию 7 секунд. Если время на кнопку было мизерным (вопрос
+        // открылся «на флажке»), второй таймер только тянет партию.
+        const window = this.settings.finalAnswerWindowSec ?? 7;
+        if (window > 0 && this._getCurrentRemainingMs() >= 0) {
           rt.substate = 'final_answer';
           rt.finalAnswer = {
             openedAt: Date.now(),
