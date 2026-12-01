@@ -469,14 +469,23 @@ class StudioAudio {
 
   static TIMER_AUDIO_KEY = 'si_timer_audio';
 
+  // Режим держим в памяти: его спрашивают каждый кадр анимации таймера, а
+  // localStorage читается синхронно и на телефоне подвешивает кадры. Диск
+  // трогаем только когда режим действительно меняется.
   get timerMode() {
+    if (this._timerMode) return this._timerMode;
     try {
-      return localStorage.getItem(StudioAudio.TIMER_AUDIO_KEY) === 'voice' ? 'voice' : 'vfx';
-    } catch { return 'vfx'; }
+      this._timerMode = localStorage.getItem(StudioAudio.TIMER_AUDIO_KEY) === 'voice' ? 'voice' : 'vfx';
+    } catch {
+      this._timerMode = 'vfx';
+    }
+    return this._timerMode;
   }
 
   set timerMode(mode) {
-    try { localStorage.setItem(StudioAudio.TIMER_AUDIO_KEY, mode === 'voice' ? 'voice' : 'vfx'); } catch { /* приватный режим */ }
+    const next = mode === 'voice' ? 'voice' : 'vfx';
+    this._timerMode = next;
+    try { localStorage.setItem(StudioAudio.TIMER_AUDIO_KEY, next); } catch { /* приватный режим */ }
   }
 
   toggleTimerMode() {
