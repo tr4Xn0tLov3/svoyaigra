@@ -710,6 +710,46 @@ class SvoyaIgraApp {
     setTimeout(tick, 300);
   }
 
+  _autoFocusAnswerField(activeDataKey) {
+    if (this.role !== 'player' || this.isSpectator) return;
+    const rt = this.view?.questionView?.runtime;
+    const myTurn = Boolean(rt) && (rt.substate === 'answering' || rt.substate === 'special_answering')
+      && rt.activeResponderId === this.playerId;
+    if (!myTurn) {
+      this._answerAutoFocused = false;
+      return;
+    }
+    if (activeDataKey || (document.activeElement && document.activeElement !== document.body)) return;
+    const field = this.root.querySelector('[data-keep-focus="answerText"]');
+    if (!field) return;
+    this._answerAutoFocused = true;
+    field.focus();
+    const len = this.drafts?.answerText?.length || 0;
+    if (typeof field.setSelectionRange === 'function') {
+      try { field.setSelectionRange(len, len); } catch (_) {}
+    }
+  }
+
+  _submitPlayerAnswerText(raw) {
+    const typed = String(raw || '').trim();
+    if (!typed) return;
+    this.drafts.answerText = typed;
+    this._act('SUBMIT_ANSWER_TEXT', { text: typed });
+    // В одиночке судить некому — проверяем ответ сами и сразу показываем итог.
+    if (this.soloMode) this._judgeSoloAnswer(typed);
+  }
+
+  _focusPlayerAnswerInput() {
+    const input = document.getElementById('inp-player-answer') || document.getElementById('inp-final-answer');
+    if (!input) return false;
+    input.focus();
+    const len = input.value?.length || 0;
+    if (typeof input.setSelectionRange === 'function') {
+      try { input.setSelectionRange(len, len); } catch (_) {}
+    }
+    return true;
+  }
+
   _handlePlayerBuzzAttempt() {
     if (this.role !== 'player' || this.isSpectator || !this.view) return;
     sound.init();
@@ -2526,19 +2566,39 @@ class SvoyaIgraApp {
         return;
       }
 
-      const tag = document.activeElement?.tagName;
-      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
-      if (!this.view) return;
+      const active = document.activeElement;
+      const tag = active?.tagName;
+      const inField = tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || active?.isContentEditable;
 
-      if (this.role === 'player' && !this.isSpectator) {
-        if (e.code === 'Space') {
-          const sub = this.view.questionView?.runtime?.substate;
+      if (this.role === 'player' && !this.isSpectator && this.view) {
+        // Горячие клавиши игрока: Пробел/Enter — жать кнопку ответа,
+        // Esc в поле ввода — вернуться к кнопке, Enter в поле — отправить.
+        const sub = this.view.questionView?.runtime?.substate;
+        const answering = this.view.phase === 'question' && (sub === 'answering' || sub === 'special_answering');
+        const isMyAnswerInput = active?.id === 'inp-player-answer' || active?.id === 'inp-final-answer';
+        if (e.key === 'Escape' && isMyAnswerInput) {
+          e.preventDefault();
+          active.blur();
+          return;
+        }
+        const canTypeNow = answering || sub === 'final_answer';
+        if (canTypeNow && (e.key === 'Enter' || e.code === 'NumpadEnter') && !isMyAnswerInput && !inField) {
+          e.preventDefault();
+          this._focusPlayerAnswerInput();
+          return;
+        }
+        if (inField) return;
+        if (e.key === ' ' || e.code === 'Space' || e.key === 'Enter' || e.code === 'NumpadEnter') {
           if (this.view.phase === 'question' && (sub === 'buzzing' || sub === 'reading' || sub === 'answering')) {
             e.preventDefault();
             this._handlePlayerBuzzAttempt();
+            return;
           }
         }
       }
+
+      if (inField) return;
+      if (!this.view) return;
 
       if (this.role === 'host' && this.engine) {
         const sub = this.view.questionView?.runtime?.substate;
@@ -2652,6 +2712,10 @@ class SvoyaIgraApp {
     this._syncMudOverlay();
     this._bindVideoAudioToggles();
     this._updateSiteOnlineBadge();
+
+    // На компьютере в свой ход сразу ставим курсор в поле ответа:
+    // игрок жмёт Пробел, печатает и отправляет по Enter.
+    this._autoFocusAnswerField(activeDataKey);
 
     if (activeDataKey) {
       const restored = this.root.querySelector(`[data-keep-focus="${activeDataKey}"]`);
@@ -4565,7 +4629,7 @@ class SvoyaIgraApp {
       return `
         <div class="final-answer-box ${fa.myText ? 'is-sent' : ''}">
           <div class="final-answer-head">✍️ Ваш окончательный ответ</div>
-          <p class="final-answer-hint">${fa.myText ? 'Ответ принят. Можно исправить, пока окно открыто.' : 'Время на кнопку истекло, но ответ ещё принимается. Успейте написать!'}</p>
+          <p class="final-answer-hint">${fa.myText ? 'Ответ принят. Можно исправить, пока окно открыто.' : 'Время на кнопку истекло, но ответ ещё принимается. Успейте написать!'} <span class="hotkey-inline">Enter — отправить</span></p>
           <form id="form-final-answer" class="answer-input-row">
             <input type="text" data-keep-focus="finalAnswerText" id="inp-final-answer"
               placeholder="Ваш окончательный ответ…"
@@ -4596,10 +4660,12 @@ class SvoyaIgraApp {
           <div class="your-turn-shout">🎤 ВАШ ОТВЕТ! Скажите голосом в Discord или напишите здесь:</div>
           <form id="form-player-answer" class="answer-input-row">
             <input type="text" data-keep-focus="answerText" id="inp-player-answer"
-              placeholder="Напишите ответ (если удобнее текстом)…"
-              value="${escapeHtml(this.drafts.answerText)}">
+              placeholder="Напишите ответ и нажмите Enter…"
+              value="${escapeHtml(this.drafts.answerText)}"
+              autocomplete="off" spellcheck="false">
             <button type="submit" class="btn btn-gold">Отправить</button>
           </form>
+          <div class="answer-hotkey-note">⌨️ Enter — отправить · Esc — вернуться к кнопке · Пробел — жать кнопку</div>
           <button type="button" class="btn btn-secondary btn-sm answer-done-btn" id="btn-player-answer-done">
             🎙️ Закончил отвечать — подождать 1,5 с
           </button>
@@ -4672,7 +4738,7 @@ class SvoyaIgraApp {
                   : 'Я ЗНАЮ! ОТВЕТИТЬ!'}
           </span>
           <span class="buzzer-sub-text">
-            ${dodgesLeft > 0 ? '🤡 Проклятие «Убегающая кнопка» активно!' : 'Тапните по кнопке или нажмите ПРОБЕЛ'}
+            ${dodgesLeft > 0 ? '🤡 Проклятие «Убегающая кнопка» активно!' : 'Тапните по кнопке или нажмите ПРОБЕЛ / ENTER'}
           </span>
         </button>
       </div>
@@ -5747,15 +5813,20 @@ class SvoyaIgraApp {
     const pAnsInp = document.getElementById('inp-player-answer');
     pAnsInp?.addEventListener('input', () => {
       this.drafts.answerText = pAnsInp.value;
+      // Страховка: любой отправленный по Enter ответ уходит в движок, даже
+      // если перерисовка случилась раньше, чем обновился черновик.
+      this._lastTypedAnswer = pAnsInp.value;
+    });
+    pAnsInp?.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.code === 'NumpadEnter') {
+        e.preventDefault();
+        this._submitPlayerAnswerText(pAnsInp.value);
+      }
     });
 
     document.getElementById('form-player-answer')?.addEventListener('submit', (e) => {
       e.preventDefault();
-      if (!this.drafts.answerText.trim()) return;
-      const typed = this.drafts.answerText.trim();
-      this._act('SUBMIT_ANSWER_TEXT', { text: typed });
-      // В одиночке судить некому — проверяем ответ сами и сразу показываем итог.
-      if (this.soloMode) this._judgeSoloAnswer(typed);
+      this._submitPlayerAnswerText(document.getElementById('inp-player-answer')?.value ?? this.drafts.answerText);
     });
     document.getElementById('btn-player-answer-done')?.addEventListener('click', () => {
       this._act('ANSWER_DONE');
