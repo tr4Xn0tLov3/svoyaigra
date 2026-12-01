@@ -376,10 +376,10 @@ class StudioAudio {
   // Каждый файл — три слова подряд (последний — четыре). Голос склеивается в
   // живую цепочку: 10-9-8, 7-6-5, 4-3-2-1, а потом реплика «время вышло».
   static TIMER_VOICE_FILES = {
-    'ru-10-8.wav': { start: 10, onsets: [0.03, 1.21, 2.36] },
-    'ru-7-5.wav': { start: 7, onsets: [0.04, 1.15, 2.4] },
-    'ru-4-1.wav': { start: 4, onsets: [0.04, 1.14, 2.07, 2.95] },
-    'ru-timeup.wav': { start: 0, onsets: [0.03] }
+    'ru-10-8.wav': { start: 10, onsets: [0.07, 0.928, 1.726] },
+    'ru-7-5.wav': { start: 7, onsets: [0.1, 1.078, 2.095] },
+    'ru-4-1.wav': { start: 4, onsets: [0.229, 1.297, 2.295, 3.332] },
+    'ru-timeup.wav': { start: 0, onsets: [0.02] }
   };
 
   _timerVoiceSrc(name) {
@@ -458,7 +458,7 @@ class StudioAudio {
     if (!audio) return;
     this.stopTimerVoice();
     try { audio.currentTime = 0; } catch { /* ещё не загрузился */ }
-    audio.volume = this.muted ? 0 : Math.min(1, 0.9 * this.volume * 2);
+    audio.volume = this.muted ? 0 : Math.min(1, 0.95 * this.volume * 2);
     this._timerVoicePlaying = audio;
     audio.play().catch(() => { this.playDialStop(); });
   }
