@@ -1842,6 +1842,9 @@ class SvoyaIgraApp {
       case 'ANSWER_DONE':
         this.engine.markPlayerAnswerDone(playerId);
         break;
+      case 'SUBMIT_FINAL_ANSWER':
+        this.engine.submitFinalAnswer(playerId, msg.text);
+        break;
       case 'ASSIGN_CAT':
         this.engine.assignCatTarget(playerId, msg.targetId, msg.cost);
         break;
@@ -4512,6 +4515,26 @@ class SvoyaIgraApp {
         </div>
 
         <div class="host-judge-buttons">
+          ${rt.substate === 'final_answer' || rt.substate === 'final_review' ? `
+            <div class="final-answer-host">
+              <span class="secret-tag">🗳️ Окончательные ответы (${(rt.finalAnswer?.answers || []).length})</span>
+              ${(rt.finalAnswer?.answers || []).length === 0 ? `
+                <p class="final-answer-empty">Пока никто не написал. Окно закроется само — или закройте вручную.</p>
+              ` : (rt.finalAnswer?.answers || []).map((a) => `
+                <div class="final-answer-row ${a.judged === true ? 'ok' : a.judged === false ? 'no' : ''}">
+                  <div class="final-answer-row-copy">
+                    <strong>${escapeHtml(a.name)}</strong>
+                    <span>«${escapeHtml(a.text)}»</span>
+                  </div>
+                  <div class="final-answer-row-actions">
+                    <button class="btn btn-correct btn-sm" data-judge-final="${escapeHtml(a.id)}" data-correct="1">✅ +${formatScore(qv.effectiveCost)}</button>
+                    <button class="btn btn-wrong btn-sm" data-judge-final="${escapeHtml(a.id)}" data-correct="0">❌ Мимо</button>
+                  </div>
+                </div>
+              `).join('')}
+              <button class="btn btn-secondary btn-sm" id="btn-final-answer-close">Закрыть окно и показать ответ</button>
+            </div>
+          ` : ''}
           ${rt.substate === 'reading' ? `
             <button class="btn btn-gold btn-lg" id="btn-host-unlock" ${rt.readingReady ? '' : 'disabled'}>
               ${rt.readingReady ? '🔓 Открыть кнопку (Пробел)' : '👀 Игроки читают вопрос…'}
@@ -4543,6 +4566,46 @@ class SvoyaIgraApp {
 
   _renderPlayerQuestionControls(qv, rt) {
     if (this.isSpectator || rt.substate === 'revealed') return '';
+
+    // Окно «Ваш окончательный ответ»: время на кнопку вышло, но шанс остался.
+    const fa = rt.finalAnswer;
+    if (fa && (rt.substate === 'final_answer' || rt.substate === 'final_review')) {
+      const pausingNow = rt.substate === 'final_answer' && Date.now() < (fa.openedAt || 0) + (fa.pauseMs || 900);
+      if (pausingNow) {
+        return `
+          <div class="final-answer-pause" role="status" aria-live="polite">
+            <span class="final-answer-pause-pulse" aria-hidden="true"></span>
+            <strong>Время на кнопку вышло…</strong>
+            <span>Сейчас откроется окно окончательного ответа</span>
+          </div>
+        `;
+      }
+      if (rt.substate === 'final_review') {
+        return `
+          <div class="final-answer-box final-answer-done">
+            <div class="final-answer-head">🗳️ Окончательные ответы у ведущего</div>
+            <p class="final-answer-hint">Ждём вердикт: правильный ответ получит полные очки, неправильный — без штрафа.</p>
+            ${fa.myText ? `<div class="final-answer-mine">Ваш ответ: <strong>«${escapeHtml(fa.myText)}»</strong></div>` : ''}
+          </div>
+        `;
+      }
+      return `
+        <div class="final-answer-box ${fa.myText ? 'is-sent' : ''}">
+          <div class="final-answer-head">✍️ Ваш окончательный ответ</div>
+          <p class="final-answer-hint">${fa.myText ? 'Ответ принят. Можно исправить, пока окно открыто.' : 'Время на кнопку истекло, но ответ ещё принимается. Успейте написать!'}</p>
+          <form id="form-final-answer" class="answer-input-row">
+            <input type="text" data-keep-focus="finalAnswerText" id="inp-final-answer"
+              placeholder="Ваш окончательный ответ…"
+              value="${escapeHtml(fa.myText || this.drafts.finalAnswerText || '')}">
+            <button type="submit" class="btn btn-gold">Отправить</button>
+          </form>
+          <div class="final-answer-meter">
+            <span>Ответов сдано: <strong>${fa.submittedCount || 0}</strong></span>
+            <span id="final-answer-countdown">окно закрывается…</span>
+          </div>
+        </div>
+      `;
+    }
 
     const isMeAnswering = rt.activeResponderId === this.playerId &&
       (rt.substate === 'answering' || rt.substate === 'special_answering');
@@ -5602,6 +5665,25 @@ class SvoyaIgraApp {
         const mode = sound.toggleTimerMode();
         this._toast(mode === 'voice' ? 'Отсчёт теперь голосом' : 'Отсчёт теперь сочным звуком', 'emerald');
         this.render();
+      });
+    });
+
+    document.getElementById('form-final-answer')?.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const input = document.getElementById('inp-final-answer');
+      const text = String(input?.value || '').trim();
+      if (!text) return;
+      this.drafts.finalAnswerText = text;
+      this._act('SUBMIT_FINAL_ANSWER', { text });
+      this._toast('Окончательный ответ отправлен', 'emerald');
+    });
+
+    document.getElementById('btn-final-answer-close')?.addEventListener('click', () => {
+      this.engine?.finishFinalAnswers();
+    });
+    document.querySelectorAll('[data-judge-final]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        this.engine?.judgeFinalAnswer(btn.dataset.judgeFinal, btn.dataset.correct === '1');
       });
     });
 
