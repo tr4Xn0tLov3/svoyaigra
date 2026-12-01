@@ -34,29 +34,24 @@ function setup(lockSec) {
   return engine;
 }
 
-test('a false start locks the buzzer for exactly the configured time', () => {
-  const engine = setup(1);
+test('нажатие во время чтения вопроса ничего не блокирует и не запускает второй таймер', () => {
+  const engine = setup(3);
+  const before = engine.state.timer?.kind;
   engine.handleBuzz('p1');
-  const until = engine.state.questionRuntime.falseStartUntil.p1;
-  assert.ok(until > Date.now(), 'игрок должен быть заблокирован сразу');
+  const rt = engine.state.questionRuntime;
+  assert.deepEqual(Object.keys(rt.falseStartUntil), [], 'блокировка не выставляется');
+  assert.equal(engine.state.timer?.kind, before, 'таймер не перезапускается');
   const view = engine.buildViewFor('p1');
-  assert.ok(view.questionView.runtime.falseStartRemainingMs > 0, 'клиент должен получить остаток блокировки');
+  assert.equal(view.questionView.runtime.falseStartRemainingMs, 0, 'клиенту нечего отсчитывать');
   engine.destroy();
 });
 
-test('the buzzer becomes usable again once the lock expires', async () => {
-  const engine = setup(1);
-  engine.handleBuzz('p1');
-  // Пока идёт блокировка, ответить нельзя.
+test('после открытия кнопки игрок отвечает сразу, без «фальстарта»', () => {
+  const engine = setup(3);
   engine.state.questionRuntime.substate = 'buzzing';
   engine.state.questionRuntime.buzzOpenedAt = Date.now();
   engine.handleBuzz('p1');
-  assert.equal(engine.state.questionRuntime.activeResponderId, null, 'во время блокировки ответ запрещён');
-  await new Promise((resolve) => setTimeout(resolve, 1200));
-  const view = engine.buildViewFor('p1');
-  assert.equal(view.questionView.runtime.falseStartRemainingMs, 0, 'по истечении срока блокировка снимается');
-  engine.handleBuzz('p1');
-  assert.equal(engine.state.questionRuntime.activeResponderId, 'p1', 'после блокировки игрок снова может отвечать');
+  assert.equal(engine.state.questionRuntime.activeResponderId, 'p1', 'кнопка открыта — ответ принимается');
   engine.destroy();
 });
 
@@ -80,4 +75,16 @@ test('a fresh game reshuffles the five cards of every theme', () => {
     engine.destroy();
   }
   assert.ok(signatures.size > 1, 'за 4 партии порядок вопросов должен хотя бы раз измениться');
+});
+
+test('окно окончательного ответа короткое: по умолчанию 7 секунд, 0 — выключено', () => {
+  const engine = setup(3);
+  engine.state.timer = { kind: 'buzzing', running: true, durationMs: 0, startedAt: Date.now(), remainingMs: 0 };
+  engine._handleTimerExpired('buzzing');
+  const rt = engine.state.questionRuntime;
+  assert.equal(rt.substate, 'final_answer', 'окно открывается сразу после «время вышло»');
+  const windowMs = rt.finalAnswer.closesAt - rt.finalAnswer.openedAt;
+  assert.ok(windowMs <= 7000, `окно не должно тянуться: ${windowMs} мс`);
+  assert.equal(engine.state.timer.kind, 'final_answers', 'таймер окна стартует синхронно');
+  engine.destroy();
 });

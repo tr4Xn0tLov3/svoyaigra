@@ -753,14 +753,9 @@ class SvoyaIgraApp {
   _handlePlayerBuzzAttempt() {
     if (this.role !== 'player' || this.isSpectator || !this.view) return;
     sound.init();
-    // Фальстарт в фазе чтения: блокируем кнопку локально в тот же миг, чтобы
-    // игрок видел «3… 2… 1…» даже если состояние от ведущего идёт с задержкой.
-    if (this.view.questionView?.runtime?.substate === 'reading') {
-      const lockMs = Number(this.engine?.settings?.falseStartLockSec ?? 3) * 1000 || 3000;
-      this._falseStartLocalUntil = Date.now() + lockMs;
-      this._startFalseStartTicker();
-      this.render();
-    }
+    // Нажатие до открытия кнопки ничего не блокирует: раньше здесь включался
+    // локальный фальстарт на 3 секунды со своим таймером, игрок видел второй
+    // отсчёт сразу после открытия вопроса. Теперь просто ждём сигнала.
     const curse = this.view.activeCurse;
     const sub = this.view.questionView?.runtime?.substate;
 
@@ -4239,7 +4234,7 @@ class SvoyaIgraApp {
               <span>${escapeHtml(qv.themeName)}</span>
             </div>
             <div class="question-head-right">
-              ${v.timer?.kind ? `
+              ${v.timer?.kind && v.timer.kind !== 'reading' ? `
                 <div class="timer-dial-inline ${v.timer.running ? 'running' : 'paused'}" id="live-timer-dial" role="timer" aria-live="off">
                   <span class="timer-dial-halo" aria-hidden="true"></span>
                   <svg viewBox="0 0 100 100" aria-hidden="true">
@@ -4647,12 +4642,8 @@ class SvoyaIgraApp {
     const isMeAnswering = rt.activeResponderId === this.playerId &&
       (rt.substate === 'answering' || rt.substate === 'special_answering');
     const isLocked = rt.lockedPlayerIds?.includes(this.playerId);
-    // Блокировка за фальстарт: считаем по оставшимся миллисекундам, а не по
-    // абсолютной метке — часы клиента и ведущего могут расходиться.
-    const readableRem = Number(rt.falseStartRemainingMs) || 0;
-    const fallbackRem = Number.isFinite(this._falseStartLocalUntil) ? this._falseStartLocalUntil - Date.now() : 0;
-    const falseStartRem = Math.max(readableRem, fallbackRem, 0);
-    const isFalseStartLocked = falseStartRem > 0;
+    // Фальстарт отключён: в фазе чтения кнопка просто показывает «ЖДИТЕ РАМКУ»,
+    // без второго трёхсекундного отсчёта.
 
     if (isMeAnswering) {
       return `
@@ -4703,14 +4694,6 @@ class SvoyaIgraApp {
       return `<div class="buzzer-btn locked" aria-disabled="true">ВЫ УЖЕ ПРОБОВАЛИ ОТВЕТИТЬ НА ЭТОТ ВОПРОС</div>`;
     }
 
-    if (isFalseStartLocked) {
-      const secLeft = Math.max(1, Math.ceil(falseStartRem / 1000));
-      return `<div class="buzzer-btn falsestart" role="status" aria-live="polite">
-        ⚡ ФАЛЬСТАРТ! КНОПКА ВЕРНЁТСЯ ЧЕРЕЗ ${secLeft} СЕК…
-      </div>`;
-    }
-
-    if (isFalseStartLocked && !this._falseStartTicker) this._startFalseStartTicker();
 
     const waitingRead = rt.substate === 'reading';
     const someoneElseAnswering = rt.substate === 'answering';
