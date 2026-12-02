@@ -12402,7 +12402,10 @@
        "hint": "Знак на бумаге — «%»",
        "comment": "Банк платит за вклад и берёт за кредит.",
        "difficulty": "standard",
-       "rotationId": "friends-party-new-l1-Деньги-и-покупки-1"
+       "rotationId": "friends-party-new-l1-Деньги-и-покупки-1",
+       "image": "./packs/media/images/new25/friends-percent-banker.jpg",
+       "imageCredit": "Оригинальная иллюстрация для игры",
+       "imageAlt": "Как называют плату за пользование деньгами в банке?"
       },
       {
        "cost": 200,
@@ -12411,7 +12414,10 @@
        "hint": "Бумажка из кассы. Так поступают в любом магазине.",
        "comment": "Он подтверждает покупку именно в этом магазине.",
        "difficulty": "standard",
-       "rotationId": "friends-party-new-l1-Деньги-и-покупки-2"
+       "rotationId": "friends-party-new-l1-Деньги-и-покупки-2",
+       "image": "./packs/media/images/new25/friends-receipt-cashier.jpg",
+       "imageCredit": "Оригинальная иллюстрация для игры",
+       "imageAlt": "Что нужно сохранить после покупки на случай возврата?"
       },
       {
        "cost": 300,
@@ -12500,7 +12506,10 @@
        "hint": "Столбик со шкалой. Ответ — про природное явление.",
        "comment": "Давление измеряет другой прибор — барометр.",
        "difficulty": "standard",
-       "rotationId": "friends-party-new-l1-Природа-и-погода-1"
+       "rotationId": "friends-party-new-l1-Природа-и-погода-1",
+       "image": "./packs/media/images/new25/friends-thermometer-jacket.jpg",
+       "imageCredit": "Оригинальная иллюстрация для игры",
+       "imageAlt": "Каким прибором измеряют температуру?"
       },
       {
        "cost": 200,
@@ -12598,7 +12607,10 @@
        "hint": "Меньше семи. Ответ — про инструмент.",
        "comment": "Стандартный строй — шесть струн с XIX века.",
        "difficulty": "standard",
-       "rotationId": "friends-party-new-l1-Музыкальные-инструменты-1"
+       "rotationId": "friends-party-new-l1-Музыкальные-инструменты-1",
+       "image": "./packs/media/images/new25/friends-guitar-six-hands.jpg",
+       "imageCredit": "Оригинальная иллюстрация для игры",
+       "imageAlt": "Сколько струн у классической гитары?"
       },
       {
        "cost": 200,
@@ -12607,7 +12619,10 @@
        "hint": "Струны и смычок. Ответ — про инструмент.",
        "comment": "Самый высокий голос в струнном оркестре.",
        "difficulty": "standard",
-       "rotationId": "friends-party-new-l1-Музыкальные-инструменты-2"
+       "rotationId": "friends-party-new-l1-Музыкальные-инструменты-2",
+       "image": "./packs/media/images/new25/friends-violin-bow-fight.jpg",
+       "imageCredit": "Оригинальная иллюстрация для игры",
+       "imageAlt": "На каком инструменте играют смычком?"
       },
       {
        "cost": 300,
@@ -12696,7 +12711,10 @@
        "hint": "Книга Даниэля Дефо. Ответ — персонаж книги.",
        "comment": "Прототипом стал моряк Александр Селькирк.",
        "difficulty": "standard",
-       "rotationId": "friends-party-new-l1-Книжные-герои-1"
+       "rotationId": "friends-party-new-l1-Книжные-герои-1",
+       "image": "./packs/media/images/new25/friends-robinson-island.jpg",
+       "imageCredit": "Оригинальная иллюстрация для игры",
+       "imageAlt": "Кто попал на необитаемый остров и встретил Пятницу?"
       },
       {
        "cost": 200,
@@ -12705,7 +12723,10 @@
        "hint": "Тыква и карета. Ответ — персонаж книги.",
        "comment": "По туфельке её и нашли.",
        "difficulty": "standard",
-       "rotationId": "friends-party-new-l1-Книжные-герои-2"
+       "rotationId": "friends-party-new-l1-Книжные-герои-2",
+       "image": "./packs/media/images/new25/friends-cinderella-shoe.jpg",
+       "imageCredit": "Оригинальная иллюстрация для игры",
+       "imageAlt": "Кто потерял туфельку на балу?"
       },
       {
        "cost": 300,
