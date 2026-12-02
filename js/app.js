@@ -3,10 +3,10 @@
 import { sound } from './audio.js';
 import { selectUniqueImageQuestions } from './question-frame-rotation.js?v=frame-mixer-deezer-vfx-v2';
 import { HostNetwork, PlayerNetwork, generateRoomCode, generateHostToken } from './network.js?v=host-recovery-20261128';
-import { GameEngine, AVATARS, COLORS, MODIFIER_CATALOG, SCORE_ZERO_VFX_DURATION_MS, SCORE_ZERO_CHARGE_MS, SCORE_ZERO_PAUSE_MS } from './state.js?v=wheel-rings-25';
+import { GameEngine, AVATARS, COLORS, MODIFIER_CATALOG, SCORE_ZERO_VFX_DURATION_MS, SCORE_ZERO_CHARGE_MS, SCORE_ZERO_PAUSE_MS } from './state.js?v=voice-curse-1';
 import { PackBuilderModal } from './editor.js';
 import { REALTIME_WS_URL } from './config.js';
-import { VoiceMesh, VoiceRoom, isSupported as voiceSupported, unsupportedReason as voiceUnsupportedReason } from './voice.js?v=voice-turn-v3';
+import { VoiceMesh, VoiceRoom, isSupported as voiceSupported, unsupportedReason as voiceUnsupportedReason } from './voice.js?v=voice-curse-1';
 
 function escapeHtml(str) {
   return String(str ?? '')
@@ -5279,6 +5279,24 @@ class SvoyaIgraApp {
       ? (qv.audioType === 'voice' ? 'Голосовая загадка — микрофоны приглушены' : 'Играет музыка — микрофоны приглушены')
       : '';
     this.voice.setForcedMute(Boolean(reason), reason);
+    this._syncVoiceCurse(v);
+  }
+
+  /**
+   * Голосовое проклятие: если на этом игроке висит «писклявый голос», его
+   * микрофон уходит соперникам через питч-шифтер. В соло и без голосового
+   * чата делать нечего — эффект живёт только там, где есть кому слушать.
+   */
+  _syncVoiceCurse(v) {
+    if (!this.voiceOn || !this.voice) return;
+    const curse = v?.activeCurse;
+    const selfId = this._voiceSelfId();
+    const mine = curse && curse.targetId != null && String(curse.targetId) === selfId
+      && v?.phase === 'question';
+    const kind = mine ? curse.kind : null;
+    if (kind === (this._voiceCurseKind || null)) return;
+    this._voiceCurseKind = kind;
+    Promise.resolve(this.voice.setVoiceEffect(kind)).catch(() => {});
   }
 
   /** Перерисовывает только голосовые элементы, не весь экран (не рвёт видео и 3D). */

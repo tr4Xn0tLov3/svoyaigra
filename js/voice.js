@@ -194,6 +194,10 @@ export class VoiceMesh {
     // that instead of sitting in silence.
     this.warning = '';
     this.speakingPeers = new Set();
+    // Голосовое проклятие: null — обычный голос, иначе { kind, stream, dispose }.
+    this.voiceEffect = null;
+    this.sendStream = null;
+    this.voiceEffectFactory = null;
   }
 
   get active() {
@@ -289,7 +293,8 @@ export class VoiceMesh {
     // Keep the whole mesh on the same codec so every link renegotiates cheaply.
     this.peers.set(id, entry);
 
-    for (const track of this.localStream?.getAudioTracks() || []) pc.addTrack(track, this.localStream);
+    const outgoing = this.sendStream || this.localStream;
+    for (const track of outgoing?.getAudioTracks() || []) pc.addTrack(track, outgoing);
     // Grouping form rather than a bare `pc.addTransceiver()`: it forces one m-line
     // with sendrecv so the very first offer carries our microphone, even before
     // the remote side has said anything.
@@ -479,13 +484,68 @@ export class VoiceMesh {
     this._changed();
   }
 
+  /**
+   * Голосовое проклятие модификатора. Поток с эффектом встаёт вместо микрофонного
+   * у всех уже подключённых пиров, а новые соединения берут его сразу.
+   * `factory` инжектируется в тестах; в браузере берётся из voice-effects.js.
+   */
+  async setVoiceEffect(kind, factory = this.voiceEffectFactory) {
+    const wanted = kind || null;
+    if (wanted === (this.voiceEffect?.kind || null)) return this.state();
+    this._disposeVoiceEffect();
+    if (!wanted || !this.localStream) {
+      this.voiceEffect = null;
+      await this._swapOutgoingStream(this.localStream);
+      this._changed();
+      return this.state();
+    }
+    const build = factory || (await import('./voice-effects.js')).createVoiceEffectStream;
+    let effected = null;
+    try {
+      effected = build(this.localStream, { kind: wanted });
+    } catch {
+      effected = null;
+    }
+    // Модуль эффектов ещё не готов — вернёмся к этой пакости на следующем sync.
+    if (!effected && !factory) return this.state();
+    // Эффект не собрался — голос остаётся обычным, играть можно дальше.
+    if (!effected?.stream) return this.state();
+    this.voiceEffect = { kind: wanted, stream: effected.stream, dispose: effected.dispose };
+    const track = effected.stream.getAudioTracks()[0];
+    // Микрофон закрыт — эффект ждёт, но уходит пирам уже в новой версии.
+    if (track) track.enabled = this.micOpen;
+    await this._swapOutgoingStream(effected.stream);
+    this._changed();
+    return this.state();
+  }
+
+  _disposeVoiceEffect() {
+    const previous = this.voiceEffect;
+    this.voiceEffect = null;
+    try { previous?.dispose?.(); } catch { /* уже закрыт */ }
+  }
+
+  /** Подменяет трек во всех отправляющих трансиверах и в localStream. */
+  async _swapOutgoingStream(nextStream) {
+    this.sendStream = nextStream || null;
+    const track = nextStream?.getAudioTracks?.()[0] || null;
+    for (const entry of this.peers.values()) {
+      const sender = entry.pc?.getSenders?.().find((item) => item.track?.kind === 'audio' || item.track === null);
+      if (!sender || typeof sender.replaceTrack !== 'function') continue;
+      try { await sender.replaceTrack(track); } catch { /* пир отвалится сам */ }
+    }
+  }
+
   _applyMic() {
     const open = this.micOpen;
     for (const track of this.localStream?.getAudioTracks() || []) track.enabled = open;
+    // Трек с эффектом живёт отдельно: у него свой флаг enabled.
+    for (const track of this.sendStream?.getAudioTracks() || []) track.enabled = open;
     if (!open) this.send({ type: 'VOICE_SPEAKING', speaking: false });
   }
 
   destroy() {
+    this._disposeVoiceEffect();
     for (const id of [...this.peers.keys()]) this._dropPeer(id);
     this.meter?.destroy();
     this.meter = null;

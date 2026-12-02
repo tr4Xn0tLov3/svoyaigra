@@ -111,6 +111,17 @@ export const MODIFIER_CATALOG = {
     allowSelf: false,
     tone: 'crimson'
   },
+  voice_chipmunk: {
+    id: 'voice_chipmunk',
+    icon: '🐿️',
+    badge: '🐿️ ПИСКЛЯВЫЙ ГОЛОС',
+    shortName: 'Писклявый голос (соперники слышат бурундука)',
+    title: 'Кому включим писклявый голос?',
+    desc: 'Выбранный соперник весь текущий вопрос говорит в голосовом чате писклявым голосом — свои слова он слышит нормально, а вот остальные умирают со смеху.',
+    cta: '🐿️ Включить писк!',
+    allowSelf: false,
+    tone: 'pink'
+  },
   cursed_mark: {
     id: 'cursed_mark',
     icon: '💣',
@@ -276,7 +287,7 @@ export class GameEngine {
     );
 
     const mode = this.settings.nothingPersonalMode;
-    const pool = ['nothing_personal', 'mute_player', 'upside_down', 'mud_screen', 'runaway_buzzer', 'score_steal', 'cursed_mark'];
+    const pool = ['nothing_personal', 'mute_player', 'upside_down', 'mud_screen', 'runaway_buzzer', 'score_steal', 'voice_chipmunk', 'cursed_mark'];
 
     this.state.runtimeModifiers = this.pack.rounds.map((r) => {
       const grid = r.themes.map((t) =>
@@ -1174,6 +1185,15 @@ export class GameEngine {
           dodgesCount: 3
         };
         this._banner(`🤡 Убегающая кнопка! У игрока ${victim.name} кнопка ответа пустилась в бега!`, 'purple');
+      } else if (kind === 'voice_chipmunk') {
+        this.state.activeCurse = {
+          kind: 'voice_chipmunk',
+          targetId: victim.id,
+          targetName: victim.name,
+          actorId,
+          actorName
+        };
+        this._banner(`🐿️ Писклявый голос! Соперники слышат ${victim.name} бурундуком до конца вопроса!`, 'purple');
       } else if (kind === 'cursed_mark') {
         this.state.activeCurse = {
           kind: 'cursed_mark',
