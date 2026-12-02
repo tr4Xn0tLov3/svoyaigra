@@ -64431,7 +64431,10 @@
        "hint": "Горизонт событий. Ответ — про физику космоса.",
        "comment": "Гравитация там сильнее любой попытки улететь.",
        "difficulty": "standard",
-       "rotationId": "friends-party-new-l3-Астрофизика-1"
+       "rotationId": "friends-party-new-l3-Астрофизика-1",
+       "image": "./packs/media/images/new25/friends-blackhole-vacuum-socks.jpg",
+       "imageCredit": "Оригинальная иллюстрация для игры",
+       "imageAlt": "Что такое чёрная дыра?"
       },
       {
        "cost": 2000,
@@ -64440,7 +64443,10 @@
        "hint": "Чуть больше пятисот секунд",
        "comment": "Мы всегда видим Солнце немного в прошлом.",
        "difficulty": "standard",
-       "rotationId": "friends-party-new-l3-Астрофизика-2"
+       "rotationId": "friends-party-new-l3-Астрофизика-2",
+       "image": "./packs/media/images/new25/friends-sunlight-eight-minutes.jpg",
+       "imageCredit": "Оригинальная иллюстрация для игры",
+       "imageAlt": "Сколько времени идёт свет от Солнца до Земли?"
       },
       {
        "cost": 3000,
@@ -64538,7 +64544,10 @@
        "hint": "Слово и краска спорят",
        "comment": "Мозг сначала читает слово, а не смотрит на цвет.",
        "difficulty": "standard",
-       "rotationId": "friends-party-new-l3-Психология-и-мышление-2"
+       "rotationId": "friends-party-new-l3-Психология-и-мышление-2",
+       "image": "./packs/media/images/new25/friends-stroop-test-colors.jpg",
+       "imageCredit": "Оригинальная иллюстрация для игры",
+       "imageAlt": "Что показал струп-тест?"
       },
       {
        "cost": 3000,
@@ -64627,7 +64636,10 @@
        "hint": "Камни давят друг на друга",
        "comment": "Нагрузка идёт по кривой к опорам.",
        "difficulty": "standard",
-       "rotationId": "friends-party-new-l3-Архитектура-и-инженерия-1"
+       "rotationId": "friends-party-new-l3-Архитектура-и-инженерия-1",
+       "image": "./packs/media/images/new25/friends-arch-bridge-stones.jpg",
+       "imageCredit": "Оригинальная иллюстрация для игры",
+       "imageAlt": "Почему арка держит вес?"
       },
       {
        "cost": 2000,
@@ -64823,7 +64835,10 @@
        "hint": "Розеттский камень. Ответ — про нерешённую загадку прошлого.",
        "comment": "Он понял, что знаки обозначают звуки.",
        "difficulty": "standard",
-       "rotationId": "friends-party-new-l3-Архивные-загадки-1"
+       "rotationId": "friends-party-new-l3-Архивные-загадки-1",
+       "image": "./packs/media/images/new25/friends-rosetta-stone-scholar.jpg",
+       "imageCredit": "Оригинальная иллюстрация для игры",
+       "imageAlt": "Кто расшифровал египетские иероглифы?"
       },
       {
        "cost": 2000,
@@ -64832,7 +64847,10 @@
        "hint": "Извержение Везувия в 79 году",
        "comment": "Пустоты от тел залили гипсом и получили слепки.",
        "difficulty": "standard",
-       "rotationId": "friends-party-new-l3-Архивные-загадки-2"
+       "rotationId": "friends-party-new-l3-Архивные-загадки-2",
+       "image": "./packs/media/images/new25/friends-pompeii-ash-baker.jpg",
+       "imageCredit": "Оригинальная иллюстрация для игры",
+       "imageAlt": "Что случилось с Помпеями?"
       },
       {
        "cost": 3000,
