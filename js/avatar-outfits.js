@@ -54,7 +54,8 @@ export const OUTFIT_ITEMS = {
     { id: 'leather-black', color: '#22222a', shape: 'trousers', label: 'Кожаные брюки' },
     { id: 'track-burgundy', color: '#76303c', shape: 'trousers', label: 'Треки бордо' },
     { id: 'shorts-olive', color: '#6d7345', shape: 'shorts', label: 'Шорты олива' },
-    { id: 'shorts-beige', color: '#cdbb9b', shape: 'shorts', label: 'Шорты бежевые' }
+    { id: 'shorts-beige', color: '#cdbb9b', shape: 'shorts', label: 'Шорты бежевые' },
+    { id: 'shorts-bermuda', color: '#b9a97f', shape: 'shorts', label: 'Бермуды' }
   ],
   shoes: [
     { id: 'sneakers-white', color: '#faf8f4', shape: 'shoe', label: 'Белые кроссы' },
@@ -74,7 +75,8 @@ export const OUTFIT_ITEMS = {
     { id: 'loafers-brown', color: '#46342c', shape: 'shoe', label: 'Лоферы' },
     { id: 'crocs', color: '#8fd14a', shape: 'slipper', label: 'Кроксы' },
     { id: 'boots-rain', color: '#2f6b45', shape: 'boot', label: 'Дождевики' },
-    { id: 'sandals', color: '#8a5a34', shape: 'sandal', label: 'Сандалии' }
+    { id: 'sandals', color: '#8a5a34', shape: 'sandal', label: 'Сандалии' },
+    { id: 'slipons', color: '#e6dcc6', shape: 'shoe', label: 'Слипоны' }
   ],
   neck: [
     { id: 'chain-gold', color: '#ecc44c', shape: 'chain', label: 'Золотая цепь' },
@@ -91,6 +93,7 @@ export const OUTFIT_ITEMS = {
     { id: 'aviators', color: '#967a3c', shape: 'glasses', label: 'Авиаторы' },
     { id: 'aviators-white', color: '#f2f2f2', shape: 'glasses', label: 'Авиаторы в белой оправе' },
     { id: 'aviators-square', color: '#1e1e24', shape: 'glasses', label: 'Квадратные авиаторы' },
+    { id: 'glasses-cateye', color: '#20202a', shape: 'glasses', label: 'Кошачий глаз' },
     { id: 'sport', color: '#2f8fd6', shape: 'visor', label: 'Спортивный визор' },
     { id: 'round-clear', color: '#6b4a32', shape: 'glasses', label: 'Круглые прозрачные' },
     { id: 'white-frame', color: '#f2f2f2', shape: 'glasses', label: 'Белая оправа' }
@@ -102,7 +105,8 @@ export const OUTFIT_ITEMS = {
     { id: 'fedora', color: '#4a3626', shape: 'cowboy', label: 'Федора' },
     { id: 'bucket', color: '#cbb695', shape: 'bucket', label: 'Панама' },
     { id: 'hat-wide', color: '#7a6142', shape: 'cowboy', label: 'Широкополая шляпа' },
-    { id: 'cap-camp', color: '#5b5f66', shape: 'cap', label: 'Пятипанелька' }
+    { id: 'cap-camp', color: '#5b5f66', shape: 'cap', label: 'Пятипанелька' },
+    { id: 'cap-trucker', color: '#2c3e63', shape: 'cap', label: 'Кепка-тракер' }
   ]
 };
 
