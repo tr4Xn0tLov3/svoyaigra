@@ -63932,7 +63932,10 @@
        "hint": "Проект в Вене, 2019 год",
        "comment": "Рекорд не признали официальным из-за формата забега.",
        "difficulty": "standard",
-       "rotationId": "friends-party-new-l3-Спорт:-история-2"
+       "rotationId": "friends-party-new-l3-Спорт:-история-2",
+       "image": "./packs/media/images/new25/friends-marathon-pacer-runner.jpg",
+       "imageCredit": "Оригинальная иллюстрация для игры",
+       "imageAlt": "Кто пробежал марафон быстрее двух часов в особых условиях?"
       },
       {
        "cost": 3000,
@@ -64021,7 +64024,10 @@
        "hint": "Пустыня в Южной Америке",
        "comment": "Там есть станции, где дождя не было десятилетиями.",
        "difficulty": "standard",
-       "rotationId": "friends-party-new-l3-Рекорды-планеты-1"
+       "rotationId": "friends-party-new-l3-Рекорды-планеты-1",
+       "image": "./packs/media/images/new25/friends-desert-last-cactus.jpg",
+       "imageCredit": "Оригинальная иллюстрация для игры",
+       "imageAlt": "Какое место на Земле самое сухое?"
       },
       {
        "cost": 2000,
@@ -64119,7 +64125,10 @@
        "hint": "Титан, наказанный богами",
        "comment": "Его имя носят атласы карт.",
        "difficulty": "standard",
-       "rotationId": "friends-party-new-l3-Мифология-мира-1"
+       "rotationId": "friends-party-new-l3-Мифология-мира-1",
+       "image": "./packs/media/images/new25/friends-atlas-sky-shoulders.jpg",
+       "imageCredit": "Оригинальная иллюстрация для игры",
+       "imageAlt": "Кто в греческих мифах держал небесный свод на плечах?"
       },
       {
        "cost": 2000,
@@ -64217,7 +64226,10 @@
        "hint": "Формула Декарта. Ответ — про способ рассуждать.",
        "comment": "Он искал то, в чём нельзя сомневаться.",
        "difficulty": "standard",
-       "rotationId": "friends-party-new-l3-Философия-и-логика-1"
+       "rotationId": "friends-party-new-l3-Философия-и-логика-1",
+       "image": "./packs/media/images/new25/friends-cogito-thinker.jpg",
+       "imageCredit": "Оригинальная иллюстрация для игры",
+       "imageAlt": "Что означает «cogito ergo sum»?"
       },
       {
        "cost": 2000,
@@ -64226,7 +64238,10 @@
        "hint": "Простое объяснение лучше",
        "comment": "Лишние допущения только мешают.",
        "difficulty": "standard",
-       "rotationId": "friends-party-new-l3-Философия-и-логика-2"
+       "rotationId": "friends-party-new-l3-Философия-и-логика-2",
+       "image": "./packs/media/images/new25/friends-occam-razor-multi.jpg",
+       "imageCredit": "Оригинальная иллюстрация для игры",
+       "imageAlt": "В чём суть бритвы Оккама?"
       },
       {
        "cost": 3000,
@@ -64315,7 +64330,10 @@
        "hint": "Деньги дешевеют. Ответ — про деньги и выбор.",
        "comment": "На ту же сумму со временем купишь меньше.",
        "difficulty": "standard",
-       "rotationId": "friends-party-new-l3-Экономика-и-рынки-1"
+       "rotationId": "friends-party-new-l3-Экономика-и-рынки-1",
+       "image": "./packs/media/images/new25/friends-inflation-balloon-prices.jpg",
+       "imageCredit": "Оригинальная иллюстрация для игры",
+       "imageAlt": "Что такое инфляция?"
       },
       {
        "cost": 2000,
