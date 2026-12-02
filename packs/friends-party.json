@@ -11989,7 +11989,10 @@
        "hint": "Самая большая страна мира по площади",
        "comment": "Порядок полос сверху вниз: белая, синяя, красная.",
        "difficulty": "standard",
-       "rotationId": "friends-party-new-l1-Страны-и-флаги-1"
+       "rotationId": "friends-party-new-l1-Страны-и-флаги-1",
+       "image": "./packs/media/images/new25/friends-flag-stripes-argue.jpg",
+       "imageCredit": "Оригинальная иллюстрация для игры",
+       "imageAlt": "Флаг какой страны — бело-сине-красный триколор?"
       },
       {
        "cost": 200,
@@ -11998,7 +12001,10 @@
        "hint": "Островное государство, столица — Токио",
        "comment": "Красный круг символизирует восходящее солнце.",
        "difficulty": "standard",
-       "rotationId": "friends-party-new-l1-Страны-и-флаги-2"
+       "rotationId": "friends-party-new-l1-Страны-и-флаги-2",
+       "image": "./packs/media/images/new25/friends-flag-dot-question.jpg",
+       "imageCredit": "Оригинальная иллюстрация для игры",
+       "imageAlt": "У какой страны флаг с красным кругом на белом поле?"
       },
       {
        "cost": 300,
@@ -12087,7 +12093,10 @@
        "hint": "Самая быстрая, почти без атмосферы",
        "comment": "Год на этой планете короче трёх земных месяцев.",
        "difficulty": "standard",
-       "rotationId": "friends-party-new-l1-Космос-и-планеты-1"
+       "rotationId": "friends-party-new-l1-Космос-и-планеты-1",
+       "image": "./packs/media/images/new25/friends-planet-queue.jpg",
+       "imageCredit": "Оригинальная иллюстрация для игры",
+       "imageAlt": "Какая планета ближе всех к Солнцу?"
       },
       {
        "cost": 200,
@@ -12096,7 +12105,10 @@
        "hint": "Его видно ночью, на нём были астронавты",
        "comment": "Он всегда повёрнут к нам одной стороной.",
        "difficulty": "standard",
-       "rotationId": "friends-party-new-l1-Космос-и-планеты-2"
+       "rotationId": "friends-party-new-l1-Космос-и-планеты-2",
+       "image": "./packs/media/images/new25/friends-moon-nightcap.jpg",
+       "imageCredit": "Оригинальная иллюстрация для игры",
+       "imageAlt": "Как называют единственный естественный спутник Земли?"
       },
       {
        "cost": 300,
@@ -12185,7 +12197,10 @@
        "hint": "Стучит в груди около семидесяти раз в минуту",
        "comment": "Оно делает больше ста тысяч ударов в сутки.",
        "difficulty": "standard",
-       "rotationId": "friends-party-new-l1-Тело-человека-1"
+       "rotationId": "friends-party-new-l1-Тело-человека-1",
+       "image": "./packs/media/images/new25/friends-heart-drummer.jpg",
+       "imageCredit": "Оригинальная иллюстрация для игры",
+       "imageAlt": "Какой орган качает кровь по сосудам?"
       },
       {
        "cost": 200,
@@ -12283,7 +12298,10 @@
        "hint": "Бой часов ровно в полночь",
        "comment": "Первый день года отмечают почти во всех странах.",
        "difficulty": "standard",
-       "rotationId": "friends-party-new-l1-Праздники-и-традиции-1"
+       "rotationId": "friends-party-new-l1-Праздники-и-традиции-1",
+       "image": "./packs/media/images/new25/friends-newyear-tree-party.jpg",
+       "imageCredit": "Оригинальная иллюстрация для игры",
+       "imageAlt": "Какой праздник встречают с ёлкой и курантами?"
       },
       {
        "cost": 200,
@@ -12292,7 +12310,10 @@
        "hint": "Круглые, на масле. Ответ — повод или угощение.",
        "comment": "Круг символизировал солнце и весну.",
        "difficulty": "standard",
-       "rotationId": "friends-party-new-l1-Праздники-и-традиции-2"
+       "rotationId": "friends-party-new-l1-Праздники-и-традиции-2",
+       "image": "./packs/media/images/new25/friends-pancake-flip.jpg",
+       "imageCredit": "Оригинальная иллюстрация для игры",
+       "imageAlt": "Что пекут на Масленицу?"
       },
       {
        "cost": 300,
@@ -43312,7 +43333,9 @@
        "answer": "Меркурий.",
        "comment": "Короткий вопрос на школьную базу.",
        "rotationId": "school-ru-058",
-       "image": ""
+       "image": "./packs/media/images/new25/friends-planet-queue.jpg",
+       "imageCredit": "Оригинальная иллюстрация для игры",
+       "imageAlt": "Какая планета ближе всех к Солнцу?"
       },
       {
        "cost": 400,
