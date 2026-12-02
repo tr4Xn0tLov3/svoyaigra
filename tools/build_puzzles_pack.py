@@ -16,6 +16,12 @@ LEVELS = [
 ]
 
 QUESTION_TEXTS = {
+    "rebus": [
+        "Что зашифровано? Сложите два предмета в одно слово.",
+        "Какое слово получится из этих двух предметов?",
+        "Разгадайте ребус: два предмета дают слово.",
+        "Что здесь зашифровано?",
+    ],
     "rebus_easy": [
         "Что зашифровано на этой картинке?",
         "Какое слово спрятано в ребусе?",
@@ -62,84 +68,107 @@ QUESTION_TEXTS = {
 
 # 15 тем (по 5 на каждую механику) × 10 карточек. В каждом раунде все 15 тем,
 # поэтому движок не добирает темы из соседних уровней.
-PLAN = [
-    {
-        "id": "rebus", "folder": "rebus", "texts_key": "rebus",
-        "themes": [
-            ("Ребусы: простые пары", "rebus_easy", [
-                "rebus-kotleta-sample", "rebus-rakushka", "rebus-barsuk", "rebus-kompot",
-                "rebus-muhomor", "rebus-vinograd", "rebus-nosorog", "rebus-utkonos",
-                "rebus-sadovod", "rebus-myasorubka"]),
-            ("Ребусы: воз, вал и кол", "rebus_hard", [
-                "rebus-parovoz", "rebus-senoval", "rebus-molokovoz", "rebus-lesovoz",
-                "rebus-uglevoz", "rebus-vodovoz", "rebus-hlebovoz", "rebus-musorovoz",
-                "rebus-ledokol", "rebus-rybak"]),
-            ("Ребусы: ход и лаз", "rebus_hard", [
-                "rebus-snegohod", "rebus-lunohod", "rebus-parohod", "rebus-kanathod",
-                "rebus-morehod", "rebus-marsohod", "rebus-ledohod", "rebus-vodolaz",
-                "rebus-skalolaz", "rebus-samokat"]),
-            ("Ребусы: сено, лёд и хитрости", "rebus_hard", [
-                "rebus-senokos", "rebus-strelkoza", "rebus-shepot", "rebus-griboed",
-                "rebus-lovkost", "rebus-rassvet", "rebus-snegir", "rebus-vodoprovod",
-                "rebus-pylesos", "rebus-borsh"]),
-            ("Ребусы: запятая съедает букву", "rebus_comma", [
-                "rebus-koster", "rebus-kozel", "rebus-moryak", "rebus-sovok",
-                "rebus-rybolov", "rebus-kotel", "rebus-balkon", "rebus-stol",
-                "rebus-ugol", "rebus-osel"]),
-        ],
-    },
-    {
-        "id": "odd", "folder": "odd-one-out", "texts_key": "odd",
-        "themes": [
-            ("Кто лишний: разминка", "odd_easy", [
-                "odd-sample", "odd-fruits", "odd-floats", "odd-instruments", "odd-spoon",
-                "odd-tomato", "odd-mirror", "odd-eraser", "odd-watering", "odd-bow"]),
-            ("Кто лишний: вода и огонь", "odd_hard", [
-                "odd-holds-water", "odd-floats2", "odd-sinks", "odd-half-full",
-                "odd-in-water", "odd-hot-food", "odd-cold", "odd-day", "odd-noisy",
-                "odd-sweet"]),
-            ("Кто лишний: посчитай", "odd_hard", [
-                "odd-three-legs", "odd-three-wheel", "odd-button-holes", "odd-key-teeth",
-                "odd-petals", "odd-windows", "odd-six-legs", "odd-pairs", "odd-round",
-                "odd-tall"]),
-            ("Кто лишний: материал", "odd_hard", [
-                "odd-metal", "odd-ice-glass", "odd-magnet", "odd-inflatable", "odd-doors",
-                "odd-shadow", "odd-breaks", "odd-transparent", "odd-wool", "odd-cutlery"]),
-            ("Кто лишний: живое и факты", "odd_hard", [
-                "odd-lays-eggs", "odd-hibernates", "odd-sleeves", "odd-tails",
-                "odd-fruit-veg", "odd-thirsty", "odd-land", "odd-wings", "odd-slow",
-                "odd-not-food"]),
-        ],
-    },
-    {
-        "id": "ads", "folder": "ads", "texts_key": "ads",
-        "themes": [
-            ("Реклама: чудо-техника", "ads_easy", [
-                "ads-sample", "ads-catvacuum", "ads-toaster-shout", "ads-self-stirring-pot",
-                "ads-bouncing-chair", "ads-wifi-mushroom", "ads-socks-tv",
-                "ads-whistling-kettle-alarm", "ads-growing-sponge", "ads-bread-crumbs-cleaner"]),
-            ("Реклама: одежда и тело", "ads_easy", [
-                "ads-hat", "ads-wiperumbrella", "ads-navigationsocks", "ads-instantbeard",
-                "ads-rain-boots-flippers", "ads-umbrella-hat", "ads-growing-boots",
-                "ads-mice-gloves", "ads-rope-soap", "ads-sock-shield"]),
-            ("Реклама: еда и кухня", "ads_easy", [
-                "ads-souppills", "ads-singingfridge", "ads-non-melting-ice-cream",
-                "ads-instant-soup-cube", "ads-worm-spaghetti", "ads-edible-phone",
-                "ads-hatch-eggs", "ads-clockwork-spoon", "ads-air-in-jar",
-                "ads-bear-bee-perfume"]),
-            ("Реклама: побочный эффект", "ads_hard", [
-                "ads-alarmpillow", "ads-capybara-mattress", "ads-mushroom-spray",
-                "ads-cat-alarm", "ads-toothpaste-toothbrush", "ads-teleporting-rug",
-                "ads-hair-growth-foam", "ads-talking-carpet", "ads-instant-tan-spray",
-                "ads-self-clean-broom"]),
-            ("Реклама: невозможное", "ads_hard", [
-                "ads-mirror-truth", "ads-cat-piano", "ads-growing-beard-comb",
-                "ads-waterproof-paper", "ads-thermal-slippers", "ads-applause-machine",
-                "ads-chameleon-wallpaper", "ads-squeaky-floor", "ads-hedgehog-pillow",
-                "ads-hedgehog-comb"]),
-        ],
-    },
-]
+# Градация: уровень 1 — разминка, уровень 2 — средний, уровень 3 — сложный.
+# В каждом уровне ровно 15 тем, чтобы движок не подмешивал темы соседних уровней.
+PLAN = {
+    1: [
+        ("Ребусы: кот, рак и ком", "rebus", "rebus", [
+            "rebus-kotleta-sample", "rebus-rakushka", "rebus-barsuk", "rebus-kompot"]),
+        ("Ребусы: живое и шумное", "rebus", "rebus", [
+            "rebus-muhomor", "rebus-snegir", "rebus-utkonos", "rebus-nosorog"]),
+        ("Ребусы: сад и кухня", "rebus", "rebus", [
+            "rebus-vinograd", "rebus-sadovod", "rebus-senoval", "rebus-myasorubka"]),
+        ("Ребусы: пар, лёд и рыба", "rebus", "rebus", [
+            "rebus-parovoz", "rebus-ledokol", "rebus-rybak", "rebus-vodoprovod"]),
+        ("Ребусы: молоко и сено", "rebus", "rebus", [
+            "rebus-molokovoz", "rebus-pylesos", "rebus-strelkoza", "rebus-senokos"]),
+        ("Кто лишний: живность", "odd", "odd_easy", [
+            "odd-sample", "odd-fruits", "odd-floats"]),
+        ("Кто лишний: предметы", "odd", "odd_easy", [
+            "odd-instruments", "odd-spoon", "odd-eraser"]),
+        ("Кто лишний: свет и вода", "odd", "odd_easy", [
+            "odd-mirror", "odd-watering", "odd-tomato"]),
+        ("Кто лишний: пары и формы", "odd", "odd_easy", [
+            "odd-pairs", "odd-bow", "odd-round"]),
+        ("Кто лишний: тепло и холод", "odd", "odd_easy", [
+            "odd-hot-food", "odd-cold", "odd-sweet"]),
+        ("Реклама: чудо-техника", "ads", "ads_easy", [
+            "ads-sample", "ads-catvacuum", "ads-toaster-shout"]),
+        ("Реклама: одежда и обувь", "ads", "ads_easy", [
+            "ads-hat", "ads-rain-boots-flippers", "ads-umbrella-hat", "ads-rope-soap"]),
+        ("Реклама: еда и кухня", "ads", "ads_easy", [
+            "ads-souppills", "ads-non-melting-ice-cream", "ads-edible-phone"]),
+        ("Реклама: гаджеты и вещи", "ads", "ads_easy", [
+            "ads-navigationsocks", "ads-cat-alarm", "ads-socks-tv"]),
+        ("Реклама: дом и тело", "ads", "ads_easy", [
+            "ads-instantbeard", "ads-singingfridge", "ads-capybara-mattress"]),
+    ],
+    2: [
+        ("Ребусы: воз везёт", "rebus", "rebus_hard", [
+            "rebus-lesovoz", "rebus-uglevoz", "rebus-vodovoz", "rebus-hlebovoz"]),
+        ("Ребусы: в путь", "rebus", "rebus_hard", [
+            "rebus-snegohod", "rebus-lunohod", "rebus-marsohod", "rebus-parohod"]),
+        ("Ребусы: лазы и хитрости", "rebus", "rebus_hard", [
+            "rebus-vodolaz", "rebus-skalolaz", "rebus-kanathod", "rebus-samokat"]),
+        ("Ребусы: ремёсла", "rebus", "rebus_hard", [
+            "rebus-shepot", "rebus-griboed", "rebus-lovkost", "rebus-musorovoz"]),
+        ("Ребусы: море, небо и суп", "rebus", "rebus_hard", [
+            "rebus-morehod", "rebus-ledohod", "rebus-rassvet", "rebus-borsh"]),
+        ("Кто лишний: посчитай", "odd", "odd_hard", [
+            "odd-three-legs", "odd-three-wheel", "odd-button-holes"]),
+        ("Кто лишний: вода и вес", "odd", "odd_hard", [
+            "odd-sinks", "odd-holds-water", "odd-floats2"]),
+        ("Кто лишний: свойства", "odd", "odd_hard", [
+            "odd-breaks", "odd-transparent", "odd-wool"]),
+        ("Кто лишний: время и звук", "odd", "odd_hard", [
+            "odd-day", "odd-noisy", "odd-slow"]),
+        ("Кто лишний: природа", "odd", "odd_hard", [
+            "odd-thirsty", "odd-land", "odd-tall"]),
+        ("Реклама: техника с норовом", "ads", "ads_hard", [
+            "ads-self-stirring-pot", "ads-mushroom-spray", "ads-wiperumbrella"]),
+        ("Реклама: побочный эффект", "ads", "ads_hard", [
+            "ads-alarmpillow", "ads-bouncing-chair", "ads-mice-gloves"]),
+        ("Реклама: слишком много", "ads", "ads_hard", [
+            "ads-hair-growth-foam", "ads-growing-boots", "ads-growing-sponge"]),
+        ("Реклама: странные деликатесы", "ads", "ads_hard", [
+            "ads-worm-spaghetti", "ads-instant-soup-cube", "ads-hatch-eggs"]),
+        ("Реклама: живые предметы", "ads", "ads_hard", [
+            "ads-talking-carpet", "ads-cat-piano", "ads-clockwork-spoon"]),
+    ],
+    3: [
+        ("Ребусы: запятая съедает букву", "rebus", "rebus_comma", [
+            "rebus-koster", "rebus-kozel", "rebus-moryak", "rebus-sovok"]),
+        ("Ребусы: снова запятая", "rebus", "rebus_comma", [
+            "rebus-rybolov", "rebus-kotel", "rebus-balkon"]),
+        ("Ребусы: картинка и запятая", "rebus", "rebus_comma", [
+            "rebus-stol", "rebus-ugol", "rebus-osel"]),
+        ("Кто лишний: материал", "odd", "odd_hard", [
+            "odd-metal", "odd-ice-glass", "odd-inflatable"]),
+        ("Кто лишний: точный счёт", "odd", "odd_hard", [
+            "odd-key-teeth", "odd-petals", "odd-windows", "odd-six-legs"]),
+        ("Кто лишний: сюрприз в кадре", "odd", "odd_hard", [
+            "odd-doors", "odd-shadow", "odd-not-food"]),
+        ("Кто лишний: биология", "odd", "odd_hard", [
+            "odd-lays-eggs", "odd-hibernates", "odd-fruit-veg"]),
+        ("Кто лишний: магнит и объём", "odd", "odd_hard", [
+            "odd-magnet", "odd-half-full", "odd-in-water"]),
+        ("Кто лишний: одежда и хвосты", "odd", "odd_hard", [
+            "odd-sleeves", "odd-tails", "odd-wings", "odd-cutlery"]),
+        ("Реклама: невозможное", "ads", "ads_hard", [
+            "ads-teleporting-rug", "ads-mirror-truth", "ads-air-in-jar"]),
+        ("Реклама: тело и правда", "ads", "ads_hard", [
+            "ads-instant-tan-spray", "ads-growing-beard-comb", "ads-toothpaste-toothbrush"]),
+        ("Реклама: полезное и странное", "ads", "ads_hard", [
+            "ads-wifi-mushroom", "ads-waterproof-paper", "ads-thermal-slippers"]),
+        ("Реклама: чудо-приборы", "ads", "ads_hard", [
+            "ads-applause-machine", "ads-sock-shield", "ads-whistling-kettle-alarm"]),
+        ("Реклама: живность и запахи", "ads", "ads_hard", [
+            "ads-bear-bee-perfume", "ads-hedgehog-comb", "ads-hedgehog-pillow"]),
+        ("Реклама: уборка и звуки", "ads", "ads_hard", [
+            "ads-self-clean-broom", "ads-chameleon-wallpaper", "ads-squeaky-floor",
+            "ads-bread-crumbs-cleaner"]),
+    ],
+}
 
 def build_comment(family, base, meta):
     if family == "rebus":
@@ -153,46 +182,46 @@ def build():
     rounds = []
     for level_idx, level in enumerate(LEVELS):
         themes = []
-        for family in PLAN:
-            for theme_name, text_kind, files in family["themes"]:
-                texts_src = TEXTS[family["texts_key"]]
-                texts = QUESTION_TEXTS[text_kind]
-                theme_id = theme_name.lower().replace(" ", "-").replace(",", "")
-                pool = []
-                for i, base in enumerate(files):
-                    meta = texts_src[base]
-                    image = f"./packs/media/images/{family['folder']}/{base}.jpg"
-                    q = {
-                        "cost": level["costs"][0],
-                        "text": texts[i % len(texts)],
-                        "image": image,
-                        "hint": meta["hint"],
-                        "answer": meta["answer"],
-                        "comment": meta.get("comment") or build_comment(family["id"], base, meta),
-                        "rotationId": f"{base}-r{level_idx + 1}",
-                        "rotationGroup": f"{base}-r{level_idx + 1}",
-                    }
-                    if i in (2, 4) and level_idx >= 1:
-                        q["modifier"] = MODIFIERS[(i + level_idx + len(files)) % len(MODIFIERS)]
-                    pool.append(q)
-                board = [{**q, "cost": level["costs"][i]} for i, q in enumerate(pool[:5])]
-                themes.append({
-                    "name": theme_name,
-                    "description": THEME_HINTS[family["id"]],
-                    "questions": board,
-                    "questionPool": pool,
-                })
+        for theme_name, family_id, text_kind, files in PLAN[level_idx + 1]:
+            texts_src = TEXTS[family_id]
+            texts = QUESTION_TEXTS[text_kind]
+            theme_id = f"{family_id}-{level_idx + 1}-{len(themes) + 1}"
+            pool = []
+            for i, base in enumerate(files):
+                meta = texts_src[base]
+                image = f"./packs/media/images/{FOLDERS[family_id]}/{base}.jpg"
+                q = {
+                    "cost": level["costs"][0],
+                    "text": texts[i % len(texts)],
+                    "image": image,
+                    "hint": meta["hint"],
+                    "answer": meta["answer"],
+                    "comment": meta.get("comment") or build_comment(family_id, base, meta),
+                    "rotationId": f"{base}-r{level_idx + 1}",
+                    "rotationGroup": f"{base}-r{level_idx + 1}",
+                }
+                if i in (2, 4) and level_idx >= 1:
+                    q["modifier"] = MODIFIERS[(i + level_idx + len(files)) % len(MODIFIERS)]
+                pool.append(q)
+            board = [{**q, "cost": level["costs"][i]} for i, q in enumerate(pool[:5])]
+            themes.append({
+                "name": theme_name,
+                "description": THEME_HINTS[family_id],
+                "questions": board,
+                "questionPool": pool,
+            })
         rounds.append({"name": level["name"], "themes": themes})
 
     return {
         "id": "puzzles-party",
         "title": "🧩 Ребусы, «Кто лишний?» и безумная реклама",
         "author": "Своя Игра Online",
-        "difficulty": "Для компании — картинки, логика и чувство юмора",
+        "difficulty": "Три уровня: разминка на картинках → счёт и логика → запятые и подвохи",
         "description": (
-            "150 авторских карточек в пластилиновом стиле: ребусы с запятыми, "
-            "наборы «кто лишний» с подвохом и пародийные рекламные ролики. "
-            "15 тем в каждом уровне и у каждой карточки есть ответ, подсказка и разбор."
+            "150 авторских карточек в пластилиновом стиле, разложенных по сложности: "
+            "уровень 1 — простые ребусы и очевидный лишний предмет, уровень 2 — второй слог в ребусе, "
+            "счёт и материал, уровень 3 — запятые, точный счёт и невозможные товары. "
+            "15 тем в каждом уровне, у каждой карточки ответ, подсказка и разбор."
         ),
         "rules": (
             "Смотрите на картинку вместе и отвечайте одним словом. "
@@ -203,6 +232,8 @@ def build():
         "rounds": rounds,
     }
 
+
+FOLDERS = {"rebus": "rebus", "odd": "odd-one-out", "ads": "ads"}
 
 THEME_HINTS = {
     "rebus": "Два предмета складываются в одно слово, запятая убирает последнюю букву.",
