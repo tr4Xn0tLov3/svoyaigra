@@ -44,6 +44,8 @@ test('every modifier has its own audio file in the repository', () => {
 // «Ничего личного» звучит не в момент выбора жертвы, а вместе с огненной
 // рамкой (клиентский zeroCharge), иначе кадр и звук расходятся на чужих экранах.
 const ZERO_OUT_SILENT_AT_LAUNCH = 'nothing_personal';
+// «Шулер» — обёртка: сначала шелест колоды, потом звук выпавшей пакости.
+const WRAPPER = 'shuffler';
 
 test('every modifier plays its own sound instead of a shared clip', () => {
   const played = new Map();
@@ -59,12 +61,16 @@ test('every modifier plays its own sound instead of a shared clip', () => {
       assert.deepEqual(sounds, [], 'обнуление молчит на старте: звук играет вместе с огненной рамкой');
       continue;
     }
+    if (kind === WRAPPER) {
+      assert.equal(sounds[0], 'modifier:shuffler', 'сначала шелест колоды и переворот карты');
+      continue;
+    }
     assert.deepEqual(sounds, [`modifier:${kind}`], `${kind} должен играть ровно свой звук, а сыграл ${JSON.stringify(sounds)}`);
   }
   const distinct = new Set([...played.entries()]
-    .filter(([kind]) => kind !== ZERO_OUT_SILENT_AT_LAUNCH)
+    .filter(([kind]) => kind !== ZERO_OUT_SILENT_AT_LAUNCH && kind !== WRAPPER)
     .map(([, sounds]) => sounds[0]));
-  assert.equal(distinct.size, MODIFIER_IDS.length - 1, 'все остальные звуки разные');
+  assert.equal(distinct.size, MODIFIER_IDS.length - 2, 'все остальные звуки разные');
 });
 
 test('the zero-out blast is a composed clip fired with the animation, not a voice clip', () => {

@@ -4854,3 +4854,69 @@ body.voice-forced-muted .voice-btn.voice-on { box-shadow: 0 0 0 3px rgba(245, 19
   .room-chat.is-closed .room-chat-toggle { min-height: 32px; padding: 0 10px; }
   .podiums-row .host-seat { margin-right: 8px; }
 }
+
+
+/* --- Шулер: колода карт на сцене модификатора --- */
+.shuffler-deck {
+  display: flex;
+  justify-content: center;
+  align-items: flex-end;
+  gap: 10px;
+  margin: 18px 0 6px;
+  perspective: 800px;
+}
+
+.shuffler-card {
+  display: grid;
+  place-items: center;
+  width: 58px;
+  height: 82px;
+  font-size: 34px;
+  line-height: 1;
+  border-radius: 10px;
+  background: linear-gradient(160deg, #2b2f5e, #171a38);
+  border: 2px solid rgba(255, 255, 255, 0.18);
+  box-shadow: 0 10px 22px rgba(0, 0, 0, 0.35);
+  transform: rotate(-8deg) translateY(6px);
+  animation: shuffler-idle 2.4s ease-in-out infinite;
+}
+
+.shuffler-card:nth-child(2) { transform: rotate(-3deg) translateY(2px); animation-delay: 0.2s; }
+.shuffler-card:nth-child(3) { transform: rotate(3deg) translateY(2px); animation-delay: 0.4s; }
+.shuffler-card.is-top {
+  transform: rotate(8deg);
+  animation: shuffler-flip 2.4s ease-in-out infinite;
+  animation-delay: 0.6s;
+}
+
+@keyframes shuffler-idle {
+  0%, 100% { translate: 0 0; }
+  50% { translate: 0 -4px; }
+}
+
+/* «Переворот карты»: карта уходит ребром и возвращается лицом */
+@keyframes shuffler-flip {
+  0%, 45% { transform: rotate(8deg) rotateY(0deg); }
+  70% { transform: rotate(8deg) rotateY(92deg); }
+  100% { transform: rotate(8deg) rotateY(0deg); }
+}
+
+.shuffler-reveal {
+  margin: 10px auto 0;
+  padding: 8px 14px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  font-size: 15px;
+  animation: shuffler-reveal-in 0.5s ease-out both;
+}
+
+@keyframes shuffler-reveal-in {
+  from { opacity: 0; transform: rotateX(-90deg); }
+  to { opacity: 1; transform: rotateX(0deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .shuffler-card, .shuffler-card.is-top { animation: none; }
+  .shuffler-reveal { animation: none; }
+}

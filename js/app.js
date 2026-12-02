@@ -3,10 +3,10 @@
 import { sound } from './audio.js';
 import { selectUniqueImageQuestions } from './question-frame-rotation.js?v=frame-mixer-deezer-vfx-v2';
 import { HostNetwork, PlayerNetwork, generateRoomCode, generateHostToken } from './network.js?v=host-recovery-20261128';
-import { GameEngine, AVATARS, COLORS, MODIFIER_CATALOG, SCORE_ZERO_VFX_DURATION_MS, SCORE_ZERO_CHARGE_MS, SCORE_ZERO_PAUSE_MS } from './state.js?v=voice-curse-1';
+import { GameEngine, AVATARS, COLORS, MODIFIER_CATALOG, SCORE_ZERO_VFX_DURATION_MS, SCORE_ZERO_CHARGE_MS, SCORE_ZERO_PAUSE_MS } from './state.js?v=shuffler-1';
 import { PackBuilderModal } from './editor.js';
 import { REALTIME_WS_URL } from './config.js';
-import { VoiceMesh, VoiceRoom, isSupported as voiceSupported, unsupportedReason as voiceUnsupportedReason } from './voice.js?v=voice-curse-1';
+import { VoiceMesh, VoiceRoom, isSupported as voiceSupported, unsupportedReason as voiceUnsupportedReason } from './voice.js?v=shuffler-1';
 
 function escapeHtml(str) {
   return String(str ?? '')
@@ -4048,6 +4048,9 @@ class SvoyaIgraApp {
       if (meta.id === 'runaway_buzzer') {
         return `Счёт: <b>${formatScore(p.score)}</b> · 🤡 3 уворота`;
       }
+      if (meta.id === 'shuffler') {
+        return `Счёт: <b>${formatScore(p.score)}</b> · 🃏 Карта из колоды`;
+      }
       if (meta.id === 'cursed_mark') {
         const isSelf = p.id === ms.actorId;
         return isSelf ? `🎲 НА СЕБЯ: <b>+2× куш / −2× штраф</b>` : `На соперника: <b>+2× / −2×</b>`;
@@ -4059,6 +4062,7 @@ class SvoyaIgraApp {
       <div class="special-event-card np-theme tone-${escapeHtml(meta.tone || 'crimson')}">
         <div class="panel-tag">🎲 МОДИФИКАТОР ВОПРОСА</div>
         <div class="np-badge">${escapeHtml(meta.badge)}</div>
+        ${ms.drawnKind && MODIFIER_CATALOG[ms.drawnKind] ? `<div class="shuffler-reveal">Перевёрнутая карта: <b>${escapeHtml(MODIFIER_CATALOG[ms.drawnKind].badge)}</b></div>` : ''}
         <h2>${escapeHtml(meta.title)}</h2>
         <p class="special-sub">
           ${actor
@@ -4066,6 +4070,15 @@ class SvoyaIgraApp {
             : isSoloHostChoice ? `Ведущий играет соло — модификатор можно пропустить.<br>${escapeHtml(meta.desc)}` : escapeHtml(meta.desc)}
         </p>
 
+        ${meta.id === 'shuffler' && !ms.resolving ? `
+          <div class="shuffler-deck" aria-hidden="true">
+            <span class="shuffler-card">🂠</span>
+            <span class="shuffler-card">🂠</span>
+            <span class="shuffler-card">🂠</span>
+            <span class="shuffler-card is-top">🂠</span>
+          </div>
+          <p class="muted-sm">Колода краплёная: какая пакость выпадет — не знает даже ведущий.</p>
+        ` : ''}
         ${ms.resolving ? `
           <div class="waiting-note np-pulse">🔥 Снаряд уже летит к жертве. Счёт обнулится после взрыва.</div>
         ` : canDecide ? isSoloHostChoice ? `
