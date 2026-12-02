@@ -1,5 +1,7 @@
 // Авторитетный игровой движок «Своей игры» (работает на стороне Ведущего)
 
+import { normalizeLook } from './avatar-outfits.js?v=outfit-5';
+
 // Максимум тем в раунде: пак может отдавать 25 плиток на колесо.
 const MAX_ROUND_THEMES = 25;
 
@@ -511,7 +513,7 @@ export class GameEngine {
 
   // --- Управление игроками ---
 
-  handlePlayerJoin(playerId, { name, bio, avatar, color, isSpectator }) {
+  handlePlayerJoin(playerId, { name, bio, avatar, color, look, isSpectator }) {
     if (isSpectator) {
       this._emit();
       return;
@@ -525,6 +527,7 @@ export class GameEngine {
         existing.bio = String(bio || '').trim().slice(0, 320);
         if (avatar) existing.avatar = avatar;
         if (color) existing.color = color;
+        if (look !== undefined) existing.look = normalizeLook(look);
       }
     } else {
       const idx = this.state.players.length;
@@ -534,6 +537,7 @@ export class GameEngine {
         bio: String(bio || '').trim().slice(0, 320),
         avatar: avatar || AVATARS[idx % AVATARS.length],
         color: color || COLORS[idx % COLORS.length],
+        look: normalizeLook(look),
         score: 0,
         online: true,
         hints: this._makeInitialHints(),
