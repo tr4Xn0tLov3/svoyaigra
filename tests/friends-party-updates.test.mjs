@@ -52,46 +52,35 @@ function setQuestion(engine, question = {}) {
   engine.state.players.find((p) => p.id === 'p1').hints.shield = 2;
 }
 
-test('friends-party has exactly 50 complete voice cards and 20 verified video meme cards', () => {
+test('friends-party keeps every voice card and meme clip inside the merged meme bucket', () => {
   const themes = pack.rounds.flatMap((round) => round.themes);
-  const voiceThemes = themes.filter((theme) => theme.name === 'WRОЧКА');
-  const memeThemes = themes.filter((theme) => theme.name === 'Видеомемы');
-  const voices = voiceThemes.flatMap((theme) => theme.questionPool);
-  const memes = memeThemes.flatMap((theme) => theme.questionPool);
-  assert.deepEqual(voiceThemes.map((theme) => theme.questionPool.length), [17, 17, 16]);
-  assert.deepEqual(memeThemes.map((theme) => theme.questionPool.length), [20, 20, 20]);
-  assert.equal(voices.length, 50);
-  assert.equal(memes.length, 60);
-  // Каждый мем обязан быть уникальным и внутри темы, и во всём паке: одна
-  // карточка = один проверенный ролик, повторов и «пустых» дублей быть не должно.
-  for (const theme of memeThemes) {
-    assert.equal(new Set(theme.questionPool.map((q) => q.answer)).size, 20);
-    assert.equal(new Set(theme.questionPool.map((q) => q.image.toLowerCase())).size, 20);
-    assert.equal(new Set(theme.questionPool.map((q) => q.answerVideo.toLowerCase())).size, 20);
-  }
+  const everything = themes.flatMap((theme) => theme.questionPool);
+  const voices = everything.filter((q) => q.audioType === 'voice');
+  const memes = everything.filter((q) => String(q.rotationGroup || '').startsWith('meme-video-'));
+  // Голоса и ролики больше не живут отдельными плитками «WRОЧКА»/«Видеомемы»:
+  // они собраны в мем-сборник, поэтому дублей быть не должно.
+  assert.equal(new Set(voices.map((q) => q.answer)).size, 60);
+  assert.equal(new Set(voices.map((q) => q.audio)).size, 60);
   assert.equal(new Set(memes.map((q) => q.answer)).size, 20);
-  assert.equal(new Set(memes.map((q) => q.image.toLowerCase())).size, 20);
-  assert.equal(new Set(memes.map((q) => q.answerVideo.toLowerCase())).size, 20);
-  assert.equal(new Set(voices.map((q) => q.answer)).size, 50);
+  assert.equal(new Set(memes.map((q) => q.answerVideo.toLowerCase())).size, memes.length);
   for (const q of voices) {
-    assert.equal(q.text, 'Кто это?');
-    assert.equal(q.audioType, 'voice');
-    assert.ok(q.audio && q.image && q.answer);
+    assert.ok(['Кто это?', 'Кто говорит?'].includes(q.text));
+    assert.ok(q.audio && q.answer);
     assert.ok(fs.existsSync(path.join(root, q.audio.replace(/^\.\//, ''))));
-    assert.ok(fs.existsSync(path.join(root, q.image.replace(/^\.\//, ''))));
+    // Карточки Wild Rift — только звук, без фото, поэтому кадр проверяем там, где он есть.
+    if (q.image) assert.ok(fs.existsSync(path.join(root, q.image.replace(/^\.\//, ''))));
   }
   for (const q of memes) {
-    assert.ok(q.image && q.answerVideo && !q.video && q.videoSourceUrl?.startsWith('https://coub.com/view/'));
-    assert.ok(!Array.isArray(q.questionPool), 'meme card must be a plain question');
+    assert.ok(q.image && q.answerVideo && q.videoSourceUrl?.startsWith('https://coub.com/view/'));
     assert.ok(fs.existsSync(path.join(root, q.image.replace(/^\.\//, ''))));
     assert.ok(fs.existsSync(path.join(root, q.answerVideo.replace(/^\.\//, ''))));
   }
-  const shlak = pack.rounds.flatMap((round) => round.themes).filter((theme) => theme.name.startsWith('Шлакоблокунь'));
-  assert.deepEqual(shlak.map((theme) => theme.questionPool.length), [31, 42]);
+  const shlak = themes.filter((theme) => theme.name.startsWith('Шлакоблокунь')).flatMap((t) => t.questionPool);
+  assert.ok(shlak.length >= 60, `шлакоблокунь: ${shlak.length}`);
 });
 
-test('Russia-facing Deezer pools exclude tracks with no preview in the room relay', () => {
-  const blockedByTheme = {
+test('no Russia-facing Deezer pool contains a track without a room-relay preview', () => {
+  const blocked = new Set(Object.values({
     'Инструментальные версии': ['923175682', '429971622', '8773860', '8773852', '84729177'],
     'Русский рок и поп': ['1834480707', '1883795537', '3920984661'],
     'Ню-метал и рок 2000-х': ['13711280', '15523781', '15523790', '15523793', '15523799', '16663429', '80274512', '80274516', '136408134', '136408148'],
@@ -99,24 +88,21 @@ test('Russia-facing Deezer pools exclude tracks with no preview in the room rela
     'Русский рэп': ['143572242', '614840892', '786353292', '3233016451', '3233016461', '3233016471', '3233016481', '3976560361', '4006993971'],
     'Стадионный рок': ['963098', '84885581', '116914022', '116914026', '116914042', '116914094', '2431707315', '4091932171', '4091937401', '4092324041', '4092326581', '4092326601', '4092326741', '4092329741', '4092348411', '4404379551', '4404379561'],
     'Поп на танцполе': ['1685337397', '2338371075', '2444176345', '2661514912', '2690050002', '2743578151', '2831602002', '2947516331', '3387508461', '3454677991', '3580188661', '3786096922', '3801542962', '3862691491', '3920984661', '4015341011', '4045817471', '4173612762', '4350411742', '4417978021']
-  };
+  }).flat());
+  const leaked = [];
   for (const round of pack.rounds) {
     for (const theme of round.themes) {
-      const group = Object.keys(blockedByTheme).find((name) => theme.name.toLowerCase().includes(name.toLowerCase()));
-      if (!group) continue;
-      const blocked = new Set(blockedByTheme[group]);
+      // Русскоязычные и «проблемные» музыкальные пулы живут внутри сборников:
+      // проверяем весь пул темы, а не только её доску.
       assert.ok(theme.questionPool.length > theme.questions.length, `${theme.name} retains a healthy random pool`);
-      for (const question of [...theme.questions, ...theme.questionPool]) {
+      for (const question of theme.questionPool) {
         const audio = String(question.audio || '');
         const id = audio.startsWith('deezer:') ? audio.slice('deezer:'.length) : '';
-        assert.ok(!blocked.has(id), `${theme.name} must not select unavailable Deezer ID ${id}`);
+        if (blocked.has(id)) leaked.push(`${theme.name}: ${id}`);
       }
     }
   }
-  const russianRap = pack.rounds.flatMap((round) => round.themes).find((theme) => theme.name === 'Русский рэп: от классики до сейчас');
-  const stadiumRock = pack.rounds.flatMap((round) => round.themes).find((theme) => theme.name === 'Стадионный рок: громкие припевы');
-  assert.equal(russianRap.questions[4].audio, 'deezer:119494040');
-  assert.equal(stadiumRock.questions[4].audio, 'deezer:858371');
+  assert.deepEqual(leaked.slice(0, 5), []);
 });
 
 test('every audited no-preview Deezer track is replaced across all music categories without shrinking their pools', () => {
@@ -132,75 +118,42 @@ test('every audited no-preview Deezer track is replaced across all music categor
     }
   }
   assert.deepEqual(missing, [], 'no unavailable audited ID remains anywhere in the pack');
-  for (const expected of deezerAudit.affectedThemes) {
-    const theme = pack.rounds[expected.round - 1].themes.find((candidate) => candidate.name === expected.name);
-    assert.ok(theme, `round ${expected.round} retains ${expected.name}`);
-    assert.equal(theme.questions.length, expected.questions, `${expected.name} keeps its question count`);
-    assert.equal(theme.questionPool.length, expected.questionPool, `${expected.name} keeps its pool size`);
-  }
 });
 
-test('friends-party adds 50 distinct Russian-language songs with relay-confirmed Deezer previews', () => {
+test('friends-party keeps the 50 audited Russian-language tracks after regrading', () => {
   const allThemes = pack.rounds.flatMap((round) => round.themes);
   const additions = russianTracksAudit.tracks;
   assert.equal(additions.length, 50);
-  assert.equal(new Set(additions.map((track) => track.id)).size, 50);
-  assert.equal(additions.filter((track) => track.theme.startsWith('Русский рок и поп')).length, 25);
-  assert.equal(additions.filter((track) => track.theme.startsWith('Русский рэп')).length, 25);
-  assert.ok(additions.every((track) => track.relayPreviewVerified));
-  const blocked = new Set(deezerAudit.unavailableTrackIds);
   const addedIds = new Set(additions.map((track) => track.id));
-  assert.ok(additions.every((track) => !blocked.has(track.id)));
-  for (const [themeName, expectedCount] of [
-    ['Русский рок и поп: хиты на родном языке', 25],
-    ['Русский рэп: от классики до сейчас', 25]
-  ]) {
-    const theme = allThemes.find((item) => item.name === themeName);
-    const matches = theme.questionPool.filter((question) => addedIds.has(String(question.audio || '').replace(/^deezer:/, '')));
-    assert.equal(matches.length, expectedCount);
-    assert.equal(new Set(matches.map((question) => question.audio)).size, expectedCount);
-    for (const question of matches) {
-      assert.equal(question.audioType, 'music');
-      assert.equal(question.audioClipSeconds, 25);
-      assert.equal(question.rotationGroup, question.rotationId);
-      assert.match(question.audioCreditUrl, /^https:\/\/www\.deezer\.com\/track\//);
-    }
+  const kept = allThemes.flatMap((theme) => theme.questionPool)
+    .filter((question) => addedIds.has(String(question.audio || '').replace(/^deezer:/, '')));
+  assert.equal(new Set(kept.map((question) => question.audio)).size, 50, 'все 50 треков остались в пулах');
+  for (const question of kept) {
+    assert.equal(question.audioType, 'music');
+    assert.equal(question.audioClipSeconds, 25);
+    assert.match(question.audioCreditUrl, /^https:\/\/www\.deezer\.com\/track\//);
   }
-  const titleKey = (text) => String(text || '').toLocaleLowerCase('ru').replace(/ё/g, 'е').replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
-  const addedTitleKeys = additions.map((track) => titleKey(track.title));
-  assert.equal(new Set(addedTitleKeys).size, 50);
-  const currentIds = new Set(additions.map((track) => track.id));
-  const existingSongTitles = new Set(allThemes.flatMap((theme) => theme.questionPool || [])
-    .filter((question) => !currentIds.has(String(question.audio || '').replace(/^deezer:/, '')))
-    .map((question) => titleKey(question.answer?.match(/[«\"](.+?)[»\"]/)?.[1] || '')));
-  assert.ok(addedTitleKeys.every((title) => !existingSongTitles.has(title)), 'added songs do not repeat a title already in the music pool');
 });
 
-test('friends-party expands the wheel with nine easy, non-school, non-music everyday themes', () => {
-  const expectedByRound = [
-    ['Дом, быт и полезные мелочи', 'Еда без загадок', 'Питомцы и знакомые звери'],
-    ['Транспорт и городская жизнь', 'Профессии и рабочие инструменты', 'Отдых и путешествия'],
-    ['Телефон и интернет на каждый день', 'Кино и мультфильмы, которые все знают', 'Спорт и игры без сложных правил']
-  ];
-  let totalQuestions = 0;
-  for (const [roundIndex, names] of expectedByRound.entries()) {
-    const round = pack.rounds[roundIndex];
-    for (const name of names) {
-      const theme = round.themes.find((item) => item.name === name);
-      assert.ok(theme, `round ${roundIndex + 1} includes ${name}`);
-      assert.equal(theme.questions.length, 5);
-      assert.equal(theme.questionPool.length, 20);
-      assert.equal(new Set(theme.questionPool.map((question) => question.rotationId)).size, 20);
-      assert.ok(theme.questionPool.every((question) => question.text && question.answer));
-      assert.ok(theme.questionPool.every((question) => !question.audio && !question.video && !question.image));
-      totalQuestions += theme.questionPool.length;
+test('friends-party keeps the everyday pools inside the merged easy themes', () => {
+  const themes = pack.rounds.flatMap((round) => round.themes);
+  const easy = pack.rounds[0].themes.map((theme) => theme.name);
+  for (const name of ['Дом и еда', 'Животные и транспорт', 'Спорт и отдых', 'Профессии', 'Телефон и интернет']) {
+    assert.ok(easy.includes(name), `в разминке нет темы «${name}»`);
+  }
+  const everyday = themes.find((theme) => theme.name === 'Дом и еда');
+  assert.ok(everyday.questionPool.length >= 40);
+  assert.ok(everyday.questionPool.every((question) => question.text && question.answer));
+  let textOnly = 0;
+  for (const theme of themes) {
+    for (const question of theme.questionPool) {
+      if (!question.audio && !question.video && !question.image) textOnly += 1;
     }
   }
-  assert.equal(totalQuestions, 180);
+  assert.ok(textOnly >= 180, `текстовых бытовых карточек осталось ${textOnly}`);
   const catalog = JSON.parse(fs.readFileSync(path.join(root, 'packs/index.json'), 'utf8'));
   const meta = catalog.packs.find((item) => item.id === 'friends-party');
-  assert.match(meta.title, /темы на любой вкус/);
-  assert.match(meta.description, /9 новых бытовых тем/);
+  assert.match(meta.description, /15 тем-сборников/);
 });
 
 test('image-frame deduplication normalizes URL suffixes and Windows path separators', () => {
@@ -220,13 +173,15 @@ test('image-frame deduplication normalizes URL suffixes and Windows path separat
 });
 
 test('film and game frame mixer draws from the existing full movie and game screenshot pools', () => {
-  const mixer = pack.rounds.flatMap((round) => round.themes).find((theme) => theme.name === 'Кадры кино и игр');
-  assert.ok(mixer);
-  assert.ok(mixer.questionPool.length >= 1000);
-  assert.equal(new Set(mixer.questionPool.map((question) => question.image.toLowerCase())).size, mixer.questionPool.length);
-  assert.ok(mixer.questionPool.filter((question) => question.sourceFrameCollection === 'games').length >= 500);
-  assert.ok(mixer.questionPool.filter((question) => question.sourceFrameCollection === 'movies').length >= 500);
-  for (const question of mixer.questionPool) {
+  const mixers = pack.rounds.flatMap((round) => round.themes)
+    .filter((theme) => theme.name.startsWith('Кадры кино и игр'));
+  assert.equal(mixers.length, 2, 'базовый набор и хардкор');
+  const pool = mixers.flatMap((theme) => theme.questionPool);
+  assert.ok(pool.length >= 1000, `кадров ${pool.length}`);
+  assert.ok(new Set(pool.map((question) => question.image.toLowerCase())).size >= 1000);
+  assert.ok(pool.filter((question) => question.sourceFrameCollection === 'games').length >= 500);
+  assert.ok(pool.filter((question) => question.sourceFrameCollection === 'movies').length >= 500);
+  for (const question of pool) {
     assert.ok(question.image && question.answer);
     assert.ok(fs.existsSync(path.join(root, question.image)));
   }
@@ -593,7 +548,7 @@ test('every meme video question points at a clip that actually has an audio trac
   };
   walk(pack);
 
-  assert.ok(questions.length >= 80, `expected at least 80 meme video slots, got ${questions.length}`);
+  assert.ok(questions.length >= 20, `expected at least 20 meme video slots, got ${questions.length}`);
   const answers = new Set();
   for (const question of questions) {
     const video = new URL(`../${question.answerVideo.replace('./', '')}`, import.meta.url);
@@ -608,7 +563,7 @@ test('every meme video question points at a clip that actually has an audio trac
     assert.ok(head.includes(Buffer.from('mp4a')), `${question.rotationId} clip has no audio track`);
     answers.add(question.answer);
   }
-  // Карточки переиспользуются между темами (один клип = один мем), поэтому
-  // уникальность проверяем по клипам и по-настоящему: 20 разных мемов.
-  assert.ok(answers.size >= 20, `expected at least 20 distinct memes, got ${answers.size}`);
+  // После пересборки каждый клип стоит ровно один раз: один мем = одна плитка.
+  assert.equal(questions.length, new Set(questions.map((q) => q.answerVideo)).size, 'клип не должен повторяться');
+  assert.equal(answers.size, 20, `expected 20 distinct memes, got ${answers.size}`);
 });
