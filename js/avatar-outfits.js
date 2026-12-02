@@ -88,6 +88,7 @@ export const OUTFIT_ITEMS = {
   eyewear: [
     { id: 'aviators', color: '#967a3c', shape: 'glasses', label: 'Авиаторы' },
     { id: 'aviators-white', color: '#f2f2f2', shape: 'glasses', label: 'Авиаторы в белой оправе' },
+    { id: 'aviators-square', color: '#1e1e24', shape: 'glasses', label: 'Квадратные авиаторы' },
     { id: 'sport', color: '#2f8fd6', shape: 'visor', label: 'Спортивный визор' },
     { id: 'round-clear', color: '#6b4a32', shape: 'glasses', label: 'Круглые прозрачные' },
     { id: 'white-frame', color: '#f2f2f2', shape: 'glasses', label: 'Белая оправа' }
