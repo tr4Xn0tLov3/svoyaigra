@@ -3,10 +3,10 @@
 import { sound } from './audio.js';
 import { selectUniqueImageQuestions } from './question-frame-rotation.js?v=frame-mixer-deezer-vfx-v2';
 import { HostNetwork, PlayerNetwork, generateRoomCode, generateHostToken } from './network.js?v=host-recovery-20261128';
-import { GameEngine, AVATARS, COLORS, MODIFIER_CATALOG, SCORE_ZERO_VFX_DURATION_MS, SCORE_ZERO_CHARGE_MS, SCORE_ZERO_PAUSE_MS } from './state.js?v=shuffler-4';
+import { GameEngine, AVATARS, COLORS, MODIFIER_CATALOG, SCORE_ZERO_VFX_DURATION_MS, SCORE_ZERO_CHARGE_MS, SCORE_ZERO_PAUSE_MS } from './state.js?v=shuffler-11';
 import { PackBuilderModal } from './editor.js';
 import { REALTIME_WS_URL } from './config.js';
-import { VoiceMesh, VoiceRoom, isSupported as voiceSupported, unsupportedReason as voiceUnsupportedReason } from './voice.js?v=shuffler-4';
+import { VoiceMesh, VoiceRoom, isSupported as voiceSupported, unsupportedReason as voiceUnsupportedReason } from './voice.js?v=shuffler-11';
 
 function escapeHtml(str) {
   return String(str ?? '')
@@ -1348,6 +1348,7 @@ class SvoyaIgraApp {
       this.engine.state.roomCode = roomCode;
       this.engine.resumePendingZeroOut();
       this.engine.resumeCellPreview();
+      this.engine.resumeShuffleReveal();
       this.selectedPackMeta = this.repoPacks.find((p) => p.id === restore.pack.id) || this.selectedPackMeta;
       this.engine.onChange = () => this._onHostEngineChange();
     } else {
@@ -4012,11 +4013,15 @@ class SvoyaIgraApp {
    * стопка раскрывается веером, центральная карта переворачивается лицом,
    * и на ней виден выпавший модификатор. Кадры держатся до конца сцены.
    */
-  _renderShufflerFan(ms, { stayOnScreen = false } = {}) {
-    const drawn = ms.drawnKind && MODIFIER_CATALOG[ms.drawnKind];
+  _renderShufflerFan(ms, { stayOnScreen = false, clickable = false } = {}) {
+    const drawnKind = ms?.drawnKind || null;
+    const drawn = drawnKind && MODIFIER_CATALOG[drawnKind];
     const revealed = Boolean(drawn);
     // После переворота лишние карты слетают вниз, а вытянутая остаётся одна.
     const collapsed = revealed && stayOnScreen;
+    // Ключ сцены: по нему DOM пересобирается ровно один раз — на перевороте,
+    // поэтому анимация веера и «слёт» карт проигрываются от начала.
+    const stageKey = revealed ? `revealed-${drawnKind}` : 'fan';
     const cards = [-2, -1, 0, 1, 2].map((offset) => {
       const isCenter = offset === 0;
       const rot = offset * 11;
@@ -4037,7 +4042,8 @@ class SvoyaIgraApp {
     }).join('');
 
     return `
-      <div class="shuffler-stage ${revealed ? 'is-revealed' : ''} ${collapsed ? 'is-collapsed' : ''}" role="img"
+      <div class="shuffler-stage ${revealed ? 'is-revealed' : ''} ${collapsed ? 'is-collapsed' : ''} ${clickable ? 'is-clickable' : ''}" data-shuffler-stage="${stageKey}" role="img"
+        ${clickable ? `tabindex="0" data-shuffler-draw="${escapeHtml(ms.actorId || '')}" role="button" aria-label="Вытянуть карту из веера"` : ''}
         aria-label="${revealed ? `Выпала карта: ${escapeHtml(drawn.shortName)}` : 'Колода раскрывается веером'}">
         <div class="shuffler-fan">${cards}</div>
         ${revealed ? `<div class="shuffler-reveal">Перевёрнутая карта: <b>${escapeHtml(drawn.badge)}</b></div>` : ''}
@@ -4064,7 +4070,8 @@ class SvoyaIgraApp {
     // Исключение — «Грабёж»: только он позволяет выбрать соперника.
     const selfDraw = meta.id === 'shuffler';
     const drawnMeta = ms.drawnKind ? MODIFIER_CATALOG[ms.drawnKind] : null;
-    const needsVictim = Boolean(selfDraw && drawnMeta && drawnMeta.allowSelf === false && v.players.length >= 2);
+    // Жертву выбирают только у «Грабежа»: он единственный бьёт по сопернику.
+    const needsVictim = Boolean(selfDraw && ms.drawnKind === 'score_steal' && v.players.length >= 2);
 
     const targetList = meta.allowSelf
       ? v.players
@@ -4105,7 +4112,6 @@ class SvoyaIgraApp {
       <div class="special-event-card np-theme tone-${escapeHtml(meta.tone || 'crimson')}">
         <div class="panel-tag">🎲 МОДИФИКАТОР ВОПРОСА</div>
         <div class="np-badge">${escapeHtml(meta.badge)}</div>
-        ${ms.drawnKind && MODIFIER_CATALOG[ms.drawnKind] ? `<div class="shuffler-reveal">Перевёрнутая карта: <b>${escapeHtml(MODIFIER_CATALOG[ms.drawnKind].badge)}</b></div>` : ''}
         <h2>${escapeHtml(meta.title)}</h2>
         <p class="special-sub">
           ${actor
@@ -4113,34 +4119,36 @@ class SvoyaIgraApp {
             : isSoloHostChoice ? `Ведущий играет соло — модификатор можно пропустить.<br>${escapeHtml(meta.desc)}` : escapeHtml(meta.desc)}
         </p>
 
-        ${meta.id === 'shuffler' ? this._renderShufflerFan(ms, { stayOnScreen: Boolean(ms.drawnKind && drawnMeta && drawnMeta.allowSelf !== false) }) : ''}
+        ${meta.id === 'shuffler' ? this._renderShufflerFan(ms, {
+          // Шулер всегда бьёт по тянувшему: после переворота карты остальные слетают вниз.
+          stayOnScreen: Boolean(ms.drawnKind),
+          clickable: canDecide && !ms.drawnKind && !ms.revealedCard,
+        }) : ''}
         ${ms.resolving ? `
           <div class="waiting-note np-pulse">🔥 Снаряд уже летит к жертве. Счёт обнулится после взрыва.</div>
-        ` : canDecide ? isSoloHostChoice ? `
-          <div class="solo-modifier-skip">
-            <p class="muted-sm">Целей нет — пропустите модификатор и переходите к вопросу.</p>
-            <button type="button" class="btn btn-secondary btn-lg" data-np-target="__spare__">⏭️ Пропустить модификатор</button>
+        ` : selfDraw ? `
+          <div class="shuffler-hint ${canDecide ? '' : 'is-waiting'}">
+            ${!ms.drawnKind
+              ? (canDecide ? '👆 Коснись карты, чтобы вытянуть её из веера' : `${escapeHtml(actor?.name || 'Игрок')} тянет карту из веера…`)
+              : (needsVictim
+                ? `Вытянулась «${escapeHtml(drawnMeta.badge)}» — выбери, у кого заберём очки:`
+                : 'Колода перевёрнута — пакость легла на тебя. Вопрос откроется сам.')}
           </div>
-        ` : selfDraw && !needsVictim ? `
-          <div class="solo-modifier-skip">
-            <p class="muted-sm">${drawnMeta
-              ? 'Колода уже перевёрнута — пакость легла на тебя.'
-              : 'Карту тянешь ты, и она же на тебя и ляжет. Жертву тут не выбирают.'}</p>
-            <button type="button" class="btn btn-primary btn-lg" data-np-target="${escapeHtml(ms.actorId)}">🃏 ${drawnMeta ? 'Продолжить с этой картой' : 'Тянуть карту!'}</button>
-          </div>
-        ` : selfDraw && needsVictim ? `
-          <div class="waiting-note np-pulse">
-            Вытянулась «${escapeHtml(drawnMeta.badge)}» — вот тут жертву выбираешь ты.
-          </div>
+          ${needsVictim ? `
           <div class="target-players-grid">
             ${targetList.map((p) => `
               <button type="button" class="target-player-btn np-victim-btn" data-np-target="${escapeHtml(p.id)}">
                 <span class="tp-avatar">${avatarMarkup(p.avatar, 'target-avatar-image')}</span>
                 <span class="tp-name">${escapeHtml(p.name)}</span>
                 <span class="np-score-preview">${renderTargetPreview(p)}</span>
-                <span class="np-kill-cta">${escapeHtml(drawnMeta.cta || 'Применить')}</span>
+                <span class="np-kill-cta">${escapeHtml(drawnMeta.cta || 'Забрать очки')}</span>
               </button>
             `).join('')}
+          </div>` : ''}
+        ` : canDecide ? isSoloHostChoice ? `
+          <div class="solo-modifier-skip">
+            <p class="muted-sm">Целей нет — пропустите модификатор и переходите к вопросу.</p>
+            <button type="button" class="btn btn-secondary btn-lg" data-np-target="__spare__">⏭️ Пропустить модификатор</button>
           </div>
         ` : `
           <div class="target-players-grid">
@@ -5898,6 +5906,27 @@ class SvoyaIgraApp {
       if (confirm('Завершить текущий раунд и перейти дальше?')) {
         this.engine?.advanceRoundOrFinal();
       }
+    });
+
+    // Шулер: карту тянут касанием по вееру, а не кнопкой.
+    document.querySelectorAll('[data-shuffler-draw]').forEach((deck) => {
+      const draw = () => {
+        // Карта «подаётся» вверх, дальше её переворачивает уже движок.
+        deck.classList.add('is-picking');
+        if (this.role === 'host') {
+          // Шулер всегда бьёт по тянувшему — ведущий лишь открывает ему карту.
+          const actorId = deck.dataset.shufflerDraw;
+          if (actorId) this.engine?.resolveNothingPersonal(actorId, actorId);
+          return;
+        }
+        if (this._shufflerDrawnLocally) return;
+        this._shufflerDrawnLocally = true;
+        this._act('RESOLVE_NOTHING_PERSONAL', { targetId: this.playerId });
+      };
+      deck.addEventListener('click', draw);
+      deck.addEventListener('keydown', (event) => {
+        if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); draw(); }
+      });
     });
 
     // Модификатор «Ничего личного»
