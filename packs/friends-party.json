@@ -41444,7 +41444,10 @@
        "hint": "Роман в стихах. Ответ — автор или герой книги.",
        "comment": "Работа шла больше семи лет.",
        "difficulty": "standard",
-       "rotationId": "friends-party-new-l2-Классическая-литература-1"
+       "rotationId": "friends-party-new-l2-Классическая-литература-1",
+       "image": "./packs/media/images/new25/friends-pushkin-quill-duel.jpg",
+       "imageCredit": "Оригинальная иллюстрация для игры",
+       "imageAlt": "Кто написал «Евгения Онегина»?"
       },
       {
        "cost": 1000,
@@ -41453,7 +41456,10 @@
        "hint": "Роман-эпопея о 1812 годе",
        "comment": "В нём больше пятисот персонажей.",
        "difficulty": "standard",
-       "rotationId": "friends-party-new-l2-Классическая-литература-2"
+       "rotationId": "friends-party-new-l2-Классическая-литература-2",
+       "image": "./packs/media/images/new25/friends-tolstoy-field-plough.jpg",
+       "imageCredit": "Оригинальная иллюстрация для игры",
+       "imageAlt": "Кто автор «Войны и мира»?"
       },
       {
        "cost": 1500,
@@ -41551,7 +41557,10 @@
        "hint": "12 апреля. Ответ — год или событие.",
        "comment": "Полёт длился 108 минут.",
        "difficulty": "standard",
-       "rotationId": "friends-party-new-l2-История-XX-века-2"
+       "rotationId": "friends-party-new-l2-История-XX-века-2",
+       "image": "./packs/media/images/new25/friends-apollo-moon-step.jpg",
+       "imageCredit": "Оригинальная иллюстрация для игры",
+       "imageAlt": "В каком году человек впервые слетал в космос?"
       },
       {
        "cost": 1500,
@@ -41640,7 +41649,10 @@
        "hint": "Вода при замерзании расширяется",
        "comment": "Поэтому бутылки на морозе лопаются.",
        "difficulty": "standard",
-       "rotationId": "friends-party-new-l2-Физика-и-химия-1"
+       "rotationId": "friends-party-new-l2-Физика-и-химия-1",
+       "image": "./packs/media/images/new25/friends-ice-cube-float.jpg",
+       "imageCredit": "Оригинальная иллюстрация для игры",
+       "imageAlt": "Почему лёд не тонет в воде?"
       },
       {
        "cost": 1000,
@@ -41649,7 +41661,10 @@
        "hint": "От нуля до четырнадцати",
        "comment": "Ниже семи — кислая среда.",
        "difficulty": "standard",
-       "rotationId": "friends-party-new-l2-Физика-и-химия-2"
+       "rotationId": "friends-party-new-l2-Физика-и-химия-2",
+       "image": "./packs/media/images/new25/friends-ph-scale-lab.jpg",
+       "imageCredit": "Оригинальная иллюстрация для игры",
+       "imageAlt": "Что показывает шкала pH?"
       },
       {
        "cost": 1500,
@@ -41738,7 +41753,10 @@
        "hint": "Сибирь и пресная вода",
        "comment": "Глубина — больше километра.",
        "difficulty": "standard",
-       "rotationId": "friends-party-new-l2-География:-рельеф-и-воды-1"
+       "rotationId": "friends-party-new-l2-География:-рельеф-и-воды-1",
+       "image": "./packs/media/images/new25/friends-baikal-deep-diver.jpg",
+       "imageCredit": "Оригинальная иллюстрация для игры",
+       "imageAlt": "Какое озеро самое глубокое в мире?"
       },
       {
        "cost": 1000,
@@ -41836,7 +41854,10 @@
        "hint": "Поршни и взрывы. Ответ — про устройство техники.",
        "comment": "Взрыв толкает поршень, тот крутит вал.",
        "difficulty": "standard",
-       "rotationId": "friends-party-new-l2-Как-всё-работает-1"
+       "rotationId": "friends-party-new-l2-Как-всё-работает-1",
+       "image": "./packs/media/images/new25/friends-engine-pistons-garage.jpg",
+       "imageCredit": "Оригинальная иллюстрация для игры",
+       "imageAlt": "Что делает двигатель внутреннего сгорания?"
       },
       {
        "cost": 1000,
