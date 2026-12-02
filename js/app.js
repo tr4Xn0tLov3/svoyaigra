@@ -3,10 +3,11 @@
 import { sound } from './audio.js';
 import { selectUniqueImageQuestions } from './question-frame-rotation.js?v=frame-mixer-deezer-vfx-v2';
 import { HostNetwork, PlayerNetwork, generateRoomCode, generateHostToken } from './network.js?v=host-recovery-20261128';
-import { GameEngine, AVATARS, COLORS, MODIFIER_CATALOG, SCORE_ZERO_VFX_DURATION_MS, SCORE_ZERO_CHARGE_MS, SCORE_ZERO_PAUSE_MS } from './state.js?v=shuffler-11';
+import { OUTFIT_SLOTS, OUTFIT_ITEMS, emptyLook, normalizeLook, outfitItem } from './avatar-outfits.js?v=outfit-5';
+import { GameEngine, AVATARS, COLORS, MODIFIER_CATALOG, SCORE_ZERO_VFX_DURATION_MS, SCORE_ZERO_CHARGE_MS, SCORE_ZERO_PAUSE_MS } from './state.js?v=outfit-5';
 import { PackBuilderModal } from './editor.js';
 import { REALTIME_WS_URL } from './config.js';
-import { VoiceMesh, VoiceRoom, isSupported as voiceSupported, unsupportedReason as voiceUnsupportedReason } from './voice.js?v=shuffler-11';
+import { VoiceMesh, VoiceRoom, isSupported as voiceSupported, unsupportedReason as voiceUnsupportedReason } from './voice.js?v=outfit-5';
 
 function escapeHtml(str) {
   return String(str ?? '')
@@ -98,6 +99,14 @@ function avatarMarkup(avatar, className = '') {
   return `<span class="avatar-emoji ${className}">${escapeHtml(avatar || '')}</span>`;
 }
 
+/** Мини-иконка предмета гардероба: силуэт по типу слота. */
+function outfitItemIcon(slotId, item) {
+  const icons = {
+    top: '👕', bottom: '👖', shoes: '👟', glasses: '🕶️', hat: '🧢', chain: '📿'
+  };
+  return icons[slotId] || '🎽';
+}
+
 function formatScore(num) {
   const n = Number(num) || 0;
   return n.toLocaleString('ru-RU');
@@ -136,16 +145,22 @@ class SvoyaIgraApp {
       const stored = storedCharacterProfiles[avatar] || {};
       return [avatar, {
         name: String(stored.name || (avatar === currentAvatar && legacyName) || defaults.name).slice(0, 22),
-        bio: String(Object.prototype.hasOwnProperty.call(stored, 'bio') ? stored.bio : ((avatar === currentAvatar && localStorage.getItem('si_player_bio')) || defaults.bio)).slice(0, 320)
+        bio: String(Object.prototype.hasOwnProperty.call(stored, 'bio') ? stored.bio : ((avatar === currentAvatar && localStorage.getItem('si_player_bio')) || defaults.bio)).slice(0, 320),
+        // Образ (одежда/аксессуары) хранится у персонажа: у каждого своя фигура.
+        look: normalizeLook(stored.look)
       }];
     }));
     const currentCharacter = this.characterProfiles[currentAvatar];
     this.profile = {
       name: currentCharacter.name,
       bio: currentCharacter.bio,
+      look: normalizeLook(currentCharacter.look),
       avatar: currentAvatar,
       color: /^#[0-9a-f]{6}$/i.test(savedColor || '') ? savedColor : COLORS[Math.floor(Math.random() * COLORS.length)]
     };
+    this.profileEditingDrafts = null;
+    this.profileEditorOrigin = null;
+    this.wardrobeSlot = 'top';
     this.profileEditingDrafts = null;
     this.profileEditorOrigin = null;
     this.homeView = 'menu';
@@ -1888,6 +1903,7 @@ class SvoyaIgraApp {
           bio: msg.bio,
           avatar: msg.avatar,
           color: msg.color,
+          look: msg.look,
           isSpectator: msg.isSpectator
         });
         // Новый игрок сразу должен видеть имя ведущего в доке.
@@ -2009,7 +2025,8 @@ class SvoyaIgraApp {
       name: this.profile.name.trim(),
       bio: this.profile.bio || '',
       avatar: this.profile.avatar,
-      color: this.profile.color
+      color: this.profile.color,
+      look: this.profile.look
     });
     this.soloModeEngine = engine;
     engine.startGame();
@@ -2986,6 +3003,13 @@ class SvoyaIgraApp {
     this.render();
   }
 
+  /** Сколько вещей надето — короткая подпись у заголовка гардероба. */
+  _lookCountText() {
+    const look = normalizeLook(this.profile.look);
+    const worn = OUTFIT_SLOTS.filter((slot) => look[slot.id]).length;
+    return worn ? `Надето: ${worn} из ${OUTFIT_SLOTS.length}` : 'Пока без одежды';
+  }
+
   _getProfileDraft(avatar) {
     return this.profileEditingDrafts?.[avatar] || this.characterProfiles[avatar] || CHARACTER_PROFILES[avatar] || { name: 'Игрок', bio: '' };
   }
@@ -2994,7 +3018,8 @@ class SvoyaIgraApp {
     if (!this.profileEditingDrafts) return;
     this.profileEditingDrafts[this.profile.avatar] = {
       name: String(this.profile.name || '').slice(0, 22),
-      bio: String(this.profile.bio || '').slice(0, 320)
+      bio: String(this.profile.bio || '').slice(0, 320),
+      look: normalizeLook(this.profile.look)
     };
   }
 
@@ -3008,6 +3033,7 @@ class SvoyaIgraApp {
       localStorage.setItem('si_player_avatar', this.profile.avatar);
       localStorage.setItem('si_player_color', this.profile.color);
       localStorage.setItem('si_player_bio', this.profile.bio || '');
+      localStorage.setItem('si_player_look', JSON.stringify(normalizeLook(this.profile.look)));
       this.profileEditorOrigin = null;
       this.profileEditingDrafts = null;
     } else {
@@ -3030,7 +3056,7 @@ class SvoyaIgraApp {
       <div class="profile-preview-frame profile-preview-3d-frame" style="--profile-accent:${safeColor}">
         <div class="profile-preview-stage-shell" data-avatar-stages-container>
           <div class="podium-avatar-stage profile-avatar-stage" data-avatar-stage data-player-id="profile-preview"
-            data-avatar="${escapeHtml(selectedAvatar)}" data-color="${safeColor}" data-score="0" data-answering="false" data-rotatable="true">
+            data-avatar="${escapeHtml(selectedAvatar)}" data-color="${safeColor}" data-look="${escapeHtml(JSON.stringify(normalizeLook(this.profile.look)))}" data-score="0" data-answering="false" data-rotatable="true">
             <div class="podium-stage-glow" aria-hidden="true"></div>
             ${avatarMarkup(selectedAvatar, 'avatar-3d-fallback')}
           </div>
@@ -3103,6 +3129,23 @@ class SvoyaIgraApp {
               <div><span class="field-label">Аватар</span><div class="avatar-picker profile-avatar-picker">
                 ${AVATARS.map((av) => { const character = this._getProfileDraft(av); return `<button type="button" class="avatar-btn ${selectedAvatar === av ? 'selected' : ''}" data-pick-avatar="${escapeHtml(av)}" aria-label="${escapeHtml(character.name)}" title="${escapeHtml(character.name)}">${avatarMarkup(av, 'avatar-picker-image')}<span class="avatar-character-name">${escapeHtml(character.name)}</span></button>`; }).join('')}
               </div></div>
+              <div class="wardrobe-section">
+                <div class="wardrobe-head">
+                  <span class="field-label">Гардероб</span>
+                  <span class="wardrobe-count" id="wardrobe-count">${this._lookCountText()}</span>
+                </div>
+                <div class="wardrobe-tabs" role="tablist">
+                  ${OUTFIT_SLOTS.map((slot) => `<button type="button" role="tab" class="wardrobe-tab ${this.wardrobeSlot === slot.id ? 'active' : ''}" data-wardrobe-slot="${slot.id}" aria-selected="${this.wardrobeSlot === slot.id}"><span>${slot.icon}</span>${slot.label}</button>`).join('')}
+                </div>
+                <div class="wardrobe-items" role="tabpanel">
+                  <button type="button" class="wardrobe-item wardrobe-item-none ${!this.profile.look?.[this.wardrobeSlot] ? 'selected' : ''}" data-wardrobe-item="">
+                    <span class="wardrobe-swatch wardrobe-swatch-none">✕</span><span class="wardrobe-label">Снять</span>
+                  </button>
+                  ${(OUTFIT_ITEMS[this.wardrobeSlot] || []).map((item) => `<button type="button" class="wardrobe-item ${this.profile.look?.[this.wardrobeSlot] === item.id ? 'selected' : ''}" data-wardrobe-item="${item.id}" title="${escapeHtml(item.label)}">
+                    <span class="wardrobe-swatch" style="--item-color:${item.color}">${outfitItemIcon(this.wardrobeSlot, item)}</span><span class="wardrobe-label">${escapeHtml(item.label)}</span>
+                  </button>`).join('')}
+                </div>
+              </div>
               <div class="profile-color-control"><div><span class="field-label">Цвет рамки</span><div class="profile-color-swatches">${COLORS.map((color) => `<button type="button" class="profile-color-swatch ${safeColor.toLowerCase() === color.toLowerCase() ? 'selected' : ''}" data-profile-color="${color}" style="--swatch-color:${color}" aria-label="Цвет ${color}" title="${color}"></button>`).join('')}</div></div>
                 <label class="custom-color-label">Свой цвет<input type="color" id="inp-profile-color" value="${safeColor}" aria-label="Выбрать свой цвет рамки"></label></div>
               <div class="profile-editor-actions"><button class="btn btn-ghost" id="btn-profile-cancel">Отмена</button><button class="btn btn-gold btn-lg" id="btn-profile-save">💾 Сохранить</button></div>
@@ -3227,7 +3270,30 @@ class SvoyaIgraApp {
         const character = this._getProfileDraft(this.profile.avatar);
         this.profile.name = character.name;
         this.profile.bio = character.bio;
+        this.profile.look = normalizeLook(character.look);
         this.render();
+      });
+    });
+    document.querySelectorAll('[data-wardrobe-slot]').forEach((button) => {
+      button.addEventListener('click', () => {
+        this.wardrobeSlot = button.dataset.wardrobeSlot;
+        this.render();
+      });
+    });
+    document.querySelectorAll('[data-wardrobe-item]').forEach((button) => {
+      button.addEventListener('click', () => {
+        const itemId = button.dataset.wardrobeItem || null;
+        this.profile.look = { ...normalizeLook(this.profile.look), [this.wardrobeSlot]: itemId };
+        this._updateActiveCharacterDraft();
+        // Одежда пересобирается в 3D без перерисовки страницы — превью живое.
+        this._syncPlayerAvatarStages();
+        const stage = document.querySelector('[data-player-id="profile-preview"]');
+        if (stage) stage.dataset.look = JSON.stringify(normalizeLook(this.profile.look));
+        document.querySelectorAll('[data-wardrobe-item]').forEach((node) => {
+          node.classList.toggle('selected', (node.dataset.wardrobeItem || null) === (this.profile.look[this.wardrobeSlot] || null));
+        });
+        const counter = document.getElementById('wardrobe-count');
+        if (counter) counter.textContent = this._lookCountText();
       });
     });
     const applyProfileColor = (color) => {
@@ -5580,7 +5646,7 @@ class SvoyaIgraApp {
               data-player-id="${escapeHtml(p.id)}" style="--p-color: ${playerColor}" data-voice-connected="${isVoiceConnected ? 'true' : 'false'}">
               ${fireLeaderId === p.id ? '<span class="leader-fire-vfx-clip" aria-hidden="true"><img class="leader-fire-vfx" src="./packs/media/ui/leader-fire-vfx.gif?v=pin-2Zvlnhndc-20261127" alt=""></span>' : ''}
               <div class="podium-avatar-stage" data-avatar-stage data-player-id="${escapeHtml(p.id)}"
-                data-avatar="${escapeHtml(p.avatar || '')}" data-color="${playerColor}" data-score="${Number(p.score) || 0}"
+                data-avatar="${escapeHtml(p.avatar || '')}" data-color="${playerColor}" data-look="${escapeHtml(JSON.stringify(normalizeLook(p.look)))}" data-score="${Number(p.score) || 0}"
                 data-answering="${isAnswering ? 'true' : 'false'}" data-rotatable="true">
                 <div class="podium-stage-glow" aria-hidden="true"></div>
                 ${chatBubble ? `<div class="player-chat-bubble" role="status" aria-live="polite" title="Сообщение от ${escapeHtml(chatBubble.senderName)}">${escapeHtml(chatBubble.text)}</div>` : ''}
@@ -6118,7 +6184,8 @@ class SvoyaIgraApp {
           name: this.profile.name.trim(),
           bio: this.profile.bio || '',
           avatar: this.profile.avatar,
-          color: this.profile.color
+          color: this.profile.color,
+          look: this.profile.look
         });
         this.engine?.startGame();
         this.engine?.distributeCategoryAmmo('__host__');
