@@ -3,11 +3,11 @@
 import { sound } from './audio.js';
 import { selectUniqueImageQuestions } from './question-frame-rotation.js?v=frame-mixer-deezer-vfx-v2';
 import { HostNetwork, PlayerNetwork, generateRoomCode, generateHostToken } from './network.js?v=host-recovery-20261128';
-import { OUTFIT_SLOTS, OUTFIT_ITEMS, emptyLook, normalizeLook, outfitItem } from './avatar-outfits.js?v=outfit-5';
-import { GameEngine, AVATARS, COLORS, MODIFIER_CATALOG, SCORE_ZERO_VFX_DURATION_MS, SCORE_ZERO_CHARGE_MS, SCORE_ZERO_PAUSE_MS } from './state.js?v=outfit-5';
+import { OUTFIT_SLOTS, OUTFIT_ITEMS, emptyLook, normalizeLook, outfitItem } from './avatar-outfits.js?v=outfit-6';
+import { GameEngine, AVATARS, COLORS, MODIFIER_CATALOG, SCORE_ZERO_VFX_DURATION_MS, SCORE_ZERO_CHARGE_MS, SCORE_ZERO_PAUSE_MS } from './state.js?v=outfit-6';
 import { PackBuilderModal } from './editor.js';
 import { REALTIME_WS_URL } from './config.js';
-import { VoiceMesh, VoiceRoom, isSupported as voiceSupported, unsupportedReason as voiceUnsupportedReason } from './voice.js?v=outfit-5';
+import { VoiceMesh, VoiceRoom, isSupported as voiceSupported, unsupportedReason as voiceUnsupportedReason } from './voice.js?v=outfit-6';
 
 function escapeHtml(str) {
   return String(str ?? '')
@@ -102,7 +102,7 @@ function avatarMarkup(avatar, className = '') {
 /** Мини-иконка предмета гардероба: силуэт по типу слота. */
 function outfitItemIcon(slotId, item) {
   const icons = {
-    top: '👕', bottom: '👖', shoes: '👟', glasses: '🕶️', hat: '🧢', chain: '📿'
+    top: '👕', bottom: '👖', shoes: '👟', neck: '📿', eyewear: '🕶️', headwear: '🧢'
   };
   return icons[slotId] || '🎽';
 }
@@ -2256,6 +2256,8 @@ class SvoyaIgraApp {
       bio: this.profile.bio || '',
       avatar: this.profile.avatar,
       color: this.profile.color,
+      // Образ уезжает вместе с профилем: иначе остальные видят игрока без одежды.
+      look: normalizeLook(this.profile.look),
       isSpectator: this.isSpectator
     });
 
@@ -2947,18 +2949,25 @@ class SvoyaIgraApp {
       return;
     }
     if (!this.avatarStageManagerPromise) {
-      this.avatarStageManagerPromise = import('./avatars3d.js?v=podium-compact-v1')
-        .then(({ AvatarStageManager }) => {
-          this.avatarStageManager = new AvatarStageManager();
+      // Сначала готовые образы (лис нарисован целиком), и только для зверей без
+      // образов грузится тяжёлая 3D-сцена.
+      this.avatarStageManagerPromise = import('./standing-looks.js?v=standing-looks-7')
+        .then(({ StandingLookManager }) => {
+          this.avatarStageManager = new StandingLookManager();
           return this.avatarStageManager;
         })
         .catch((error) => {
-          console.warn('Не удалось загрузить 3D-сцену аватаров:', error);
+          console.warn('Не удалось загрузить готовые образы:', error);
           return null;
         });
     }
     this.avatarStageManagerPromise.then((manager) => {
-      if (manager) manager.sync(this.root.querySelector('.podiums-row, [data-avatar-stages-container]'));
+      if (!manager) return;
+      // Менеджер мог дочитаться между кадрами: отдаём ему контейнер ещё раз,
+      // иначе только что переключённая вещь не попадёт в подбор образа.
+      if (typeof manager.sync === 'function') {
+        manager.sync(this.root.querySelector('.podiums-row, [data-avatar-stages-container]'));
+      }
     });
   }
 
@@ -3008,6 +3017,20 @@ class SvoyaIgraApp {
     const look = normalizeLook(this.profile.look);
     const worn = OUTFIT_SLOTS.filter((slot) => look[slot.id]).length;
     return worn ? `Надето: ${worn} из ${OUTFIT_SLOTS.length}` : 'Пока без одежды';
+  }
+
+  /** Подпись под гардеробом: что именно надето и как близко к готовому образу. */
+  _lookSummaryText() {
+    const worn = OUTFIT_SLOTS.filter((slot) => this.profile.look?.[slot.id]).length;
+    if (!worn) return 'Пока без одежды — выбери вещи, и герой сразу переоденется.';
+    const list = OUTFIT_SLOTS
+      .map((slot) => {
+        const item = outfitItem(slot.id, this.profile.look?.[slot.id]);
+        return item ? `<b>${escapeHtml(slot.label)}:</b> ${escapeHtml(item.label)}` : '';
+      })
+      .filter(Boolean)
+      .join(' · ');
+    return `Надето ${worn} из ${OUTFIT_SLOTS.length}. ${list}`;
   }
 
   _getProfileDraft(avatar) {
@@ -3135,22 +3158,23 @@ class SvoyaIgraApp {
                   <span class="wardrobe-count" id="wardrobe-count">${this._lookCountText()}</span>
                 </div>
                 <div class="wardrobe-tabs" role="tablist">
-                  ${OUTFIT_SLOTS.map((slot) => `<button type="button" role="tab" class="wardrobe-tab ${this.wardrobeSlot === slot.id ? 'active' : ''}" data-wardrobe-slot="${slot.id}" aria-selected="${this.wardrobeSlot === slot.id}"><span>${slot.icon}</span>${slot.label}</button>`).join('')}
+                  ${OUTFIT_SLOTS.map((slot) => `<button type="button" role="tab" class="wardrobe-tab ${this.wardrobeSlot === slot.id ? 'active' : ''} ${this.profile.look?.[slot.id] ? 'is-full' : ''}" data-wardrobe-slot="${slot.id}" aria-selected="${this.wardrobeSlot === slot.id}" title="Слот «${slot.label}»: ${this.profile.look?.[slot.id] ? escapeHtml(outfitItem(slot.id, this.profile.look[slot.id])?.label || 'выбрано') : 'пусто'}"><span>${slot.icon}</span>${slot.label}</button>`).join('')}
                 </div>
                 <div class="wardrobe-items" role="tabpanel">
                   <button type="button" class="wardrobe-item wardrobe-item-none ${!this.profile.look?.[this.wardrobeSlot] ? 'selected' : ''}" data-wardrobe-item="">
                     <span class="wardrobe-swatch wardrobe-swatch-none">✕</span><span class="wardrobe-label">Снять</span>
                   </button>
-                  ${(OUTFIT_ITEMS[this.wardrobeSlot] || []).map((item) => `<button type="button" class="wardrobe-item ${this.profile.look?.[this.wardrobeSlot] === item.id ? 'selected' : ''}" data-wardrobe-item="${item.id}" title="${escapeHtml(item.label)}">
+                  ${(OUTFIT_ITEMS[this.wardrobeSlot] || []).map((item) => `<button type="button" class="wardrobe-item ${this.profile.look?.[this.wardrobeSlot] === item.id ? 'selected' : ''}" data-wardrobe-item="${item.id}" title="${escapeHtml(item.label)}" style="--item-color:${item.color}">
                     <span class="wardrobe-swatch" style="--item-color:${item.color}">${outfitItemIcon(this.wardrobeSlot, item)}</span><span class="wardrobe-label">${escapeHtml(item.label)}</span>
                   </button>`).join('')}
                 </div>
+                <div class="look-summary" id="look-summary">${this._lookSummaryText()}</div>
               </div>
               <div class="profile-color-control"><div><span class="field-label">Цвет рамки</span><div class="profile-color-swatches">${COLORS.map((color) => `<button type="button" class="profile-color-swatch ${safeColor.toLowerCase() === color.toLowerCase() ? 'selected' : ''}" data-profile-color="${color}" style="--swatch-color:${color}" aria-label="Цвет ${color}" title="${color}"></button>`).join('')}</div></div>
                 <label class="custom-color-label">Свой цвет<input type="color" id="inp-profile-color" value="${safeColor}" aria-label="Выбрать свой цвет рамки"></label></div>
               <div class="profile-editor-actions"><button class="btn btn-ghost" id="btn-profile-cancel">Отмена</button><button class="btn btn-gold btn-lg" id="btn-profile-save">💾 Сохранить</button></div>
             </div>
-            <aside class="profile-preview-pane"><span class="field-label">ПЕРСОНАЖ · ПРЕДПРОСМОТР</span>${profilePreview}<div class="character-lore-preview"><strong id="profile-character-preview-name">${escapeHtml(this.profile.name)}</strong><p id="profile-character-preview-bio">${escapeHtml(this.profile.bio || '')}</p></div><div class="profile-preview-caption">Потяни фигурку, чтобы осмотреть её со всех сторон. Цвет рамки обновится после сохранения.</div></aside>
+            <aside class="profile-preview-pane"><span class="field-label">ПЕРСОНАЖ · ПРЕДПРОСМОТР</span>${profilePreview}<div class="character-lore-preview"><strong id="profile-character-preview-name">${escapeHtml(this.profile.name)}</strong><p id="profile-character-preview-bio">${escapeHtml(this.profile.bio || '')}</p></div><div class="profile-preview-caption">Образ подбирается сразу под выбранные вещи — жми по слотам слева. Цвет рамки обновится после сохранения.</div></aside>
           </div>
         </section>
       `;
@@ -3277,6 +3301,8 @@ class SvoyaIgraApp {
     document.querySelectorAll('[data-wardrobe-slot]').forEach((button) => {
       button.addEventListener('click', () => {
         this.wardrobeSlot = button.dataset.wardrobeSlot;
+        const stage = document.querySelector('[data-player-id="profile-preview"]');
+        if (stage) { delete stage.dataset.lookFocus; delete stage.dataset.lookPinned; }
         this.render();
       });
     });
@@ -3286,14 +3312,25 @@ class SvoyaIgraApp {
         this.profile.look = { ...normalizeLook(this.profile.look), [this.wardrobeSlot]: itemId };
         this._updateActiveCharacterDraft();
         // Одежда пересобирается в 3D без перерисовки страницы — превью живое.
-        this._syncPlayerAvatarStages();
         const stage = document.querySelector('[data-player-id="profile-preview"]');
-        if (stage) stage.dataset.look = JSON.stringify(normalizeLook(this.profile.look));
+        if (stage) {
+          // Подсказываем менеджеру образов, какой слот человек только что
+          // переключил: он подберёт картинку, где эта вещь точно есть.
+          stage.dataset.look = JSON.stringify(normalizeLook(this.profile.look));
+          stage.dataset.lookFocus = '1';
+          stage.dataset.lookPinned = this.wardrobeSlot;
+        }
+        this._syncPlayerAvatarStages();
         document.querySelectorAll('[data-wardrobe-item]').forEach((node) => {
           node.classList.toggle('selected', (node.dataset.wardrobeItem || null) === (this.profile.look[this.wardrobeSlot] || null));
         });
         const counter = document.getElementById('wardrobe-count');
         if (counter) counter.textContent = this._lookCountText();
+        const summary = document.getElementById('look-summary');
+        if (summary) summary.innerHTML = this._lookSummaryText();
+        document.querySelectorAll('[data-wardrobe-slot]').forEach((tab) => {
+          tab.classList.toggle('is-full', Boolean(this.profile.look?.[tab.dataset.wardrobeSlot]));
+        });
       });
     });
     const applyProfileColor = (color) => {

@@ -1,5 +1,5 @@
 import * as THREE from './vendor/three.module.min.js?v=portrait-relief-20261128';
-import { OUTFIT_ITEMS, normalizeLook } from './avatar-outfits.js?v=outfit-5';
+import { OUTFIT_ITEMS, normalizeLook } from './avatar-outfits.js?v=outfit-6';
 
 // Каталог предметов по слотам: {top: {id: item}, ...}. Заполняется сразу при импорте.
 const OUTFIT_ITEM_BY_ID = registerOutfitCatalog(OUTFIT_ITEMS);
@@ -50,7 +50,7 @@ function normalizeLookForStage(stage){
   try { return normalizeLook(JSON.parse(stage.dataset.look||'{}')); } catch(_) { return normalizeLook({}); }
 }
 
-function disposeObject(object) {
+export function disposeObject(object) {
   object.traverse((node)=>{ if(node.geometry)node.geometry.dispose(); if(node.material)for(const mat of Array.isArray(node.material)?node.material:[node.material])mat.dispose(); });
 }
 
@@ -177,7 +177,9 @@ export const BODY_METRICS = {
   hipX: 0.115
 };
 
-const OUTFIT_SLOT_ORDER = ['bottom', 'top', 'shoes', 'chain', 'glasses', 'hat'];
+// Порядок решает, что рисуется поверх чего. Идентификаторы слотов совпадают
+// с js/avatar-outfits.js (шея/очки/головной убор), чтобы образ доезжал как есть.
+const OUTFIT_SLOT_ORDER = ['bottom', 'top', 'shoes', 'neck', 'eyewear', 'headwear'];
 
 function clayMaterial(color, { metal = 0, roughness = 0.62, emissive = 0, opacity = 1 } = {}) {
   return new THREE.MeshPhysicalMaterial({
@@ -525,7 +527,7 @@ OUTFIT_BUILDERS.shoes = (group, item, mat, edge, look, accent, m) => {
   }
 };
 
-OUTFIT_BUILDERS.glasses = (group, item, mat, edge, look, accent, m) => {
+OUTFIT_BUILDERS.eyewear = (group, item, mat, edge, look, accent, m) => {
   const y = m.headY + 0.06;
   const z = 0.135;
   const kind = item.shape;
@@ -584,7 +586,7 @@ OUTFIT_BUILDERS.glasses = (group, item, mat, edge, look, accent, m) => {
   }
 };
 
-OUTFIT_BUILDERS.hat = (group, item, mat, edge, look, accent, m) => {
+OUTFIT_BUILDERS.headwear = (group, item, mat, edge, look, accent, m) => {
   const y = m.headY + 0.30;
   const kind = item.shape;
   if (kind === 'headphones') {
@@ -668,7 +670,7 @@ OUTFIT_BUILDERS.hat = (group, item, mat, edge, look, accent, m) => {
   group.add(visor);
 };
 
-OUTFIT_BUILDERS.chain = (group, item, mat, edge, look, accent, m) => {
+OUTFIT_BUILDERS.neck = (group, item, mat, edge, look, accent, m) => {
   const kind = item.shape;
   if (kind === 'scarf') {
     const wrap = part(new THREE.TorusGeometry(0.125, 0.055, 10, 24), mat);

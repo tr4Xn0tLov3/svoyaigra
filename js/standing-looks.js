@@ -1,0 +1,127 @@
+/**
+ * Менеджер готовых образов: ставит в сцену картинку целиком.
+ *
+ * Работает поверх той же разметки, что и 3D-менеджер (`[data-avatar-stage]`),
+ * поэтому игровые карточки, лобби и редактор профиля ничего не знают о том,
+ * 2D перед ними или 3D. Если у персонажа нет набора готовых образов — сцена
+ * просто не трогается, и остаётся прежний 3D-аватар.
+ */
+
+import { LOOK_SLOTS, decodeLookKey, lookImageUrl, pickLookKey } from './avatar-looks.js';
+
+const CATALOG_URL = './packs/media/avatars/outfits/fox-items/index.json';
+/** Персонажи с готовыми образами: ключ — вид зверя из `data-avatar`. */
+const LOOK_CHARACTERS = new Set(['fox']);
+
+let catalogPromise = null;
+
+/** Список ключей образов; кэшируется на всю сессию. */
+export function loadLookCatalog() {
+  if (!catalogPromise) {
+    catalogPromise = fetch(CATALOG_URL, { cache: 'force-cache' })
+      .then((response) => (response.ok ? response.json() : { keys: [] }))
+      .then((data) => (Array.isArray(data?.keys) ? data.keys : []))
+      .catch(() => []);
+  }
+  return catalogPromise;
+}
+
+function speciesOf(stage) {
+  return String(stage.dataset.avatar || '').match(/animal-([a-z]+)\./i)?.[1] || '';
+}
+
+function lookOf(stage) {
+  try { return JSON.parse(stage.dataset.look || '{}') || {}; } catch { return {}; }
+}
+
+export class StandingLookManager {
+  constructor() {
+    this.keys = null;
+    /** Последний переключённый слот — чтобы клик по вещи всегда менял образ. */
+    this.pinnedSlot = null;
+    this.focusedStage = null;
+    this.three3d = null;
+    this.three3dPromise = null;
+    loadLookCatalog().then((keys) => { this.keys = keys; });
+  }
+
+  /**
+   * Звери без готовых образов остаются объёмными: 3D-сцену подгружаем лениво,
+   * только если такие на экране действительно есть.
+   */
+  _three3dManager() {
+    if (!this.three3dPromise) {
+      this.three3dPromise = import('./avatars3d.js?v=podium-compact-v2')
+        .then(({ AvatarStageManager }) => {
+          this.three3d = new AvatarStageManager();
+          return this.three3d;
+        })
+        .catch((error) => {
+          console.warn('Не удалось загрузить 3D-сцену аватаров:', error);
+          return null;
+        });
+    }
+    return this.three3dPromise;
+  }
+
+  /** Синхронизирует все сцены в контейнере с их data-look. */
+  sync(row) {
+    if (!row) { this.three3d?.sync(null); return; }
+    if (!this.keys) { loadLookCatalog().then((keys) => { this.keys = keys; this.sync(row); }); return; }
+    let needs3d = false;
+    for (const stage of row.querySelectorAll('[data-avatar-stage]')) {
+      const species = speciesOf(stage);
+      if (!LOOK_CHARACTERS.has(species)) {
+        // Чужие готовые образы убираем, фигуру рисует 3D-менеджер.
+        stage.querySelector('.standing-look')?.remove();
+        stage.classList.remove('has-standing-look');
+        needs3d = true;
+        continue;
+      }
+      // Клик по вещи в редакторе помечает сцену: подбор образа учитывает именно
+      // тот слот, который человек только что переключил.
+      if (stage.dataset.lookFocus === '1') {
+        this.focusedStage = stage;
+        if (stage.dataset.lookPinned) this.pinnedSlot = stage.dataset.lookPinned;
+      }
+      const pinned = stage === this.focusedStage ? this.pinnedSlot : null;
+      const currentKey = stage.querySelector('.standing-look')?.dataset.lookKey || null;
+      const key = pickLookKey(this.keys, lookOf(stage), {
+        keepFrom: decodeLookKey(currentKey),
+        onlySlotId: pinned,
+        // Пока человек листает один слот, разрешаем «прыгать» только по нему;
+        // после смены слота текущий образ не держим, иначе новые клики глохнут.
+        skipKey: pinned ? currentKey : null
+      });
+      const frame = this._ensureFrame(stage);
+      if (frame.dataset.lookKey !== key) {
+        frame.dataset.lookKey = key;
+        frame.src = lookImageUrl(key);
+        frame.alt = '';
+      }
+      stage.classList.add('has-standing-look');
+    }
+    if (needs3d) this._three3dManager().then((manager) => manager && manager.sync(row));
+    else this.three3d?.sync(null);
+  }
+
+  _ensureFrame(stage) {
+    let frame = stage.querySelector('.standing-look');
+    if (!frame) {
+      frame = document.createElement('img');
+      frame.className = 'standing-look';
+      frame.decoding = 'async';
+      frame.loading = 'lazy';
+      frame.draggable = false;
+      stage.appendChild(frame);
+    }
+    return frame;
+  }
+}
+
+/** Собирает подпись «что надето» по ключу образа. */
+export function describeLookKey(key) {
+  const parts = String(key || '').split('__');
+  if (parts.length !== LOOK_SLOTS.length) return '';
+  return LOOK_SLOTS.map((slot, i) => `${slot.label}: ${parts[i]}`).join(' · ');
+}
