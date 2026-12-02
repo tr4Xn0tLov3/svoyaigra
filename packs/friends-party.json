@@ -40924,7 +40924,10 @@
        "hint": "Нелинейный сюжет и диалоги о ерунде",
        "comment": "Фильм получил «Золотую пальмовую ветвь» в 1994-м.",
        "difficulty": "standard",
-       "rotationId": "friends-party-new-l2-Режиссёры-и-их-фильмы-1"
+       "rotationId": "friends-party-new-l2-Режиссёры-и-их-фильмы-1",
+       "image": "./packs/media/images/new25/friends-director-chair-beret.jpg",
+       "imageCredit": "Оригинальная иллюстрация для игры",
+       "imageAlt": "Кто снял «Криминальное чтиво»?"
       },
       {
        "cost": 1000,
@@ -41022,7 +41025,10 @@
        "hint": "Пять нот и медные трубы",
        "comment": "Он же автор тем к Индиане Джонсу.",
        "difficulty": "standard",
-       "rotationId": "friends-party-new-l2-Саундтреки-1"
+       "rotationId": "friends-party-new-l2-Саундтреки-1",
+       "image": "./packs/media/images/new25/friends-orchestra-conductor.jpg",
+       "imageCredit": "Оригинальная иллюстрация для игры",
+       "imageAlt": "Кто написал музыку к «Звёздным войнам»?"
       },
       {
        "cost": 1000,
