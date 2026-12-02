@@ -7,23 +7,25 @@
  * просто не трогается, и остаётся прежний 3D-аватар.
  */
 
-import { LOOK_SLOTS, decodeLookKey, lookImageUrl, pickLookKey } from './avatar-looks.js';
+import { LOOK_SETS, decodeLookKey, lookImageUrl, lookSetOf, pickLookKey } from './avatar-looks.js';
 
-const CATALOG_URL = './packs/media/avatars/outfits/fox-items/index.json';
-/** Персонажи с готовыми образами: ключ — вид зверя из `data-avatar`. */
-const LOOK_CHARACTERS = new Set(['fox']);
+const catalogPromises = new Map();
 
-let catalogPromise = null;
-
-/** Список ключей образов; кэшируется на всю сессию. */
-export function loadLookCatalog() {
-  if (!catalogPromise) {
-    catalogPromise = fetch(CATALOG_URL, { cache: 'force-cache' })
+/** Список ключей образов конкретного зверя; кэшируется на всю сессию. */
+export function loadLookCatalog(species = 'fox') {
+  if (!catalogPromises.has(species)) {
+    const { dir } = lookSetOf(species);
+    catalogPromises.set(species, fetch(`${dir}index.json`, { cache: 'force-cache' })
       .then((response) => (response.ok ? response.json() : { keys: [] }))
       .then((data) => (Array.isArray(data?.keys) ? data.keys : []))
-      .catch(() => []);
+      .catch(() => []));
   }
-  return catalogPromise;
+  return catalogPromises.get(species);
+}
+
+/** Есть ли у зверя готовые образы. */
+export function hasStandingLooks(species) {
+  return Object.prototype.hasOwnProperty.call(LOOK_SETS, species);
 }
 
 function speciesOf(stage) {
@@ -36,13 +38,14 @@ function lookOf(stage) {
 
 export class StandingLookManager {
   constructor() {
-    this.keys = null;
+    /** Кэш ключей по зверям: у лиса и кота свои наборы образов. */
+    this.catalogs = new Map();
     /** Последний переключённый слот — чтобы клик по вещи всегда менял образ. */
     this.pinnedSlot = null;
     this.focusedStage = null;
     this.three3d = null;
     this.three3dPromise = null;
-    loadLookCatalog().then((keys) => { this.keys = keys; });
+    loadLookCatalog('fox').then((keys) => this.catalogs.set('fox', keys));
   }
 
   /**
@@ -67,11 +70,10 @@ export class StandingLookManager {
   /** Синхронизирует все сцены в контейнере с их data-look. */
   sync(row) {
     if (!row) { this.three3d?.sync(null); return; }
-    if (!this.keys) { loadLookCatalog().then((keys) => { this.keys = keys; this.sync(row); }); return; }
     let needs3d = false;
     for (const stage of row.querySelectorAll('[data-avatar-stage]')) {
       const species = speciesOf(stage);
-      if (!LOOK_CHARACTERS.has(species)) {
+      if (!hasStandingLooks(species)) {
         // Чужие готовые образы убираем, фигуру рисует 3D-менеджер.
         stage.querySelector('.standing-look')?.remove();
         stage.classList.remove('has-standing-look');
@@ -84,9 +86,15 @@ export class StandingLookManager {
         this.focusedStage = stage;
         if (stage.dataset.lookPinned) this.pinnedSlot = stage.dataset.lookPinned;
       }
+      const keys = this.catalogs.get(species);
+      if (!keys) {
+        // Каталог ещё не приехал — дочитываем и синхронизируем заново.
+        loadLookCatalog(species).then((list) => { this.catalogs.set(species, list); this.sync(row); });
+        continue;
+      }
       const pinned = stage === this.focusedStage ? this.pinnedSlot : null;
       const currentKey = stage.querySelector('.standing-look')?.dataset.lookKey || null;
-      const key = pickLookKey(this.keys, lookOf(stage), {
+      const key = pickLookKey(keys, lookOf(stage), {
         keepFrom: decodeLookKey(currentKey),
         onlySlotId: pinned,
         // Пока человек листает один слот, разрешаем «прыгать» только по нему;
@@ -94,9 +102,10 @@ export class StandingLookManager {
         skipKey: pinned ? currentKey : null
       });
       const frame = this._ensureFrame(stage);
-      if (frame.dataset.lookKey !== key) {
+      if (frame.dataset.lookKey !== key || frame.dataset.species !== species) {
         frame.dataset.lookKey = key;
-        frame.src = lookImageUrl(key);
+        frame.dataset.species = species;
+        frame.src = lookImageUrl(key, species);
         frame.alt = '';
       }
       stage.classList.add('has-standing-look');

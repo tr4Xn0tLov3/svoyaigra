@@ -20,15 +20,24 @@ export const LOOK_SLOTS = [
   { id: 'headwear', label: 'Головной убор' }
 ];
 
-/** Папка с образами и суффикс картинок. */
-export const LOOK_IMAGE_DIR = './packs/media/avatars/outfits/fox-items/';
+/** У каждого зверя своя папка готовых образов. */
+export const LOOK_SETS = {
+  fox: { dir: './packs/media/avatars/outfits/fox-items/', prefix: 'fox-' },
+  cat: { dir: './packs/media/avatars/outfits/cat-items/', prefix: 'cat-' }
+};
 export const LOOK_IMAGE_EXT = '.webp';
 /** Безопасный запасной образ, если в папке ничего не нашлось. */
 export const LOOK_FALLBACK_KEY = 'hoodie-red__cargo-beige__sneakers-black2__bowtie__round-clear__fedora';
 
+/** Каталог образов конкретного зверя (с откатом на лиса). */
+export function lookSetOf(species) {
+  return LOOK_SETS[species] || LOOK_SETS.fox;
+}
+
 /** Ключ образа = имя файла без префикса и расширения. */
-export function lookImageUrl(key) {
-  return `${LOOK_IMAGE_DIR}fox-${key}${LOOK_IMAGE_EXT}`;
+export function lookImageUrl(key, species = 'fox') {
+  const set = lookSetOf(species);
+  return `${set.dir}${set.prefix}${key}${LOOK_IMAGE_EXT}`;
 }
 
 /** 'fox-a__b__c__d__e__f' → { top: 'a', bottom: 'b', ... } */

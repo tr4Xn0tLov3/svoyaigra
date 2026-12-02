@@ -2951,7 +2951,7 @@ class SvoyaIgraApp {
     if (!this.avatarStageManagerPromise) {
       // Сначала готовые образы (лис нарисован целиком), и только для зверей без
       // образов грузится тяжёлая 3D-сцена.
-      this.avatarStageManagerPromise = import('./standing-looks.js?v=standing-looks-7')
+      this.avatarStageManagerPromise = import('./standing-looks.js?v=standing-looks-8')
         .then(({ StandingLookManager }) => {
           this.avatarStageManager = new StandingLookManager();
           return this.avatarStageManager;
