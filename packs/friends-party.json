@@ -41126,7 +41126,10 @@
        "hint": "Укус радиоактивного насекомого",
        "comment": "Его зовут Питер Паркер.",
        "difficulty": "standard",
-       "rotationId": "friends-party-new-l2-Комиксы-и-супергерои-1"
+       "rotationId": "friends-party-new-l2-Комиксы-и-супергерои-1",
+       "image": "./packs/media/images/new25/friends-spider-web-boy.jpg",
+       "imageCredit": "Оригинальная иллюстрация для игры",
+       "imageAlt": "Кто из героев стреляет паутиной и лазает по стенам?"
       },
       {
        "cost": 1000,
@@ -41135,7 +41138,10 @@
        "hint": "Щит из вибраниума. Ответ — из мира героев в масках.",
        "comment": "Он же первый «Мститель» по сюжету.",
        "difficulty": "standard",
-       "rotationId": "friends-party-new-l2-Комиксы-и-супергерои-2"
+       "rotationId": "friends-party-new-l2-Комиксы-и-супергерои-2",
+       "image": "./packs/media/images/new25/friends-cape-hero-shield.jpg",
+       "imageCredit": "Оригинальная иллюстрация для игры",
+       "imageAlt": "Кто носит щит с пятиконечной звездой?"
       },
       {
        "cost": 1500,
@@ -41153,7 +41159,10 @@
        "hint": "Собираются вместе. Ответ — из мира героев в масках.",
        "comment": "Название пошло от слова «мстить».",
        "difficulty": "standard",
-       "rotationId": "friends-party-new-l2-Комиксы-и-супергерои-4"
+       "rotationId": "friends-party-new-l2-Комиксы-и-супергерои-4",
+       "image": "./packs/media/images/new25/friends-bat-hero-roof.jpg",
+       "imageCredit": "Оригинальная иллюстрация для игры",
+       "imageAlt": "Кто живёт в городе Готэм и борется с преступностью по ночам?"
       },
       {
        "cost": 2500,
@@ -41162,7 +41171,10 @@
        "hint": "Асгард и Мьёльнир. Ответ — из мира героев в масках.",
        "comment": "Молот поднимает только достойный.",
        "difficulty": "standard",
-       "rotationId": "friends-party-new-l2-Комиксы-и-супергерои-5"
+       "rotationId": "friends-party-new-l2-Комиксы-и-супергерои-5",
+       "image": "./packs/media/images/new25/friends-team-heroes-lineup.jpg",
+       "imageCredit": "Оригинальная иллюстрация для игры",
+       "imageAlt": "Как называют команду героев Marvel?"
       }
      ]
     },
@@ -41224,7 +41236,10 @@
        "hint": "Громкий звук и лицо в кадре",
        "comment": "Он работает на рефлексе, а не на атмосфере.",
        "difficulty": "standard",
-       "rotationId": "friends-party-new-l2-Хорроры-1"
+       "rotationId": "friends-party-new-l2-Хорроры-1",
+       "image": "./packs/media/images/new25/friends-jumpscare-popcorn.jpg",
+       "imageCredit": "Оригинальная иллюстрация для игры",
+       "imageAlt": "Как называют резкий внезапный испуг в кино?"
       },
       {
        "cost": 1000,
@@ -41242,7 +41257,10 @@
        "hint": "Ночной охотник. Ответ — из страшного жанра.",
        "comment": "Ему мешают свет, чеснок и осина.",
        "difficulty": "standard",
-       "rotationId": "friends-party-new-l2-Хорроры-3"
+       "rotationId": "friends-party-new-l2-Хорроры-3",
+       "image": "./packs/media/images/new25/friends-vampire-sun-umbrella.jpg",
+       "imageCredit": "Оригинальная иллюстрация для игры",
+       "imageAlt": "Кто из классических монстров боится солнца?"
       },
       {
        "cost": 2000,
@@ -41322,7 +41340,10 @@
        "hint": "Лондон, квартира с миссис Хадсон",
        "comment": "Сейчас по этому адресу работает музей.",
        "difficulty": "standard",
-       "rotationId": "friends-party-new-l2-Детективы-1"
+       "rotationId": "friends-party-new-l2-Детективы-1",
+       "image": "./packs/media/images/new25/friends-detective-pipe-magnifier.jpg",
+       "imageCredit": "Оригинальная иллюстрация для игры",
+       "imageAlt": "По какому адресу жил Шерлок Холмс?"
       },
       {
        "cost": 1000,
@@ -41349,7 +41370,10 @@
        "hint": "Подтверждённое время в другом районе",
        "comment": "Слабое алиби часто и выдаёт виновного.",
        "difficulty": "standard",
-       "rotationId": "friends-party-new-l2-Детективы-4"
+       "rotationId": "friends-party-new-l2-Детективы-4",
+       "image": "./packs/media/images/new25/friends-detective-lie-detector.jpg",
+       "imageCredit": "Оригинальная иллюстрация для игры",
+       "imageAlt": "Что такое алиби?"
       },
       {
        "cost": 2500,
