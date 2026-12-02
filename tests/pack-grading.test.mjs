@@ -8,6 +8,8 @@ import path from 'node:path';
 // к сложному. Тест-страж не даёт вернуть размазанные подтемы.
 const root = new URL('..', import.meta.url).pathname;
 const PACKS = ['friends-party', 'absurd-party', 'puzzles-party', 'express-party', 'pop-culture', 'classic-mix'];
+// Большие паки разрослись до 25 тем в уровне, малые держим компактными.
+const THEMES_PER_LEVEL = { 'friends-party': 25, 'absurd-party': 25 };
 const HARD_HINTS = /хардкор|редкие|раритет|камбэк|без единого шанса|фантастическая фауна|: новые голоса/i;
 
 function load(id) {
@@ -17,9 +19,10 @@ function load(id) {
 for (const id of PACKS) {
   const pack = load(id);
 
-  test(`${id}: в каждом уровне ровно 15 тем`, () => {
+  const expectedThemes = THEMES_PER_LEVEL[id] || 15;
+  test(`${id}: в каждом уровне ровно ${expectedThemes} тем`, () => {
     for (const round of pack.rounds) {
-      assert.equal(round.themes.length, 15, `${round.name}: тем ${round.themes.length}`);
+      assert.equal(round.themes.length, expectedThemes, `${round.name}: тем ${round.themes.length}`);
     }
   });
 
