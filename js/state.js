@@ -1106,7 +1106,8 @@ export class GameEngine {
     let { kind, actorId } = this.state.modifierState;
     // Шулер: карта переворачивается здесь и только здесь — до этого момента
     // ни движок, ни игроки не знают, какая пакость выпадет.
-    if (kind === 'shuffler') {
+    const isShuffler = kind === 'shuffler';
+    if (isShuffler) {
       const drawn = this.drawShufflerCard();
       if (!drawn) return;
       this.state.modifierState = { ...this.state.modifierState, drawnKind: drawn };
@@ -1130,15 +1131,18 @@ export class GameEngine {
       if (actor) actor.stats.sabotagesUsed = (actor.stats.sabotagesUsed || 0) + 1;
       victim.stats.sabotagedCount = (victim.stats.sabotagedCount || 0) + 1;
 
-      if (kind === 'nothing_personal' && this.privateNothingPersonalShields.has(victim.id)) {
+      // Карта шулера уже перевёрнута — щит её не отменяет, иначе сцена
+      // модификатора закрывается, а вопрос не открывается.
+      if (!isShuffler && kind === 'nothing_personal' && this.privateNothingPersonalShields.has(victim.id)) {
         this.privateNothingPersonalShields.delete(victim.id);
         this._banner('🕶️ Ничего личного! Атака сорвалась.', 'gold');
         this._emit();
         return;
       }
 
-      // Шулер: жертву выбрали, колода переворачивается — вид пакости до этого
-      // момента не знал никто, включая движок.
+      // Шулер: жертву выбрали, колода переворачивается. Обнуление и грабёж
+      // тоже проходят этой веткой — иначе сцена модификатора закрывается, а
+      // вопрос так и не открывается (фаза остаётся nothing_personal).
       const shuffledInto = this.state.modifierState?.drawnKind || null;
       if (shuffledInto) {
         const drawnMeta = MODIFIER_CATALOG[shuffledInto];
@@ -1155,7 +1159,6 @@ export class GameEngine {
         this._banner(`🃏 Шулер! ${actorName} тянет карту за ${victim.name}: выпало «${drawnMeta.badge}»!`, 'purple');
         // Сначала шелест колоды и переворот, следом — звук выпавшей пакости.
         this._sound('modifier:shuffler');
-        // Пакость вступает в силу сразу: колода уже перевёрнута, скрывать нечего.
         this.applyDrawnCurse(shuffledInto, actorId, victim, actorName);
         return;
       }
@@ -1278,9 +1281,8 @@ export class GameEngine {
   }
 
   /**
-   * Применение уже известной пакости к жертве. Вынесено из
-   * resolveNothingPersonal, потому что шулер узнаёт вид пакости только после
-   * переворота карты.
+   * Применение уже известной пакости к жертве. Вызывается и обычным путём
+   * (пакость выпала напрямую), и шулером — после переворота карты.
    */
   applyDrawnCurse(kind, actorId, victim, actorName = '') {
     const meta = MODIFIER_CATALOG[kind] || {};
@@ -1293,6 +1295,10 @@ export class GameEngine {
         seq, targetId: victim.id, actorId: actorId || null, actorName,
         targetName: victim.name, oldScore, finishAt
       };
+      // Клиент ждёт zeroOutEvent.chargeAt, без него огненная рамка не зажигается,
+      // а полноэкранная анимация не стартует — и всем кажется, что игра зависла.
+      const chargeAt = startedAt + SCORE_ZERO_CHARGE_MS;
+      this.state.zeroOutEvent = { seq, targetId: victim.id, actorId: actorId || null, ts: startedAt, chargeAt, finishAt };
       this._banner(`🕶️ Ничего личного! Счёт игрока ${victim.name} сейчас обнулится!`, 'red');
       this._sound('nothingPersonal');
       this._stopTimer();
@@ -1318,6 +1324,9 @@ export class GameEngine {
       };
       this._banner(`🧛 Грабёж! ${actorName} утащил ${actualTaken} очков у игрока ${victim.name}!`, 'red');
       this._sound('steal');
+      // Грабёж не блокирует вопрос: сцена модификатора закрывается сразу.
+      this.state.modifierState = null;
+      this._proceedToCellQuestion(true);
       this._emit();
       return;
     }

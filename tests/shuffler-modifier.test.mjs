@@ -91,6 +91,27 @@ test('a drawn steal moves points from the victim to the shuffler', () => {
   }
 });
 
+test('no drawn card leaves the game stuck on the modifier stage', () => {
+  // Баг из прода: после переворота карты вопрос не открывался, потому что
+  // обнуление и грабёж не уходили в свою ветку и фаза оставалась прежней.
+  const kinds = MODIFIER_IDS.filter((id) => id !== 'shuffler');
+  for (const kind of kinds) {
+    const engine = setup({ deck: [kind] });
+    try {
+      engine.resolveNothingPersonal('actor', 'victim');
+      if (kind === 'nothing_personal') {
+        assert.ok(engine.state.zeroOutEvent, `${kind}: нет события обнуления для анимации`);
+        engine._finishPendingZeroOut(engine.state.pendingZeroOut.seq);
+      }
+      assert.equal(engine.state.phase, 'question', `${kind}: вопрос так и не открылся`);
+      assert.ok(engine.state.questionRuntime, `${kind}: нет рантайма вопроса`);
+      assert.equal(engine.state.modifierState, null, `${kind}: сцена модификатора не закрылась`);
+    } finally {
+      engine.destroy();
+    }
+  }
+});
+
 test('the shuffler cannot be aimed at itself in a two-player game', () => {
   const engine = setup({ deck: ['mute_player'] });
   try {
