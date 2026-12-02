@@ -7946,7 +7946,10 @@
        "hint": "Он скучает по глажке",
        "comment": "Тогда с ацетоном — в пробирку, где хранится лак, чтобы лак не высох.",
        "difficulty": "standard",
-       "rotationId": "absurd-party-new-l1-Что-было-бы,-если…-1"
+       "rotationId": "absurd-party-new-l1-Что-было-бы,-если…-1",
+       "image": "./packs/media/images/new25/absurd-iron-talks.jpg",
+       "imageCredit": "Оригинальная иллюстрация для игры",
+       "imageAlt": "на кухонном столе оживший пластилиновый утюг с большими глазами что-то возмущённо говорит"
       },
       {
        "cost": 200,
@@ -7955,7 +7958,10 @@
        "hint": "Только посушил и расстроился",
        "comment": "Он ведь не тонет, но и не выживает.",
        "difficulty": "standard",
-       "rotationId": "absurd-party-new-l1-Что-было-бы,-если…-2"
+       "rotationId": "absurd-party-new-l1-Что-было-бы,-если…-2",
+       "image": "./packs/media/images/new25/absurd-coffee-passport.jpg",
+       "imageCredit": "Оригинальная иллюстрация для игры",
+       "imageAlt": "пластилиновый паспорт с глазами в ужасе отпрыгивает от опрокинутой чашки кофе, вокруг коричневая лужа"
       },
       {
        "cost": 300,
@@ -7964,7 +7970,10 @@
        "hint": "Он съест цифры. Ответ — про самый нелепый сценарий.",
        "comment": "Она бы гордилась собой: таблицу умножения выучить, а суп так и не разогреть.",
        "difficulty": "standard",
-       "rotationId": "absurd-party-new-l1-Что-было-бы,-если…-3"
+       "rotationId": "absurd-party-new-l1-Что-было-бы,-если…-3",
+       "image": "./packs/media/images/new25/absurd-microwave-counts.jpg",
+       "imageCredit": "Оригинальная иллюстрация для игры",
+       "imageAlt": "пластилиновая микроволновка с глазами старательно считает на пальцах-кнопках, из неё вылетают цифры-пузыри без надписей"
       },
       {
        "cost": 400,
@@ -8044,7 +8053,10 @@
        "hint": "Не в пустыню — он там работает",
        "comment": "Верблюд мечтает о прохладе, где песок только в чае.",
        "difficulty": "standard",
-       "rotationId": "absurd-party-new-l1-Звери-в-отпуске-1"
+       "rotationId": "absurd-party-new-l1-Звери-в-отпуске-1",
+       "image": "./packs/media/images/new25/absurd-camel-vacation.jpg",
+       "imageCredit": "Оригинальная иллюстрация для игры",
+       "imageAlt": "пластилиновый верблюд в соломенной шляпе и с чемоданом стоит в очереди на лифт в прохладном холле с кондиционером"
       },
       {
        "cost": 200,
@@ -8053,7 +8065,10 @@
        "hint": "Куча колючек. Ответ — про звериные каникулы.",
        "comment": "Он всё равно прокусит упаковку.",
        "difficulty": "standard",
-       "rotationId": "absurd-party-new-l1-Звери-в-отпуске-2"
+       "rotationId": "absurd-party-new-l1-Звери-в-отпуске-2",
+       "image": "./packs/media/images/new25/absurd-hedgehog-suitcase.jpg",
+       "imageCredit": "Оригинальная иллюстрация для игры",
+       "imageAlt": "пластилиновый ежонок укладывает в чемодан жвачку и бутылку молока, колючки торчат из чемодана"
       },
       {
        "cost": 300,
@@ -8062,7 +8077,10 @@
        "hint": "Лыжи и вентилятор. Ответ — про звериные каникулы.",
        "comment": "Пингвин замерзает только в очереди.",
        "difficulty": "standard",
-       "rotationId": "absurd-party-new-l1-Звери-в-отпуске-3"
+       "rotationId": "absurd-party-new-l1-Звери-в-отпуске-3",
+       "image": "./packs/media/images/new25/absurd-penguin-beach.jpg",
+       "imageCredit": "Оригинальная иллюстрация для игры",
+       "imageAlt": "пластилиновый пингвин в шубе и с веером стоит на пляже под зонтом, песок вокруг заснежен"
       },
       {
        "cost": 400,
@@ -8142,7 +8160,10 @@
        "hint": "Он не любит пустоту. Ответ — про поведение еды.",
        "comment": "Он ведь сам знает, что в холодильнике пусто, — и заказывает с деликатностью.",
        "difficulty": "standard",
-       "rotationId": "absurd-party-new-l1-Еда-с-характером-1"
+       "rotationId": "absurd-party-new-l1-Еда-с-характером-1",
+       "image": "./packs/media/images/new25/absurd-smart-fridge-order.jpg",
+       "imageCredit": "Оригинальная иллюстрация для игры",
+       "imageAlt": "полупустой пластилиновый холодильник с глазами сам набирает номер телефона старой трубкой, внутри одна морковка"
       },
       {
        "cost": 200,
@@ -8151,7 +8172,10 @@
        "hint": "Она боится вилки. Ответ — про поведение еды.",
        "comment": "Страх застрять в чьих-то зубах вполне оправдан.",
        "difficulty": "standard",
-       "rotationId": "absurd-party-new-l1-Еда-с-характером-2"
+       "rotationId": "absurd-party-new-l1-Еда-с-характером-2",
+       "image": "./packs/media/images/new25/absurd-olive-hides.jpg",
+       "imageCredit": "Оригинальная иллюстрация для игры",
+       "imageAlt": "пластилиновая оливка с косточкой в шляпе-невидимке прячется от вилки за краем салатницы"
       },
       {
        "cost": 300,
@@ -17702,7 +17726,10 @@
        "hint": "Всегда, пока не накормят",
        "comment": "Он не признаёт расписания.",
        "difficulty": "standard",
-       "rotationId": "absurd-party-new-l2-Начальник-кот-1"
+       "rotationId": "absurd-party-new-l2-Начальник-кот-1",
+       "image": "./packs/media/images/new25/absurd-cat-boss-tie.jpg",
+       "imageCredit": "Оригинальная иллюстрация для игры",
+       "imageAlt": "Какой график у начальника-кота?"
       },
       {
        "cost": 1000,
