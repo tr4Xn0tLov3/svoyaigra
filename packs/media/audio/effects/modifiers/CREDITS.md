@@ -12,6 +12,7 @@
 | 🕶️ Ничего личного | `nothing-personal-growl.mp3` | [Mixkit 288 — Dark demon monster voice](https://mixkit.co/free-sound-effects/dark/) | Mixkit Free License |
 | 🤡 Убегающая кнопка | `runaway-laugh.mp3` | [Mixkit 414 — Laughing cartoon creature](https://mixkit.co/free-sound-effects/cartoon/) | Mixkit Free License |
 | 🐿️ Писклявый голос | `voice-chipmunk.mp3` | Синтезирован для игры (три восходящих писка с формантой) | Собственная запись, можно использовать свободно |
+| 🃏 Шулер | `shuffler-shuffle.mp3` | Синтезирован для игры (шелест колоды, глиссандо переворота, звон карты) | Собственная запись, можно использовать свободно |
 | 🧛 Грабёж | `steal-coins.mp3` | [Mixkit 1993 — Clinking coins](https://mixkit.co/free-sound-effects/coin/) | Mixkit Free License |
 
 ## Что сделано с файлами

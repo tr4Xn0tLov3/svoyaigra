@@ -111,6 +111,17 @@ export const MODIFIER_CATALOG = {
     allowSelf: false,
     tone: 'crimson'
   },
+  shuffler: {
+    id: 'shuffler',
+    icon: '🃏',
+    badge: '🃏 ШУЛЕР',
+    shortName: 'Шулер (случайная пакость из колоды)',
+    title: 'Тянем карту из краплёной колоды!',
+    desc: 'Выбираешь жертву — и колода сама решает, какая пакость ей достанется: из всех модификаторов выпадает случайный. Название и вид пакости видно только после переворота карты.',
+    cta: '🃏 Тянуть карту!',
+    allowSelf: false,
+    tone: 'violet'
+  },
   voice_chipmunk: {
     id: 'voice_chipmunk',
     icon: '🐿️',
@@ -188,6 +199,7 @@ export class GameEngine {
 
       activeCell: null,    // { roundIndex, themeIndex, qIndex, themeName, nominalCost, question, modifier }
       modifierState: null, // { kind, actorId }
+      shuffleReveal: null, // { drawnKind, actorName, targetName, seq } — карта шулера
       activeCurse: null,   // Current modifier effect, if any.
       cursedMark: null,    // Persistent ×2 mark; remains until its target answers correctly.
       catState: null,
@@ -287,7 +299,7 @@ export class GameEngine {
     );
 
     const mode = this.settings.nothingPersonalMode;
-    const pool = ['nothing_personal', 'mute_player', 'upside_down', 'mud_screen', 'runaway_buzzer', 'score_steal', 'voice_chipmunk', 'cursed_mark'];
+    const pool = ['nothing_personal', 'mute_player', 'upside_down', 'mud_screen', 'runaway_buzzer', 'score_steal', 'voice_chipmunk', 'cursed_mark', 'shuffler'];
 
     this.state.runtimeModifiers = this.pack.rounds.map((r) => {
       const grid = r.themes.map((t) =>
@@ -1077,9 +1089,30 @@ export class GameEngine {
     return true;
   }
 
+  /**
+   * Колода шулера: все пакости, кроме самого шулера. Выбор случайный, но
+   * `state.shuffleDeck` позволяет тестам и повторным прогонам задать порядок.
+   */
+  drawShufflerCard() {
+    const deck = (this.shufflerDeck?.() || MODIFIER_IDS.filter((id) => id !== 'shuffler' && id !== 'nothing_personal'))
+      .filter((id) => id !== 'shuffler' && MODIFIER_CATALOG[id]);
+    if (!deck.length) return null;
+    const index = Math.floor(Math.random() * deck.length);
+    return deck[index];
+  }
+
   resolveNothingPersonal(callerId, targetPlayerId) {
     if (this.state.phase !== 'nothing_personal' || !this.state.modifierState || this.state.pendingZeroOut) return;
-    const { kind, actorId } = this.state.modifierState;
+    let { kind, actorId } = this.state.modifierState;
+    // Шулер: карта переворачивается здесь и только здесь — до этого момента
+    // ни движок, ни игроки не знают, какая пакость выпадет.
+    if (kind === 'shuffler') {
+      const drawn = this.drawShufflerCard();
+      if (!drawn) return;
+      this.state.modifierState = { ...this.state.modifierState, drawnKind: drawn };
+      kind = drawn;
+      this.state.activeCurse = null;
+    }
     const meta = MODIFIER_CATALOG[kind] || MODIFIER_CATALOG.nothing_personal;
     // Modifier targets are chosen only by the active player, never by the host.
     if (!actorId || callerId !== actorId) return;
@@ -1101,6 +1134,29 @@ export class GameEngine {
         this.privateNothingPersonalShields.delete(victim.id);
         this._banner('🕶️ Ничего личного! Атака сорвалась.', 'gold');
         this._emit();
+        return;
+      }
+
+      // Шулер: жертву выбрали, колода переворачивается — вид пакости до этого
+      // момента не знал никто, включая движок.
+      const shuffledInto = this.state.modifierState?.drawnKind || null;
+      if (shuffledInto) {
+        const drawnMeta = MODIFIER_CATALOG[shuffledInto];
+        this.state.shuffleReveal = {
+          drawnKind: shuffledInto,
+          actorId,
+          actorName,
+          targetId: victim.id,
+          targetName: victim.name,
+          seq: (this.state.shuffleReveal?.seq || 0) + 1
+        };
+        this.state.activeCurse = null;
+        this.state.modifierState = null;
+        this._banner(`🃏 Шулер! ${actorName} тянет карту за ${victim.name}: выпало «${drawnMeta.badge}»!`, 'purple');
+        // Сначала шелест колоды и переворот, следом — звук выпавшей пакости.
+        this._sound('modifier:shuffler');
+        // Пакость вступает в силу сразу: колода уже перевёрнута, скрывать нечего.
+        this.applyDrawnCurse(shuffledInto, actorId, victim, actorName);
         return;
       }
 
@@ -1219,6 +1275,66 @@ export class GameEngine {
     this._banner(`😇 ${actorName} пощадил всех — играем вопрос без пакостей!`, 'emerald');
     this.state.modifierState = null;
     this._proceedToCellQuestion(true);
+  }
+
+  /**
+   * Применение уже известной пакости к жертве. Вынесено из
+   * resolveNothingPersonal, потому что шулер узнаёт вид пакости только после
+   * переворота карты.
+   */
+  applyDrawnCurse(kind, actorId, victim, actorName = '') {
+    const meta = MODIFIER_CATALOG[kind] || {};
+    if (kind === 'nothing_personal') {
+      const oldScore = victim.score;
+      const seq = (this.state.zeroOutEvent?.seq || 0) + 1;
+      const startedAt = Date.now();
+      const finishAt = startedAt + SCORE_ZERO_CHARGE_MS + SCORE_ZERO_PAUSE_MS + SCORE_ZERO_VFX_DURATION_MS;
+      this.state.pendingZeroOut = {
+        seq, targetId: victim.id, actorId: actorId || null, actorName,
+        targetName: victim.name, oldScore, finishAt
+      };
+      this._banner(`🕶️ Ничего личного! Счёт игрока ${victim.name} сейчас обнулится!`, 'red');
+      this._sound('nothingPersonal');
+      this._stopTimer();
+      this._emit();
+      this._schedulePendingZeroOut(seq, finishAt - Date.now());
+      return;
+    }
+    if (kind === 'score_steal') {
+      const minSteal = Math.max(100, Math.round((this.state.activeCell?.nominalCost || 200) * 0.4 / 50) * 50);
+      const amount = victim.score > 0
+        ? Math.max(minSteal, Math.round((victim.score * 0.25) / 50) * 50)
+        : minSteal;
+      const actualTaken = victim.score > 0 ? Math.min(victim.score, amount) : amount;
+      const stealSeq = (this.state.scoreStealEvent?.seq || 0) + 1;
+      victim.score -= actualTaken;
+      const actor = this.state.players.find((p) => p.id === actorId);
+      if (actor && actor.id !== victim.id) actor.score += actualTaken;
+      this.state.lastZeroedPlayerId = victim.id;
+      this.state.scoreStealEvent = {
+        seq: stealSeq, ts: Date.now(), amount: actualTaken,
+        actorId: actorId || null, targetId: victim.id,
+        actorName, targetName: victim.name
+      };
+      this._banner(`🧛 Грабёж! ${actorName} утащил ${actualTaken} очков у игрока ${victim.name}!`, 'red');
+      this._sound('steal');
+      this._emit();
+      return;
+    }
+    this.state.activeCurse = {
+      kind,
+      targetId: victim.id,
+      targetName: victim.name,
+      actorId,
+      actorName,
+      ...(kind === 'mud_screen' ? { wipesRequired: 8, wipesDone: 0 } : {}),
+      ...(kind === 'runaway_buzzer' ? { dodgesCount: 3 } : {})
+    };
+    if (kind === 'cursed_mark') this.state.cursedMark = { ...this.state.activeCurse, clearedOnCorrect: false };
+    this._banner(`${meta.badge || '🃏 Пакость'}! Досталось игроку ${victim.name}!`, 'purple');
+    this._sound(`modifier:${kind}`);
+    this._proceedToCellQuestion(true);
+    this._emit();
   }
 
   _proceedToCellQuestion(skipOpenSound = false) {
