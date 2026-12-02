@@ -4,84 +4,85 @@
  * Хранится рядом с профилем персонажа (`characterProfiles[avatar].look`) и
  * уезжает в комнату вместе с ним, поэтому все игроки видят одну и ту же
  * фигуру в полный рост. Пустая строка / null = «ничего не надето».
+ *
+ * Важно: этот файл — единственный источник правды о том, что можно надеть.
+ * Списки предметов совпадают с реально сгенерированными образами лиса
+ * (см. js/avatar-looks.js и packs/media/avatars/outfits/fox-items/), поэтому
+ * конструктор не может предложить вещь, которой нет на картинке.
  */
 
 export const OUTFIT_SLOTS = [
   { id: 'top', label: 'Верх', icon: '👕' },
   { id: 'bottom', label: 'Низ', icon: '👖' },
   { id: 'shoes', label: 'Обувь', icon: '👟' },
-  { id: 'glasses', label: 'Очки', icon: '🕶️' },
-  { id: 'hat', label: 'Головное', icon: '🧢' },
-  { id: 'chain', label: 'Цепь', icon: '📿' }
+  { id: 'neck', label: 'Шея', icon: '📿' },
+  { id: 'eyewear', label: 'Очки', icon: '🕶️' },
+  { id: 'headwear', label: 'Головное', icon: '🧢' }
 ];
 
 /**
- * color/shape — из них конструктор собирает 3D-деталь (см. js/avatars3d.js),
- * так что одежда рисуется объёмно и под любым углом поворота фигуры.
+ * color/shape — из них конструктор собирает 3D-деталь (см. js/avatars3d.js)
+ * для зверей без готовых образов, так что одежда рисуется объёмно и под любым
+ * углом поворота фигуры. Для лиса используется готовый образ целиком.
  */
 export const OUTFIT_ITEMS = {
   top: [
-    { id: 'tee-white', color: '#f6f4ee', shape: 'tee', label: 'Белая майка' },
-    { id: 'tee-black', color: '#33333d', shape: 'tee', label: 'Чёрная майка' },
-    { id: 'hoodie-red', color: '#c43e48', shape: 'hoodie', label: 'Худи' },
-    { id: 'hoodie-green', color: '#408a60', shape: 'hoodie', label: 'Худи зелёное' },
+    { id: 'hoodie-red', color: '#c43e48', shape: 'hoodie', label: 'Красное худи' },
+    { id: 'jacket-leather', color: '#26262c', shape: 'jacket', label: 'Косуха' },
     { id: 'jacket-denim', color: '#4a6c9e', shape: 'jacket', label: 'Джинсовка' },
-    { id: 'jacket-bomber', color: '#d49e3e', shape: 'jacket', label: 'Бомбер' },
-    { id: 'suit-jacket', color: '#2c2e3e', shape: 'jacket', label: 'Пиджак' },
-    { id: 'shirt-checked', color: '#e2e8f0', shape: 'shirt', label: 'Рубашка в клетку' },
-    { id: 'polo-accent', color: '#3cbeaa', shape: 'tee', label: 'Поло в цвет' },
-    { id: 'sweater-striped', color: '#eee8dc', shape: 'sweater', label: 'Полосатый свитер' }
+    { id: 'jacket-tweed', color: '#8d7350', shape: 'jacket', label: 'Твидовый пиджак' },
+    { id: 'jacket-checked', color: '#9c3b3b', shape: 'shirt', label: 'Клетчатая рубашка' },
+    { id: 'track-retro', color: '#2aa79b', shape: 'jacket', label: 'Олимпийка' },
+    { id: 'tee-white', color: '#f6f4ee', shape: 'tee', label: 'Белая футболка' },
+    { id: 'tee-black', color: '#33333d', shape: 'tee', label: 'Чёрная футболка' }
   ],
   bottom: [
-    { id: 'jeans-blue', color: '#406098', shape: 'trousers', label: 'Джинсы' },
+    { id: 'jeans-blue', color: '#406098', shape: 'trousers', label: 'Синие джинсы' },
     { id: 'jeans-black', color: '#2c2e36', shape: 'trousers', label: 'Чёрные джинсы' },
-    { id: 'shorts-khaki', color: '#c4b084', shape: 'shorts', label: 'Шорты' },
+    { id: 'cargo-black', color: '#31313a', shape: 'trousers', label: 'Карго чёрные' },
+    { id: 'cargo-beige', color: '#c2b394', shape: 'trousers', label: 'Карго бежевые' },
+    { id: 'cargo-shorts', color: '#3a3a42', shape: 'shorts', label: 'Карго-шорты' },
+    { id: 'camo', color: '#5a6340', shape: 'trousers', label: 'Камуфляж' },
+    { id: 'chinos-khaki', color: '#c4b084', shape: 'trousers', label: 'Чиносы' },
     { id: 'joggers-grey', color: '#848a94', shape: 'trousers', label: 'Джоггеры' },
-    { id: 'suit-trousers', color: '#2c2e3e', shape: 'trousers', label: 'Брюки' },
-    { id: 'cargo-green', color: '#607656', shape: 'trousers', label: 'Карго' },
-    { id: 'skirt-pleated', color: '#b04268', shape: 'skirt', label: 'Юбка' },
-    { id: 'overalls', color: '#52688a', shape: 'overalls', label: 'Комбинезон' },
-    { id: 'tracksuit-accent', color: '#28a08c', shape: 'trousers', label: 'Спортивные в цвет' }
+    { id: 'leather-black', color: '#22222a', shape: 'trousers', label: 'Кожаные брюки' },
+    { id: 'track-burgundy', color: '#76303c', shape: 'trousers', label: 'Треки бордо' },
+    { id: 'shorts-olive', color: '#6d7345', shape: 'shorts', label: 'Шорты олива' },
+    { id: 'shorts-beige', color: '#cdbb9b', shape: 'shorts', label: 'Шорты бежевые' }
   ],
   shoes: [
-    { id: 'sneakers-white', color: '#faf8f4', shape: 'shoe', label: 'Кеды' },
-    { id: 'sneakers-red', color: '#c63a3e', shape: 'shoe', label: 'Красные кеды' },
-    { id: 'boots-black', color: '#26262c', shape: 'boot', label: 'Ботинки' },
-    { id: 'boots-timber', color: '#b0844a', shape: 'boot', label: 'Тимберы' },
-    { id: 'loafers', color: '#46342c', shape: 'shoe', label: 'Лоферы' },
-    { id: 'sandals', color: '#96745f', shape: 'sandal', label: 'Сандалии' },
-    { id: 'skates', color: '#606c8c', shape: 'skate', label: 'Ролики' },
-    { id: 'slippers', color: '#d6b284', shape: 'slipper', label: 'Тапки' }
+    { id: 'sneakers-white', color: '#faf8f4', shape: 'shoe', label: 'Белые кроссы' },
+    { id: 'sneakers-red', color: '#c63a3e', shape: 'shoe', label: 'Красные кроссы' },
+    { id: 'sneakers-suede', color: '#b0844a', shape: 'shoe', label: 'Замшевые кроссы' },
+    { id: 'sneakers-black', color: '#26262c', shape: 'shoe', label: 'Чёрные кроссы' },
+    { id: 'shoes-gold', color: '#d6ac3e', shape: 'shoe', label: 'Золотые кроссы' },
+    { id: 'boots-chelsea', color: '#3a2a22', shape: 'boot', label: 'Челси' },
+    { id: 'boots-timber', color: '#b0844a', shape: 'boot', label: 'Тимберленды' },
+    { id: 'boots-combat', color: '#22222a', shape: 'boot', label: 'Ботинки военные' },
+    { id: 'boots-snow', color: '#c8a878', shape: 'boot', label: 'Зимние ботинки' },
+    { id: 'loafers-brown', color: '#46342c', shape: 'shoe', label: 'Лоферы' },
+    { id: 'crocs', color: '#8fd14a', shape: 'slipper', label: 'Кроксы' }
   ],
-  glasses: [
-    { id: 'sunglasses-black', color: '#1e2028', shape: 'glasses', label: 'Тёмные очки' },
-    { id: 'sunglasses-heart', color: '#d63e5c', shape: 'glasses', label: 'Очки-сердечки' },
-    { id: 'aviators', color: '#967a3c', shape: 'glasses', label: 'Авиаторы' },
-    { id: 'round-gold', color: '#d6b24e', shape: 'glasses', label: 'Круглые в золоте' },
-    { id: 'cyber-visor', color: '#40dcdc', shape: 'visor', label: 'Кибер-визор' },
-    { id: 'monocle', color: '#d6b24e', shape: 'monocle', label: 'Монокль' },
-    { id: 'ski-goggles', color: '#ec7a3e', shape: 'goggles', label: 'Лыжные очки' },
-    { id: 'shot-glasses', color: '#b0844a', shape: 'glasses', label: 'Пивные очки' }
-  ],
-  hat: [
-    { id: 'cap-red', color: '#c63a3e', shape: 'cap', label: 'Кепка' },
-    { id: 'cap-black', color: '#26262e', shape: 'cap', label: 'Чёрная кепка' },
-    { id: 'beanie', color: '#5676ac', shape: 'beanie', label: 'Шапка' },
-    { id: 'bucket', color: '#c4b084', shape: 'bucket', label: 'Панама' },
-    { id: 'top-hat', color: '#202028', shape: 'tophat', label: 'Цилиндр' },
-    { id: 'cowboy', color: '#967048', shape: 'cowboy', label: 'Ковбойская шляпа' },
-    { id: 'crown', color: '#ecc44c', shape: 'crown', label: 'Корона' },
+  neck: [
+    { id: 'chain-gold', color: '#ecc44c', shape: 'chain', label: 'Золотая цепь' },
+    { id: 'silver', color: '#d2d8e2', shape: 'chain', label: 'Серебряная цепь' },
+    { id: 'medallion', color: '#ecc44c', shape: 'medal', label: 'Медальон' },
+    { id: 'bowtie', color: '#30303a', shape: 'bowtie', label: 'Бабочка' },
+    { id: 'scarf', color: '#d9c8a8', shape: 'scarf', label: 'Шарф' },
+    { id: 'bandana', color: '#c0392b', shape: 'bandana', label: 'Бандана' },
     { id: 'headphones', color: '#40404e', shape: 'headphones', label: 'Наушники' }
   ],
-  chain: [
-    { id: 'chain-gold', color: '#ecc44c', shape: 'chain', label: 'Золотая цепь' },
-    { id: 'chain-silver', color: '#d2d8e2', shape: 'chain', label: 'Серебряная цепь' },
-    { id: 'chain-thick', color: '#ecc44c', shape: 'chain', label: 'Толстая цепь' },
-    { id: 'pendant-star', color: '#ecc44c', shape: 'pendant', label: 'Кулон-звезда' },
-    { id: 'pendant-skull', color: '#e2e2e8', shape: 'pendant', label: 'Кулон-череп' },
-    { id: 'medal', color: '#ecc44c', shape: 'medal', label: 'Медаль' },
-    { id: 'scarf', color: '#ba4c5c', shape: 'scarf', label: 'Шарф' },
-    { id: 'bowtie', color: '#30303a', shape: 'bowtie', label: 'Бабочка' }
+  eyewear: [
+    { id: 'aviators', color: '#967a3c', shape: 'glasses', label: 'Авиаторы' },
+    { id: 'sport', color: '#2f8fd6', shape: 'visor', label: 'Спортивный визор' },
+    { id: 'round-clear', color: '#6b4a32', shape: 'glasses', label: 'Круглые прозрачные' },
+    { id: 'white-frame', color: '#f2f2f2', shape: 'glasses', label: 'Белая оправа' }
+  ],
+  headwear: [
+    { id: 'cap-front', color: '#22222a', shape: 'cap', label: 'Кепка вперёд' },
+    { id: 'cap-back', color: '#2b3a5a', shape: 'cap', label: 'Кепка назад' },
+    { id: 'beanie', color: '#565e6a', shape: 'beanie', label: 'Бини' },
+    { id: 'fedora', color: '#4a3626', shape: 'cowboy', label: 'Федора' }
   ]
 };
 

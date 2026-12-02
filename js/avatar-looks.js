@@ -1,0 +1,144 @@
+/**
+ * Цельные образы персонажа (image-based аватары).
+ *
+ * Каждый образ — готовая полноростовая картинка `fox-<верх>__<низ>__<обувь>__
+ * <шея>__<очки>__<шапка>.webp`, нарисованная от одной и той же базы. Поэтому
+ * конструктор не собирает персонажа из слоёв (они просвечивают и дают швы), а
+ * подбирает ближайший готовый образ к выбранной комбинации.
+ *
+ * Логика подбора: если точного образа нет — ищем максимально близкий по числу
+ * совпавших слотов. Обычно совпадает 4–6 слотов, так что переключение любого
+ * одного слота всегда даёт видимый результат.
+ */
+
+export const LOOK_SLOTS = [
+  { id: 'top', label: 'Верх' },
+  { id: 'bottom', label: 'Низ' },
+  { id: 'shoes', label: 'Обувь' },
+  { id: 'neck', label: 'Шея' },
+  { id: 'eyewear', label: 'Очки' },
+  { id: 'headwear', label: 'Головной убор' }
+];
+
+/** Папка с образами и суффикс картинок. */
+export const LOOK_IMAGE_DIR = './packs/media/avatars/outfits/fox-items/';
+export const LOOK_IMAGE_EXT = '.webp';
+/** Безопасный запасной образ, если в папке ничего не нашлось. */
+export const LOOK_FALLBACK_KEY = 'hoodie-red__cargo-beige__sneakers-black2__bowtie__round-clear__fedora';
+
+/** Ключ образа = имя файла без префикса и расширения. */
+export function lookImageUrl(key) {
+  return `${LOOK_IMAGE_DIR}fox-${key}${LOOK_IMAGE_EXT}`;
+}
+
+/** 'fox-a__b__c__d__e__f' → { top: 'a', bottom: 'b', ... } */
+export function decodeLookKey(key) {
+  const parts = String(key || '').split('__');
+  if (parts.length !== LOOK_SLOTS.length) return null;
+  const look = {};
+  LOOK_SLOTS.forEach((slot, index) => { look[slot.id] = parts[index]; });
+  return look;
+}
+
+export function encodeLookKey(look) {
+  return LOOK_SLOTS.map((slot) => (look && look[slot.id]) || 'none').join('__');
+}
+
+/**
+ * В части образов у одинаковых вещей разные хвостики в имени файла
+ * (`sneakers-white`, `sneakers-white3`). Для подбора это одна и та же вещь.
+ */
+export function canonicalItemId(id) {
+  return String(id || '').replace(/\d+$/, '');
+}
+
+/** Насколько слот влияет на выбор: верх и низ виднее всего. */
+const SLOT_WEIGHT = { top: 5, bottom: 4, shoes: 3, neck: 2, eyewear: 2, headwear: 2 };
+
+/** Ищет ближайший готовый образ к желаемой комбинации. */
+export function closestLookKey(keys, wanted) {
+  const want = wanted || {};
+  let best = null;
+  let bestScore = -1;
+  for (const key of keys) {
+    const look = decodeLookKey(key);
+    if (!look) continue;
+    let score = 0;
+    for (const slot of LOOK_SLOTS) {
+      if (want[slot.id] && canonicalItemId(want[slot.id]) === canonicalItemId(look[slot.id])) {
+        score += SLOT_WEIGHT[slot.id] || 1;
+      }
+    }
+    if (score > bestScore) { best = key; bestScore = score; }
+  }
+  return best;
+}
+
+/** Точное совпадение (без учёта регистра/порядка пробелов) или null. */
+export function exactLookKey(keys, wanted) {
+  const key = encodeLookKey(wanted);
+  if (keys.includes(key)) return key;
+  const want = wanted || {};
+  return keys.find((candidate) => {
+    const look = decodeLookKey(candidate);
+    return look && LOOK_SLOTS.every((slot) => canonicalItemId(want[slot.id] || 'none') === canonicalItemId(look[slot.id]));
+  }) || null;
+}
+
+/**
+ * @param keys       все готовые образы (из index.json)
+ * @param wanted     желаемая комбинация слотов
+ * @param onlySlotId слот, который игрок только что переключил: его совпадение
+ *                   получает большой бонус, чтобы клик всегда был заметен
+ * @param skipKey    текущий образ: при равенстве берём другой
+ */
+export function pickLookKey(keys, wanted, { onlySlotId = null, skipKey = null, keepFrom = null } = {}) {
+  if (!Array.isArray(keys) || !keys.length) return LOOK_FALLBACK_KEY;
+  const want = wanted || {};
+  const exact = exactLookKey(keys, want);
+  if (exact && (!onlySlotId || canonicalItemId(want[onlySlotId]) === canonicalItemId(decodeLookKey(exact)?.[onlySlotId])) && exact !== skipKey) {
+    return exact;
+  }
+  const scored = keys
+    .filter((key) => key !== skipKey)
+    .map((key) => {
+      const look = decodeLookKey(key);
+      let score = 0;
+      for (const slot of LOOK_SLOTS) {
+        if (want[slot.id] && canonicalItemId(want[slot.id]) === canonicalItemId(look?.[slot.id])) {
+          score += SLOT_WEIGHT[slot.id] || 1;
+        }
+      }
+      if (onlySlotId && look && canonicalItemId(want[onlySlotId]) === canonicalItemId(look[onlySlotId])) score += 14;
+      // Держимся за текущую картинку: переключили очки — не должно заодно
+      // поменяться худи, штаны и обувь.
+      if (keepFrom && look) {
+        for (const slot of LOOK_SLOTS) {
+          if (slot.id === onlySlotId) continue;
+          if (keepFrom[slot.id] && canonicalItemId(keepFrom[slot.id]) === canonicalItemId(look[slot.id])) score += 1;
+        }
+      }
+      return { key, score };
+    })
+    .sort((a, b) => b.score - a.score);
+  return scored[0]?.key || exact || LOOK_FALLBACK_KEY;
+}
+
+/**
+ * Что можно выбрать в каждом слоте — собирается из самих картинок, поэтому
+ * конструктор никогда не предложит предмет, которого нет в образах.
+ */
+export function buildLookCatalog(keys) {
+  const catalog = Object.fromEntries(LOOK_SLOTS.map((slot) => [slot.id, new Set()]));
+  for (const key of keys) {
+    const look = decodeLookKey(key);
+    if (!look) continue;
+    for (const slot of LOOK_SLOTS) {
+      if (look[slot.id] && look[slot.id] !== 'none') catalog[slot.id].add(look[slot.id]);
+    }
+  }
+  return Object.fromEntries(Object.entries(catalog).map(([id, set]) => [id, [...set].sort()]));
+}
+
+/** Цвет «нет предмета» в каталоге остаётся как отдельный вариант выбора. */
+export const NOTHING = 'none';
