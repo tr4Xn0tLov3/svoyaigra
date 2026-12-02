@@ -845,15 +845,11 @@ export class GameEngine {
       group.themeIndexes.push(themeIndex);
       if (cs.selectedThemeIndexes.includes(themeIndex)) group.selectedCount += 1;
     }
-    // На колесе держим не больше восьми плиток: это темы, а не список подтем.
+    // На колесе держим все темы раунда как отдельные плитки: пак собирается
+    // ровно из 15 тем-сборников, и подтемы внутрь уже не выносятся.
+    // Ограничение в восемь плиток раньше прятало половину тем от игроков.
     const all = [...groups.values()];
-    const MAX_TILES = 8;
-    const trimmed = all.length > MAX_TILES
-      ? [...all].sort((a, b) => b.themeIndexes.length - a.themeIndexes.length)
-        .slice(0, MAX_TILES)
-        .sort((a, b) => a.themeIndexes[0] - b.themeIndexes[0])
-      : all;
-    return trimmed.map((group) => ({
+    return all.map((group) => ({
       ...group,
       // Что именно попадёт на доску при выборе этой плитки.
       nextThemeIndex: group.themeIndexes.find((idx) => !cs.selectedThemeIndexes.includes(idx)) ?? null,

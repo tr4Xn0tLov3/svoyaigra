@@ -3756,18 +3756,20 @@ class SvoyaIgraApp {
           </aside>
         </header>
 
-        <div class="category-wheel-shell ${selection.themes.length > 8 ? 'category-wheel-many' : ''}">
+        <div class="category-wheel-shell ${(selection.themeGroups?.length || selection.themes.length) > 12 ? 'category-wheel-many category-wheel-full' : (selection.themeGroups?.length || selection.themes.length) > 8 ? 'category-wheel-many' : ''}">
           <div class="category-wheel-dial" aria-hidden="true"></div>
           <div class="category-wheel-hub">
             <span class="hub-crosshair">⌖</span>
             <strong>${count}/${required}</strong>
             <small>попаданий</small>
           </div>
-          <div class="category-targets ${selection.themes.length > 8 ? 'category-targets-many' : ''}">
+          <div class="category-targets ${(selection.themeGroups?.length || selection.themes.length) > 12 ? 'category-targets-many category-targets-full' : (selection.themeGroups?.length || selection.themes.length) > 8 ? 'category-targets-many' : ''}">
             ${(selection.themeGroups && selection.themeGroups.length ? selection.themeGroups : selection.themes).map((theme, index, list) => {
               const angle = (-90 + (360 * index) / Math.max(1, list.length)) * Math.PI / 180;
-              const left = 50 + Math.cos(angle) * 37;
-              const top = 50 + Math.sin(angle) * 37;
+              // Для полной рулетки (13+ тем) плитки выносим чуть дальше от центра.
+              const radius = list.length > 12 ? 39.5 : 37;
+              const left = 50 + Math.cos(angle) * radius;
+              const top = 50 + Math.sin(angle) * radius;
               const isGroup = Array.isArray(theme.themeIndexes);
               const hit = isGroup ? theme.fullySelected : theme.selected;
               const themeIndex = isGroup ? (theme.nextThemeIndex ?? theme.themeIndexes[0]) : theme.themeIndex;
