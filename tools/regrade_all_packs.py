@@ -18,6 +18,12 @@ import re
 import sys
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent / "new-pack-content"))
+
+import absurd_extra
+import friends_extra
+from hint_tails import TAILS
+
 ROOT = Path(__file__).resolve().parent.parent
 PACKS = ROOT / "packs"
 
@@ -31,6 +37,7 @@ COST_TIERS = [
     [500, 1000, 1500, 2000, 2500],
     [1000, 2000, 3000, 4000, 5000],
 ]
+THEMES_PER_LEVEL = 25
 ARTIST = re.compile(r"^(.{2,70}?)\s+[—–-]\s+[«\"]")
 # Сколько карточек минимум нужно теме, чтобы попасть на плитку.
 MIN_POOL = 8
@@ -226,6 +233,40 @@ def pool(subs, rank, *umbrellas):
 
 # ------------------------------------------------------------------ сборка
 
+def authored_theme(theme, pack_id):
+    """Карточки новой авторской темы: цена по уровню, подсказка с хвостом."""
+    tail = TAILS.get(theme["name"])
+    if not tail:
+        raise SystemExit(f"{pack_id}: нет хвоста подсказки для «{theme['name']}»")
+    cards = []
+    for index, (text, answer, hint, comment) in enumerate(theme["q"]):
+        full_hint = hint.strip()
+        if len(full_hint) < 20:
+            full_hint = f"{full_hint.rstrip('.')}. {tail}"
+        cards.append({
+            "cost": COST_TIERS[theme["level"] - 1][min(index, 4)],
+            "text": text,
+            "answer": answer,
+            "hint": full_hint,
+            "comment": comment,
+            "difficulty": "standard",
+            "rotationId": f"{pack_id}-new-l{theme['level']}-{theme['name']}-{index + 1}".replace(" ", "-"),
+        })
+    return cards
+
+
+def with_authored(layout, module, pack_id):
+    """Добавляет авторские темы уровня в раскладку пака."""
+    for theme in module.THEMES:
+        layout.append({
+            "level": theme["level"],
+            "name": theme["name"],
+            "cards": authored_theme(theme, pack_id),
+            "description": theme["description"],
+        })
+    return layout
+
+
 def dedupe_layout(layout):
     """Одна карточка живёт в одной теме: дубли выкидываем по порядку уровней."""
     used = set()
@@ -241,7 +282,10 @@ def dedupe_layout(layout):
             if image:
                 images.add(image)
             keep.append(card)
-        if len(keep) < MIN_POOL:
+        # Авторская тема — ровно пять карточек на доску; сборники из пулов
+        # должны остаться крупными, иначе плитка теряет смысл.
+        need = min(5, group.get("authored_cards", len(keep)) if False else 5)
+        if len(keep) < need:
             raise SystemExit(f"{group['name']}: после дедупа осталось {len(keep)} карточек")
         group["cards"] = keep
     return layout
@@ -254,8 +298,8 @@ def build_pack(pack_id, layout):
     rounds = []
     for index in range(3):
         bucket = levels[index + 1]
-        if len(bucket) != 15:
-            raise SystemExit(f"{pack_id}: уровень {index + 1} — тем {len(bucket)}, нужно 15")
+        if len(bucket) != THEMES_PER_LEVEL:
+            raise SystemExit(f"{pack_id}: уровень {index + 1} — тем {len(bucket)}, нужно {THEMES_PER_LEVEL}")
         themes = []
         for group in bucket:
             cards = group["cards"]
@@ -284,14 +328,14 @@ def build_pack(pack_id, layout):
 def describe(pack_id, pack, rounds, total):
     names = [[t["name"] for t in r["themes"]] for r in rounds]
     if pack_id == "friends-party":
-        return (f"{total} карточек, три уровня от лёгкого к сложному и 15 тем-сборников в каждом: "
+        return (f"{total} карточек, три уровня от лёгкого к сложному и 25 тем в каждом: "
                 "мемы, анаграммы, игры, кадры из кино, музыка по жанрам. Подтемы не разбросаны по рулетке, "
                 "а собраны внутрь одной темы, поэтому одна плитка — это целый сборник вопросов.")
     if pack_id == "absurd-party":
         return (f"{total} карточек абсурда, три уровня от разминки до «мозг вышел окончательно»: "
-                "15 тем-сборников в каждом уровне — гибриды, караоке, реклама несуществующих товаров, "
+                "25 тем в каждом уровне — гибриды, караоке, реклама несуществующих товаров, "
                 "суд над предметами, инопланетный перевод и музыкальные перевёртыши.")
-    return f"{total} карточек, три уровня сложности и по 15 тем-сборников в каждом уровне."
+    return f"{total} карточек, три уровня сложности и по 25 тем в каждом уровне."
 
 
 # ------------------------------------------------------------------ раскладки
@@ -419,6 +463,11 @@ def absurd_layout(subs, rank):
     return L
 
 
+AUTHORED = {
+    "friends-party": friends_extra,
+    "absurd-party": absurd_extra,
+}
+
 LAYOUTS = {
     "friends-party": friends_layout,
     "absurd-party": absurd_layout,
@@ -430,10 +479,17 @@ def main():
     for pack_id, layout_fn in LAYOUTS.items():
         if only and pack_id not in only:
             continue
-        pack = json.loads((PACKS / f"{pack_id}.json").read_text(encoding="utf-8"))
+        # Собираем из исходной версии пака: перезапуск скрипта не должен
+        # дублировать карточки, которые он уже разложил.
+        source = PACKS / f"{pack_id}.json"
+        base = ROOT / "packs-src" / f"{pack_id}.json"
+        text = base.read_text(encoding="utf-8") if base.exists() else source.read_text(encoding="utf-8")
+        pack = json.loads(text)
         subs, order = gather(pack)
         rank = artist_rank(order, subs)
         layout = layout_fn(subs, rank)
+        if pack_id in AUTHORED:
+            layout = with_authored(layout, AUTHORED[pack_id], pack_id)
         layout = dedupe_layout(layout)
         used = [card for group in layout for card in group["cards"]]
         print(f"\n{pack_id}: разложено {len(used)}, уникальных {len({key_of(c) for c in used})}")

@@ -93,8 +93,11 @@ test('no Russia-facing Deezer pool contains a track without a room-relay preview
   for (const round of pack.rounds) {
     for (const theme of round.themes) {
       // Русскоязычные и «проблемные» музыкальные пулы живут внутри сборников:
-      // проверяем весь пул темы, а не только её доску.
-      assert.ok(theme.questionPool.length > theme.questions.length, `${theme.name} retains a healthy random pool`);
+      // проверяем весь пул темы, а не только её доску. Авторские текстовые темы
+      // держат ровно пять карточек — им запас не нужен.
+      if (theme.questionPool.some((question) => question.audio)) {
+        assert.ok(theme.questionPool.length > theme.questions.length, `${theme.name} retains a healthy random pool`);
+      }
       for (const question of theme.questionPool) {
         const audio = String(question.audio || '');
         const id = audio.startsWith('deezer:') ? audio.slice('deezer:'.length) : '';
@@ -153,7 +156,7 @@ test('friends-party keeps the everyday pools inside the merged easy themes', () 
   assert.ok(textOnly >= 180, `текстовых бытовых карточек осталось ${textOnly}`);
   const catalog = JSON.parse(fs.readFileSync(path.join(root, 'packs/index.json'), 'utf8'));
   const meta = catalog.packs.find((item) => item.id === 'friends-party');
-  assert.match(meta.description, /15 тем-сборников/);
+  assert.match(meta.description, /25 тем/);
 });
 
 test('image-frame deduplication normalizes URL suffixes and Windows path separators', () => {
