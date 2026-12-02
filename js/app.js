@@ -3,7 +3,7 @@
 import { sound } from './audio.js';
 import { selectUniqueImageQuestions } from './question-frame-rotation.js?v=frame-mixer-deezer-vfx-v2';
 import { HostNetwork, PlayerNetwork, generateRoomCode, generateHostToken } from './network.js?v=host-recovery-20261128';
-import { GameEngine, AVATARS, COLORS, MODIFIER_CATALOG, SCORE_ZERO_VFX_DURATION_MS, SCORE_ZERO_CHARGE_MS, SCORE_ZERO_PAUSE_MS } from './state.js?v=theme-groups-v1';
+import { GameEngine, AVATARS, COLORS, MODIFIER_CATALOG, SCORE_ZERO_VFX_DURATION_MS, SCORE_ZERO_CHARGE_MS, SCORE_ZERO_PAUSE_MS } from './state.js?v=wheel-rings-25';
 import { PackBuilderModal } from './editor.js';
 import { REALTIME_WS_URL } from './config.js';
 import { VoiceMesh, VoiceRoom, isSupported as voiceSupported, unsupportedReason as voiceUnsupportedReason } from './voice.js?v=voice-turn-v3';
@@ -14,6 +14,45 @@ function escapeHtml(str) {
     .replace(/</g, '&lt;')
     .replace(/>/g, '&gt;')
     .replace(/"/g, '&quot;');
+}
+
+// Раскладка мишеней на колесе. До 11 тем — один круг, дальше два кольца:
+// иначе 25 плиток слипаются и подписи не читаются.
+function wheelPositions(count) {
+  const positions = [];
+  if (count <= 11) {
+    for (let i = 0; i < count; i += 1) {
+      const angle = (-90 + (360 * i) / Math.max(1, count)) * Math.PI / 180;
+      const radius = count > 8 ? 39.5 : 37;
+      positions.push({
+        left: 50 + Math.cos(angle) * radius,
+        top: 50 + Math.sin(angle) * radius,
+        width: count > 8 ? 96 : 132,
+        ring: 'single'
+      });
+    }
+    return positions;
+  }
+  // Внешнее кольцо берёт больше плиток, внутреннее — меньше: так между
+  // кольцами остаётся зазор и подписи не наезжают друг на друга.
+  const outer = Math.min(count, Math.ceil(count * 0.62) + 1);
+  const inner = count - outer;
+  for (let i = 0; i < count; i += 1) {
+    const isOuter = i < outer;
+    const total = isOuter ? outer : Math.max(1, inner);
+    const index = isOuter ? i : i - outer;
+    // Внутреннее кольцо смещено на полшага, чтобы плитки не вставали в одну линию.
+    const offset = isOuter ? -90 : -90 + 180 / total;
+    const angle = (offset + (360 * index) / total) * Math.PI / 180;
+    const radius = isOuter ? 47 : 30.5;
+    positions.push({
+      left: 50 + Math.cos(angle) * radius,
+      top: 50 + Math.sin(angle) * radius,
+      width: isOuter ? 86 : 74,
+      ring: isOuter ? 'outer' : 'inner'
+    });
+  }
+  return positions;
 }
 
 const AVATAR_META = {
@@ -3727,6 +3766,11 @@ class SvoyaIgraApp {
       return `<span class="magazine-chip ${remaining === 0 ? 'empty' : ''} ${selection.battleStarted && id === activeShooterId ? 'active-turn' : ''}">${escapeHtml(avatarGlyph(player.avatar))} ${escapeHtml(player.name)} <b>${remaining}/${total}</b>${selection.battleStarted && id === activeShooterId ? ' 🎯' : ''}</span>`;
     }).join('');
 
+    const wheelTiles = (selection.themeGroups && selection.themeGroups.length)
+      ? selection.themeGroups
+      : selection.themes;
+    const wheelSpots = wheelPositions(wheelTiles.length);
+
     return `
       <section class="category-select-screen">
         <header class="category-select-header">
@@ -3741,9 +3785,9 @@ class SvoyaIgraApp {
             <div class="category-hit-counter"><strong>${count}</strong><span>из ${required}</span></div>
             ${canConfigureAmmo ? `
               <div class="subtopic-slider-setting category-select-ammo-setup">
-                <label for="set-subtopics-per-round">🎯 Подтем на каждый раунд</label>
-                <input type="range" class="subtopic-count-range" id="set-subtopics-per-round" min="1" max="15" step="1" value="${required}" aria-label="Максимум подтем в каждом раунде">
-                <small>Лимит: <output id="subtopics-per-round-value">${required}</output> из 15. Боезапас раздаётся отдельно на каждый раунд.</small>
+                <label for="set-subtopics-per-round">🎯 Тем на колесе в раунде</label>
+                <input type="range" class="subtopic-count-range" id="set-subtopics-per-round" min="1" max="25" step="1" value="${required}" aria-label="Сколько тем вытянуть на колесо в этом раунде">
+                <small>На колесе будет <output id="set-subtopics-per-round-value">${required}</output> плиток из 25: меньше выборка — меньше мишеней. Боезапас раздаётся на каждый раунд отдельно.</small>
                 ${soloMode
                   ? `<button type="button" class="btn btn-gold" id="btn-start-category-battle" ${canStartSolo ? '' : 'disabled'}>🎮 Играть соло</button><small class="muted-sm">Весь боезапас этого раунда автоматически достанется ведущему.</small>`
                   : `<button type="button" class="btn btn-gold" id="btn-distribute-ammo" ${canDistributeAmmo ? '' : 'disabled'}>🔫 Раздать патроны</button><small class="muted-sm">Сначала подключите игроков, затем раздайте боезапас.</small>`}
@@ -3756,26 +3800,24 @@ class SvoyaIgraApp {
           </aside>
         </header>
 
-        <div class="category-wheel-shell ${(selection.themeGroups?.length || selection.themes.length) > 12 ? 'category-wheel-many category-wheel-full' : (selection.themeGroups?.length || selection.themes.length) > 8 ? 'category-wheel-many' : ''}">
+        <div class="category-wheel-shell ${wheelTiles.length > 11 ? 'category-wheel-many category-wheel-full category-wheel-ringed' : wheelTiles.length > 8 ? 'category-wheel-many' : ''}">
           <div class="category-wheel-dial" aria-hidden="true"></div>
           <div class="category-wheel-hub">
             <span class="hub-crosshair">⌖</span>
             <strong>${count}/${required}</strong>
             <small>попаданий</small>
           </div>
-          <div class="category-targets ${(selection.themeGroups?.length || selection.themes.length) > 12 ? 'category-targets-many category-targets-full' : (selection.themeGroups?.length || selection.themes.length) > 8 ? 'category-targets-many' : ''}">
-            ${(selection.themeGroups && selection.themeGroups.length ? selection.themeGroups : selection.themes).map((theme, index, list) => {
-              const angle = (-90 + (360 * index) / Math.max(1, list.length)) * Math.PI / 180;
-              // Для полной рулетки (13+ тем) плитки выносим чуть дальше от центра.
-              const radius = list.length > 12 ? 39.5 : 37;
-              const left = 50 + Math.cos(angle) * radius;
-              const top = 50 + Math.sin(angle) * radius;
+          <div class="category-targets ${wheelTiles.length > 11 ? 'category-targets-many category-targets-full category-targets-ringed' : wheelTiles.length > 8 ? 'category-targets-many' : ''}">
+            ${wheelTiles.map((theme, index) => {
+              const spot = wheelSpots[index];
+              const left = spot.left;
+              const top = spot.top;
               const isGroup = Array.isArray(theme.themeIndexes);
               const hit = isGroup ? theme.fullySelected : theme.selected;
               const themeIndex = isGroup ? (theme.nextThemeIndex ?? theme.themeIndexes[0]) : theme.themeIndex;
               const activeExplosion = this.categoryExplosions.get(themeIndex);
               const exploding = hit && activeExplosion && activeExplosion.roundIndex === selection.roundIndex;
-              const targetPosition = `--target-left:${left.toFixed(2)}%;--target-top:${top.toFixed(2)}%`;
+              const targetPosition = `--target-left:${left.toFixed(2)}%;--target-top:${top.toFixed(2)}%;--target-w:${spot.width}px`;
               if (hit && !exploding) return '';
               const canShoot = !hit && isShooter && selection.battleStarted && activeShooterId === myId && shotsLeft > 0 && count < required;
               const subtopicNote = isGroup && theme.themeIndexes.length > 1
@@ -5633,7 +5675,7 @@ class SvoyaIgraApp {
     });
 
     document.getElementById('set-subtopics-per-round')?.addEventListener('input', (e) => {
-      const output = document.getElementById('subtopics-per-round-value');
+      const output = document.getElementById('set-subtopics-per-round-value') || document.getElementById('subtopics-per-round-value');
       if (output) output.textContent = String(e.target.value);
     });
     document.getElementById('set-subtopics-per-round')?.addEventListener('change', (e) => {

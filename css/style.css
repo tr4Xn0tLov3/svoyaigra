@@ -3727,6 +3727,40 @@ input:focus, select:focus, textarea:focus {
 .category-targets.category-targets-full .target-rings { font-size: 1.5rem; }
 .category-targets.category-targets-full .target-label { font-size: clamp(0.54rem, 0.92vw, 0.68rem); line-height: 1.12; }
 .category-targets.category-targets-full .target-state { font-size: 0.56rem; }
+/* Два кольца мишеней: плитка шире не растягивается, подпись держится в две строки. */
+.category-targets-ringed .category-target {
+  width: var(--target-w, 86px);
+  min-height: 54px;
+  max-height: 60px;
+  padding: 4px 5px;
+  border-radius: 13px;
+  overflow: hidden;
+}
+.category-targets-ringed .target-art { width: 18px; height: 18px; }
+.category-targets-ringed .target-rings { font-size: 1.15rem; }
+.category-targets-ringed .target-label {
+  font-size: clamp(0.5rem, 0.82vw, 0.62rem);
+  line-height: 1.1;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.category-targets-ringed .target-state { font-size: 0.5rem; letter-spacing: 0.02em; }
+/* Два кольца: колесо шире и с большим зазором между рядами мишеней. */
+.category-wheel-shell.category-wheel-ringed { width: min(900px, 100%); }
+.category-wheel-shell.category-wheel-ringed::after { inset: 22%; }
+@media (max-width: 720px) {
+  .category-targets-ringed .category-target {
+    width: calc(var(--target-w, 86px) * 0.78);
+    min-height: 46px;
+    max-height: 54px;
+    padding: 3px 4px;
+  }
+  .category-targets-ringed .target-art { display: none; }
+  .category-targets-ringed .target-label { font-size: 0.5rem; -webkit-line-clamp: 2; }
+  .category-targets-ringed .target-state { display: none; }
+}
 .category-target:not(:disabled):hover { transform: translate(-50%, -50%) scale(1.055); border-color: var(--gold); box-shadow: 0 0 18px rgba(92, 145, 210, 0.32); }
 .category-target:disabled:not(.target-hit) { opacity: 0.62; cursor: default; }
 .category-target.target-hit {
