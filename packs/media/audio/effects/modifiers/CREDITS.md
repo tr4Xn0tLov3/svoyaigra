@@ -11,6 +11,7 @@
 | 💣 Проклятая метка | `cursed-mark-trailer.mp3` | [Mixkit 561 — Horror trailer sweep](https://mixkit.co/free-sound-effects/horror/) | Mixkit Free License |
 | 🕶️ Ничего личного | `nothing-personal-growl.mp3` | [Mixkit 288 — Dark demon monster voice](https://mixkit.co/free-sound-effects/dark/) | Mixkit Free License |
 | 🤡 Убегающая кнопка | `runaway-laugh.mp3` | [Mixkit 414 — Laughing cartoon creature](https://mixkit.co/free-sound-effects/cartoon/) | Mixkit Free License |
+| 🐿️ Писклявый голос | `voice-chipmunk.mp3` | Синтезирован для игры (три восходящих писка с формантой) | Собственная запись, можно использовать свободно |
 | 🧛 Грабёж | `steal-coins.mp3` | [Mixkit 1993 — Clinking coins](https://mixkit.co/free-sound-effects/coin/) | Mixkit Free License |
 
 ## Что сделано с файлами
@@ -27,6 +28,13 @@
 Разрешено: бесплатное использование, в том числе коммерческое, **без указания автора**.
 Нельзя: перепродавать сам звук как товар и включать его в другую библиотеку звуков.
 Для игры, публикуемой на GitHub Pages, подходит полностью.
+
+## Писклявый голос — как работает
+
+Сам эффект — не файл, а Web Audio-граф в `js/voice-effects.js`: микрофон игрока
+идёт в питч-шифтер (+7 полутонов) и уже оттуда уходит соперникам
+(`RTCRtpSender.replaceTrack` в `js/voice.js`). Свой голос игрок слышит обычным.
+Файл `voice-chipmunk.mp3` — только звук применения пакости.
 
 ## Где звучит
 

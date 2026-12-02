@@ -211,6 +211,7 @@ class StudioAudio {
     if (this.muted || typeof Audio === 'undefined') return;
     const files = {
       mute_player: 'mute-shh.mp3',            // «ш-ш-ш» — рот заклеен
+      voice_chipmunk: 'voice-chipmunk.mp3',   // писк бурундука в микрофоне
       upside_down: 'upside-down-whoosh.mp3',  // свайп-ракета — мир переворачивается
       mud_screen: 'mud-splat.mp3',            // влажный шлепок в стекло
       cursed_mark: 'cursed-mark-trailer.mp3', // нарастание и обрыв — «сейчас будет плохо»
