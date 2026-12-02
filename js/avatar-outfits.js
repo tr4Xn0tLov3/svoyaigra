@@ -35,6 +35,8 @@ export const OUTFIT_ITEMS = {
     { id: 'jacket-bomber', color: '#2c2c34', shape: 'jacket', label: 'Бомбер' },
     { id: 'puffer-black', color: '#1e1e26', shape: 'puffer', label: 'Пуховик' },
     { id: 'vest-denim', color: '#54749e', shape: 'vest', label: 'Джинсовая жилетка' },
+    { id: 'coat-trench', color: '#cbbd9a', shape: 'coat', label: 'Тренч' },
+    { id: 'sweater-knit', color: '#e6ddc6', shape: 'sweater', label: 'Вязаный свитер' },
     { id: 'jacket-checked', color: '#9c3b3b', shape: 'shirt', label: 'Клетчатая рубашка' },
     { id: 'track-retro', color: '#2aa79b', shape: 'jacket', label: 'Олимпийка' },
     { id: 'tee-white', color: '#f6f4ee', shape: 'tee', label: 'Белая футболка' },
@@ -99,7 +101,8 @@ export const OUTFIT_ITEMS = {
     { id: 'beanie', color: '#565e6a', shape: 'beanie', label: 'Бини' },
     { id: 'fedora', color: '#4a3626', shape: 'cowboy', label: 'Федора' },
     { id: 'bucket', color: '#cbb695', shape: 'bucket', label: 'Панама' },
-    { id: 'hat-wide', color: '#7a6142', shape: 'cowboy', label: 'Широкополая шляпа' }
+    { id: 'hat-wide', color: '#7a6142', shape: 'cowboy', label: 'Широкополая шляпа' },
+    { id: 'cap-camp', color: '#5b5f66', shape: 'cap', label: 'Пятипанелька' }
   ]
 };
 
