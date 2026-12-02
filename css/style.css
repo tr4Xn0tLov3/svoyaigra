@@ -4857,22 +4857,25 @@ body.voice-forced-muted .voice-btn.voice-on { box-shadow: 0 0 0 3px rgba(245, 19
 
 
 /* --- Шулер: веер карт (референс — анимация Dribbble «Choose a card») ---
-   Стопка → веер из пяти карт → центральная переворачивается лицом →
-   на ней иконка и название выпавшего модификатора. */
+   Стопка карт в центре → веер раскрывается и покачивается на весу →
+   игрок касается карты (она подсвечивается и подаётся вверх) →
+   переворот лицом, остальные карты слетают вниз. */
 
 .shuffler-stage {
   display: grid;
   justify-items: center;
   gap: 10px;
+  position: relative;
   margin: 14px 0 4px;
   perspective: 1100px;
 }
+
+.shuffler-stage.is-clickable { cursor: pointer; }
 
 .shuffler-fan {
   position: relative;
   width: min(420px, 94vw);
   height: 168px;
-  transform-style: preserve-3d;
 }
 
 .scard {
@@ -4882,14 +4885,18 @@ body.voice-forced-muted .voice-btn.voice-on { box-shadow: 0 0 0 3px rgba(245, 19
   width: 92px;
   height: 132px;
   margin: -66px 0 0 -46px;
-  /* Из стопки — в веер: стартовый поворот 0 и нулевой сдвиг, конечный — --rot/--lift */
   transform: translate(0, 0) rotate(0deg);
-  animation: fan-open 0.55s cubic-bezier(0.22, 1, 0.36, 1) forwards;
-  animation-delay: calc(var(--i) * 60ms);
+  animation: shuffler-fan-open 0.6s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  animation-delay: calc(var(--i) * 70ms);
+  transition: filter 0.2s ease, translate 0.2s ease;
+  will-change: transform;
 }
 
-@keyframes fan-open {
-  to { transform: translate(calc(var(--i) * 82px * var(--dir, 0)), var(--lift)) rotate(var(--rot)); }
+/* Веер раскрывается из стопки с лёгким перелётом */
+@keyframes shuffler-fan-open {
+  0%   { transform: translate(0, 14px) rotate(0deg) scale(0.96); }
+  70%  { transform: translate(calc(var(--i) * 84px * var(--dir, 0)), calc(var(--lift) - 8px)) rotate(calc(var(--rot) * 1.06)) scale(1.01); }
+  100% { transform: translate(calc(var(--i) * 82px * var(--dir, 0)), var(--lift)) rotate(var(--rot)) scale(1); }
 }
 
 .shuffler-fan .scard:nth-child(1) { --dir: -1; }
@@ -4898,12 +4905,24 @@ body.voice-forced-muted .voice-btn.voice-on { box-shadow: 0 0 0 3px rgba(245, 19
 .shuffler-fan .scard:nth-child(4) { --dir: 1; }
 .shuffler-fan .scard:nth-child(5) { --dir: 1; }
 
+/* Раскрытый веер «дышит» в руке */
+.shuffler-stage:not(.is-revealed):not(.is-picking) .scard {
+  animation: shuffler-fan-open 0.6s cubic-bezier(0.22, 1, 0.36, 1) forwards,
+             shuffler-fan-breathe 3.2s ease-in-out infinite;
+  animation-delay: calc(var(--i) * 70ms), calc(0.9s + var(--i) * 70ms);
+}
+
+@keyframes shuffler-fan-breathe {
+  0%, 100% { translate: 0 0; }
+  50% { translate: 0 -3px; }
+}
+
 .scard-inner {
   position: relative;
   width: 100%;
   height: 100%;
   transform-style: preserve-3d;
-  transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+  transition: transform 0.62s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
 .scard-shirt,
@@ -4946,30 +4965,74 @@ body.voice-forced-muted .voice-btn.voice-on { box-shadow: 0 0 0 3px rgba(245, 19
   letter-spacing: 0.02em;
 }
 
-/* Переворот центральной карты — после того как веер раскрылся */
+/* Подсветка: карту «подзывают» — центральная светится и приподнимается */
+.shuffler-stage.is-clickable .scard-center .scard-shirt {
+  box-shadow: 0 12px 24px rgba(0, 0, 0, 0.32), 0 0 0 2px rgba(255, 214, 120, 0.55);
+}
+
+.shuffler-stage.is-clickable:hover .scard-center {
+  filter: brightness(1.18);
+  translate: 0 -8px;
+}
+
+.shuffler-stage.is-clickable:focus-visible { outline: 2px solid #ffd678; outline-offset: 8px; border-radius: 16px; }
+
+/* Нажатие: карта подаётся вверх, дальше её переворачивает движок */
+.shuffler-stage.is-picking .scard-center {
+  animation: shuffler-card-pull 0.3s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes shuffler-card-pull {
+  to { transform: translate(0, -18px) rotate(0deg) scale(1.06); }
+}
+
 .shuffler-stage.is-revealed .scard-center .scard-inner {
   transform: rotateY(180deg);
-  transition-delay: 0.45s;
+  transition-delay: 0.1s;
 }
 
-/* Вытянутая карта чуть выступает вперёд, чтобы её лицо читалось */
-.shuffler-stage.is-revealed .scard-center {
-  animation: fan-open 0.55s cubic-bezier(0.22, 1, 0.36, 1) forwards,
-             center-lift 0.45s ease-out 0.45s forwards;
+/* После переворота: боковые карты слетают вниз, вытянутая остаётся одна */
+.shuffler-stage.is-collapsed .scard:not(.scard-center) {
+  animation: shuffler-fan-drop 0.6s cubic-bezier(0.45, 0, 0.9, 0.45) 0.42s forwards;
 }
 
-@keyframes center-lift {
-  to { translate: 0 -6px; }
+@keyframes shuffler-fan-drop {
+  0% { opacity: 1; }
+  to { transform: translate(calc(var(--i) * 44px * var(--dir, 0)), 260px) rotate(calc(var(--rot) * 2.4)); opacity: 0; }
 }
+
+.shuffler-stage.is-collapsed .scard-center {
+  animation: shuffler-fan-open 0.6s cubic-bezier(0.22, 1, 0.36, 1) forwards,
+             shuffler-center-solo 0.55s cubic-bezier(0.22, 1, 0.36, 1) 0.42s forwards;
+  animation-delay: calc(var(--i) * 70ms), 0.42s;
+}
+
+@keyframes shuffler-center-solo {
+  from { transform: translate(0, -2px) rotate(0deg) scale(1.02); }
+  to { transform: translate(0, -2px) rotate(0deg) scale(1.16); }
+}
+
+.shuffler-hint {
+  margin: 4px 0 2px;
+  text-align: center;
+  font-size: 15px;
+  color: rgba(255, 255, 255, 0.86);
+}
+
+.shuffler-hint.is-waiting { opacity: 0.7; }
 
 .shuffler-reveal {
-  margin: 0 auto;
+  position: relative;
+  z-index: 6;
+  white-space: nowrap;
+  pointer-events: none;
+  margin: 6px auto 0;
   padding: 8px 14px;
   border-radius: 999px;
   background: rgba(255, 255, 255, 0.1);
   border: 1px solid rgba(255, 255, 255, 0.2);
   font-size: 15px;
-  animation: shuffler-reveal-in 0.4s ease-out 0.75s both;
+  animation: shuffler-reveal-in 0.4s ease-out 0.7s both;
 }
 
 @keyframes shuffler-reveal-in {
@@ -4977,42 +5040,23 @@ body.voice-forced-muted .voice-btn.voice-on { box-shadow: 0 0 0 3px rgba(245, 19
   to { opacity: 1; transform: translateY(0); }
 }
 
-/* После переворота: боковые карты слетают вниз, вытянутая остаётся одна */
-.shuffler-stage.is-collapsed .scard:not(.scard-center) {
-  animation: fan-drop 0.55s cubic-bezier(0.4, 0, 1, 1) 0.7s forwards;
-}
-
-@keyframes fan-drop {
-  to { transform: translate(calc(var(--i) * 40px * var(--dir, 0)), 220px) rotate(calc(var(--rot) * 2)); opacity: 0; }
-}
-
-.shuffler-stage.is-collapsed .scard-center {
-  animation: fan-open 0.55s cubic-bezier(0.22, 1, 0.36, 1) forwards,
-             center-solo 0.5s cubic-bezier(0.22, 1, 0.36, 1) 0.75s forwards;
-}
-
-@keyframes center-solo {
-  from { transform: translate(0, -6px) rotate(0deg); }
-  to { transform: translate(0, -6px) rotate(0deg) scale(1.16); }
-}
-
 @media (max-width: 720px) {
   .shuffler-fan { height: 140px; }
   .scard { width: 76px; height: 110px; margin: -55px 0 0 -38px; }
-  .shuffler-fan .scard { --dir: inherit; }
-  @keyframes fan-open {
-    to { transform: translate(calc(var(--i) * 58px * var(--dir, 0)), var(--lift)) rotate(var(--rot)); }
-  }
   .scard-icon { font-size: 26px; }
   .scard-name { font-size: 9px; }
+  @keyframes shuffler-fan-open {
+    0%   { transform: translate(0, 12px) rotate(0deg) scale(0.96); }
+    70%  { transform: translate(calc(var(--i) * 58px * var(--dir, 0)), calc(var(--lift) - 7px)) rotate(calc(var(--rot) * 1.06)) scale(1.01); }
+    100% { transform: translate(calc(var(--i) * 58px * var(--dir, 0)), var(--lift)) rotate(var(--rot)) scale(1); }
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .shuffler-stage.is-collapsed .scard:not(.scard-center) { display: none; }
-  .shuffler-stage.is-collapsed .scard-center { animation: none; transform: translate(0, 0) rotate(0deg); }
   .scard,
-  .shuffler-stage.is-revealed .scard-center { animation: none; }
+  .shuffler-stage.is-collapsed .scard-center { animation: none; }
   .scard { transform: translate(calc(var(--i) * 82px * var(--dir, 0)), var(--lift)) rotate(var(--rot)); }
+  .shuffler-stage.is-collapsed .scard:not(.scard-center) { display: none; }
   .shuffler-stage.is-revealed .scard-center .scard-inner { transition: none; }
   .shuffler-reveal { animation: none; }
 }

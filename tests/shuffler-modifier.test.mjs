@@ -104,9 +104,18 @@ test('no drawn card leaves the game stuck on the modifier stage', () => {
       if (kind === 'nothing_personal') {
         assert.ok(engine.state.zeroOutEvent, `${kind}: нет события обнуления для анимации`);
         engine._finishPendingZeroOut(engine.state.pendingZeroOut.seq);
+      } else {
+        // Карта висит перевёрнутой: вопрос открывается только после паузы,
+        // иначе переворот и слёт карт никто не успевает увидеть.
+        assert.ok(engine.state.shuffleRevealPending, `${kind}: карта не задержалась на экране`);
+        assert.equal(engine.state.modifierState?.drawnKind, kind, `${kind}: карта не перевёрнута`);
+        assert.ok(engine.state.shuffleDrawnAt, `${kind}: нет отметки момента переворота`);
+        assert.equal(engine.state.phase, 'nothing_personal', `${kind}: сцена закрылась раньше времени`);
+        engine.finishShuffleReveal();
       }
       assert.equal(engine.state.phase, 'question', `${kind}: вопрос так и не открылся`);
       assert.ok(engine.state.questionRuntime, `${kind}: нет рантайма вопроса`);
+      assert.equal(engine.state.shuffleRevealPending, false, `${kind}: пауза карты не снята`);
       assert.equal(engine.state.modifierState, null, `${kind}: сцена модификатора не закрылась`);
     } finally {
       engine.destroy();

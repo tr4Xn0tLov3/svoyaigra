@@ -33,6 +33,8 @@ export const SCORE_ZERO_VFX_DURATION_MS = 1620;
 // Огненная рамка на карточке жертвы: столько все видят, на кого летит пакость,
 // прежде чем грянет полноэкранный взрыв и счёт обнулится.
 export const SCORE_ZERO_CHARGE_MS = 1600;
+// Сколько карта шулера висит перевёрнутой, прежде чем откроется вопрос.
+export const SHUFFLE_REVEAL_MS = 2100;
 // Пауза между рамкой и взрывом.
 export const SCORE_ZERO_PAUSE_MS = 800;
 
@@ -202,6 +204,10 @@ export class GameEngine {
       modifierState: null, // { kind, actorId, selfOnly? }
       modifierRefusal: null, // { reason, seq } — почему цель не принята
       shuffleReveal: null, // { drawnKind, actorName, targetName, seq } — карта шулера
+      // Кто и когда перевернул карту: клиенты проигрывают «слёт карт» ровно в этот момент.
+      shuffleDrawnAt: null,
+      // true, пока перевёрнутая карта показана и вопрос ещё не открыт
+      shuffleRevealPending: false,
       activeCurse: null,   // Current modifier effect, if any.
       cursedMark: null,    // Persistent ×2 mark; remains until its target answers correctly.
       catState: null,
@@ -230,6 +236,39 @@ export class GameEngine {
   destroy() {
     clearInterval(this._tickInterval);
     clearTimeout(this.pendingZeroOutTimer);
+    clearTimeout(this._shuffleRevealTimer);
+  }
+
+  /**
+   * Перевёрнутая карта должна успеть перевернуться, а остальные — слететь вниз.
+   * Держим сцену ещё SHUFFLE_REVEAL_MS и только потом открываем вопрос.
+   * «Ничего личного» открывает вопрос своим путём — после взрыва.
+   */
+  _scheduleShuffleProceed(delayMs = SHUFFLE_REVEAL_MS) {
+    this.state.shuffleRevealPending = true;
+    clearTimeout(this._shuffleRevealTimer);
+    this._shuffleRevealTimer = setTimeout(() => this.finishShuffleReveal(), Math.max(0, delayMs));
+    this._emit();
+  }
+
+  /** Карта провисела свой срок — открываем вопрос. */
+  finishShuffleReveal() {
+    clearTimeout(this._shuffleRevealTimer);
+    this._shuffleRevealTimer = null;
+    this.state.shuffleRevealPending = false;
+    // Сцену могли закрыть другим путём (щит, взрыв) — тогда просто выходим.
+    if (this.state.phase !== 'nothing_personal') return;
+    // Карту посмотрели — сцена закрывается вместе с вопросом.
+    this.state.modifierState = null;
+    this._proceedToCellQuestion(true);
+    this._emit();
+  }
+
+  // Хост перезагрузил вкладку, пока карта висела на экране — доводим паузу.
+  resumeShuffleReveal() {
+    if (!this.state.shuffleRevealPending) return false;
+    this._scheduleShuffleProceed();
+    return true;
   }
 
   _schedulePendingZeroOut(seq, delayMs) {
@@ -271,6 +310,10 @@ export class GameEngine {
     this.state.pendingZeroOut = null;
     this.state.modifierState = null;
     this._banner(`🕶️ Ничего личного! ${pending.actorName} обнулил счёт ${pending.targetName} (было ${pending.oldScore} → 0)!`, 'red');
+    // Сцена модификатора закрыта взрывом — отложенный переход больше не нужен.
+    clearTimeout(this._shuffleRevealTimer);
+    this._shuffleRevealTimer = null;
+    this.state.shuffleRevealPending = false;
     // The blast sound is fired by the client at the exact moment the full-screen
     // animation ignites, so the impact lands with the first frame everywhere.
     this._proceedToCellQuestion(true);
@@ -1139,9 +1182,18 @@ export class GameEngine {
     const targetForDraw = selfDraw && kind !== 'score_steal' ? actorId : targetPlayerId;
 
     if (targetForDraw && targetForDraw !== '__spare__') {
-      const victim = this.state.players.find((p) => p.id === targetForDraw);
-      if (!victim) return;
-      if (!meta.allowSelf && victim.id === actorId && this.state.players.length >= 2) {
+      // Соло-ведущий играет за себя: объекта игрока нет, но карта шулера
+      // должна перевернуться так же, как у обычного игрока.
+      const soloSelf = isShuffler && targetForDraw === '__host__' && !this.state.players.some((p) => !p.isSpectator);
+      const victim = this.state.players.find((p) => p.id === targetForDraw)
+        || (soloSelf ? { id: '__host__', name: 'Ведущий', score: 0, stats: {} } : null);
+      if (!victim) {
+        if (isShuffler) this._proceedToCellQuestion(true);
+        return;
+      }
+      // Шулер всегда бьёт по тянувшему — «нельзя на себя» к нему не относится.
+      const selfAllowed = selfDraw || meta.allowSelf;
+      if (!selfAllowed && victim.id === actorId && this.state.players.length >= 2) {
         if (isShuffler) refuse('self');
         return;
       }
@@ -1166,6 +1218,7 @@ export class GameEngine {
       const shuffledInto = this.state.modifierState?.drawnKind || null;
       if (shuffledInto) {
         const drawnMeta = MODIFIER_CATALOG[shuffledInto];
+        this.state.shuffleDrawnAt = Date.now();
         this.state.shuffleReveal = {
           drawnKind: shuffledInto,
           actorId,
@@ -1176,11 +1229,14 @@ export class GameEngine {
           seq: (this.state.shuffleReveal?.seq || 0) + 1
         };
         this.state.activeCurse = null;
-        this.state.modifierState = null;
         this._banner(`🃏 Шулер! ${actorName} тянет карту за ${victim.name}: выпало «${drawnMeta.badge}»!`, 'purple');
         // Сначала шелест колоды и переворот, следом — звук выпавшей пакости.
         this._sound('modifier:shuffler');
-        this.applyDrawnCurse(shuffledInto, actorId, victim, actorName);
+        // Сцена остаётся на экране: карта переворачивается, остальные слетают вниз.
+        this.state.modifierState = { ...this.state.modifierState, drawnKind: shuffledInto, revealedCard: true, targetId: victim.id };
+        this.applyDrawnCurse(shuffledInto, actorId, victim, actorName, { keepScene: true });
+        // «Ничего личного» закрывает сцену само — после взрыва.
+        if (this.state.modifierState) this._scheduleShuffleProceed();
         return;
       }
 
@@ -1305,8 +1361,14 @@ export class GameEngine {
    * Применение уже известной пакости к жертве. Вызывается и обычным путём
    * (пакость выпала напрямую), и шулером — после переворота карты.
    */
-  applyDrawnCurse(kind, actorId, victim, actorName = '') {
+  applyDrawnCurse(kind, actorId, victim, actorName = '', { keepScene = false } = {}) {
     const meta = MODIFIER_CATALOG[kind] || {};
+    // Сцену перевёрнутой карты закрываем не сразу: сначала показываем карту.
+    const closeScene = () => {
+      if (keepScene) return;
+      this.state.modifierState = null;
+      this._proceedToCellQuestion(true);
+    };
     if (kind === 'nothing_personal') {
       const oldScore = victim.score;
       const seq = (this.state.zeroOutEvent?.seq || 0) + 1;
@@ -1346,8 +1408,7 @@ export class GameEngine {
       this._banner(`🧛 Грабёж! ${actorName} утащил ${actualTaken} очков у игрока ${victim.name}!`, 'red');
       this._sound('steal');
       // Грабёж не блокирует вопрос: сцена модификатора закрывается сразу.
-      this.state.modifierState = null;
-      this._proceedToCellQuestion(true);
+      closeScene();
       this._emit();
       return;
     }
@@ -1363,7 +1424,7 @@ export class GameEngine {
     if (kind === 'cursed_mark') this.state.cursedMark = { ...this.state.activeCurse, clearedOnCorrect: false };
     this._banner(`${meta.badge || '🃏 Пакость'}! Досталось игроку ${victim.name}!`, 'purple');
     this._sound(`modifier:${kind}`);
-    this._proceedToCellQuestion(true);
+    closeScene();
     this._emit();
   }
 
