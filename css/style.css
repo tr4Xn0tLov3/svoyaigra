@@ -4977,6 +4977,25 @@ body.voice-forced-muted .voice-btn.voice-on { box-shadow: 0 0 0 3px rgba(245, 19
   to { opacity: 1; transform: translateY(0); }
 }
 
+/* После переворота: боковые карты слетают вниз, вытянутая остаётся одна */
+.shuffler-stage.is-collapsed .scard:not(.scard-center) {
+  animation: fan-drop 0.55s cubic-bezier(0.4, 0, 1, 1) 0.7s forwards;
+}
+
+@keyframes fan-drop {
+  to { transform: translate(calc(var(--i) * 40px * var(--dir, 0)), 220px) rotate(calc(var(--rot) * 2)); opacity: 0; }
+}
+
+.shuffler-stage.is-collapsed .scard-center {
+  animation: fan-open 0.55s cubic-bezier(0.22, 1, 0.36, 1) forwards,
+             center-solo 0.5s cubic-bezier(0.22, 1, 0.36, 1) 0.75s forwards;
+}
+
+@keyframes center-solo {
+  from { transform: translate(0, -6px) rotate(0deg); }
+  to { transform: translate(0, -6px) rotate(0deg) scale(1.16); }
+}
+
 @media (max-width: 720px) {
   .shuffler-fan { height: 140px; }
   .scard { width: 76px; height: 110px; margin: -55px 0 0 -38px; }
@@ -4989,6 +5008,8 @@ body.voice-forced-muted .voice-btn.voice-on { box-shadow: 0 0 0 3px rgba(245, 19
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .shuffler-stage.is-collapsed .scard:not(.scard-center) { display: none; }
+  .shuffler-stage.is-collapsed .scard-center { animation: none; transform: translate(0, 0) rotate(0deg); }
   .scard,
   .shuffler-stage.is-revealed .scard-center { animation: none; }
   .scard { transform: translate(calc(var(--i) * 82px * var(--dir, 0)), var(--lift)) rotate(var(--rot)); }

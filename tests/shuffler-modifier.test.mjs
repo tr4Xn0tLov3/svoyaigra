@@ -20,7 +20,7 @@ function setup({ deck } = {}) {
   };
   engine.state.players[0].score = 1000;
   engine.state.players[1].score = 800;
-  engine.state.modifierState = { kind: 'shuffler', actorId: 'actor' };
+  engine.state.modifierState = { kind: 'shuffler', actorId: 'actor', selfOnly: true, targetId: 'actor' };
   if (deck) engine.shufflerDeck = () => deck;
   return engine;
 }
@@ -47,38 +47,40 @@ test('the deck never contains the shuffler itself', () => {
   }
 });
 
-test('the card is revealed only after the victim is chosen, then the drawn curse applies', () => {
+test('the card is revealed on the draw itself, then the drawn curse lands on the drawer', () => {
   const engine = setup({ deck: ['mud_screen'] });
   try {
-    // До выбора жертвы вид пакости неизвестен.
+    // До переворота вид пакости неизвестен.
     assert.equal(engine.state.modifierState.drawnKind, undefined);
     assert.equal(engine.state.activeCurse, null);
 
-    engine.resolveNothingPersonal('actor', 'victim');
+    engine.resolveNothingPersonal('actor', 'actor');
 
     assert.equal(engine.state.shuffleReveal.drawnKind, 'mud_screen');
-    assert.equal(engine.state.shuffleReveal.targetName, 'Жертва');
+    assert.equal(engine.state.shuffleReveal.targetName, 'Атакующий');
     assert.equal(engine.state.activeCurse.kind, 'mud_screen');
-    assert.equal(engine.state.activeCurse.targetId, 'victim');
+    assert.equal(engine.state.activeCurse.targetId, 'actor', 'пакость легла на того, кто тянул');
     assert.equal(engine.state.activeCurse.wipesRequired, 8);
   } finally {
     engine.destroy();
   }
 });
 
-test('a drawn "nothing_personal" zeroes the victim through the shared blast path', () => {
+test('a drawn "nothing_personal" zeroes the drawer through the shared blast path', () => {
   const engine = setup({ deck: ['nothing_personal'] });
   try {
-    engine.resolveNothingPersonal('actor', 'victim');
+    // Щит снимаем: нас интересует ветка обнуления, а не защита от неё.
+    engine.privateNothingPersonalShields.clear();
+    engine.resolveNothingPersonal('actor', 'actor');
     assert.equal(engine.state.shuffleReveal.drawnKind, 'nothing_personal');
     assert.ok(engine.state.pendingZeroOut, 'обнуление запущено');
-    assert.equal(engine.state.pendingZeroOut.targetId, 'victim');
+    assert.equal(engine.state.pendingZeroOut.targetId, 'actor');
   } finally {
     engine.destroy();
   }
 });
 
-test('a drawn steal moves points from the victim to the shuffler', () => {
+test('a drawn steal moves points from the chosen victim to the shuffler', () => {
   const engine = setup({ deck: ['score_steal'] });
   try {
     const before = { actor: engine.state.players[0].score, victim: engine.state.players[1].score };
@@ -98,7 +100,7 @@ test('no drawn card leaves the game stuck on the modifier stage', () => {
   for (const kind of kinds) {
     const engine = setup({ deck: [kind] });
     try {
-      engine.resolveNothingPersonal('actor', 'victim');
+      engine.resolveNothingPersonal('actor', 'actor');
       if (kind === 'nothing_personal') {
         assert.ok(engine.state.zeroOutEvent, `${kind}: нет события обнуления для анимации`);
         engine._finishPendingZeroOut(engine.state.pendingZeroOut.seq);
@@ -112,13 +114,27 @@ test('no drawn card leaves the game stuck on the modifier stage', () => {
   }
 });
 
-test('the shuffler cannot be aimed at itself in a two-player game', () => {
+test('the shuffler lands on the player who drew it, not on a chosen victim', () => {
   const engine = setup({ deck: ['mute_player'] });
   try {
-    engine.resolveNothingPersonal('actor', 'actor');
-    assert.equal(engine.state.shuffleReveal, null, 'карта не переворачивалась');
-    assert.equal(engine.state.activeCurse, null);
-    assert.equal(engine.state.modifierState.kind, 'shuffler', 'сцена модификатора осталась ждать цель');
+    engine._enterModifierPhase('shuffler');
+    assert.equal(engine.state.modifierState.selfOnly, true, 'жертву до переворота не выбирают');
+    engine.resolveNothingPersonal('actor', null);
+    assert.equal(engine.state.activeCurse.kind, 'mute_player');
+    assert.equal(engine.state.activeCurse.targetId, 'actor', 'эффект достался тому, кто тянул');
+    assert.equal(engine.state.shuffleReveal.onSelf, true);
+  } finally {
+    engine.destroy();
+  }
+});
+
+test('a drawn steal still lets the drawer aim at an opponent', () => {
+  const engine = setup({ deck: ['score_steal'] });
+  try {
+    engine.resolveNothingPersonal('actor', 'victim');
+    assert.ok(!engine.state.activeCurse, 'кража не проклятие, а перенос очков');
+    assert.ok(engine.state.players[1].score < 800, 'у выбранного соперника стало меньше');
+    assert.ok(engine.state.players[0].score > 1000, 'тянувший забрал очки');
   } finally {
     engine.destroy();
   }
