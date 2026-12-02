@@ -1,5 +1,19 @@
 // Авторитетный игровой движок «Своей игры» (работает на стороне Ведущего)
 
+// Максимум тем в раунде: пак может отдавать 25 плиток на колесо.
+const MAX_ROUND_THEMES = 25;
+
+// Перемешивает пул тем и оставляет на колесе ровно count плиток.
+function pickWheelThemes(pool, count) {
+  const shuffled = [...pool];
+  for (let i = shuffled.length - 1; i > 0; i -= 1) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+  }
+  const size = Math.max(1, Math.min(count, shuffled.length));
+  return shuffled.slice(0, size).sort((a, b) => a - b);
+}
+
 export const AVATARS = [
   './packs/media/avatars/animal-cat.jpg',
   './packs/media/avatars/animal-fox.jpg',
@@ -288,7 +302,7 @@ export class GameEngine {
       const configuredCounts = Array.isArray(this.settings.modifiersPerRound) ? this.settings.modifiersPerRound : [];
       const fallbackCount = mode === 'chaos' ? 9 : mode === '2' ? 2 : mode === '4' ? 4 : 5;
       const configuredCount = configuredCounts[this.pack.rounds.indexOf(r)];
-      const targetTotal = Math.max(0, Math.min(15, configuredCount === undefined || configuredCount === '' ? fallbackCount : Number(configuredCount) || 0));
+      const targetTotal = Math.max(0, Math.min(MAX_ROUND_THEMES, configuredCount === undefined || configuredCount === '' ? fallbackCount : Number(configuredCount) || 0));
 
       for (let i = existingCells.length - 1; i > 0; i--) {
         const j = Math.floor(Math.random() * (i + 1));
@@ -398,14 +412,22 @@ export class GameEngine {
     const prevHints = this.settings.hintsMode;
     this.settings = { ...this.settings, ...partial };
     if (partial.subtopicsPerRound !== undefined) {
-      this.settings.subtopicsPerRound = Math.max(1, Math.min(15, Math.floor(Number(partial.subtopicsPerRound) || 1)));
+      this.settings.subtopicsPerRound = Math.max(1, Math.min(MAX_ROUND_THEMES, Math.floor(Number(partial.subtopicsPerRound) || 1)));
       this.state.categoryAmmoDistributed = false;
       this.state.categoryAmmoTotalByPlayer = {};
       this.state.categoryAmmoUsedByPlayer = {};
-      if (this.state.phase === 'category_select' && this.state.categorySelection?.roundIndex === 0
-        && this.state.categorySelection.selectedThemeIndexes.length === 0) {
-        this.state.categorySelection.requiredCount = this.settings.subtopicsPerRound;
-        this.state.categorySelection.battleStarted = false;
+      const selection = this.state.categorySelection;
+      if (this.state.phase === 'category_select' && selection
+        && selection.selectedThemeIndexes.length === 0) {
+        // Меньше выборка — меньше мишеней на колесе: пересобираем поле из пула
+        // раунда и раздаём под него боезапас. Уже выбранные темы не трогаем.
+        selection.requiredCount = this.settings.subtopicsPerRound;
+        selection.battleStarted = false;
+        const fieldPool = selection.fieldPool
+          || this.pack?.rounds?.[selection.roundIndex]?.themes?.map((_, index) => index)
+          || [];
+        selection.fieldPool = fieldPool;
+        selection.candidateThemeIndexes = pickWheelThemes(fieldPool, selection.requiredCount);
       }
     }
     if (((partial.nothingPersonalMode !== undefined && partial.nothingPersonalMode !== prevNP) || partial.modifiersPerRound !== undefined) && this.state.phase === 'lobby') {
@@ -552,7 +574,7 @@ export class GameEngine {
 
   _allocateCategoryAmmo({ soloHost = false } = {}) {
     const playerIds = this.state.players.filter((player) => !player.isSpectator).map((player) => player.id);
-    const subtopicsPerRound = Math.max(1, Math.min(15, Math.floor(Number(this.settings.subtopicsPerRound) || 5)));
+    const subtopicsPerRound = Math.max(1, Math.min(MAX_ROUND_THEMES, Math.floor(Number(this.settings.subtopicsPerRound) || 5)));
     // Each round gets its own magazine budget, capped at the configured number of selected themes.
     const totalCategorySlots = subtopicsPerRound;
     const hostShots = soloHost ? totalCategorySlots : Math.min(1, totalCategorySlots);
@@ -704,7 +726,7 @@ export class GameEngine {
     const existing = new Set(round.themes.map((theme) => theme.name));
     const catalog = this.pack.rounds.flatMap((candidate) => candidate.themes);
     for (const theme of catalog) {
-      if (round.themes.length >= 15) break;
+      if (round.themes.length >= MAX_ROUND_THEMES) break;
       if (existing.has(theme.name)) continue;
       existing.add(theme.name);
       const copy = JSON.parse(JSON.stringify(theme));
@@ -754,13 +776,18 @@ export class GameEngine {
       if (!familyBuckets.has(family)) familyBuckets.set(family, []);
       familyBuckets.get(family).push(index);
     }
+    // На колесо показываем ровно столько плиток, сколько тем ведущий выбрал
+    // в этом раунде. Весь подходящий пул лежит в fieldPool, а колесо каждый раз
+    // перемешивает его заново — так уменьшение выборки сразу уменьшает колесо,
+    // и при этом темы не залипают на одни и те же позиции.
+    const wheelTarget = Math.max(1, Math.min(MAX_ROUND_THEMES, themes.length));
     const spread = [];
     const takenPerFamily = new Map();
     let placed = true;
-    while (placed && priorityThemeIndexes.length + spread.length < 15) {
+    while (placed && priorityThemeIndexes.length + spread.length < wheelTarget) {
       placed = false;
       for (const [family, bucket] of familyBuckets) {
-        if (priorityThemeIndexes.length + spread.length >= 15) break;
+        if (priorityThemeIndexes.length + spread.length >= wheelTarget) break;
         if (!bucket.length) continue;
         if ((takenPerFamily.get(family) || 0) >= MAX_PER_FAMILY) continue;
         const next = bucket.shift();
@@ -774,8 +801,13 @@ export class GameEngine {
     candidateThemeIndexes = [
       ...priorityThemeIndexes,
       ...spread,
-      ...leftovers.slice(0, Math.max(0, 15 - priorityThemeIndexes.length - spread.length))
+      ...leftovers.slice(0, Math.max(0, wheelTarget - priorityThemeIndexes.length - spread.length))
     ].sort((a, b) => a - b);
+    const requiredCount = Math.max(1, Math.min(MAX_ROUND_THEMES, Math.floor(Number(this.settings.subtopicsPerRound) || 5)));
+    // Пул для колеса: всё, что подходит раунду. Колесо берёт из него 
+    // requiredCount штук и перемешивает при каждой настройке.
+    const fieldPool = candidateThemeIndexes;
+    candidateThemeIndexes = pickWheelThemes(fieldPool, requiredCount);
     const playerIds = this.state.players.filter((p) => !p.isSpectator).map((p) => p.id);
     const shooters = [...playerIds, '__host__'];
     this.state.categoryAmmoDistributed = false;
@@ -787,7 +819,8 @@ export class GameEngine {
       roundIndex,
       selectedThemeIndexes: [],
       candidateThemeIndexes,
-      requiredCount: Math.max(1, Math.min(15, Math.floor(Number(this.settings.subtopicsPerRound) || 5))),
+      fieldPool,
+      requiredCount,
       shotsByPlayer,
       ammoTotalByPlayer: Object.fromEntries(shooters.map((id) => [id, Number(this.state.categoryAmmoTotalByPlayer[id]) || 0])),
       shotActorIds: [],
@@ -2680,7 +2713,7 @@ export class GameEngine {
         ...this.settings,
         modifiersPerRound: (this.pack?.rounds || []).map((_, index) => {
           const explicit = this.settings.modifiersPerRound?.[index];
-          if (explicit !== undefined && explicit !== '') return Math.max(0, Math.min(15, Number(explicit) || 0));
+          if (explicit !== undefined && explicit !== '') return Math.max(0, Math.min(MAX_ROUND_THEMES, Number(explicit) || 0));
           const mode = this.settings.nothingPersonalMode;
           return mode === 'chaos' ? 9 : mode === '2' ? 2 : mode === '4' ? 4 : 5;
         })

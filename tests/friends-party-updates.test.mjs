@@ -231,8 +231,9 @@ test('category selection offers 15 options and allocates this round’s five sho
   t.after(() => { engine._stopTimer(); clearInterval(engine._tickInterval); });
   const selection = engine.state.categorySelection;
   assert.equal(selection.requiredCount, 5);
-  assert.equal(selection.candidateThemeIndexes.length, 15);
-  assert.equal(new Set(selection.candidateThemeIndexes).size, 15);
+  // Мишеней ровно столько, сколько выстрелов в раунде: 5.
+  assert.equal(selection.candidateThemeIndexes.length, 5);
+  assert.equal(new Set(selection.candidateThemeIndexes).size, 5);
   assert.equal(engine.state.categoryAmmoTotalByPlayer.__host__, 1);
   const playerBudgets = Object.entries(engine.state.categoryAmmoTotalByPlayer)
     .filter(([id]) => id !== '__host__').map(([, count]) => count).sort((a, b) => a - b);
@@ -343,7 +344,8 @@ test('each shooter spends their full per-round magazine before the next shooter 
   assert.equal(engine.state.categoryAmmoUsedByPlayer.__host__, 1);
   engine.undoLastCategoryShot('__host__');
   assert.equal(selection.selectedThemeIndexes.length, 4);
-  engine.shootCategory('__host__', targets[5]);
+  // После отмены в мишень можно стрелять снова: колесо = число выстрелов.
+  engine.shootCategory('__host__', targets[4]);
   assert.equal(selection.selectedThemeIndexes.length, 5);
   engine.confirmCategorySelection('__host__');
   assert.equal(engine.state.phase, 'board');
@@ -486,10 +488,11 @@ test('video answer is withheld until the answer is revealed', (t) => {
   assert.equal(engine.buildViewFor('p2').questionView.answerVideo, './packs/media/video/meme-video/meme-video-01.mp4');
 });
 
-test('the wheel spreads across different umbrella themes instead of stacking sub-topics', (t) => {
+test('the wheel shows exactly as many themes as the host picked, without sub-topic twins', (t) => {
   // «Школьное: математика», «Школьное: биология»… are sub-topics of one umbrella
-  // theme. Drawing 15 random columns used to fill the wheel with siblings, so a
-  // player saw the same topic under five names.
+  // theme. Drawing random columns used to fill the wheel with siblings, so a
+  // player saw the same topic under five names. Now the wheel is exactly the
+  // size of the host's pick, and each umbrella appears at most twice.
   const engine = new GameEngine({ roomCode: 'DIVERSITY', onChange() {}, onSound() {} });
   engine.setPack(pack);
   engine.handlePlayerJoin('p1', { name: 'Игрок 1' });
@@ -504,15 +507,24 @@ test('the wheel spreads across different umbrella themes instead of stacking sub
   const perFamily = new Map();
   for (const name of chosen) perFamily.set(family(name), (perFamily.get(family(name)) || 0) + 1);
 
-  assert.equal(chosen.length, 15);
+  // Ведущий выбрал 5 тем — на колесе ровно 5 мишеней.
+  assert.equal(chosen.length, 5);
+  assert.equal(engine.state.categorySelection.fieldPool.length, round.themes.length);
   assert.ok(
     Math.max(...perFamily.values()) <= 2,
     `одна тема заняла колесо: ${JSON.stringify([...perFamily.entries()])}`
   );
   assert.ok(
-    perFamily.size >= 12,
-    `на колесе всего ${perFamily.size} разных тем из 15 мишеней`
+    perFamily.size >= 5,
+    `на колесе всего ${perFamily.size} разных тем из 5 мишеней`
   );
+  // Меньше выборка — меньше колесо: уменьшаем лимит и проверяем, что мишени ужались.
+  engine.updateSettings({ subtopicsPerRound: 2 });
+  assert.equal(engine.state.categorySelection.candidateThemeIndexes.length, 2);
+  assert.equal(engine.state.categorySelection.requiredCount, 2);
+  engine.updateSettings({ subtopicsPerRound: 15 });
+  assert.equal(engine.state.categorySelection.candidateThemeIndexes.length, 15);
+  assert.equal(engine.state.categorySelection.requiredCount, 15);
 });
 
 test('video clips with a separate voice track are wired to it and have the file', () => {
