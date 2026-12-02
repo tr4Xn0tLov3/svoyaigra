@@ -7,7 +7,7 @@ import path from 'node:path';
 // тема не повторяется между раундами, а внутри раунда темы идут от лёгкого
 // к сложному. Тест-страж не даёт вернуть размазанные подтемы.
 const root = new URL('..', import.meta.url).pathname;
-const PACKS = ['friends-party', 'absurd-party', 'puzzles-party'];
+const PACKS = ['friends-party', 'absurd-party', 'puzzles-party', 'express-party', 'pop-culture', 'classic-mix'];
 const HARD_HINTS = /хардкор|редкие|раритет|камбэк|без единого шанса|фантастическая фауна|: новые голоса/i;
 
 function load(id) {
