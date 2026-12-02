@@ -31,6 +31,8 @@ export const OUTFIT_ITEMS = {
     { id: 'jacket-leather', color: '#26262c', shape: 'jacket', label: 'Косуха' },
     { id: 'jacket-denim', color: '#4a6c9e', shape: 'jacket', label: 'Джинсовка' },
     { id: 'jacket-tweed', color: '#8d7350', shape: 'jacket', label: 'Твидовый пиджак' },
+    { id: 'coat-camel', color: '#c8a878', shape: 'coat', label: 'Пальто' },
+    { id: 'jacket-bomber', color: '#2c2c34', shape: 'jacket', label: 'Бомбер' },
     { id: 'jacket-checked', color: '#9c3b3b', shape: 'shirt', label: 'Клетчатая рубашка' },
     { id: 'track-retro', color: '#2aa79b', shape: 'jacket', label: 'Олимпийка' },
     { id: 'tee-white', color: '#f6f4ee', shape: 'tee', label: 'Белая футболка' },
@@ -58,14 +60,16 @@ export const OUTFIT_ITEMS = {
     { id: 'sneakers-suede', color: '#b0844a', shape: 'shoe', label: 'Замшевые кроссы' },
     { id: 'sneakers-suede2', color: '#bd8f52', shape: 'shoe', label: 'Замшевые кроссы (хай)' },
     { id: 'sneakers-black', color: '#26262c', shape: 'shoe', label: 'Чёрные кроссы' },
-    { id: 'sneakers-gold2', color: '#d9b23c', shape: 'shoe', label: 'Кроссы золотые' },
+    { id: 'sneakers-gold', color: '#d9b23c', shape: 'shoe', label: 'Кроссы золотые' },
     { id: 'shoes-gold', color: '#d6ac3e', shape: 'shoe', label: 'Золотые кроссы' },
     { id: 'boots-chelsea', color: '#3a2a22', shape: 'boot', label: 'Челси' },
     { id: 'boots-timber', color: '#b0844a', shape: 'boot', label: 'Тимберленды' },
     { id: 'boots-combat', color: '#22222a', shape: 'boot', label: 'Ботинки военные' },
     { id: 'boots-snow', color: '#c8a878', shape: 'boot', label: 'Зимние ботинки' },
     { id: 'loafers-brown', color: '#46342c', shape: 'shoe', label: 'Лоферы' },
-    { id: 'crocs', color: '#8fd14a', shape: 'slipper', label: 'Кроксы' }
+    { id: 'crocs', color: '#8fd14a', shape: 'slipper', label: 'Кроксы' },
+    { id: 'boots-rain', color: '#2f6b45', shape: 'boot', label: 'Дождевики' },
+    { id: 'sandals', color: '#8a5a34', shape: 'sandal', label: 'Сандалии' }
   ],
   neck: [
     { id: 'chain-gold', color: '#ecc44c', shape: 'chain', label: 'Золотая цепь' },
@@ -75,7 +79,8 @@ export const OUTFIT_ITEMS = {
     { id: 'bowtie2', color: '#3a3a46', shape: 'bowtie', label: 'Бабочка (широкая)' },
     { id: 'scarf', color: '#d9c8a8', shape: 'scarf', label: 'Шарф' },
     { id: 'bandana', color: '#c0392b', shape: 'bandana', label: 'Бандана' },
-    { id: 'headphones', color: '#40404e', shape: 'headphones', label: 'Наушники' }
+    { id: 'headphones', color: '#40404e', shape: 'headphones', label: 'Наушники' },
+    { id: 'pendant-fang', color: '#e8dcc0', shape: 'pendant', label: 'Кулон-клык' }
   ],
   eyewear: [
     { id: 'aviators', color: '#967a3c', shape: 'glasses', label: 'Авиаторы' },
@@ -87,7 +92,8 @@ export const OUTFIT_ITEMS = {
     { id: 'cap-front', color: '#22222a', shape: 'cap', label: 'Кепка вперёд' },
     { id: 'cap-back', color: '#2b3a5a', shape: 'cap', label: 'Кепка назад' },
     { id: 'beanie', color: '#565e6a', shape: 'beanie', label: 'Бини' },
-    { id: 'fedora', color: '#4a3626', shape: 'cowboy', label: 'Федора' }
+    { id: 'fedora', color: '#4a3626', shape: 'cowboy', label: 'Федора' },
+    { id: 'bucket', color: '#cbb695', shape: 'bucket', label: 'Панама' }
   ]
 };
 
