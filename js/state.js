@@ -115,11 +115,12 @@ export const MODIFIER_CATALOG = {
     id: 'shuffler',
     icon: '🃏',
     badge: '🃏 ШУЛЕР',
-    shortName: 'Шулер (случайная пакость из колоды)',
+    shortName: 'Шулер (случайная пакость на себя)',
     title: 'Тянем карту из краплёной колоды!',
-    desc: 'Выбираешь жертву — и колода сама решает, какая пакость ей достанется: из всех модификаторов выпадает случайный. Название и вид пакости видно только после переворота карты.',
+    desc: 'Колода сама решает, какая пакость тебе достанется: из всех модификаторов выпадает случайный. Выбирать некого — карту тянешь на себя, и вид пакости видно только после переворота.',
     cta: '🃏 Тянуть карту!',
-    allowSelf: false,
+    // Шулер всегда разыгрывается на себя, кроме кражи очков — её можно отдать сопернику.
+    allowSelf: true,
     tone: 'violet'
   },
   voice_chipmunk: {
@@ -198,7 +199,8 @@ export class GameEngine {
       chooserId: null,
 
       activeCell: null,    // { roundIndex, themeIndex, qIndex, themeName, nominalCost, question, modifier }
-      modifierState: null, // { kind, actorId }
+      modifierState: null, // { kind, actorId, selfOnly? }
+      modifierRefusal: null, // { reason, seq } — почему цель не принята
       shuffleReveal: null, // { drawnKind, actorName, targetName, seq } — карта шулера
       activeCurse: null,   // Current modifier effect, if any.
       cursedMark: null,    // Persistent ×2 mark; remains until its target answers correctly.
@@ -1066,9 +1068,13 @@ export class GameEngine {
     const activePlayers = this.state.players.filter((player) => !player.isSpectator);
     const activePlayerIds = new Set(activePlayers.map((player) => player.id));
     const chooserId = activePlayerIds.has(this.state.chooserId) ? this.state.chooserId : activePlayers[0]?.id;
+    // Шулер никого не выбирает: колода сама решает, что выпадет тянущему.
+    // Исключение — кража: если вытянулся «Грабёж», жертву всё-таки выбирают.
+    const selfOnly = meta.id === 'shuffler';
     this.state.modifierState = {
       kind: meta.id,
-      actorId: chooserId || '__host__'
+      actorId: chooserId || '__host__',
+      ...(selfOnly ? { selfOnly: true, targetId: chooserId || '__host__' } : {})
     };
     this._sound(meta.id === 'nothing_personal' ? 'nothingPersonal' : 'sabotage');
     this._banner(`${meta.badge}! ${meta.title}`, 'purple');
@@ -1107,6 +1113,15 @@ export class GameEngine {
     // Шулер: карта переворачивается здесь и только здесь — до этого момента
     // ни движок, ни игроки не знают, какая пакость выпадет.
     const isShuffler = kind === 'shuffler';
+    // Причина недопустимой цели: карта шулера после переворота не тратится.
+    const refuse = (reason) => {
+      this.state.modifierRefusal = { reason, seq: (this.state.modifierRefusal?.seq || 0) + 1 };
+      this._emit();
+    };
+    const meta = MODIFIER_CATALOG[kind] || MODIFIER_CATALOG.nothing_personal;
+    // Modifier targets are chosen only by the active player, never by the host.
+    if (!actorId || callerId !== actorId) return;
+
     if (isShuffler) {
       const drawn = this.drawShufflerCard();
       if (!drawn) return;
@@ -1114,17 +1129,20 @@ export class GameEngine {
       kind = drawn;
       this.state.activeCurse = null;
     }
-    const meta = MODIFIER_CATALOG[kind] || MODIFIER_CATALOG.nothing_personal;
-    // Modifier targets are chosen only by the active player, never by the host.
-    if (!actorId || callerId !== actorId) return;
 
     const actor = this.state.players.find((p) => p.id === actorId);
     const actorName = actor ? actor.name : 'Ведущий';
 
-    if (targetPlayerId && targetPlayerId !== '__spare__') {
-      const victim = this.state.players.find((p) => p.id === targetPlayerId);
+    // Шулер: всё, что вытянул, ложится на самого тянувшего. Исключение —
+    // «Грабёж»: там жертву выбирают уже после переворота.
+    const selfDraw = Boolean(this.state.modifierState?.selfOnly);
+    const targetForDraw = selfDraw && kind !== 'score_steal' ? actorId : targetPlayerId;
+
+    if (targetForDraw && targetForDraw !== '__spare__') {
+      const victim = this.state.players.find((p) => p.id === targetForDraw);
       if (!victim) return;
       if (!meta.allowSelf && victim.id === actorId && this.state.players.length >= 2) {
+        if (isShuffler) refuse('self');
         return;
       }
 
@@ -1133,9 +1151,11 @@ export class GameEngine {
 
       // Карта шулера уже перевёрнута — щит её не отменяет, иначе сцена
       // модификатора закрывается, а вопрос не открывается.
-      if (!isShuffler && kind === 'nothing_personal' && this.privateNothingPersonalShields.has(victim.id)) {
+      if (kind === 'nothing_personal' && this.privateNothingPersonalShields.has(victim.id)) {
         this.privateNothingPersonalShields.delete(victim.id);
         this._banner('🕶️ Ничего личного! Атака сорвалась.', 'gold');
+        // Щит погасил вытянутую карту — иначе сцена модификатора зависнет.
+        if (isShuffler) this._proceedToCellQuestion(true);
         this._emit();
         return;
       }
@@ -1152,6 +1172,7 @@ export class GameEngine {
           actorName,
           targetId: victim.id,
           targetName: victim.name,
+          onSelf: victim.id === actorId,
           seq: (this.state.shuffleReveal?.seq || 0) + 1
         };
         this.state.activeCurse = null;
