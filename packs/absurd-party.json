@@ -8585,7 +8585,10 @@
        "hint": "Сверло как будильник",
        "comment": "Он уверен, что сверлить нужно именно в этот час.",
        "difficulty": "standard",
-       "rotationId": "absurd-party-new-l1-Странные-соседи-1"
+       "rotationId": "absurd-party-new-l1-Странные-соседи-1",
+       "image": "./packs/media/images/new25/friends-sosed-drill-seven.jpg",
+       "imageCredit": "Оригинальная иллюстрация для игры",
+       "imageAlt": "пластилиновый сосед в тапках и с дрелью сверлит стену в семь утра, из-за стены торчит возмущённое лицо"
       },
       {
        "cost": 200,
@@ -8594,7 +8597,10 @@
        "hint": "Тогда у него будет отличная коллекция",
        "comment": "Сосед сверху всегда найдёт новый повод шуметь.",
        "difficulty": "standard",
-       "rotationId": "absurd-party-new-l1-Странные-соседи-2"
+       "rotationId": "absurd-party-new-l1-Странные-соседи-2",
+       "image": "./packs/media/images/new25/friends-sosed-nails-pot.jpg",
+       "imageCredit": "Оригинальная иллюстрация для игры",
+       "imageAlt": "с потолка квартиры сыплются пластилиновые гвозди, жилец снизу держит над головой кастрюлю-шлем"
       },
       {
        "cost": 300,

@@ -12815,7 +12815,10 @@
        "hint": "Красная площадь и Кремль",
        "comment": "Самый населённый город страны.",
        "difficulty": "standard",
-       "rotationId": "friends-party-new-l1-Города-России-1"
+       "rotationId": "friends-party-new-l1-Города-России-1",
+       "image": "./packs/media/images/new25/friends-moscow-kremlin-tourist.jpg",
+       "imageCredit": "Оригинальная иллюстрация для игры",
+       "imageAlt": "Какой город — столица России?"
       },
       {
        "cost": 200,
@@ -12824,7 +12827,10 @@
        "hint": "Разводные мосты. Ответ — город на карте страны.",
        "comment": "Основан Петром I в 1703 году.",
        "difficulty": "standard",
-       "rotationId": "friends-party-new-l1-Города-России-2"
+       "rotationId": "friends-party-new-l1-Города-России-2",
+       "image": "./packs/media/images/new25/friends-piter-rain-bridge.jpg",
+       "imageCredit": "Оригинальная иллюстрация для игры",
+       "imageAlt": "Какой город называют северной столицей?"
       },
       {
        "cost": 300,
@@ -12913,7 +12919,10 @@
        "hint": "Не обязательно партнёр",
        "comment": "Слово пришло из английского «crush».",
        "difficulty": "standard",
-       "rotationId": "friends-party-new-l1-Сленг-и-соцсети-1"
+       "rotationId": "friends-party-new-l1-Сленг-и-соцсети-1",
+       "image": "./packs/media/images/new25/friends-crush-heart-phone.jpg",
+       "imageCredit": "Оригинальная иллюстрация для игры",
+       "imageAlt": "Что означает слово «краш»?"
       },
       {
        "cost": 200,
@@ -12922,7 +12931,10 @@
        "hint": "Сердечко под постом. Ответ — слово из интернет-речи.",
        "comment": "Она подсказывает алгоритму показать больше похожего.",
        "difficulty": "standard",
-       "rotationId": "friends-party-new-l1-Сленг-и-соцсети-2"
+       "rotationId": "friends-party-new-l1-Сленг-и-соцсети-2",
+       "image": "./packs/media/images/new25/friends-like-finger-press.jpg",
+       "imageCredit": "Оригинальная иллюстрация для игры",
+       "imageAlt": "Что такое лайк?"
       },
       {
        "cost": 300,
