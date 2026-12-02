@@ -8264,7 +8264,10 @@
        "hint": "Посуда и замах. Ответ — про выдуманные соревнования.",
        "comment": "Посуда на дистанции звенит громче аплодисментов.",
        "difficulty": "standard",
-       "rotationId": "absurd-party-new-l1-Нелепые-виды-спорта-1"
+       "rotationId": "absurd-party-new-l1-Нелепые-виды-спорта-1",
+       "image": "./packs/media/images/new25/absurd-pan-throw.jpg",
+       "imageCredit": "Оригинальная иллюстрация для игры",
+       "imageAlt": "пластилиновый спортсмен в олимпийке метает кастрюлю на стадионе, судья с глазами прикрывает голову крышкой"
       },
       {
        "cost": 200,
@@ -8273,7 +8276,10 @@
        "hint": "Ствол дерева. Ответ — про выдуманные соревнования.",
        "comment": "Королева этого вида — самый ловкий, а не самый сильный.",
        "difficulty": "standard",
-       "rotationId": "absurd-party-new-l1-Нелепые-виды-спорта-2"
+       "rotationId": "absurd-party-new-l1-Нелепые-виды-спорта-2",
+       "image": "./packs/media/images/new25/absurd-caber-toss.jpg",
+       "imageCredit": "Оригинальная иллюстрация для игры",
+       "imageAlt": "пластилиновые шотландцы в килтах раскручивают над головой огромное бревно, рядом стоит чемодан-снаряд"
       },
       {
        "cost": 300,
@@ -8282,7 +8288,10 @@
        "hint": "Скорость и трава. Ответ — про выдуманные соревнования.",
        "comment": "Газон подстригается прямо по ходу заезда.",
        "difficulty": "standard",
-       "rotationId": "absurd-party-new-l1-Нелепые-виды-спорта-3"
+       "rotationId": "absurd-party-new-l1-Нелепые-виды-спорта-3",
+       "image": "./packs/media/images/new25/absurd-mower-race.jpg",
+       "imageCredit": "Оригинальная иллюстрация для игры",
+       "imageAlt": "пластилиновая газонокосилка с глазами мчится по дорожке как болид, за рулём пластилиновый ёжик в шлеме"
       },
       {
        "cost": 400,
@@ -8362,7 +8371,10 @@
        "hint": "Двери сожмутся и не отпустят",
        "comment": "Пришелец должен понять: кнопка управляет закрытием дверей.",
        "difficulty": "standard",
-       "rotationId": "absurd-party-new-l1-Инструкция-для-пришельца-1"
+       "rotationId": "absurd-party-new-l1-Инструкция-для-пришельца-1",
+       "image": "./packs/media/images/new25/absurd-alien-elevator.jpg",
+       "imageCredit": "Оригинальная иллюстрация для игры",
+       "imageAlt": "пластилиновый пришелец с огромными глазами занёс палец над кнопкой в лифте, рядом кот вцепился в его ногу"
       },
       {
        "cost": 200,
@@ -8371,7 +8383,10 @@
        "hint": "Кот не понимает улыбку",
        "comment": "Кот отвечает на движение, а не на слова.",
        "difficulty": "standard",
-       "rotationId": "absurd-party-new-l1-Инструкция-для-пришельца-2"
+       "rotationId": "absurd-party-new-l1-Инструкция-для-пришельца-2",
+       "image": "./packs/media/images/new25/absurd-alien-bows-to-cat.jpg",
+       "imageCredit": "Оригинальная иллюстрация для игры",
+       "imageAlt": "пластилиновый пришелец вежливо кланяется пластилиновому коту, кот отвечает надменным взглядом"
       },
       {
        "cost": 300,
@@ -8380,7 +8395,10 @@
        "hint": "Купол раскрывается вверх",
        "comment": "Складной купол нужен не для обороны.",
        "difficulty": "standard",
-       "rotationId": "absurd-party-new-l1-Инструкция-для-пришельца-3"
+       "rotationId": "absurd-party-new-l1-Инструкция-для-пришельца-3",
+       "image": "./packs/media/images/new25/absurd-umbrella-shield.jpg",
+       "imageCredit": "Оригинальная иллюстрация для игры",
+       "imageAlt": "пластилиновый зонт с глазами раскрыт как щит, пришелец держит его как оружие, капли дождя брызгают в стороны"
       },
       {
        "cost": 400,
@@ -8460,7 +8478,10 @@
        "hint": "За чистоту улиц. Ответ — про странное, но настоящее правило.",
        "comment": "Правило про улицы, а не про птиц.",
        "difficulty": "standard",
-       "rotationId": "absurd-party-new-l1-Абсурдные-законы-1"
+       "rotationId": "absurd-party-new-l1-Абсурдные-законы-1",
+       "image": "./packs/media/images/new25/absurd-pigeon-cuffed.jpg",
+       "imageCredit": "Оригинальная иллюстрация для игры",
+       "imageAlt": "пластилиновый голубь в наручниках сидит на скамье, рядом полицейский-воробей с блокнотом"
       },
       {
        "cost": 200,
@@ -8469,7 +8490,10 @@
        "hint": "Шум и покой. Ответ — про странное, но настоящее правило.",
        "comment": "Есть ограничения на громкость даже днём.",
        "difficulty": "standard",
-       "rotationId": "absurd-party-new-l1-Абсурдные-законы-2"
+       "rotationId": "absurd-party-new-l1-Абсурдные-законы-2",
+       "image": "./packs/media/images/new25/absurd-singing-car.jpg",
+       "imageCredit": "Оригинальная иллюстрация для игры",
+       "imageAlt": "пластилиновая машина с глазами поёт во всю ширину лобового стекла, из окон вылетают ноты"
       },
       {
        "cost": 300,
@@ -8478,7 +8502,10 @@
        "hint": "Даже воду. Ответ — про странное, но настоящее правило.",
        "comment": "Штраф считают серьёзно.",
        "difficulty": "standard",
-       "rotationId": "absurd-party-new-l1-Абсурдные-законы-3"
+       "rotationId": "absurd-party-new-l1-Абсурдные-законы-3",
+       "image": "./packs/media/images/new25/absurd-colander-metro.jpg",
+       "imageCredit": "Оригинальная иллюстрация для игры",
+       "imageAlt": "пластилиновый дуршлаг с глазами грызёт пластилиновый батон в вагоне метро, пассажиры в ужасе"
       },
       {
        "cost": 400,
