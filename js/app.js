@@ -3,10 +3,10 @@
 import { sound } from './audio.js';
 import { selectUniqueImageQuestions } from './question-frame-rotation.js?v=frame-mixer-deezer-vfx-v2';
 import { HostNetwork, PlayerNetwork, generateRoomCode, generateHostToken } from './network.js?v=host-recovery-20261128';
-import { GameEngine, AVATARS, COLORS, MODIFIER_CATALOG, SCORE_ZERO_VFX_DURATION_MS, SCORE_ZERO_CHARGE_MS, SCORE_ZERO_PAUSE_MS } from './state.js?v=shuffler-2';
+import { GameEngine, AVATARS, COLORS, MODIFIER_CATALOG, SCORE_ZERO_VFX_DURATION_MS, SCORE_ZERO_CHARGE_MS, SCORE_ZERO_PAUSE_MS } from './state.js?v=shuffler-3';
 import { PackBuilderModal } from './editor.js';
 import { REALTIME_WS_URL } from './config.js';
-import { VoiceMesh, VoiceRoom, isSupported as voiceSupported, unsupportedReason as voiceUnsupportedReason } from './voice.js?v=shuffler-2';
+import { VoiceMesh, VoiceRoom, isSupported as voiceSupported, unsupportedReason as voiceUnsupportedReason } from './voice.js?v=shuffler-3';
 
 function escapeHtml(str) {
   return String(str ?? '')
@@ -4007,6 +4007,42 @@ class SvoyaIgraApp {
     `;
   }
 
+  /**
+   * Веер карт шулера (референс — анимация Dribbble «Choose a card»):
+   * стопка раскрывается веером, центральная карта переворачивается лицом,
+   * и на ней виден выпавший модификатор. Кадры держатся до конца сцены.
+   */
+  _renderShufflerFan(ms) {
+    const drawn = ms.drawnKind && MODIFIER_CATALOG[ms.drawnKind];
+    const revealed = Boolean(drawn);
+    const cards = [-2, -1, 0, 1, 2].map((offset) => {
+      const isCenter = offset === 0;
+      const rot = offset * 11;
+      const lift = Math.abs(offset) * 9;
+      const face = isCenter && drawn
+        ? `<span class="scard-face">
+             <span class="scard-icon">${escapeHtml(drawn.icon)}</span>
+             <span class="scard-name">${escapeHtml(drawn.shortName.split('(')[0].trim())}</span>
+           </span>`
+        : '';
+      return `
+        <div class="scard ${isCenter ? 'scard-center' : ''}" style="--rot:${rot}deg; --lift:${lift}px; --i:${Math.abs(offset)}; z-index:${5 - Math.abs(offset)}" aria-hidden="${isCenter ? 'false' : 'true'}">
+          <div class="scard-inner">
+            <span class="scard-shirt"></span>
+            ${face}
+          </div>
+        </div>`;
+    }).join('');
+
+    return `
+      <div class="shuffler-stage ${revealed ? 'is-revealed' : ''}" role="img"
+        aria-label="${revealed ? `Выпала карта: ${escapeHtml(drawn.shortName)}` : 'Колода раскрывается веером'}">
+        <div class="shuffler-fan">${cards}</div>
+        ${revealed ? `<div class="shuffler-reveal">Перевёрнутая карта: <b>${escapeHtml(drawn.badge)}</b></div>` : ''}
+      </div>
+    `;
+  }
+
   // --- Сцена: Розыгрыш пакостного модификатора (все 7 видов!) ---
 
   _renderNothingPersonalStage(v) {
@@ -4070,15 +4106,7 @@ class SvoyaIgraApp {
             : isSoloHostChoice ? `Ведущий играет соло — модификатор можно пропустить.<br>${escapeHtml(meta.desc)}` : escapeHtml(meta.desc)}
         </p>
 
-        ${meta.id === 'shuffler' && !ms.resolving ? `
-          <div class="shuffler-deck" aria-hidden="true">
-            <span class="shuffler-card">🂠</span>
-            <span class="shuffler-card">🂠</span>
-            <span class="shuffler-card">🂠</span>
-            <span class="shuffler-card is-top">🂠</span>
-          </div>
-          <p class="muted-sm">Колода краплёная: какая пакость выпадет — не знает даже ведущий.</p>
-        ` : ''}
+        ${meta.id === 'shuffler' ? this._renderShufflerFan(ms) : ''}
         ${ms.resolving ? `
           <div class="waiting-note np-pulse">🔥 Снаряд уже летит к жертве. Счёт обнулится после взрыва.</div>
         ` : canDecide ? isSoloHostChoice ? `
