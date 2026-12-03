@@ -3132,7 +3132,7 @@ class SvoyaIgraApp {
           <div class="panel-tag">🎭 РЕДАКТОР ПЕРСОНАЖА</div><h2>Выбери героя и его образ</h2>
           <div class="cp-layout">
             <nav class="cp-rail" aria-label="Персонажи">
-              ${AVATARS.filter((av) => av !== './packs/media/avatars/animal-shark.jpg').map((av) => { const character = this._getProfileDraft(av); return `<button type="button" class="cp-rail-btn ${selectedAvatar === av ? 'selected' : ''}" data-pick-avatar="${escapeHtml(av)}" aria-label="${escapeHtml(character.name)}" title="${escapeHtml(character.name)}">${avatarMarkup(av, 'cp-rail-image')}</button>`; }).join('')}
+              ${AVATARS.map((av) => { const character = this._getProfileDraft(av); return `<button type="button" class="cp-rail-btn ${selectedAvatar === av ? 'selected' : ''}" data-pick-avatar="${escapeHtml(av)}" aria-label="${escapeHtml(character.name)}" title="${escapeHtml(character.name)}">${avatarMarkup(av, 'cp-rail-image')}</button>`; }).join('')}
             </nav>
             <aside class="cp-history">
               <div class="cp-history-head">
