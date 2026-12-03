@@ -3,9 +3,9 @@
 import { sound } from './audio.js';
 import { selectUniqueImageQuestions } from './question-frame-rotation.js?v=frame-mixer-deezer-vfx-v2';
 import { HostNetwork, PlayerNetwork, generateRoomCode, generateHostToken } from './network.js?v=host-recovery-20261128';
-import { OUTFIT_SLOTS, OUTFIT_ITEMS, emptyLook, normalizeLook, outfitItem } from './avatar-outfits.js?v=outfit-7';
-import { decodeLookKey, exactLookKey, lookImageUrl, pickLookKey } from './avatar-looks.js?v=rabbit-looks-1';
-import { GameEngine, AVATARS, COLORS, MODIFIER_CATALOG, SCORE_ZERO_VFX_DURATION_MS, SCORE_ZERO_CHARGE_MS, SCORE_ZERO_PAUSE_MS } from './state.js?v=outfit-7';
+import { OUTFIT_SLOTS, OUTFIT_ITEMS, emptyLook, normalizeLook, outfitItem } from './avatar-outfits.js?v=outfit-8';
+import { decodeLookKey, exactLookKey, lookImageUrl, pickLookKey } from './avatar-looks.js?v=hyena-looks-1';
+import { GameEngine, AVATARS, COLORS, MODIFIER_CATALOG, SCORE_ZERO_VFX_DURATION_MS, SCORE_ZERO_CHARGE_MS, SCORE_ZERO_PAUSE_MS } from './state.js?v=outfit-8';
 import { PackBuilderModal } from './editor.js';
 import { REALTIME_WS_URL } from './config.js';
 import { VoiceMesh, VoiceRoom, isSupported as voiceSupported, unsupportedReason as voiceUnsupportedReason } from './voice.js?v=outfit-7';
@@ -2951,7 +2951,7 @@ class SvoyaIgraApp {
     if (!this.avatarStageManagerPromise) {
       // Сначала готовые образы (лис нарисован целиком), и только для зверей без
       // образов грузится тяжёлая 3D-сцена.
-      this.avatarStageManagerPromise = import('./standing-looks.js?v=standing-looks-9')
+      this.avatarStageManagerPromise = import('./standing-looks.js?v=standing-looks-10')
         .then(({ StandingLookManager }) => {
           this.avatarStageManager = new StandingLookManager();
           return this.avatarStageManager;
@@ -3208,7 +3208,7 @@ class SvoyaIgraApp {
     const species = this._speciesOfAvatar(this.profile.avatar);
     const caption = document.getElementById('cp-caption');
     this.conveyor = null;
-    const { hasStandingLooks, loadLookCatalog } = await import('./standing-looks.js?v=standing-looks-9');
+    const { hasStandingLooks, loadLookCatalog } = await import('./standing-looks.js?v=standing-looks-10');
     if (!hasStandingLooks(species)) {
       track.innerHTML = '';
       if (caption) caption.textContent = 'Готовые образы для этого персонажа ещё не опубликованы.';
