@@ -1033,11 +1033,12 @@ export function emptyLook() {
 /** Индекс варианта в спрайт-листе или -1, если предмет не выбран. */
 export function outfitIndex(slotId, itemId) {
   const list = OUTFIT_ITEMS[slotId] || [];
-  return list.findIndex((item) => item.id === itemId);
+  // item может не быть объектом (редкий битый каталог) — не роняем редактор.
+  return list.findIndex((item) => item && item.id === itemId);
 }
 
 export function outfitItem(slotId, itemId) {
-  return (OUTFIT_ITEMS[slotId] || []).find((item) => item.id === itemId) || null;
+  return (OUTFIT_ITEMS[slotId] || []).find((item) => item && item.id === itemId) || null;
 }
 
 /**
