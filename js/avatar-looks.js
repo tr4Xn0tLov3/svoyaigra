@@ -20,10 +20,32 @@ export const LOOK_SLOTS = [
   { id: 'headwear', label: 'Головной убор' }
 ];
 
+/**
+ * У акулы (Марина Глубина) слоты шире: платье и причёска выделены отдельно.
+ * Порядок частей в ключе: верх, низ, платье, обувь, украшения, очки, убор, причёска.
+ */
+export const SHARK_LOOK_SLOTS = [
+  { id: 'top', label: 'Верх' },
+  { id: 'bottom', label: 'Низ' },
+  { id: 'dress', label: 'Платье' },
+  { id: 'shoes', label: 'Обувь' },
+  { id: 'neck', label: 'Украшения' },
+  { id: 'eyewear', label: 'Очки' },
+  { id: 'headwear', label: 'Головной убор' },
+  { id: 'hair', label: 'Причёска' }
+];
+
+/** Набор слотов по образу: есть платье или причёска — это образ с расширенным набором. */
+export function slotsFor(look) {
+  const extended = look && (Object.prototype.hasOwnProperty.call(look, 'dress') || Object.prototype.hasOwnProperty.call(look, 'hair'));
+  return extended ? SHARK_LOOK_SLOTS : LOOK_SLOTS;
+}
+
 /** У каждого зверя своя папка готовых образов. */
 export const LOOK_SETS = {
   fox: { dir: './packs/media/avatars/outfits/fox-items/', prefix: 'fox-' },
-  cat: { dir: './packs/media/avatars/outfits/cat-items/', prefix: 'cat-' }
+  cat: { dir: './packs/media/avatars/outfits/cat-items/', prefix: 'cat-' },
+  shark: { dir: './packs/media/avatars/outfits/shark-items/', prefix: 'shark-' }
 };
 export const LOOK_IMAGE_EXT = '.webp';
 /** Безопасный запасной образ, если в папке ничего не нашлось. */
@@ -43,14 +65,15 @@ export function lookImageUrl(key, species = 'fox') {
 /** 'fox-a__b__c__d__e__f' → { top: 'a', bottom: 'b', ... } */
 export function decodeLookKey(key) {
   const parts = String(key || '').split('__');
-  if (parts.length !== LOOK_SLOTS.length) return null;
+  const slots = parts.length === SHARK_LOOK_SLOTS.length ? SHARK_LOOK_SLOTS : LOOK_SLOTS;
+  if (parts.length !== slots.length) return null;
   const look = {};
-  LOOK_SLOTS.forEach((slot, index) => { look[slot.id] = parts[index]; });
+  slots.forEach((slot, index) => { look[slot.id] = parts[index]; });
   return look;
 }
 
 export function encodeLookKey(look) {
-  return LOOK_SLOTS.map((slot) => (look && look[slot.id]) || 'none').join('__');
+  return slotsFor(look).map((slot) => (look && look[slot.id]) || 'none').join('__');
 }
 
 /**
@@ -62,7 +85,7 @@ export function canonicalItemId(id) {
 }
 
 /** Насколько слот влияет на выбор: верх и низ виднее всего. */
-const SLOT_WEIGHT = { top: 5, bottom: 4, shoes: 3, neck: 2, eyewear: 2, headwear: 2 };
+const SLOT_WEIGHT = { top: 5, bottom: 4, dress: 5, shoes: 3, neck: 2, eyewear: 2, headwear: 2, hair: 2 };
 
 /** Ищет ближайший готовый образ к желаемой комбинации. */
 export function closestLookKey(keys, wanted) {
@@ -73,7 +96,7 @@ export function closestLookKey(keys, wanted) {
     const look = decodeLookKey(key);
     if (!look) continue;
     let score = 0;
-    for (const slot of LOOK_SLOTS) {
+    for (const slot of slotsFor(want)) {
       if (want[slot.id] && canonicalItemId(want[slot.id]) === canonicalItemId(look[slot.id])) {
         score += SLOT_WEIGHT[slot.id] || 1;
       }
@@ -90,7 +113,7 @@ export function exactLookKey(keys, wanted) {
   const want = wanted || {};
   return keys.find((candidate) => {
     const look = decodeLookKey(candidate);
-    return look && LOOK_SLOTS.every((slot) => canonicalItemId(want[slot.id] || 'none') === canonicalItemId(look[slot.id]));
+    return look && slotsFor(want).every((slot) => canonicalItemId(want[slot.id] || 'none') === canonicalItemId(look[slot.id]));
   }) || null;
 }
 
@@ -113,7 +136,7 @@ export function pickLookKey(keys, wanted, { onlySlotId = null, skipKey = null, k
     .map((key) => {
       const look = decodeLookKey(key);
       let score = 0;
-      for (const slot of LOOK_SLOTS) {
+      for (const slot of slotsFor(want)) {
         if (want[slot.id] && canonicalItemId(want[slot.id]) === canonicalItemId(look?.[slot.id])) {
           score += SLOT_WEIGHT[slot.id] || 1;
         }
@@ -122,7 +145,7 @@ export function pickLookKey(keys, wanted, { onlySlotId = null, skipKey = null, k
       // Держимся за текущую картинку: переключили очки — не должно заодно
       // поменяться худи, штаны и обувь.
       if (keepFrom && look) {
-        for (const slot of LOOK_SLOTS) {
+        for (const slot of slotsFor(want)) {
           if (slot.id === onlySlotId) continue;
           if (keepFrom[slot.id] && canonicalItemId(keepFrom[slot.id]) === canonicalItemId(look[slot.id])) score += 1;
         }

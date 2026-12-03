@@ -130,7 +130,20 @@ export function outfitItem(slotId, itemId) {
  * предметы выкидываются, так что чужой (или устаревший) профиль не ломает
  * отрисовку.
  */
+/** Слоты образа акулы: платье и причёска отдельно от остального. */
+const EXTENDED_LOOK_IDS = ['top', 'bottom', 'dress', 'shoes', 'neck', 'eyewear', 'headwear', 'hair'];
+
 export function normalizeLook(raw) {
+  if (raw && typeof raw === 'object' && (Object.prototype.hasOwnProperty.call(raw, 'dress') || Object.prototype.hasOwnProperty.call(raw, 'hair'))) {
+    // Образы с расширенным набором слотов берутся из каталога картинок,
+    // поэтому значения не сверяются с OUTFIT_ITEMS (там только вещи лисы и кота).
+    const extended = Object.fromEntries(EXTENDED_LOOK_IDS.map((id) => [id, null]));
+    for (const id of EXTENDED_LOOK_IDS) {
+      const value = raw[id];
+      if (typeof value === 'string' && value !== 'none' && /^[a-z0-9][a-z0-9+-]{0,80}$/i.test(value)) extended[id] = value;
+    }
+    return extended;
+  }
   const look = emptyLook();
   if (!raw || typeof raw !== 'object') return look;
   for (const slot of OUTFIT_SLOTS) {

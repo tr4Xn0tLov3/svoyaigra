@@ -3,11 +3,12 @@
 import { sound } from './audio.js';
 import { selectUniqueImageQuestions } from './question-frame-rotation.js?v=frame-mixer-deezer-vfx-v2';
 import { HostNetwork, PlayerNetwork, generateRoomCode, generateHostToken } from './network.js?v=host-recovery-20261128';
-import { OUTFIT_SLOTS, OUTFIT_ITEMS, emptyLook, normalizeLook, outfitItem } from './avatar-outfits.js?v=outfit-6';
-import { GameEngine, AVATARS, COLORS, MODIFIER_CATALOG, SCORE_ZERO_VFX_DURATION_MS, SCORE_ZERO_CHARGE_MS, SCORE_ZERO_PAUSE_MS } from './state.js?v=outfit-6';
+import { OUTFIT_SLOTS, OUTFIT_ITEMS, emptyLook, normalizeLook, outfitItem } from './avatar-outfits.js?v=outfit-7';
+import { decodeLookKey, exactLookKey, lookImageUrl, pickLookKey } from './avatar-looks.js?v=shark-looks-1';
+import { GameEngine, AVATARS, COLORS, MODIFIER_CATALOG, SCORE_ZERO_VFX_DURATION_MS, SCORE_ZERO_CHARGE_MS, SCORE_ZERO_PAUSE_MS } from './state.js?v=outfit-7';
 import { PackBuilderModal } from './editor.js';
 import { REALTIME_WS_URL } from './config.js';
-import { VoiceMesh, VoiceRoom, isSupported as voiceSupported, unsupportedReason as voiceUnsupportedReason } from './voice.js?v=outfit-6';
+import { VoiceMesh, VoiceRoom, isSupported as voiceSupported, unsupportedReason as voiceUnsupportedReason } from './voice.js?v=outfit-7';
 
 function escapeHtml(str) {
   return String(str ?? '')
@@ -160,7 +161,6 @@ class SvoyaIgraApp {
     };
     this.profileEditingDrafts = null;
     this.profileEditorOrigin = null;
-    this.wardrobeSlot = 'top';
     this.profileEditingDrafts = null;
     this.profileEditorOrigin = null;
     this.homeView = 'menu';
@@ -3012,25 +3012,8 @@ class SvoyaIgraApp {
     this.render();
   }
 
-  /** Сколько вещей надето — короткая подпись у заголовка гардероба. */
-  _lookCountText() {
-    const look = normalizeLook(this.profile.look);
-    const worn = OUTFIT_SLOTS.filter((slot) => look[slot.id]).length;
-    return worn ? `Надето: ${worn} из ${OUTFIT_SLOTS.length}` : 'Пока без одежды';
-  }
-
-  /** Подпись под гардеробом: что именно надето и как близко к готовому образу. */
-  _lookSummaryText() {
-    const worn = OUTFIT_SLOTS.filter((slot) => this.profile.look?.[slot.id]).length;
-    if (!worn) return 'Пока без одежды — выбери вещи, и герой сразу переоденется.';
-    const list = OUTFIT_SLOTS
-      .map((slot) => {
-        const item = outfitItem(slot.id, this.profile.look?.[slot.id]);
-        return item ? `<b>${escapeHtml(slot.label)}:</b> ${escapeHtml(item.label)}` : '';
-      })
-      .filter(Boolean)
-      .join(' · ');
-    return `Надето ${worn} из ${OUTFIT_SLOTS.length}. ${list}`;
+  _speciesOfAvatar(avatar) {
+    return String(avatar || '').match(/animal-([a-z]+)\./i)?.[1] || '';
   }
 
   _getProfileDraft(avatar) {
@@ -3140,41 +3123,38 @@ class SvoyaIgraApp {
         </section>
       `;
     } else if (view === 'settings') {
+      const speciesNow = this._speciesOfAvatar(selectedAvatar);
+      const colorControl = `<div class="profile-color-control"><div><span class="field-label">Цвет рамки</span><div class="profile-color-swatches">${COLORS.map((color) => `<button type="button" class="profile-color-swatch ${safeColor.toLowerCase() === color.toLowerCase() ? 'selected' : ''}" data-profile-color="${color}" style="--swatch-color:${color}" aria-label="Цвет ${color}" title="${color}"></button>`).join('')}</div></div>
+                <label class="custom-color-label">Свой цвет<input type="color" id="inp-profile-color" value="${safeColor}" aria-label="Выбрать свой цвет рамки"></label></div>`;
       content = `
         <section class="home-flow-panel glass-panel profile-settings-panel">
           <button class="btn btn-ghost btn-sm home-back-button" id="btn-profile-back">← На главную</button>
-          <div class="panel-tag">🎭 РЕДАКТОР ПЕРСОНАЖА</div><h2>Выбери героя и его историю</h2>
-          <p class="panel-desc">У каждого персонажа своё имя и биография. Изменения применятся после нажатия «Сохранить».</p>
-          <div class="profile-editor-layout">
-            <div class="profile-editor-controls">
-              <label class="profile-name-field"><span>Имя персонажа</span><input type="text" maxlength="22" id="inp-profile-name" data-keep-focus="profileName" placeholder="Имя вашего героя" value="${escapeHtml(this.profile.name)}"></label>
-              <label class="profile-name-field"><span>История / биография</span><textarea rows="4" maxlength="320" id="inp-profile-bio" data-keep-focus="profileBio" placeholder="Кто этот персонаж? Чем он известен?">${escapeHtml(this.profile.bio || '')}</textarea></label>
-              <div><span class="field-label">Аватар</span><div class="avatar-picker profile-avatar-picker">
-                ${AVATARS.map((av) => { const character = this._getProfileDraft(av); return `<button type="button" class="avatar-btn ${selectedAvatar === av ? 'selected' : ''}" data-pick-avatar="${escapeHtml(av)}" aria-label="${escapeHtml(character.name)}" title="${escapeHtml(character.name)}">${avatarMarkup(av, 'avatar-picker-image')}<span class="avatar-character-name">${escapeHtml(character.name)}</span></button>`; }).join('')}
-              </div></div>
-              <div class="wardrobe-section">
-                <div class="wardrobe-head">
-                  <span class="field-label">Гардероб</span>
-                  <span class="wardrobe-count" id="wardrobe-count">${this._lookCountText()}</span>
-                </div>
-                <div class="wardrobe-tabs" role="tablist">
-                  ${OUTFIT_SLOTS.map((slot) => `<button type="button" role="tab" class="wardrobe-tab ${this.wardrobeSlot === slot.id ? 'active' : ''} ${this.profile.look?.[slot.id] ? 'is-full' : ''}" data-wardrobe-slot="${slot.id}" aria-selected="${this.wardrobeSlot === slot.id}" title="Слот «${slot.label}»: ${this.profile.look?.[slot.id] ? escapeHtml(outfitItem(slot.id, this.profile.look[slot.id])?.label || 'выбрано') : 'пусто'}"><span>${slot.icon}</span>${slot.label}</button>`).join('')}
-                </div>
-                <div class="wardrobe-items" role="tabpanel">
-                  <button type="button" class="wardrobe-item wardrobe-item-none ${!this.profile.look?.[this.wardrobeSlot] ? 'selected' : ''}" data-wardrobe-item="">
-                    <span class="wardrobe-swatch wardrobe-swatch-none">✕</span><span class="wardrobe-label">Снять</span>
-                  </button>
-                  ${(OUTFIT_ITEMS[this.wardrobeSlot] || []).map((item) => `<button type="button" class="wardrobe-item ${this.profile.look?.[this.wardrobeSlot] === item.id ? 'selected' : ''}" data-wardrobe-item="${item.id}" title="${escapeHtml(item.label)}" style="--item-color:${item.color}">
-                    <span class="wardrobe-swatch" style="--item-color:${item.color}">${outfitItemIcon(this.wardrobeSlot, item)}</span><span class="wardrobe-label">${escapeHtml(item.label)}</span>
-                  </button>`).join('')}
-                </div>
-                <div class="look-summary" id="look-summary">${this._lookSummaryText()}</div>
+          <div class="panel-tag">🎭 РЕДАКТОР ПЕРСОНАЖА</div><h2>Выбери героя и его образ</h2>
+          <div class="cp-layout">
+            <nav class="cp-rail" aria-label="Персонажи">
+              ${AVATARS.map((av) => { const character = this._getProfileDraft(av); return `<button type="button" class="cp-rail-btn ${selectedAvatar === av ? 'selected' : ''}" data-pick-avatar="${escapeHtml(av)}" aria-label="${escapeHtml(character.name)}" title="${escapeHtml(character.name)}">${avatarMarkup(av, 'cp-rail-image')}</button>`; }).join('')}
+            </nav>
+            <aside class="cp-history">
+              <div class="cp-history-head">
+                <span class="field-label">История персонажа</span>
+                <strong id="profile-character-preview-name">${escapeHtml(this.profile.name)}</strong>
               </div>
-              <div class="profile-color-control"><div><span class="field-label">Цвет рамки</span><div class="profile-color-swatches">${COLORS.map((color) => `<button type="button" class="profile-color-swatch ${safeColor.toLowerCase() === color.toLowerCase() ? 'selected' : ''}" data-profile-color="${color}" style="--swatch-color:${color}" aria-label="Цвет ${color}" title="${color}"></button>`).join('')}</div></div>
-                <label class="custom-color-label">Свой цвет<input type="color" id="inp-profile-color" value="${safeColor}" aria-label="Выбрать свой цвет рамки"></label></div>
-              <div class="profile-editor-actions"><button class="btn btn-ghost" id="btn-profile-cancel">Отмена</button><button class="btn btn-gold btn-lg" id="btn-profile-save">💾 Сохранить</button></div>
-            </div>
-            <aside class="profile-preview-pane"><span class="field-label">ПЕРСОНАЖ · ПРЕДПРОСМОТР</span>${profilePreview}<div class="character-lore-preview"><strong id="profile-character-preview-name">${escapeHtml(this.profile.name)}</strong><p id="profile-character-preview-bio">${escapeHtml(this.profile.bio || '')}</p></div><div class="profile-preview-caption">Образ подбирается сразу под выбранные вещи — жми по слотам слева. Цвет рамки обновится после сохранения.</div></aside>
+              <label class="profile-name-field"><span>Имя</span><input type="text" maxlength="22" id="inp-profile-name" data-keep-focus="profileName" placeholder="Имя вашего героя" value="${escapeHtml(this.profile.name)}"></label>
+              <label class="profile-name-field"><span>Биография</span><textarea rows="7" maxlength="320" id="inp-profile-bio" data-keep-focus="profileBio" placeholder="Кто этот персонаж? Чем он известен?">${escapeHtml(this.profile.bio || '')}</textarea></label>
+              ${colorControl}
+              <div class="profile-editor-actions"><button class="btn btn-ghost" id="btn-profile-cancel">Отмена</button><button class="btn btn-gold" id="btn-profile-save">💾 Сохранить</button></div>
+            </aside>
+            <section class="cp-stage-col">
+              <div class="cp-preview">${profilePreview}</div>
+              <div class="cp-conveyor" data-species="${escapeHtml(speciesNow)}">
+                <button type="button" class="cp-arrow" id="cp-prev" aria-label="Предыдущий образ">‹</button>
+                <div class="cp-viewport" id="cp-viewport" tabindex="0" aria-label="Конвейер образов: стрелки влево и вправо">
+                  <div class="cp-track" id="cp-track"></div>
+                </div>
+                <button type="button" class="cp-arrow" id="cp-next" aria-label="Следующий образ">›</button>
+              </div>
+              <div class="cp-caption" id="cp-caption">Загружаем образы…</div>
+            </section>
           </div>
         </section>
       `;
@@ -3219,6 +3199,74 @@ class SvoyaIgraApp {
     }
 
     return `<div class="home-page home-view-${view}">${topbar}<main class="home-content">${content}</main></div>`;
+  }
+
+  /** Конвейер образов: каталог готовых образов выбранного персонажа в ленте. */
+  async _initConveyor() {
+    const track = document.getElementById('cp-track');
+    if (!track) return;
+    const species = this._speciesOfAvatar(this.profile.avatar);
+    const caption = document.getElementById('cp-caption');
+    this.conveyor = null;
+    const { hasStandingLooks, loadLookCatalog } = await import('./standing-looks.js?v=standing-looks-8');
+    if (!hasStandingLooks(species)) {
+      track.innerHTML = '';
+      if (caption) caption.textContent = 'Готовые образы для этого персонажа ещё не опубликованы.';
+      document.getElementById('cp-prev')?.setAttribute('disabled', '');
+      document.getElementById('cp-next')?.setAttribute('disabled', '');
+      return;
+    }
+    const keys = await loadLookCatalog(species);
+    const liveTrack = document.getElementById('cp-track');
+    if (!liveTrack || this._speciesOfAvatar(this.profile.avatar) !== species) return;
+    if (!keys.length) {
+      if (caption) caption.textContent = 'Список образов пуст.';
+      return;
+    }
+    const current = exactLookKey(keys, normalizeLook(this.profile.look)) || pickLookKey(keys, normalizeLook(this.profile.look));
+    this.conveyor = { keys, species, index: Math.max(0, keys.indexOf(current)), width: 124 };
+    liveTrack.innerHTML = keys.map((key, i) => `<button type="button" class="cp-item" data-cp-index="${i}" aria-label="Образ ${i + 1}" title="Образ ${i + 1}"><img loading="lazy" decoding="async" src="${escapeHtml(lookImageUrl(key, species))}" alt=""></button>`).join('');
+    liveTrack.addEventListener('click', (event) => {
+      const item = event.target.closest('[data-cp-index]');
+      if (item) this._conveyorGo(Number(item.dataset.cpIndex), true);
+    });
+    this._conveyorGo(this.conveyor.index, false);
+  }
+
+  _conveyorStep(delta) {
+    if (!this.conveyor) return;
+    this._conveyorGo(this.conveyor.index + delta, true);
+  }
+
+  /** Ставит ленту на образ и применяет его к превью. */
+  _conveyorGo(index, apply) {
+    const st = this.conveyor;
+    const track = document.getElementById('cp-track');
+    const viewport = document.getElementById('cp-viewport');
+    if (!st || !track || !viewport) return;
+    const n = st.keys.length;
+    const next = ((index % n) + n) % n;
+    const wrapped = Math.abs(next - st.index) > 1 && Math.abs(next - st.index) < n - 1;
+    st.index = next;
+    track.style.transition = wrapped || !apply ? 'none' : '';
+    track.style.transform = `translateX(${viewport.clientWidth / 2 - (next * st.width + st.width / 2 - 4)}px)`;
+    track.querySelectorAll('.cp-item').forEach((node, i) => {
+      node.classList.toggle('is-current', i === next);
+      node.setAttribute('aria-current', i === next ? 'true' : 'false');
+    });
+    const caption = document.getElementById('cp-caption');
+    if (caption) caption.textContent = `Образ ${next + 1} из ${n}`;
+    if (!apply) return;
+    // Образ в ленте всегда точный: нормализация по каталогу одежды сохраняет его целиком.
+    this.profile.look = normalizeLook(decodeLookKey(st.keys[next]));
+    this._updateActiveCharacterDraft();
+    const stage = document.querySelector('[data-player-id="profile-preview"]');
+    if (stage) {
+      stage.dataset.look = JSON.stringify(normalizeLook(this.profile.look));
+      delete stage.dataset.lookFocus;
+      delete stage.dataset.lookPinned;
+    }
+    this._syncPlayerAvatarStages();
   }
 
   _bindHomeEvents() {
@@ -3298,40 +3346,12 @@ class SvoyaIgraApp {
         this.render();
       });
     });
-    document.querySelectorAll('[data-wardrobe-slot]').forEach((button) => {
-      button.addEventListener('click', () => {
-        this.wardrobeSlot = button.dataset.wardrobeSlot;
-        const stage = document.querySelector('[data-player-id="profile-preview"]');
-        if (stage) { delete stage.dataset.lookFocus; delete stage.dataset.lookPinned; }
-        this.render();
-      });
-    });
-    document.querySelectorAll('[data-wardrobe-item]').forEach((button) => {
-      button.addEventListener('click', () => {
-        const itemId = button.dataset.wardrobeItem || null;
-        this.profile.look = { ...normalizeLook(this.profile.look), [this.wardrobeSlot]: itemId };
-        this._updateActiveCharacterDraft();
-        // Одежда пересобирается в 3D без перерисовки страницы — превью живое.
-        const stage = document.querySelector('[data-player-id="profile-preview"]');
-        if (stage) {
-          // Подсказываем менеджеру образов, какой слот человек только что
-          // переключил: он подберёт картинку, где эта вещь точно есть.
-          stage.dataset.look = JSON.stringify(normalizeLook(this.profile.look));
-          stage.dataset.lookFocus = '1';
-          stage.dataset.lookPinned = this.wardrobeSlot;
-        }
-        this._syncPlayerAvatarStages();
-        document.querySelectorAll('[data-wardrobe-item]').forEach((node) => {
-          node.classList.toggle('selected', (node.dataset.wardrobeItem || null) === (this.profile.look[this.wardrobeSlot] || null));
-        });
-        const counter = document.getElementById('wardrobe-count');
-        if (counter) counter.textContent = this._lookCountText();
-        const summary = document.getElementById('look-summary');
-        if (summary) summary.innerHTML = this._lookSummaryText();
-        document.querySelectorAll('[data-wardrobe-slot]').forEach((tab) => {
-          tab.classList.toggle('is-full', Boolean(this.profile.look?.[tab.dataset.wardrobeSlot]));
-        });
-      });
+    this._initConveyor();
+    document.getElementById('cp-prev')?.addEventListener('click', () => this._conveyorStep(-1));
+    document.getElementById('cp-next')?.addEventListener('click', () => this._conveyorStep(1));
+    document.getElementById('cp-viewport')?.addEventListener('keydown', (event) => {
+      if (event.key === 'ArrowLeft') { event.preventDefault(); this._conveyorStep(-1); }
+      if (event.key === 'ArrowRight') { event.preventDefault(); this._conveyorStep(1); }
     });
     const applyProfileColor = (color) => {
       if (!/^#[0-9a-f]{6}$/i.test(color || '')) return;

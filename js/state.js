@@ -1,6 +1,6 @@
 // Авторитетный игровой движок «Своей игры» (работает на стороне Ведущего)
 
-import { normalizeLook } from './avatar-outfits.js?v=outfit-6';
+import { normalizeLook } from './avatar-outfits.js?v=outfit-7';
 
 // Максимум тем в раунде: пак может отдавать 25 плиток на колесо.
 const MAX_ROUND_THEMES = 25;
