@@ -1,5 +1,5 @@
 import * as THREE from './vendor/three.module.min.js?v=portrait-relief-20261128';
-import { OUTFIT_ITEMS, normalizeLook } from './avatar-outfits.js?v=outfit-9';
+import { OUTFIT_ITEMS, normalizeLook } from './avatar-outfits.js?v=outfit-10';
 
 // Каталог предметов по слотам: {top: {id: item}, ...}. Заполняется сразу при импорте.
 const OUTFIT_ITEM_BY_ID = registerOutfitCatalog(OUTFIT_ITEMS);
