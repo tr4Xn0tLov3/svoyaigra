@@ -5167,5 +5167,6 @@ body.voice-forced-muted .voice-btn.voice-on { box-shadow: 0 0 0 3px rgba(245, 19
 .cp-caption { margin-top: 8px; color: #9fb3ce; font-size: .86rem; text-align: center; }
 @media (max-width: 900px) {
   .cp-layout { grid-template-columns: 1fr; }
-  .cp-rail { flex-direction: row; overflow-x: auto; }
+  .cp-rail { flex-direction: row; overflow-x: auto; justify-content: flex-start; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+  .cp-rail-btn { flex: 0 0 54px; width: 54px; height: 54px; }
 }
