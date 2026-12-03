@@ -47,7 +47,8 @@ export const LOOK_SETS = {
   cat: { dir: './packs/media/avatars/outfits/cat-items/', prefix: 'cat-' },
   shark: { dir: './packs/media/avatars/outfits/shark-items/', prefix: 'shark-' },
   rabbit: { dir: './packs/media/avatars/outfits/rabbit-items/', prefix: 'rabbit-' },
-  hyena: { dir: './packs/media/avatars/outfits/hyena-items/', prefix: 'hyena-' }
+  hyena: { dir: './packs/media/avatars/outfits/hyena-items/', prefix: 'hyena-' },
+  gorilla: { dir: './packs/media/avatars/outfits/gorilla-items/', prefix: 'gorilla-' }
 };
 export const LOOK_IMAGE_EXT = '.webp';
 /** Безопасный запасной образ, если в папке ничего не нашлось. */
