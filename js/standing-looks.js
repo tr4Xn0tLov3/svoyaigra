@@ -7,7 +7,7 @@
  * просто не трогается, и остаётся прежний 3D-аватар.
  */
 
-import { LOOK_SETS, decodeLookKey, lookImageUrl, lookSetOf, pickLookKey } from './avatar-looks.js?v=gorilla-looks-1';
+import { LOOK_SETS, decodeLookKey, lookImageUrl, lookSetOf, pickLookKey } from './avatar-looks.js?v=eagle-looks-1';
 
 const catalogPromises = new Map();
 
@@ -15,7 +15,7 @@ const catalogPromises = new Map();
 export function loadLookCatalog(species = 'fox') {
   if (!catalogPromises.has(species)) {
     const { dir } = lookSetOf(species);
-    catalogPromises.set(species, fetch(`${dir}index.json`, { cache: 'force-cache' })
+    catalogPromises.set(species, fetch(`${dir}index.json`, { cache: 'no-cache' })
       .then((response) => (response.ok ? response.json() : { keys: [] }))
       .then((data) => (Array.isArray(data?.keys) ? data.keys : []))
       .catch(() => []));
