@@ -4820,6 +4820,8 @@ body.voice-forced-muted .voice-btn.voice-on { box-shadow: 0 0 0 3px rgba(245, 19
 .host-seat .host-avatar-stage { inset: 0 0 48px; }
 /* У ведущего один крупный аватар в рамке карточки, без круглого мини-аватара. */
 .host-seat-avatar { position: absolute; inset: 0 0 48px; width: 100%; height: calc(100% - 48px); object-fit: cover; object-position: center 28%; border-radius: 14px 14px 0 0; opacity: .92; filter: saturate(1.05); }
+/* Образ ведущего (корона + тройка): полнофигурный, стоит на «полу» карточки. */
+.host-seat-look { object-fit: contain; object-position: center 100%; opacity: 1; filter: drop-shadow(0 6px 14px rgba(0, 0, 0, .45)); }
 .host-seat .online-dot { position: absolute; top: 8px; right: 8px; }
 .host-seat .podium-name { color: #ffe9ab; text-align: center; }
 .host-seat .podium-info-overlay { align-items: center; }

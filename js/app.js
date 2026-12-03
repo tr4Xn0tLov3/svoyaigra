@@ -5,6 +5,7 @@ import { selectUniqueImageQuestions } from './question-frame-rotation.js?v=frame
 import { HostNetwork, PlayerNetwork, generateRoomCode, generateHostToken } from './network.js?v=host-recovery-20261128';
 import { OUTFIT_SLOTS, OUTFIT_ITEMS, emptyLook, normalizeLook, outfitItem } from './avatar-outfits.js?v=outfit-12';
 import { decodeLookKey, exactLookKey, lookImageUrl, pickLookKey } from './avatar-looks.js?v=goat-looks-1';
+import { hostLookUrl } from './host-looks.js?v=host-looks-1';
 import { GameEngine, AVATARS, COLORS, MODIFIER_CATALOG, SCORE_ZERO_VFX_DURATION_MS, SCORE_ZERO_CHARGE_MS, SCORE_ZERO_PAUSE_MS } from './state.js?v=outfit-8';
 import { PackBuilderModal } from './editor.js';
 import { REALTIME_WS_URL } from './config.js';
@@ -5629,12 +5630,17 @@ class SvoyaIgraApp {
     if (this.soloMode || this.role !== 'player') return '';
     const name = this.hostDisplayName || 'Ведущий';
     const hostAvatar = this.hostDisplayAvatar || './packs/media/avatars/animal-eagle.jpg';
+    // Образ ведущего (корона + костюм-тройка) показывается только здесь — в
+    // кресле ведущего. Для видов без образа остаётся обычный аватар.
+    const hostLook = hostLookUrl(hostAvatar);
+    const hostImgClass = hostLook ? 'host-seat-avatar host-seat-look' : 'host-seat-avatar';
+    const hostImgSrc = hostLook || hostAvatar;
     // Круглый мини-аватар у ведущего убран по просьбе пользователя: крупный
     // аватар остаётся только в рамке на своём экране.
     return `
       <div class="player-podium host-seat" data-host-seat
         data-color="#f5c451" data-score="0" style="--p-color:#f5c451">
-        <img loading="lazy" decoding="async" class="host-seat-avatar" src="${escapeHtml(hostAvatar)}" alt="">
+        <img loading="lazy" decoding="async" class="${hostImgClass}" src="${escapeHtml(hostImgSrc)}" alt="">
         <span class="host-seat-crown" aria-hidden="true">👑</span>
         <span class="host-seat-tag">ВЕДУЩИЙ</span>
         <div class="podium-avatar-stage host-avatar-stage">
