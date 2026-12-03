@@ -7,7 +7,7 @@
  * просто не трогается, и остаётся прежний 3D-аватар.
  */
 
-import { LOOK_SETS, decodeLookKey, lookImageUrl, lookSetOf, pickLookKey } from './avatar-looks.js?v=penguin-looks-1';
+import { LOOK_SETS, decodeLookKey, lookImageUrl, lookSetOf, pickLookKey } from './avatar-looks.js?v=monkey-looks-1';
 
 const catalogPromises = new Map();
 
