@@ -5956,7 +5956,7 @@ class SvoyaIgraApp {
                 ${avatarMarkup(p.avatar, 'avatar-3d-fallback')}
                 ${activeCurseOnPlayer?.kind === 'upside_down' ? '<img class="curse-flip-overlay" src="./packs/media/ui/modifier-flip-animation.webp?v=modifier-audio-v1" alt="Экран перевёрнут" title="Вверх дном: экран перевёрнут" aria-hidden="true">' : ''}
                 ${activeCurseOnPlayer?.kind === 'mute_player' ? '<img class="curse-lock-overlay" src="./packs/media/ui/modifier-lock-animation.webp?v=modifier-audio-v1" alt="Кнопка ответа заблокирована" title="Кляп: кнопка ответа заблокирована" aria-hidden="true">' : ''}
-                ${fireLeaderId === p.id ? '<span class="player-frame-splat-clip" aria-hidden="true"><img class="player-frame-splat" src="./packs/media/ui/player-frame-splat.webp?v=frame-splat-v1" alt=""></span>' : ''}
+                ${fireLeaderId === p.id ? '<span class="player-frame-fire-clip" aria-hidden="true"><img class="player-frame-fire" src="./packs/media/ui/player-frame-fire.gif?v=frame-fire-v1" alt=""></span>' : ''}
                 ${showCursedFire ? `<span class="curse-fire-vfx-clip" aria-hidden="true"><img class="curse-fire-vfx" src="${cursedFrameSrc}" alt=""></span>` : ''}
                 ${showCursedAnswerVfx ? '<span class="curse-answer-vfx" aria-hidden="true"><i>✚</i><i>✦</i><i></i></span>' : ''}
                 ${activeCurseOnPlayer?.kind === 'mud_screen' ? '<img class="curse-avatar-overlay" src="./packs/media/ui/mud-victim-red.gif" alt="" aria-hidden="true">' : ''}
