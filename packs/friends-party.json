@@ -11942,7 +11942,8 @@
        "hint": "Самая большая страна мира по площади",
        "comment": "Порядок полос сверху вниз: белая, синяя, красная.",
        "difficulty": "standard",
-       "rotationId": "friends-party-new-l1-Страны-и-флаги-1"
+       "rotationId": "friends-party-new-l1-Страны-и-флаги-1",
+       "image": "./packs/media/images/new25/friends-flag-stripes-argue.jpg"
       },
       {
        "cost": 200,
@@ -11951,7 +11952,8 @@
        "hint": "Островное государство, столица — Токио",
        "comment": "Красный круг символизирует восходящее солнце.",
        "difficulty": "standard",
-       "rotationId": "friends-party-new-l1-Страны-и-флаги-2"
+       "rotationId": "friends-party-new-l1-Страны-и-флаги-2",
+       "image": "./packs/media/images/new25/friends-flag-dot-question.jpg"
       },
       {
        "cost": 300,
@@ -11960,7 +11962,8 @@
        "hint": "Там 50 звёзд по числу штатов",
        "comment": "Тринадцать полос — по числу первых колоний.",
        "difficulty": "standard",
-       "rotationId": "friends-party-new-l1-Страны-и-флаги-3"
+       "rotationId": "friends-party-new-l1-Страны-и-флаги-3",
+       "image": "./packs/media/flags/usa.jpg"
       },
       {
        "cost": 400,
@@ -11969,7 +11972,8 @@
        "hint": "Северная Америка, столица — Оттава",
        "comment": "Лист появился на флаге только в 1965 году.",
        "difficulty": "standard",
-       "rotationId": "friends-party-new-l1-Страны-и-флаги-4"
+       "rotationId": "friends-party-new-l1-Страны-и-флаги-4",
+       "image": "./packs/media/flags/canada.jpg"
       },
       {
        "cost": 500,
@@ -11978,7 +11982,8 @@
        "hint": "Синяя, белая и красная",
        "comment": "Триколор пришёл из Великой французской революции.",
        "difficulty": "standard",
-       "rotationId": "friends-party-new-l1-Страны-и-флаги-5"
+       "rotationId": "friends-party-new-l1-Страны-и-флаги-5",
+       "image": "./packs/media/flags/france.jpg"
       }
      ],
      "questionPool": [
@@ -12013,7 +12018,8 @@
        "hint": "Там 50 звёзд по числу штатов",
        "comment": "Тринадцать полос — по числу первых колоний.",
        "difficulty": "standard",
-       "rotationId": "friends-party-new-l1-Страны-и-флаги-3"
+       "rotationId": "friends-party-new-l1-Страны-и-флаги-3",
+       "image": "./packs/media/flags/usa.jpg"
       },
       {
        "cost": 400,
@@ -12022,7 +12028,8 @@
        "hint": "Северная Америка, столица — Оттава",
        "comment": "Лист появился на флаге только в 1965 году.",
        "difficulty": "standard",
-       "rotationId": "friends-party-new-l1-Страны-и-флаги-4"
+       "rotationId": "friends-party-new-l1-Страны-и-флаги-4",
+       "image": "./packs/media/flags/canada.jpg"
       },
       {
        "cost": 500,
@@ -12031,7 +12038,8 @@
        "hint": "Синяя, белая и красная",
        "comment": "Триколор пришёл из Великой французской революции.",
        "difficulty": "standard",
-       "rotationId": "friends-party-new-l1-Страны-и-флаги-5"
+       "rotationId": "friends-party-new-l1-Страны-и-флаги-5",
+       "image": "./packs/media/flags/france.jpg"
       },
       {
        "cost": 100,
@@ -12040,7 +12048,8 @@
        "hint": "Страна-сапог в Европе.",
        "comment": "Её столица — Рим.",
        "difficulty": "standard",
-       "rotationId": "friends-party-new-l1-Страны-и-флаги-6"
+       "rotationId": "friends-party-new-l1-Страны-и-флаги-6",
+       "image": "./packs/media/flags/italy.jpg"
       },
       {
        "cost": 100,
@@ -12076,7 +12085,8 @@
        "hint": "Страна у восточного берега Средиземного моря.",
        "comment": "Кедр на флаге Ливана появился в 1943 году.",
        "difficulty": "standard",
-       "rotationId": "friends-party-new-l1-Страны-и-флаги-10"
+       "rotationId": "friends-party-new-l1-Страны-и-флаги-10",
+       "image": "./packs/media/flags/lebanon.jpg"
       },
       {
        "cost": 200,
@@ -12166,7 +12176,8 @@
        "hint": "Белый крест на этом фоне.",
        "comment": "Швейцарский флаг квадратный, а не прямоугольный, как у большинства стран.",
        "difficulty": "standard",
-       "rotationId": "friends-party-new-l1-Страны-и-флаги-20"
+       "rotationId": "friends-party-new-l1-Страны-и-флаги-20",
+       "image": "./packs/media/flags/switzerland.jpg"
       },
       {
        "cost": 400,
@@ -66501,7 +66512,8 @@
        "hint": "По числу континентов",
        "comment": "Цвета колец выбраны так, чтобы каждое было видно на любом флаге.",
        "difficulty": "standard",
-       "rotationId": "friends-party-new-l3-Спорт:-история-4"
+       "rotationId": "friends-party-new-l3-Спорт:-история-4",
+       "image": "./packs/media/flags/olympic.jpg"
       },
       {
        "cost": 5000,
@@ -66551,7 +66563,8 @@
        "hint": "По числу континентов",
        "comment": "Цвета колец выбраны так, чтобы каждое было видно на любом флаге.",
        "difficulty": "standard",
-       "rotationId": "friends-party-new-l3-Спорт:-история-4"
+       "rotationId": "friends-party-new-l3-Спорт:-история-4",
+       "image": "./packs/media/flags/olympic.jpg"
       },
       {
        "cost": 5000,
