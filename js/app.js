@@ -3117,7 +3117,7 @@ class SvoyaIgraApp {
   }
 
   _isLobbyProfileVisible() {
-    return Boolean(this.lobbyProfileOpen && this.role && this.view?.phase === 'lobby');
+    return Boolean(this.lobbyProfileOpen && this.role);
   }
 
   _openLobbyProfile() {
@@ -3672,7 +3672,7 @@ class SvoyaIgraApp {
 
           <div class="topbar-right">
             <span class="site-online-pill" data-site-online aria-live="polite" title="Счётчик активных посетителей">👥 Онлайн: —</span>
-            ${v.phase === 'lobby' ? `<button class="btn btn-sm btn-ghost" id="btn-open-lobby-profile" title="Сменить скин, не выходя из комнаты">🎭 Сменить скин</button>` : ''}
+            <button class="btn btn-sm btn-ghost" id="btn-open-lobby-profile" title="Сменить скин, не выходя из комнаты">🎭 Сменить скин</button>
             ${isHost ? `<button class="btn btn-sm btn-secondary" id="btn-host-tools">⚙️ Пульт</button>` : ''}
             <button class="btn-icon" id="btn-mute-room" title="Вкл/выкл звук">${sound.muted ? '🔇' : '🔊'}</button>
             <button class="btn-icon danger-hover" id="btn-leave-room" title="Выйти из комнаты">🚪</button>

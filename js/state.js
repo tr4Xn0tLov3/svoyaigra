@@ -522,13 +522,12 @@ export class GameEngine {
     let existing = this.state.players.find((p) => p.id === playerId);
     if (existing) {
       existing.online = true;
-      if (this.state.phase === 'lobby') {
-        existing.name = cleanName;
-        existing.bio = String(bio || '').trim().slice(0, 320);
-        if (avatar) existing.avatar = avatar;
-        if (color) existing.color = color;
-        if (look !== undefined) existing.look = normalizeLook(look);
-      }
+      // Скин и имя меняются в любой фазе: игрок может сменить образ прямо во время игры.
+      existing.name = cleanName;
+      existing.bio = String(bio || '').trim().slice(0, 320);
+      if (avatar) existing.avatar = avatar;
+      if (color) existing.color = color;
+      if (look !== undefined) existing.look = normalizeLook(look);
     } else {
       const idx = this.state.players.length;
       existing = {
