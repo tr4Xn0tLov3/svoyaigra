@@ -1967,7 +1967,7 @@ class SvoyaIgraApp {
         this.engine.wipeMudScreen(playerId, Number(msg.erasedPercent));
         break;
       case 'SLOT_ACTION':
-        this.engine.slotAction(playerId, String(msg.action || ''), Number(msg.amount));
+        this.engine.slotAction(playerId, String(msg.slotAction || ''), Number(msg.amount));
         break;
       case 'BUZZ':
         // В окне окончательного ответа кнопка не открывает обычный ответ:
@@ -4385,14 +4385,21 @@ class SvoyaIgraApp {
     }
 
     let controls = '';
-    if (canAct && ss.status === 'choose') {
+    if (canAct && ss.status === 'choose' && balance < 1) {
+      // Очков нет: ставки не будет. Модификатор пропускается, вопрос остаётся у этого игрока.
+      controls = `
+        <p class="slot-result-line">Очков нет, ставка невозможна.</p>
+        <div class="slot-actions">
+          <button class="btn btn-gold btn-lg" data-slot-action="refuse">⏭️ Пропустить и отвечать</button>
+        </div>`;
+    } else if (canAct && ss.status === 'choose') {
       controls = `
         <label class="slot-stake-label">Ставка (1–${formatScore(balance)})
           <input type="number" id="slot-stake" min="1" max="${balance}" step="1" inputmode="numeric"
-            value="${Math.min(100, balance) || ''}" ${balance < 1 ? 'disabled' : ''}>
+            value="${Math.min(100, balance) || ''}">
         </label>
         <div class="slot-actions">
-          <button class="btn btn-gold" data-slot-action="bet" ${balance < 1 ? 'disabled' : ''}>🪙 Поставить</button>
+          <button class="btn btn-gold" data-slot-action="bet">🪙 Поставить</button>
           <button class="btn" data-slot-action="refuse">🙅 Отказаться и отвечать на вопрос</button>
         </div>`;
     } else if (canAct && ss.status === 'bet') {
@@ -6362,7 +6369,7 @@ class SvoyaIgraApp {
         if (this.role === 'host') {
           this.engine?.slotAction('__host__', action, amount);
         } else {
-          this._act('SLOT_ACTION', { action, amount });
+          this._act('SLOT_ACTION', { slotAction: action, amount });
         }
       });
     });

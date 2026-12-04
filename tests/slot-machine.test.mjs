@@ -136,3 +136,20 @@ test('ведущий может пропустить слот-машину: во
   assert.equal(score(engine), 500);
   assert.equal(engine.state.slotState, null);
 });
+
+test('при нуле очков отказ (пропуск) оставляет вопрос у того же игрока', (t) => {
+  const engine = makeEngine(t, 0);
+  assert.equal(engine.slotAction('p1', 'bet', 1), false, 'ставка при нуле очков отклоняется');
+  assert.equal(engine.slotAction('p1', 'refuse'), true, 'пропуск доступен');
+  assert.equal(engine.state.phase, 'question');
+  assert.equal(engine.state.slotState, null);
+  assert.equal(engine.state.questionRuntime.lockedPlayerIds.includes('p1'), false, 'ход не передаётся');
+  assert.equal(score(engine), 0);
+});
+
+test('игрок шлёт действие слота под полем slotAction: поле action не перетирает тип сообщения', () => {
+  const src = fs.readFileSync(path.join(root, 'js/app.js'), 'utf8');
+  assert.match(src, /_act\('SLOT_ACTION', \{ slotAction: action, amount \}\)/, 'клиент передаёт slotAction');
+  assert.match(src, /case 'SLOT_ACTION':\s*\n\s*this\.engine\.slotAction\(playerId, String\(msg\.slotAction/, 'ведущий читает msg.slotAction');
+  assert.doesNotMatch(src, /_act\('SLOT_ACTION', \{ action/, 'старый вариант с полем action запрещён');
+});
