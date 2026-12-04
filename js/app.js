@@ -5787,6 +5787,9 @@ class SvoyaIgraApp {
       if (!nameRow) return;
       let flag = nameRow.querySelector('.podium-voice-flag');
       const inVoice = this._isInVoice(id);
+      // Атрибут должен follow за состоянием голоса: иначе в лобби он остаётся
+      // устаревшим от последней полной перерисовки и показывает «не в чате».
+      node.setAttribute('data-voice-connected', inVoice ? 'true' : 'false');
       if (inVoice && !flag) {
         flag = document.createElement('span');
         flag.className = 'podium-voice-flag';
