@@ -19,29 +19,87 @@
 const VOICE_ENABLED_KEY = 'si_voice_enabled';
 const VOICE_VOLUME_KEY = 'si_voice_volume';
 
-// STUN alone gets most home networks through NAT. Strict corporate networks and
-// some mobile carriers need a TURN relay; set window.SI_TURN_URLS (and the
-// credential) before the app boots to add one.
-// STUN alone only works when both sides can be reached directly. Mobile carriers,
-// symmetric NAT and strict corporate Wi-Fi block that, and the symptom the player
-// sees is exactly "нужен TURN-сервер". So a free public TURN relay ships by
-// default; window.SI_TURN_URLS still overrides it with the owner's own relay.
+// ICE servers.
+//
+// STUN gets most home networks through NAT. Mobile carriers, symmetric NAT and
+// strict Wi-Fi need a TURN relay, and the symptom there is "voice chat silently
+// never connects". The free openrelay.metered.ca relay that used to ship here is
+// gone (its DNS now points at 192.0.2.1, a reserved documentation address), so
+// relays are fetched from the game server instead: GET /api/turn returns
+// short-lived credentials (Cloudflare Realtime TURN or a static relay configured
+// through env vars on the server). window.SI_TURN_URLS still adds a relay by hand.
 const DEFAULT_ICE = [
-  { urls: 'stun:stun.l.google.com:19302' },
+  { urls: ['stun:stun.cloudflare.com:3478', 'stun:stun.l.google.com:19302'] },
   { urls: 'stun:stun1.l.google.com:19302' },
-  { urls: 'turn:openrelay.metered.ca:80', username: 'openrelayproject', credential: 'openrelayproject' },
-  { urls: 'turn:openrelay.metered.ca:443', username: 'openrelayproject', credential: 'openrelayproject' },
-  { urls: 'turn:openrelay.metered.ca:443?transport=tcp', username: 'openrelayproject', credential: 'openrelayproject' },
 ];
 
+let fetchedIce = null;      // iceServers from /api/turn, once loaded
+let fetchedIceAt = 0;
+let iceRequest = null;
+const ICE_CACHE_MS = 30 * 60 * 1000;
+
+/** https://host/api/turn, derived from the realtime WebSocket URL. */
+export function turnEndpoint(wsUrl) {
+  if (!wsUrl) return '';
+  try {
+    const base = typeof window !== 'undefined' && window.location ? window.location.href : 'http://localhost/';
+    const url = new URL(wsUrl, base);
+    url.protocol = url.protocol === 'wss:' ? 'https:' : (url.protocol === 'ws:' ? 'http:' : url.protocol);
+    url.pathname = url.pathname.replace(/\/ws\/?$/, '') + '/api/turn';
+    url.search = '';
+    url.hash = '';
+    return url.toString().replace(/([^:])\/\/+/g, '$1/');
+  } catch {
+    return '';
+  }
+}
+
+/**
+ * Loads TURN credentials from the game server. Never throws and never blocks
+ * voice for long: without an answer in 4 s the call goes on STUN only.
+ */
+export function loadIceServers(wsUrl) {
+  if (fetchedIce && Date.now() - fetchedIceAt < ICE_CACHE_MS) return Promise.resolve(fetchedIce);
+  if (iceRequest) return iceRequest;
+  const endpoint = turnEndpoint(wsUrl);
+  if (!endpoint || typeof fetch !== 'function') return Promise.resolve(null);
+  iceRequest = (async () => {
+    try {
+      const controller = typeof AbortController === 'function' ? new AbortController() : null;
+      const timer = setTimeout(() => controller?.abort(), 4000);
+      const response = await fetch(endpoint, { cache: 'no-store', signal: controller?.signal });
+      clearTimeout(timer);
+      if (!response.ok) return null;
+      const data = await response.json();
+      const servers = Array.isArray(data?.iceServers) ? data.iceServers.filter((s) => s && s.urls) : [];
+      if (servers.length) {
+        fetchedIce = servers;
+        fetchedIceAt = Date.now();
+      }
+      return fetchedIce;
+    } catch {
+      return null;
+    } finally {
+      iceRequest = null;
+    }
+  })();
+  return iceRequest;
+}
+
+export function hasRelay() {
+  const all = iceServers();
+  return all.some((s) => [].concat(s.urls || []).some((u) => /^turns?:/i.test(String(u))));
+}
+
 export function iceServers() {
-  const configured = window.SI_TURN_URLS;
-  if (!configured) return DEFAULT_ICE;
+  const list = [...DEFAULT_ICE, ...(fetchedIce || [])];
+  const configured = typeof window !== 'undefined' ? window.SI_TURN_URLS : null;
+  if (!configured) return list;
   const urls = Array.isArray(configured) ? configured : [configured];
   const entry = { urls };
   if (window.SI_TURN_USERNAME) entry.username = window.SI_TURN_USERNAME;
   if (window.SI_TURN_CREDENTIAL) entry.credential = window.SI_TURN_CREDENTIAL;
-  return [...DEFAULT_ICE, entry];
+  return [...list, entry];
 }
 
 export function isSupported() {
@@ -170,7 +228,9 @@ export class VoiceMesh {
    * but never asks for microphone permission. Used by the solo mode, where there
    * is nobody to talk to.
    */
-  constructor({ selfId, isHost, send, onChange, mic = true }) {
+  constructor({ selfId, isHost, send, onChange, mic = true, turnUrl = '' }) {
+    // Realtime WebSocket URL; /api/turn on the same server hands out TURN.
+    this.turnUrl = turnUrl;
     this.selfId = String(selfId);
     this.isHost = Boolean(isHost);
     this.send = send;
@@ -194,6 +254,8 @@ export class VoiceMesh {
     // that instead of sitting in silence.
     this.warning = '';
     this.speakingPeers = new Set();
+    this.pendingIce = new Map(); // peerId -> ICE candidates that beat the introduction
+    this._needsGesture = false;
     // Голосовое проклятие: null — обычный голос, иначе { kind, stream, dispose }.
     this.voiceEffect = null;
     this.sendStream = null;
@@ -230,8 +292,12 @@ export class VoiceMesh {
 
   async start() {
     if (this.started || this.starting) return this.starting;
+    // TURN credentials load while the browser asks for the microphone, so the
+    // relay is already known when the first connection is built.
+    const iceReady = loadIceServers(this.turnUrl);
     if (!this.wantsMic) {
       // Nothing to capture: the mesh only plays other participants.
+      await iceReady;
       this.started = true;
       this.muted = true;
       this.error = '';
@@ -258,9 +324,16 @@ export class VoiceMesh {
           video: false,
         });
       } catch (error) {
-        this.error = error?.name === 'NotAllowedError'
-          ? 'Микрофон запрещён. Разрешите доступ в настройках браузера.'
-          : 'Не удалось включить микрофон.';
+        const name = error?.name || '';
+        this.error = name === 'NotAllowedError' || name === 'SecurityError'
+          ? 'Микрофон запрещён. Разрешите доступ к микрофону для этого сайта (значок замка в адресной строке) и включите чат снова.'
+          : (name === 'NotFoundError' || name === 'OverconstrainedError'
+            ? 'Микрофон не найден. Подключите микрофон или гарнитуру и включите чат снова.'
+            : (name === 'NotReadableError'
+              ? 'Микрофон занят другой программой (Discord, Zoom…). Освободите его и включите чат снова.'
+              : 'Не удалось включить микрофон.'));
+        // Allow a retry after the player fixes the permission.
+        this.starting = null;
         this._changed();
         return;
       }
@@ -271,6 +344,7 @@ export class VoiceMesh {
         if (!this.micOpen) return;
         this.send({ type: 'VOICE_SPEAKING', speaking });
       });
+      await iceReady;
       this.started = true;
       this.error = '';
       this._changed();
@@ -279,125 +353,251 @@ export class VoiceMesh {
     return this.starting;
   }
 
-  /** Called by the host when it learns a player has voice enabled. */
-  async addPeer(peerId, { initiator }) {
-    const id = String(peerId);
-    if (id === this.selfId) return null;
+  /**
+   * Opens (or reuses) the link to one peer.
+   *
+   * Exactly one side of every pair is the `initiator`; the protocol in VoiceRoom
+   * guarantees that (a newcomer offers to everyone already in voice, the host
+   * offers to everyone when it turns voice on). The initiator adds the audio
+   * transceiver, which fires `negotiationneeded`, which sends the offer. The
+   * other side attaches its microphone to the transceiver the offer created.
+   * That way only one offer ever exists per pair and nobody waits on an answer
+   * that cannot come.
+   *
+   * A fresh introduction for a peer whose link never came up replaces the
+   * half-open connection: the other side has rebuilt its end, so waiting on the
+   * old one would deadlock forever.
+   */
+  async addPeer(peerId, { initiator = false } = {}) {
+    const id = String(peerId || '');
+    if (!id || id === this.selfId) return null;
     if (!this.active) return null;
     const existing = this.peers.get(id);
-    if (existing?.pc && existing.pc.connectionState !== 'failed' && existing.pc.connectionState !== 'closed') return existing;
+    if (existing) {
+      const state = existing.pc.connectionState;
+      const healthy = state !== 'failed' && state !== 'closed';
+      if (healthy && (state === 'connected' || !initiator)) return existing;
+      this._dropPeer(id, { quiet: true });
+    }
 
     const pc = new RTCPeerConnection({ iceServers: iceServers() });
-    const entry = { pc, audio: null, pending: [], polite: !initiator, name: '' };
-    // A player only ever has a handful of peers; the host has one per player.
-    // Keep the whole mesh on the same codec so every link renegotiates cheaply.
+    const entry = {
+      pc,
+      audio: null,
+      pending: [],
+      polite: !initiator,
+      initiator: Boolean(initiator),
+      makingOffer: false,
+      ignoreOffer: false,
+      iceRetried: false,
+      name: '',
+    };
     this.peers.set(id, entry);
-
-    const outgoing = this.sendStream || this.localStream;
-    for (const track of outgoing?.getAudioTracks() || []) pc.addTrack(track, outgoing);
-    // Grouping form rather than a bare `pc.addTransceiver()`: it forces one m-line
-    // with sendrecv so the very first offer carries our microphone, even before
-    // the remote side has said anything.
-    if (initiator) pc.addTransceiver('audio', { direction: 'sendrecv' });
+    const early = this.pendingIce.get(id);
+    if (early) {
+      entry.pending.push(...early);
+      this.pendingIce.delete(id);
+    }
 
     pc.onicecandidate = (event) => {
       if (event.candidate) this.send({ type: 'VOICE_ICE', to: id, candidate: event.candidate.toJSON?.() || event.candidate });
     };
-    pc.ontrack = (event) => {
-      const [stream] = event.streams;
-      const audio = new Audio();
-      audio.autoplay = true;
-      audio.playsInline = true;
-      audio.srcObject = stream;
-      audio.volume = this.deafened ? 0 : this.volume;
-      audio.play?.().catch(() => { /* the tap that enabled voice also unlocks playback */ });
-      entry.audio = audio;
-      this._changed();
-    };
-    pc.onconnectionstatechange = () => {
-      if (pc.connectionState === 'failed') {
-        // One silent retry first: the first attempt usually fails because the NAT
-        // mapping expired or the relay was picked too late, and a fresh ICE pass
-        // through TURN tends to go through. Only complain when the retry fails too.
-        if (!entry.iceRetried) {
-          entry.iceRetried = true;
-          try {
-            pc.restartIce?.();
-            entry.pc.createOffer({ iceRestart: true })
-              .then((offer) => entry.pc.setLocalDescription(offer))
-              .then(() => this.send({ type: 'VOICE_OFFER', to: id, sdp: entry.pc.localDescription }))
-              .catch(() => { /* the warning below covers it */ });
-          } catch { /* older browsers: fall through */ }
-          this.warning = 'Связь не с первого раза — пробуем обходной канал…';
-          this._changed();
-          return;
-        }
-        this.warning = 'Не удалось пробить прямой канал: сеть слишком строгая. Нужен TURN-сервер — сообщите ведущему.';
-        this._changed();
-      }
-      if (['failed', 'closed'].includes(pc.connectionState)) {
-        this._dropPeer(id);
-      } else if (pc.connectionState === 'connected') {
-        this.warning = '';
-        this._changed();
-      }
-    };
+    pc.ontrack = (event) => this._attachRemoteAudio(id, entry, event);
     pc.onnegotiationneeded = async () => {
-      if (!initiator || pc.signalingState !== 'stable') return;
+      if (this.peers.get(id) !== entry) return;
       try {
-        await pc.setLocalDescription(await pc.createOffer());
+        entry.makingOffer = true;
+        const offer = await pc.createOffer();
+        if (pc.signalingState !== 'stable') return;
+        await pc.setLocalDescription(offer);
         this.send({ type: 'VOICE_OFFER', to: id, sdp: pc.localDescription });
-      } catch { /* the peer will retry on the next ICE restart */ }
+      } catch { /* the next negotiationneeded or ICE restart retries */ } finally {
+        entry.makingOffer = false;
+      }
     };
+    pc.onconnectionstatechange = () => this._onConnectionState(id, entry);
 
     if (initiator) {
-      const offer = await pc.createOffer();
-      await pc.setLocalDescription(offer);
-      this.send({ type: 'VOICE_OFFER', to: id, sdp: pc.localDescription });
+      const stream = this.sendStream || this.localStream;
+      const track = stream?.getAudioTracks?.()[0] || null;
+      // sendrecv even without a microphone, so a listener-only side still gets
+      // the other person's voice and can start sending later via replaceTrack.
+      pc.addTransceiver(track || 'audio', { direction: 'sendrecv', streams: stream ? [stream] : [] });
     }
     this._changed();
     return entry;
   }
 
-  // Perfect negotiation: the mesh can produce glare when two sides offer at the
-  // same moment. The "polite" side yields and rolls back instead of failing.
+  _onConnectionState(id, entry) {
+    const { pc } = entry;
+    if (this.peers.get(id) !== entry) return;
+    const state = pc.connectionState;
+    if (state === 'connected') {
+      entry.iceRetried = false;
+      if (this.warning && !this._needsGesture) this.warning = '';
+      this._changed();
+      return;
+    }
+    if (state === 'failed') {
+      if (!entry.iceRetried) {
+        // One retry first: the NAT mapping may have expired or the relay was
+        // picked too late. Only the impolite side restarts, so both ends do not
+        // race each other with two ICE-restart offers.
+        entry.iceRetried = true;
+        if (!entry.polite) {
+          try { pc.restartIce?.(); } catch { /* older browsers: fall through */ }
+        }
+        this.warning = 'Голосовая связь не с первого раза — пробуем ещё раз…';
+        this._changed();
+        return;
+      }
+      this.warning = hasRelay()
+        ? 'Не удалось соединиться голосом даже через TURN-релей. Попробуйте выйти из голосового чата и зайти снова.'
+        : 'Не удалось соединиться голосом: сеть слишком строгая и нужен TURN-релей. Ведущему стоит настроить TURN на игровом сервере.';
+      this._dropPeer(id);
+      return;
+    }
+    if (state === 'closed') this._dropPeer(id);
+  }
+
+  /** Remote voice goes into a real <audio> element in the DOM (Safari needs it). */
+  _attachRemoteAudio(id, entry, event) {
+    if (this.peers.get(id) !== entry) return;
+    const stream = event.streams?.[0] || (typeof MediaStream === 'function' ? new MediaStream([event.track]) : null);
+    if (!stream) return;
+    if (!entry.audio) {
+      const audio = document.createElement('audio');
+      audio.autoplay = true;
+      audio.playsInline = true;
+      audio.setAttribute('playsinline', '');
+      audio.dataset.voicePeer = id;
+      this._audioRoot()?.appendChild(audio);
+      entry.audio = audio;
+    }
+    if (entry.audio.srcObject !== stream) entry.audio.srcObject = stream;
+    entry.audio.volume = this.deafened ? 0 : this.volume;
+    this._playAudio(entry.audio);
+    this._changed();
+  }
+
+  _audioRoot() {
+    if (typeof document === 'undefined') return null;
+    let root = document.getElementById('voice-audio-root');
+    if (!root) {
+      root = document.createElement('div');
+      root.id = 'voice-audio-root';
+      root.hidden = true;
+      // Outside #app on purpose: the app re-renders #app wholesale.
+      document.body.appendChild(root);
+    }
+    return root;
+  }
+
+  /**
+   * Autoplay policy: a remote voice that arrives long after the last click can
+   * be refused. Then the next tap anywhere on the page starts every voice.
+   */
+  _playAudio(audio) {
+    let result;
+    try { result = audio.play?.(); } catch { result = null; }
+    if (!result?.catch) return;
+    result.catch(() => {
+      if (this._needsGesture) return;
+      this._needsGesture = true;
+      this.warning = 'Нажмите в любом месте страницы, чтобы услышать голоса.';
+      this._changed();
+      const unlock = () => {
+        document.removeEventListener('pointerdown', unlock, true);
+        document.removeEventListener('keydown', unlock, true);
+        this._needsGesture = false;
+        if (this.warning.startsWith('Нажмите')) this.warning = '';
+        for (const entry of this.peers.values()) entry.audio?.play?.().catch(() => {});
+        this._changed();
+      };
+      document.addEventListener('pointerdown', unlock, true);
+      document.addEventListener('keydown', unlock, true);
+    });
+  }
+
+  /** Answering side: put our microphone on the transceiver the offer created. */
+  async _attachLocalTrack(pc) {
+    const stream = this.sendStream || this.localStream;
+    const track = stream?.getAudioTracks?.()[0] || null;
+    if (!track) return;
+    for (const transceiver of pc.getTransceivers?.() || []) {
+      if (transceiver.stopped || transceiver.receiver?.track?.kind !== 'audio') continue;
+      if (!transceiver.sender.track) {
+        try { await transceiver.sender.replaceTrack(track); } catch { continue; }
+        try { transceiver.sender.setStreams?.(stream); } catch { /* optional API */ }
+      }
+      if (transceiver.direction === 'recvonly' || transceiver.direction === 'inactive') {
+        transceiver.direction = 'sendrecv';
+      }
+      return;
+    }
+  }
+
+  /** Perfect negotiation: returns false when the description cannot apply at all. */
+  async _applyDescription(id, entry, description) {
+    const { pc } = entry;
+    const isOffer = description?.type === 'offer';
+    const collision = isOffer && (entry.makingOffer || pc.signalingState !== 'stable');
+    entry.ignoreOffer = !entry.polite && collision;
+    if (entry.ignoreOffer) return true;
+    try {
+      if (collision) await pc.setLocalDescription({ type: 'rollback' });
+      await pc.setRemoteDescription(description);
+      await this._flushIce(entry);
+      if (isOffer) {
+        await this._attachLocalTrack(pc);
+        const answer = await pc.createAnswer();
+        await pc.setLocalDescription(answer);
+        this.send({ type: 'VOICE_ANSWER', to: id, sdp: pc.localDescription });
+      }
+      return true;
+    } catch {
+      // A stale answer is harmless. A rejected offer means the other side built
+      // a brand-new connection (reload, rejoin): the caller rebuilds ours.
+      return !isOffer;
+    }
+  }
+
   async handleSignal(payload) {
     if (!this.active) return;
     const from = String(payload.from || '');
     if (!from || from === this.selfId) return;
 
     if (payload.type === 'VOICE_OFFER') {
-      const entry = this.peers.get(from) || await this.addPeer(from, { initiator: false });
+      let entry = this.peers.get(from) || await this.addPeer(from, { initiator: false });
       if (!entry) return;
-      const { pc } = entry;
-      const collision = pc.signalingState !== 'stable';
-      if (collision && !entry.polite) return;
-      try {
-        if (collision) await pc.setLocalDescription({ type: 'rollback' });
-        await pc.setRemoteDescription(payload.sdp);
-        await this._flushIce(entry);
-        const answer = await pc.createAnswer();
-        await pc.setLocalDescription(answer);
-        this.send({ type: 'VOICE_ANSWER', to: from, sdp: pc.localDescription });
-      } catch { /* peer will retry */ }
+      const ok = await this._applyDescription(from, entry, payload.sdp);
+      if (!ok) {
+        this._dropPeer(from, { quiet: true });
+        entry = await this.addPeer(from, { initiator: false });
+        if (entry) await this._applyDescription(from, entry, payload.sdp);
+      }
       return;
     }
 
     if (payload.type === 'VOICE_ANSWER') {
       const entry = this.peers.get(from);
-      if (!entry) return;
-      try {
-        await entry.pc.setRemoteDescription(payload.sdp);
-        await this._flushIce(entry);
-      } catch { /* stale answer from a renegotiation that already moved on */ }
+      if (!entry || entry.pc.signalingState !== 'have-local-offer') return;
+      await this._applyDescription(from, entry, payload.sdp);
       return;
     }
 
     if (payload.type === 'VOICE_ICE') {
+      if (!payload.candidate) return;
       const entry = this.peers.get(from);
-      if (!entry) return;
+      if (!entry) {
+        // Candidates can overtake the introduction; keep them for addPeer.
+        const queue = this.pendingIce.get(from) || [];
+        if (queue.length < 64) queue.push(payload.candidate);
+        this.pendingIce.set(from, queue);
+        return;
+      }
       if (entry.pc.remoteDescription) {
-        try { await entry.pc.addIceCandidate(payload.candidate); } catch { /* gone */ }
+        try { await entry.pc.addIceCandidate(payload.candidate); } catch { /* ignored offer or gone */ }
       } else {
         entry.pending.push(payload.candidate);
       }
@@ -412,8 +612,6 @@ export class VoiceMesh {
     }
 
     if (payload.type === 'VOICE_STATE') {
-      // The host tells the room who has voice on, so avatars can show it before
-      // the media connection is even up.
       const entry = this.peers.get(from);
       if (entry) entry.name = payload.name || entry.name;
       if (payload.enabled) this.speakingPeers.delete(from);
@@ -428,15 +626,19 @@ export class VoiceMesh {
     }
   }
 
-  _dropPeer(peerId) {
-    const entry = this.peers.get(peerId);
+  _dropPeer(peerId, { quiet = false } = {}) {
+    const id = String(peerId);
+    const entry = this.peers.get(id);
     if (!entry) return;
-    try { entry.pc.close(); } catch { /* already closed */ }
-    try { entry.audio?.pause(); } catch { /* already gone */ }
-    if (entry.audio) entry.audio.srcObject = null;
-    this.peers.delete(peerId);
-    this.speakingPeers.delete(peerId);
-    this._changed();
+    this.peers.delete(id);
+    try { entry.pc.onconnectionstatechange = null; entry.pc.close(); } catch { /* already closed */ }
+    if (entry.audio) {
+      try { entry.audio.pause(); } catch { /* already gone */ }
+      entry.audio.srcObject = null;
+      entry.audio.remove?.();
+    }
+    this.speakingPeers.delete(id);
+    if (!quiet) this._changed();
   }
 
   setMuted(muted) {
@@ -546,7 +748,8 @@ export class VoiceMesh {
 
   destroy() {
     this._disposeVoiceEffect();
-    for (const id of [...this.peers.keys()]) this._dropPeer(id);
+    for (const id of [...this.peers.keys()]) this._dropPeer(id, { quiet: true });
+    this.pendingIce.clear();
     this.meter?.destroy();
     this.meter = null;
     for (const track of this.localStream?.getTracks() || []) track.stop();
@@ -558,16 +761,44 @@ export class VoiceMesh {
 }
 
 /**
- * Host-side membership book. The host is the hub, so it decides which pairs get
- * a direct link and forwards their signaling.
+ * Host-side membership book. The host is the signaling hub: it decides which
+ * pairs get a direct link and forwards their signaling.
+ *
+ * Who offers is fixed so that every pair has exactly one initiator:
+ *  - a player joining voice offers to every player already in voice, and to the
+ *    host if the host's own voice is on;
+ *  - the host turning its voice on offers to every player already in voice.
+ * The host is only a voice peer while its own voice is on. Introducing a host
+ * that is not listening used to leave the player's offer unanswered forever, and
+ * when the host joined later both sides sat in "have-local-offer" — the chat
+ * never connected.
  */
 export class VoiceRoom {
   constructor({ sendToPlayer }) {
     this.sendToPlayer = sendToPlayer;
     this.members = new Map(); // playerId -> { enabled, muted, forced, name }
+    this.hostEnabled = false;
   }
 
-  /** A player turned voice on (or off). */
+  /**
+   * The host's own voice went on or off. Returns the players the host must now
+   * offer to (they were told to wait for the host's offer).
+   */
+  setHostEnabled(enabled) {
+    const next = Boolean(enabled);
+    const ids = [...this.members.keys()];
+    if (next === this.hostEnabled) return next ? ids : [];
+    this.hostEnabled = next;
+    for (const pid of ids) {
+      this.sendToPlayer(pid, next
+        ? { type: 'VOICE_PEER_JOIN', peerId: 'host', initiate: false, name: '' }
+        : { type: 'VOICE_PEER_LEAVE', peerId: 'host' });
+    }
+    this.broadcastState();
+    return next ? ids : [];
+  }
+
+  /** A player turned voice on (or off). Re-sending HELLO re-introduces safely. */
   setMember(playerId, { enabled, name }) {
     const id = String(playerId);
     const was = this.members.get(id);
@@ -578,15 +809,13 @@ export class VoiceRoom {
     // Everyone enters voice muted: enabling the chat must not open the microphone.
     this.members.set(id, { muted: true, forced: false, ...(was || {}), enabled: true, name: name || was?.name || '' });
     const others = [...this.members.keys()].filter((pid) => pid !== id);
-    // Newcomer offers to everyone already in the room; the host connects to the
-    // newcomer so the host's own voice is heard without waiting for a player.
-    this.sendToPlayer(id, {
-      type: 'VOICE_PEERS',
-      peers: [{ id: 'host', initiator: true }, ...others.map((pid) => ({ id: pid, initiator: true }))],
-    });
+    // Tell the others first, so they expect the newcomer's offer.
     for (const pid of others) {
       this.sendToPlayer(pid, { type: 'VOICE_PEER_JOIN', peerId: id, initiate: false, name: this.members.get(id).name });
     }
+    const peers = others.map((pid) => ({ id: pid, initiator: true }));
+    if (this.hostEnabled) peers.unshift({ id: 'host', initiator: true });
+    this.sendToPlayer(id, { type: 'VOICE_PEERS', peers });
     this.broadcastState();
   }
 
@@ -603,22 +832,33 @@ export class VoiceRoom {
   relay(fromId, toId, payload) {
     const target = String(toId);
     const from = String(fromId);
-    if (target !== 'host' && !this.members.has(target)) return;
+    if (target === 'host' || !this.members.has(target)) return;
     this.sendToPlayer(target, { ...payload, from });
   }
 
+  /** Host's own speaking/mute flags go to every player in voice. */
+  broadcastFromHost(payload) {
+    for (const pid of this.members.keys()) this.sendToPlayer(pid, { ...payload, from: 'host' });
+  }
+
+  roster() {
+    const list = [...this.members.entries()].map(([id, m]) => ({ id, muted: Boolean(m.muted), forced: Boolean(m.forced) }));
+    if (this.hostEnabled) list.push({ id: 'host', muted: false, forced: false, host: true });
+    return list;
+  }
+
   broadcastState() {
-    const roster = [...this.members.entries()].map(([id, m]) => ({ id, muted: Boolean(m.muted), forced: Boolean(m.forced) }));
+    const roster = this.roster();
     for (const pid of this.members.keys()) {
       this.sendToPlayer(pid, { type: 'VOICE_ROSTER', members: roster });
     }
   }
 
-  setMuted(playerId, muted, forced, reason) {
+  setMuted(playerId, muted, forced) {
     const member = this.members.get(String(playerId));
     if (!member) return;
     member.muted = Boolean(muted);
     member.forced = Boolean(forced);
-    this.broadcastState(reason);
+    this.broadcastState();
   }
 }

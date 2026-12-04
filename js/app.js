@@ -9,7 +9,7 @@ import { hostLookUrl } from './host-looks.js?v=host-looks-3';
 import { GameEngine, AVATARS, COLORS, MODIFIER_CATALOG, SCORE_ZERO_VFX_DURATION_MS, SCORE_ZERO_CHARGE_MS, SCORE_ZERO_PAUSE_MS } from './state.js?v=outfit-8';
 import { PackBuilderModal } from './editor.js';
 import { REALTIME_WS_URL } from './config.js';
-import { VoiceMesh, VoiceRoom, isSupported as voiceSupported, unsupportedReason as voiceUnsupportedReason } from './voice.js?v=outfit-7';
+import { VoiceMesh, VoiceRoom, isSupported as voiceSupported, unsupportedReason as voiceUnsupportedReason } from './voice.js?v=voice-fix-1';
 
 function escapeHtml(str) {
   return String(str ?? '')
@@ -2094,6 +2094,7 @@ class SvoyaIgraApp {
       selfId: String(this.playerId),
       isHost: false,
       mic: false,
+      turnUrl: REALTIME_WS_URL,
       send: (packet) => this.playerNet?.send({ action: 'VOICE_SIGNAL', signal: packet }),
       onChange: (state) => this._onVoiceState(state)
     });
@@ -2287,8 +2288,15 @@ class SvoyaIgraApp {
       playerId: this.playerId,
       onHostMessage: (payload) => this._onPlayerReceiveSync(payload),
       onStatusChange: (st) => {
+        const wasConnected = Boolean(this.netStatus?.connected);
         this.netStatus = st;
         this._updateNetBadgeOnly();
+        // Связь вернулась (обрыв сокета или ведущий перезагрузил вкладку и
+        // забыл, кто в голосе) — представляемся заново. Ведущий пересоберёт
+        // только те каналы, что не поднялись.
+        if (!wasConnected && st?.connected && this.voiceOn && this.voice?.active) {
+          this.playerNet?.send({ action: 'VOICE_SIGNAL', signal: { type: 'VOICE_HELLO' } });
+        }
       }
     });
 
@@ -2308,7 +2316,9 @@ class SvoyaIgraApp {
 
   _onPlayerReceiveSync(payload) {
     if (payload?.type?.startsWith?.('VOICE_')) {
-      this._handleVoicePacket('host', payload);
+      // Ведущий пересылает сигналинг между игроками с полем from: без него
+      // оффер другого игрока выглядел как оффер ведущего и ломал канал до него.
+      this._handleVoicePacket(String(payload.from || 'host'), payload);
       return;
     }
     if (payload?.type === 'CHAT_HOST') {
@@ -5585,9 +5595,10 @@ class SvoyaIgraApp {
     if (this.role === 'host') {
       if (!this.hostNet) return;
       if (packet.to) {
-        this.hostNet.sendToPlayer(packet.to, packet);
-      } else if (packet.type === 'VOICE_ROSTER' || packet.type === 'VOICE_PEERS' || packet.type === 'VOICE_PEER_JOIN' || packet.type === 'VOICE_PEER_LEAVE') {
-        this.voiceRoom?.broadcastState();
+        this.hostNet.sendToPlayer(String(packet.to), { ...packet, from: 'host' });
+      } else if (packet.type === 'VOICE_SPEAKING' || packet.type === 'VOICE_MUTE') {
+        // Индикатор «говорит» и мут ведущего тоже должны видеть игроки.
+        this.voiceRoom?.broadcastFromHost(packet);
       }
       return;
     }
@@ -5662,6 +5673,7 @@ class SvoyaIgraApp {
     this.voice = new VoiceMesh({
       selfId: this._voiceSelfId(),
       isHost: this.role === 'host',
+      turnUrl: REALTIME_WS_URL,
       send: (packet) => this._voiceSend(packet),
       onChange: (state) => this._onVoiceState(state)
     });
@@ -5685,19 +5697,39 @@ class SvoyaIgraApp {
       return;
     }
     if (!this.voiceOn) {
+      if (this._voiceStarting) return;
+      this._voiceStarting = true;
       this.voiceOn = true;
       const voice = this._ensureVoice();
-      await voice.start();
-      if (voice.error) { this.voiceOn = false; } else if (this.role === 'host') {
-        for (const pid of this.voiceRoom?.members.keys() || []) {
-          voice.addPeer(pid, { initiator: true });
-        }
+      try {
+        await voice.start();
+      } finally {
+        this._voiceStarting = false;
+      }
+      if (voice.error || !voice.active) {
+        // Микрофон не дали — сносим mesh целиком, чтобы следующий клик
+        // спросил разрешение заново, а не вернул старую ошибку.
+        this.voiceOn = false;
+        voice.destroy();
+        if (this.voice === voice) this.voice = null;
+        this.voiceState = { active: false, micOpen: false, muted: true, forcedMute: false, forcedReason: '', error: '', speaking: [] };
+        this.render();
+        return;
       }
       // Включаемся с закрытым микрофоном: вход в голосовой чат не должен
       // сразу транслировать комнату.
       voice.setMuted(true);
+      if (this.role === 'host' && this.voiceRoom) {
+        // Ведущий сам звонит всем, кто уже в голосе: игроки получили
+        // VOICE_PEER_JOIN и ждут оффер ведущего.
+        for (const pid of this.voiceRoom.setHostEnabled(true)) {
+          voice.addPeer(pid, { initiator: true });
+        }
+      }
+      this._syncVoiceForcedMute(this.view);
     } else {
       this.voiceOn = false;
+      if (this.role === 'host') this.voiceRoom?.setHostEnabled(false);
       this.voice?.destroy();
       this.voice = null;
       this.voiceState = { active: false, micOpen: false, muted: true, forcedMute: false, forcedReason: '', error: '', speaking: [] };

@@ -13,6 +13,7 @@ function makeRoom() {
 
 test('the host introduces a new voice member to everyone already in the room', () => {
   const { room, to } = makeRoom();
+  room.setHostEnabled(true);
   room.setMember('p1', { enabled: true, name: 'Аня' });
   room.setMember('p2', { enabled: true, name: 'Боря' });
 
@@ -28,6 +29,57 @@ test('the host introduces a new voice member to everyone already in the room', (
   const join = to('p1').find((m) => m.type === 'VOICE_PEER_JOIN');
   assert.equal(join.peerId, 'p2');
   assert.equal(join.initiate, false);
+});
+
+test('a host that is not in voice is never offered to (no unanswered offer)', () => {
+  const { room, to } = makeRoom();
+  room.setMember('p1', { enabled: true, name: 'Аня' });
+  assert.deepEqual(to('p1').find((m) => m.type === 'VOICE_PEERS').peers, []);
+});
+
+test('host joining voice later: players wait, the host offers — exactly one initiator per pair', () => {
+  const { room, to } = makeRoom();
+  room.setMember('p1', { enabled: true, name: 'Аня' });
+  room.setMember('p2', { enabled: true, name: 'Боря' });
+  const mustCall = room.setHostEnabled(true);
+  assert.deepEqual(mustCall, ['p1', 'p2'], 'the host offers to everyone already in voice');
+  for (const pid of ['p1', 'p2']) {
+    const join = to(pid).find((m) => m.type === 'VOICE_PEER_JOIN' && m.peerId === 'host');
+    assert.ok(join, `${pid} is told about the host`);
+    assert.equal(join.initiate, false, `${pid} waits for the host's offer`);
+  }
+  // Turning the host's voice off tears the host link down for players.
+  room.setHostEnabled(false);
+  assert.ok(to('p1').some((m) => m.type === 'VOICE_PEER_LEAVE' && m.peerId === 'host'));
+  assert.deepEqual(room.setHostEnabled(false), []);
+});
+
+test('the host broadcasts its own speaking flag to players with from=host', () => {
+  const { room, sent } = makeRoom();
+  room.setMember('p1', { enabled: true, name: 'Аня' });
+  sent.length = 0;
+  room.broadcastFromHost({ type: 'VOICE_SPEAKING', speaking: true });
+  assert.deepEqual(sent, [{ pid: 'p1', payload: { type: 'VOICE_SPEAKING', speaking: true, from: 'host' } }]);
+});
+
+test('voice TURN endpoint is derived from the realtime WebSocket URL', async () => {
+  const { turnEndpoint } = await import('../js/voice.js');
+  assert.equal(turnEndpoint('wss://igra.example.tech/ws'), 'https://igra.example.tech/api/turn');
+  assert.equal(turnEndpoint('ws://localhost:8090/ws'), 'http://localhost:8090/api/turn');
+  assert.equal(turnEndpoint(''), '');
+});
+
+test('player app keeps the real sender of relayed voice packets', async () => {
+  const fs = await import('node:fs');
+  const app = fs.readFileSync(new URL('../js/app.js', import.meta.url), 'utf8');
+  assert.match(app, /_handleVoicePacket\(String\(payload\.from \|\| 'host'\), payload\)/,
+    'a player-to-player offer must not be treated as an offer from the host');
+});
+
+test('the shipped ICE list has no dead public relay', async () => {
+  const fs = await import('node:fs');
+  const src = fs.readFileSync(new URL('../js/voice.js', import.meta.url), 'utf8');
+  assert.ok(!/turn:openrelay\.metered\.ca/.test(src), 'openrelay.metered.ca resolves to 192.0.2.1 and never relays');
 });
 
 test('a player leaving voice tears the peer down for everyone else', () => {

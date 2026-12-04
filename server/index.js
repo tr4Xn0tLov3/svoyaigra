@@ -46,6 +46,61 @@ async function resolveDeezerPreview(trackId) {
   }
 }
 
+// ── TURN for voice chat ───────────────────────────────────────────────────
+// Browsers behind mobile carriers / symmetric NAT cannot reach each other with
+// STUN alone. The game server hands out relay credentials so no secret ever
+// sits in the static site. Two ways to configure it (env vars):
+//  1) Cloudflare Realtime TURN (1000 GB/month free):
+//       CF_TURN_KEY_ID, CF_TURN_API_TOKEN
+//  2) Any TURN server with static credentials (Metered, coturn…):
+//       TURN_URLS="turn:a.example:3478,turns:a.example:443?transport=tcp"
+//       TURN_USERNAME, TURN_CREDENTIAL
+const TURN_TTL_SEC = 12 * 60 * 60;
+let turnCache = { servers: null, expiresAt: 0, promise: null };
+
+async function fetchCloudflareTurn() {
+  const keyId = process.env.CF_TURN_KEY_ID;
+  const token = process.env.CF_TURN_API_TOKEN;
+  if (!keyId || !token) return [];
+  const response = await fetch(`https://rtc.live.cloudflare.com/v1/turn/keys/${encodeURIComponent(keyId)}/credentials/generate-ice-servers`, {
+    method: 'POST',
+    headers: { authorization: `Bearer ${token}`, 'content-type': 'application/json' },
+    body: JSON.stringify({ ttl: TURN_TTL_SEC }),
+    signal: AbortSignal.timeout(8_000),
+  });
+  if (!response.ok) throw new Error(`Cloudflare TURN returned HTTP ${response.status}`);
+  const data = await response.json();
+  return Array.isArray(data?.iceServers) ? data.iceServers : (data?.iceServers ? [data.iceServers] : []);
+}
+
+function staticTurn() {
+  const urls = String(process.env.TURN_URLS || '').split(',').map((u) => u.trim()).filter(Boolean);
+  if (!urls.length) return [];
+  const entry = { urls };
+  if (process.env.TURN_USERNAME) entry.username = process.env.TURN_USERNAME;
+  if (process.env.TURN_CREDENTIAL) entry.credential = process.env.TURN_CREDENTIAL;
+  return [entry];
+}
+
+async function getTurnServers() {
+  const now = Date.now();
+  if (turnCache.servers && turnCache.expiresAt > now) return turnCache.servers;
+  if (turnCache.promise) return turnCache.promise;
+  turnCache.promise = (async () => {
+    let servers = staticTurn();
+    try {
+      servers = [...(await fetchCloudflareTurn()), ...servers];
+    } catch (error) {
+      console.warn('TURN credentials failed:', error?.message || error);
+    }
+    // Credentials live 12 h; hand out the cached set for at most 1 h so every
+    // client gets plenty of validity left.
+    turnCache = { servers, expiresAt: Date.now() + (servers.length ? 60 * 60 * 1000 : 60 * 1000), promise: null };
+    return servers;
+  })();
+  return turnCache.promise;
+}
+
 const server = http.createServer(async (req, res) => {
   const url = new URL(req.url || '/', `http://${req.headers.host || 'localhost'}`);
   if (url.pathname.startsWith('/api/')) {
@@ -57,6 +112,22 @@ const server = http.createServer(async (req, res) => {
       res.end(JSON.stringify({ error: 'Слишком много запросов, попробуйте через несколько секунд' }));
       return;
     }
+  }
+  if (url.pathname === '/api/turn') {
+    const corsHeaders = {
+      'access-control-allow-origin': '*',
+      'access-control-allow-methods': 'GET, OPTIONS',
+      'access-control-allow-headers': 'Content-Type',
+    };
+    if (req.method === 'OPTIONS') {
+      res.writeHead(204, corsHeaders);
+      res.end();
+      return;
+    }
+    const iceServers = await getTurnServers().catch(() => []);
+    res.writeHead(200, { ...corsHeaders, 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' });
+    res.end(JSON.stringify({ iceServers, relay: iceServers.length > 0 }));
+    return;
   }
   if (url.pathname.startsWith('/api/deezer-preview')) {
     const corsHeaders = {
@@ -129,12 +200,10 @@ const IP_RATE_LIMIT = { capacity: 60, refillPerSec: 30 };
 // Packets that carry nothing worth replaying to a reconnecting client.
 function isTransient(payload) {
   const type = String(payload?.type || '');
-  return type === 'CHAT_MESSAGE'
-    || type === 'VOICE_OFFER'
-    || type === 'VOICE_ANSWER'
-    || type === 'VOICE_ICE'
-    || type === 'VOICE_SPEAKING'
-    || type === 'VOICE_MUTE';
+  // Every VOICE_* packet is transport. VOICE_ROSTER / VOICE_PEERS used to be
+  // saved as the player's "latest view", so a reconnecting player got a voice
+  // roster instead of the game state.
+  return type === 'CHAT_MESSAGE' || type.startsWith('VOICE_');
 }
 
 function makeBucket(capacity, refillPerSec) {
