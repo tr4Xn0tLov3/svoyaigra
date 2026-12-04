@@ -3,8 +3,8 @@
 import { sound } from './audio.js';
 import { selectUniqueImageQuestions } from './question-frame-rotation.js?v=frame-mixer-deezer-vfx-v2';
 import { HostNetwork, PlayerNetwork, generateRoomCode, generateHostToken } from './network.js?v=host-recovery-20261128';
-import { OUTFIT_SLOTS, OUTFIT_ITEMS, emptyLook, normalizeLook, outfitItem } from './avatar-outfits.js?v=outfit-14';
-import { decodeLookKey, exactLookKey, lookImageUrl, pickLookKey } from './avatar-looks.js?v=shark-looks-1';
+import { OUTFIT_SLOTS, OUTFIT_ITEMS, emptyLook, normalizeLook, outfitItem } from './avatar-outfits.js?v=outfit-15';
+import { decodeLookKey, exactLookKey, lookImageUrl, pickLookKey } from './avatar-looks.js?v=elephant-looks-1';
 import { hostLookUrl } from './host-looks.js?v=host-looks-2';
 import { GameEngine, AVATARS, COLORS, MODIFIER_CATALOG, SCORE_ZERO_VFX_DURATION_MS, SCORE_ZERO_CHARGE_MS, SCORE_ZERO_PAUSE_MS } from './state.js?v=outfit-8';
 import { PackBuilderModal } from './editor.js';
