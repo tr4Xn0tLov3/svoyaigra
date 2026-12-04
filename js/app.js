@@ -2765,6 +2765,7 @@ class SvoyaIgraApp {
     } else {
       this._resetChatForNewGame(this.view);
       this.root.innerHTML = this._renderRoomShell();
+      if (this._isLobbyProfileVisible()) this.root.insertAdjacentHTML('beforeend', `<div class="lobby-profile-overlay">${this._renderProfileEditorPanel(true)}</div>`);
       this._bindRoomEvents();
     }
 
@@ -3005,6 +3006,175 @@ class SvoyaIgraApp {
     });
   }
 
+  _renderProfileEditorPanel(lobbyMode = false) {
+    const selectedAvatar = this.profile.avatar;
+    const safeColor = /^#[0-9a-f]{6}$/i.test(this.profile.color || '') ? this.profile.color : '#f5c451';
+    const profilePreview = `
+      <div class="profile-preview-frame profile-preview-3d-frame" style="--profile-accent:${safeColor}">
+        <div class="profile-preview-stage-shell" data-avatar-stages-container>
+          <div class="podium-avatar-stage profile-avatar-stage" data-avatar-stage data-player-id="profile-preview"
+            data-avatar="${escapeHtml(selectedAvatar)}" data-color="${safeColor}" data-look="${escapeHtml(JSON.stringify(normalizeLook(this.profile.look)))}" data-score="0" data-answering="false" data-rotatable="true">
+            <div class="podium-stage-glow" aria-hidden="true"></div>
+            ${avatarMarkup(selectedAvatar, 'avatar-3d-fallback')}
+          </div>
+        </div>
+      </div>
+    `;
+    let content = '';
+      const speciesNow = this._speciesOfAvatar(selectedAvatar);
+      const colorControl = `<div class="profile-color-control"><div><span class="field-label">Цвет рамки</span><div class="profile-color-swatches">${COLORS.map((color) => `<button type="button" class="profile-color-swatch ${safeColor.toLowerCase() === color.toLowerCase() ? 'selected' : ''}" data-profile-color="${color}" style="--swatch-color:${color}" aria-label="Цвет ${color}" title="${color}"></button>`).join('')}</div></div>
+                <label class="custom-color-label">Свой цвет<input type="color" id="inp-profile-color" value="${safeColor}" aria-label="Выбрать свой цвет рамки"></label></div>`;
+      content = `
+        <section class="home-flow-panel glass-panel profile-settings-panel${lobbyMode ? ' lobby-profile-panel' : ''}">
+          ${lobbyMode ? '<button class="btn btn-ghost btn-sm home-back-button" id="btn-lobby-profile-close">✕ Закрыть</button>' : '<button class="btn btn-ghost btn-sm home-back-button" id="btn-profile-back">← На главную</button>'}
+          <div class="panel-tag">🎭 РЕДАКТОР ПЕРСОНАЖА</div><h2>Выбери героя и его образ</h2>
+          <div class="cp-layout">
+            <nav class="cp-rail" aria-label="Персонажи">
+              ${AVATARS.map((av) => { const character = this._getProfileDraft(av); return `<button type="button" class="cp-rail-btn ${selectedAvatar === av ? 'selected' : ''}" data-pick-avatar="${escapeHtml(av)}" aria-label="${escapeHtml(character.name)}" title="${escapeHtml(character.name)}">${avatarMarkup(av, 'cp-rail-image')}</button>`; }).join('')}
+            </nav>
+            <aside class="cp-history">
+              <div class="cp-history-head">
+                <span class="field-label">История персонажа</span>
+                <strong id="profile-character-preview-name">${escapeHtml(this.profile.name)}</strong>
+              </div>
+              <label class="profile-name-field"><span>Имя</span><input type="text" maxlength="22" id="inp-profile-name" data-keep-focus="profileName" placeholder="Имя вашего героя" value="${escapeHtml(this.profile.name)}"></label>
+              <label class="profile-name-field"><span>Биография</span><textarea rows="7" maxlength="320" id="inp-profile-bio" data-keep-focus="profileBio" placeholder="Кто этот персонаж? Чем он известен?">${escapeHtml(this.profile.bio || '')}</textarea></label>
+              ${colorControl}
+              ${lobbyMode ? '<div class="profile-editor-actions"><button class="btn btn-ghost" id="btn-lobby-profile-cancel">Отмена</button><button class="btn btn-gold" id="btn-lobby-profile-done">✅ Готово</button></div>' : '<div class="profile-editor-actions"><button class="btn btn-ghost" id="btn-profile-cancel">Отмена</button><button class="btn btn-gold" id="btn-profile-save">💾 Сохранить</button></div>'}
+            </aside>
+            <section class="cp-stage-col">
+              <div class="cp-preview">${profilePreview}</div>
+              <div class="cp-conveyor" data-species="${escapeHtml(speciesNow)}">
+                <button type="button" class="cp-arrow" id="cp-prev" aria-label="Предыдущий образ">‹</button>
+                <div class="cp-viewport" id="cp-viewport" tabindex="0" aria-label="Конвейер образов: стрелки влево и вправо">
+                  <div class="cp-track" id="cp-track"></div>
+                </div>
+                <button type="button" class="cp-arrow" id="cp-next" aria-label="Следующий образ">›</button>
+              </div>
+              <div class="cp-caption" id="cp-caption">Загружаем образы…</div>
+            </section>
+          </div>
+        </section>
+      `;
+    return content;
+  }
+
+  _bindProfileEditorInputs() {
+    const profileName = document.getElementById('inp-profile-name');
+    profileName?.addEventListener('input', () => {
+      this.profile.name = profileName.value;
+      this._updateActiveCharacterDraft();
+      const previewName = document.getElementById('profile-character-preview-name');
+      if (previewName) previewName.textContent = this.profile.name;
+      document.querySelectorAll('[data-pick-avatar]').forEach((button) => {
+        if (button.dataset.pickAvatar === this.profile.avatar) {
+          const label = button.querySelector('.avatar-character-name');
+          if (label) label.textContent = this.profile.name;
+        }
+      });
+    });
+    const profileBio = document.getElementById('inp-profile-bio');
+    profileBio?.addEventListener('input', () => {
+      this.profile.bio = profileBio.value;
+      this._updateActiveCharacterDraft();
+      const previewBio = document.getElementById('profile-character-preview-bio');
+      if (previewBio) previewBio.textContent = this.profile.bio;
+    });
+    document.querySelectorAll('[data-pick-avatar]').forEach((button) => {
+      button.addEventListener('click', () => {
+        this._updateActiveCharacterDraft();
+        this.profile.avatar = button.dataset.pickAvatar;
+        const character = this._getProfileDraft(this.profile.avatar);
+        this.profile.name = character.name;
+        this.profile.bio = character.bio;
+        this.profile.look = normalizeLook(character.look);
+        this.render();
+      });
+    });
+    this._initConveyor();
+    document.getElementById('cp-prev')?.addEventListener('click', () => this._conveyorStep(-1));
+    document.getElementById('cp-next')?.addEventListener('click', () => this._conveyorStep(1));
+    document.getElementById('cp-viewport')?.addEventListener('keydown', (event) => {
+      if (event.key === 'ArrowLeft') { event.preventDefault(); this._conveyorStep(-1); }
+      if (event.key === 'ArrowRight') { event.preventDefault(); this._conveyorStep(1); }
+    });
+    const applyProfileColor = (color) => {
+      if (!/^#[0-9a-f]{6}$/i.test(color || '')) return;
+      this.profile.color = color;
+      document.querySelectorAll('.profile-preview-frame').forEach((node) => node.style.setProperty('--profile-accent', color));
+      document.querySelectorAll('[data-player-id="profile-preview"]').forEach((node) => { node.dataset.color = color; });
+      if (document.querySelector('[data-player-id="profile-preview"]')) this._syncPlayerAvatarStages();
+      const picker = document.getElementById('inp-profile-color');
+      if (picker) picker.value = color;
+      document.querySelectorAll('[data-profile-color]').forEach((node) => node.classList.toggle('selected', node.dataset.profileColor.toLowerCase() === color.toLowerCase()));
+    };
+    document.getElementById('inp-profile-color')?.addEventListener('input', (event) => applyProfileColor(event.target.value));
+    document.querySelectorAll('[data-profile-color]').forEach((button) => button.addEventListener('click', () => applyProfileColor(button.dataset.profileColor)));
+
+  }
+
+  _isLobbyProfileVisible() {
+    return Boolean(this.lobbyProfileOpen && this.role && this.view?.phase === 'lobby');
+  }
+
+  _openLobbyProfile() {
+    this.lobbyProfileSnapshot = { ...this.profile };
+    this.profileEditingDrafts = JSON.parse(JSON.stringify(this.characterProfiles));
+    this.lobbyProfileOpen = true;
+    this.render();
+  }
+
+  _bindLobbyProfilePanel() {
+    this._bindProfileEditorInputs();
+    document.getElementById('btn-lobby-profile-close')?.addEventListener('click', () => this._closeLobbyProfile(false));
+    document.getElementById('btn-lobby-profile-cancel')?.addEventListener('click', () => this._closeLobbyProfile(false));
+    document.getElementById('btn-lobby-profile-done')?.addEventListener('click', () => {
+      if (!this.profile.name.trim()) {
+        document.getElementById('inp-profile-name')?.focus();
+        this._toast('У персонажа должно быть имя.', 'red');
+        return;
+      }
+      this._closeLobbyProfile(true);
+    });
+  }
+
+  // Сохранение в лобби не выводит из комнаты: скин уходит ведущему и остальным.
+  _closeLobbyProfile(saveChanges) {
+    if (saveChanges) {
+      this._updateActiveCharacterDraft();
+      this.characterProfiles = { ...this.characterProfiles, ...this.profileEditingDrafts };
+      localStorage.setItem('si_character_profiles', JSON.stringify(this.characterProfiles));
+      localStorage.setItem('si_player_name', this.profile.name.trim());
+      localStorage.setItem('si_player_avatar', this.profile.avatar);
+      localStorage.setItem('si_player_color', this.profile.color);
+      localStorage.setItem('si_player_bio', this.profile.bio || '');
+      localStorage.setItem('si_player_look', JSON.stringify(normalizeLook(this.profile.look)));
+    } else if (this.lobbyProfileSnapshot) {
+      this.profile = { ...this.lobbyProfileSnapshot };
+    }
+    this.lobbyProfileSnapshot = null;
+    this.profileEditingDrafts = null;
+    this.lobbyProfileOpen = false;
+    if (saveChanges) this._pushLobbyProfile();
+    this.render();
+  }
+
+  _pushLobbyProfile() {
+    const p = this.profile;
+    if (this.role === 'player' && this.playerNet) {
+      this.playerNet.sendHello({
+        name: p.name.trim() || 'Зритель',
+        bio: p.bio || '',
+        avatar: p.avatar,
+        color: p.color,
+        look: normalizeLook(p.look),
+        isSpectator: this.isSpectator
+      });
+    } else if (this.role === 'host') {
+      this._broadcastHostName();
+    }
+  }
+
   _openProfileEditor() {
     this.homeReturnView = 'menu';
     this.profileEditorOrigin = { ...this.profile };
@@ -3124,41 +3294,7 @@ class SvoyaIgraApp {
         </section>
       `;
     } else if (view === 'settings') {
-      const speciesNow = this._speciesOfAvatar(selectedAvatar);
-      const colorControl = `<div class="profile-color-control"><div><span class="field-label">Цвет рамки</span><div class="profile-color-swatches">${COLORS.map((color) => `<button type="button" class="profile-color-swatch ${safeColor.toLowerCase() === color.toLowerCase() ? 'selected' : ''}" data-profile-color="${color}" style="--swatch-color:${color}" aria-label="Цвет ${color}" title="${color}"></button>`).join('')}</div></div>
-                <label class="custom-color-label">Свой цвет<input type="color" id="inp-profile-color" value="${safeColor}" aria-label="Выбрать свой цвет рамки"></label></div>`;
-      content = `
-        <section class="home-flow-panel glass-panel profile-settings-panel">
-          <button class="btn btn-ghost btn-sm home-back-button" id="btn-profile-back">← На главную</button>
-          <div class="panel-tag">🎭 РЕДАКТОР ПЕРСОНАЖА</div><h2>Выбери героя и его образ</h2>
-          <div class="cp-layout">
-            <nav class="cp-rail" aria-label="Персонажи">
-              ${AVATARS.map((av) => { const character = this._getProfileDraft(av); return `<button type="button" class="cp-rail-btn ${selectedAvatar === av ? 'selected' : ''}" data-pick-avatar="${escapeHtml(av)}" aria-label="${escapeHtml(character.name)}" title="${escapeHtml(character.name)}">${avatarMarkup(av, 'cp-rail-image')}</button>`; }).join('')}
-            </nav>
-            <aside class="cp-history">
-              <div class="cp-history-head">
-                <span class="field-label">История персонажа</span>
-                <strong id="profile-character-preview-name">${escapeHtml(this.profile.name)}</strong>
-              </div>
-              <label class="profile-name-field"><span>Имя</span><input type="text" maxlength="22" id="inp-profile-name" data-keep-focus="profileName" placeholder="Имя вашего героя" value="${escapeHtml(this.profile.name)}"></label>
-              <label class="profile-name-field"><span>Биография</span><textarea rows="7" maxlength="320" id="inp-profile-bio" data-keep-focus="profileBio" placeholder="Кто этот персонаж? Чем он известен?">${escapeHtml(this.profile.bio || '')}</textarea></label>
-              ${colorControl}
-              <div class="profile-editor-actions"><button class="btn btn-ghost" id="btn-profile-cancel">Отмена</button><button class="btn btn-gold" id="btn-profile-save">💾 Сохранить</button></div>
-            </aside>
-            <section class="cp-stage-col">
-              <div class="cp-preview">${profilePreview}</div>
-              <div class="cp-conveyor" data-species="${escapeHtml(speciesNow)}">
-                <button type="button" class="cp-arrow" id="cp-prev" aria-label="Предыдущий образ">‹</button>
-                <div class="cp-viewport" id="cp-viewport" tabindex="0" aria-label="Конвейер образов: стрелки влево и вправо">
-                  <div class="cp-track" id="cp-track"></div>
-                </div>
-                <button type="button" class="cp-arrow" id="cp-next" aria-label="Следующий образ">›</button>
-              </div>
-              <div class="cp-caption" id="cp-caption">Загружаем образы…</div>
-            </section>
-          </div>
-        </section>
-      `;
+      content = this._renderProfileEditorPanel(false);
     } else if (view === 'player') {
       content = `
         <section class="home-flow-panel glass-panel">
@@ -3316,57 +3452,7 @@ class SvoyaIgraApp {
     document.getElementById('btn-join-room')?.addEventListener('click', () => this._joinRoomAsPlayer(this.drafts.joinCode));
     document.getElementById('btn-start-solo')?.addEventListener('click', () => this._startSoloGame());
 
-    const profileName = document.getElementById('inp-profile-name');
-    profileName?.addEventListener('input', () => {
-      this.profile.name = profileName.value;
-      this._updateActiveCharacterDraft();
-      const previewName = document.getElementById('profile-character-preview-name');
-      if (previewName) previewName.textContent = this.profile.name;
-      document.querySelectorAll('[data-pick-avatar]').forEach((button) => {
-        if (button.dataset.pickAvatar === this.profile.avatar) {
-          const label = button.querySelector('.avatar-character-name');
-          if (label) label.textContent = this.profile.name;
-        }
-      });
-    });
-    const profileBio = document.getElementById('inp-profile-bio');
-    profileBio?.addEventListener('input', () => {
-      this.profile.bio = profileBio.value;
-      this._updateActiveCharacterDraft();
-      const previewBio = document.getElementById('profile-character-preview-bio');
-      if (previewBio) previewBio.textContent = this.profile.bio;
-    });
-    document.querySelectorAll('[data-pick-avatar]').forEach((button) => {
-      button.addEventListener('click', () => {
-        this._updateActiveCharacterDraft();
-        this.profile.avatar = button.dataset.pickAvatar;
-        const character = this._getProfileDraft(this.profile.avatar);
-        this.profile.name = character.name;
-        this.profile.bio = character.bio;
-        this.profile.look = normalizeLook(character.look);
-        this.render();
-      });
-    });
-    this._initConveyor();
-    document.getElementById('cp-prev')?.addEventListener('click', () => this._conveyorStep(-1));
-    document.getElementById('cp-next')?.addEventListener('click', () => this._conveyorStep(1));
-    document.getElementById('cp-viewport')?.addEventListener('keydown', (event) => {
-      if (event.key === 'ArrowLeft') { event.preventDefault(); this._conveyorStep(-1); }
-      if (event.key === 'ArrowRight') { event.preventDefault(); this._conveyorStep(1); }
-    });
-    const applyProfileColor = (color) => {
-      if (!/^#[0-9a-f]{6}$/i.test(color || '')) return;
-      this.profile.color = color;
-      document.querySelectorAll('.profile-preview-frame').forEach((node) => node.style.setProperty('--profile-accent', color));
-      document.querySelectorAll('[data-player-id="profile-preview"]').forEach((node) => { node.dataset.color = color; });
-      if (document.querySelector('[data-player-id="profile-preview"]')) this._syncPlayerAvatarStages();
-      const picker = document.getElementById('inp-profile-color');
-      if (picker) picker.value = color;
-      document.querySelectorAll('[data-profile-color]').forEach((node) => node.classList.toggle('selected', node.dataset.profileColor.toLowerCase() === color.toLowerCase()));
-    };
-    document.getElementById('inp-profile-color')?.addEventListener('input', (event) => applyProfileColor(event.target.value));
-    document.querySelectorAll('[data-profile-color]').forEach((button) => button.addEventListener('click', () => applyProfileColor(button.dataset.profileColor)));
-
+    this._bindProfileEditorInputs();
     document.querySelectorAll('[data-select-pack]').forEach((card) => {
       card.addEventListener('click', () => {
         this.selectedPackMeta = this.repoPacks.find((pack) => pack.id === card.dataset.selectPack) || null;
@@ -3694,6 +3780,7 @@ class SvoyaIgraApp {
     const inviteUrl = this._getInviteUrl(v.roomCode);
 
     return `
+      <div class="lobby-profile-bar"><button class="btn btn-ghost btn-sm" id="btn-open-lobby-profile">🎭 Сменить скин</button></div>
       <div class="lobby-stage-card">
         <div class="lobby-columns">
           <div class="lobby-invite-col">
@@ -5848,6 +5935,8 @@ class SvoyaIgraApp {
     });
 
     document.getElementById('btn-copy-invite')?.addEventListener('click', () => this._copyInviteLink());
+    document.getElementById('btn-open-lobby-profile')?.addEventListener('click', () => this._openLobbyProfile());
+    if (this._isLobbyProfileVisible()) this._bindLobbyProfilePanel();
     document.getElementById('btn-lobby-copy')?.addEventListener('click', () => this._copyInviteLink());
     document.getElementById('btn-test-tab')?.addEventListener('click', () => this._openTestPlayerTab());
     document.getElementById('btn-lobby-builder')?.addEventListener('click', () => {

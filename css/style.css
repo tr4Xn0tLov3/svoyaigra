@@ -5173,3 +5173,12 @@ body.voice-forced-muted .voice-btn.voice-on { box-shadow: 0 0 0 3px rgba(245, 19
   .cp-rail { flex-direction: row; overflow-x: auto; justify-content: flex-start; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
   .cp-rail-btn { flex: 0 0 54px; width: 54px; height: 54px; }
 }
+
+/* Лобби: смена скина сбоку, не выходя из комнаты. */
+.lobby-profile-bar { display: flex; justify-content: flex-end; margin-bottom: 8px; }
+.lobby-profile-overlay {
+  position: fixed; top: 0; right: 0; bottom: 0; width: min(720px, 100vw);
+  z-index: 60; overflow: auto; padding: 14px;
+  background: rgba(14, 11, 6, .97); box-shadow: -12px 0 32px rgba(0, 0, 0, .5);
+}
+.lobby-profile-overlay .lobby-profile-panel { min-height: 100%; margin: 0; max-width: none; }
