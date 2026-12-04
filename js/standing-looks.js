@@ -7,7 +7,7 @@
  * просто не трогается, и остаётся прежний 3D-аватар.
  */
 
-import { LOOK_SETS, decodeLookKey, lookImageUrl, lookSetOf, pickLookKey } from './avatar-looks.js?v=goat-looks-1';
+import { LOOK_SETS, decodeLookKey, lookImageUrl, lookSetOf, pickLookKey } from './avatar-looks.js?v=shark-looks-1';
 
 const catalogPromises = new Map();
 
