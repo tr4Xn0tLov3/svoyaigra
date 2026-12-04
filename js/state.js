@@ -173,7 +173,10 @@ export const MODIFIER_CATALOG = {
   }
 };
 
-export const MODIFIER_IDS = Object.keys(MODIFIER_CATALOG);
+// Модификаторы, которые временно не выпадают в игре. Код и каталог остаются:
+// чтобы вернуть, достаточно убрать id из набора.
+export const HIDDEN_MODIFIER_IDS = new Set(['slot_machine']);
+export const MODIFIER_IDS = Object.keys(MODIFIER_CATALOG).filter((id) => !HIDDEN_MODIFIER_IDS.has(id));
 
 // Барабан слот-машины: символы равновероятны; тройка даёт ×3 от ставки.
 export const SLOT_SYMBOLS = ['🍒', '🍋', '🔔', '⭐', '💎', '7️⃣'];
@@ -373,7 +376,7 @@ export class GameEngine {
     );
 
     const mode = this.settings.nothingPersonalMode;
-    const pool = ['nothing_personal', 'mute_player', 'upside_down', 'mud_screen', 'runaway_buzzer', 'score_steal', 'voice_chipmunk', 'cursed_mark', 'slot_machine', 'shuffler'];
+    const pool = ['nothing_personal', 'mute_player', 'upside_down', 'mud_screen', 'runaway_buzzer', 'score_steal', 'voice_chipmunk', 'cursed_mark', 'shuffler'];
 
     this.state.runtimeModifiers = this.pack.rounds.map((r) => {
       const grid = r.themes.map((t) =>
@@ -441,7 +444,7 @@ export class GameEngine {
   _assignMassacre(grid, round, themeIndexes) {
     const share = 2 / 3;
     const minNothingPersonal = 3;
-    const pool = ['nothing_personal', 'mute_player', 'upside_down', 'mud_screen', 'runaway_buzzer', 'score_steal', 'voice_chipmunk', 'cursed_mark', 'slot_machine', 'shuffler'];
+    const pool = ['nothing_personal', 'mute_player', 'upside_down', 'mud_screen', 'runaway_buzzer', 'score_steal', 'voice_chipmunk', 'cursed_mark', 'shuffler'];
     const cells = [];
     let total = 0;
     let authored = 0;
@@ -1189,7 +1192,7 @@ export class GameEngine {
     this._cellPreviewTimeout = setTimeout(() => {
       if (this.state.phase !== 'cell_preview' || this.state.activeCell !== activeCell) return;
       // Если на вопросе висит пакость — сначала разыгрываем выбор жертвы.
-      if (cellModifier && MODIFIER_CATALOG[cellModifier]) this._enterModifierPhase(cellModifier);
+      if (cellModifier && MODIFIER_CATALOG[cellModifier] && !HIDDEN_MODIFIER_IDS.has(cellModifier)) this._enterModifierPhase(cellModifier);
       else this._proceedToCellQuestion();
     }, 850);
   }

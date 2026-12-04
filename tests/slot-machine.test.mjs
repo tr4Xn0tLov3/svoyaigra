@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { GameEngine, MODIFIER_CATALOG } from '../js/state.js';
+import { GameEngine, MODIFIER_CATALOG, MODIFIER_IDS, HIDDEN_MODIFIER_IDS } from '../js/state.js';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const pack = JSON.parse(fs.readFileSync(path.join(root, 'packs/friends-party.json'), 'utf8'));
@@ -152,4 +152,20 @@ test('игрок шлёт действие слота под полем slotActi
   assert.match(src, /_act\('SLOT_ACTION', \{ slotAction: action, amount \}\)/, 'клиент передаёт slotAction');
   assert.match(src, /case 'SLOT_ACTION':\s*\n\s*this\.engine\.slotAction\(playerId, String\(msg\.slotAction/, 'ведущий читает msg.slotAction');
   assert.doesNotMatch(src, /_act\('SLOT_ACTION', \{ action/, 'старый вариант с полем action запрещён');
+});
+
+test('слот-машина скрыта: не в MODIFIER_IDS и не выпадает в раздаче ячеек', (t) => {
+  assert.ok(HIDDEN_MODIFIER_IDS.has('slot_machine'));
+  assert.equal(MODIFIER_IDS.includes('slot_machine'), false);
+  for (let run = 0; run < 40; run += 1) {
+    const engine = new GameEngine({ roomCode: 'TEST', onChange() {}, onSound() {} });
+    engine.setPack(pack);
+    engine.handlePlayerJoin('p1', { name: 'A' });
+    engine.handlePlayerJoin('p2', { name: 'B' });
+    t.after(() => { engine._stopTimer(); clearInterval(engine._tickInterval); });
+    engine.startGame();
+    for (const round of engine.state.runtimeModifiers || []) {
+      for (const theme of round) for (const kind of theme) assert.notEqual(kind, 'slot_machine');
+    }
+  }
 });
