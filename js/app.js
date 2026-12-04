@@ -3076,7 +3076,7 @@ class SvoyaIgraApp {
                 <label class="custom-color-label">Свой цвет<input type="color" id="inp-profile-color" value="${safeColor}" aria-label="Выбрать свой цвет рамки"></label></div>`;
       content = `
         <section class="home-flow-panel glass-panel profile-settings-panel${lobbyMode ? ' lobby-profile-panel' : ''}">
-          ${lobbyMode ? '<button class="btn btn-ghost btn-sm home-back-button" id="btn-lobby-profile-close">✕ Закрыть</button>' : '<button class="btn btn-ghost btn-sm home-back-button" id="btn-profile-back">← На главную</button>'}
+          ${lobbyMode ? '<button class="btn btn-ghost btn-sm home-back-button" id="btn-lobby-profile-close">✕ Закрыть</button>' : '<button class="btn btn-ghost btn-sm home-back-button" id="btn-profile-back">' + (this.profileEditorReturnView && this.profileEditorReturnView !== 'menu' ? '← Назад' : '← На главную') + '</button>'}
           <div class="panel-tag">🎭 РЕДАКТОР ПЕРСОНАЖА</div><h2>Выбери героя и его образ</h2>
           <div class="cp-layout">
             <nav class="cp-rail" aria-label="Персонажи">
@@ -3225,7 +3225,9 @@ class SvoyaIgraApp {
     }
   }
 
-  _openProfileEditor() {
+  _openProfileEditor(fromView = 'menu') {
+    // Редактор возвращает туда же, откуда открыт: создание комнаты не сбрасывается.
+    this.profileEditorReturnView = fromView === 'settings' ? 'menu' : fromView;
     this.homeReturnView = 'menu';
     this.profileEditorOrigin = { ...this.profile };
     this.profileEditingDrafts = JSON.parse(JSON.stringify(this.characterProfiles));
@@ -3251,7 +3253,8 @@ class SvoyaIgraApp {
   }
 
   _returnFromProfileEditor(saveChanges) {
-    const origin = 'menu';
+    const origin = this.profileEditorReturnView || 'menu';
+    this.profileEditorReturnView = null;
     if (saveChanges) {
       this._updateActiveCharacterDraft();
       this.characterProfiles = { ...this.characterProfiles, ...this.profileEditingDrafts };
@@ -3314,7 +3317,7 @@ class SvoyaIgraApp {
             <div class="panel-tag">🎮 ВЫБЕРИ СВОЮ РОЛЬ</div>
             <h2>Собирай друзей.<br><span>Разрушай логику.</span></h2>
             <p class="panel-desc">Один ведёт игру, остальные спорят, жмут на кнопку и доказывают, что «так тоже можно».</p>
-            ${this.drafts.joinCode ? `<div class="invite-banner">🔗 Вас позвали в комнату <strong>${escapeHtml(this.drafts.joinCode)}</strong></div>` : ''}
+            ${this.drafts.joinCode ? `<button type="button" class="invite-banner invite-banner-action" id="btn-invite-join" title="Войти в комнату ${escapeHtml(this.drafts.joinCode)}">🔗 Вас позвали в комнату <strong>${escapeHtml(this.drafts.joinCode)}</strong> · Войти →</button>` : ''}
             <button class="btn btn-gold btn-lg menu-play-button" id="btn-menu-play">▶ Играть</button>
             <button class="btn btn-ghost menu-builder-link" id="btn-open-builder">🛠️ Собрать свой пак вопросов</button>
           </div>
@@ -3466,10 +3469,10 @@ class SvoyaIgraApp {
       this._openProfileEditor();
     });
     document.getElementById('btn-player-profile')?.addEventListener('click', () => {
-      this._openProfileEditor();
+      this._openProfileEditor('player');
     });
     document.getElementById('btn-host-profile')?.addEventListener('click', () => {
-      this._openProfileEditor();
+      this._openProfileEditor('host');
     });
     document.getElementById('btn-profile-back')?.addEventListener('click', () => this._returnFromProfileEditor(false));
     document.getElementById('btn-profile-cancel')?.addEventListener('click', () => this._returnFromProfileEditor(false));
@@ -3500,6 +3503,7 @@ class SvoyaIgraApp {
     });
     document.getElementById('chk-spectator')?.addEventListener('change', (event) => { this.isSpectator = event.target.checked; });
     document.getElementById('btn-join-room')?.addEventListener('click', () => this._joinRoomAsPlayer(this.drafts.joinCode));
+    document.getElementById('btn-invite-join')?.addEventListener('click', () => this._joinRoomAsPlayer(this.drafts.joinCode));
     document.getElementById('btn-start-solo')?.addEventListener('click', () => this._startSoloGame());
 
     this._bindProfileEditorInputs();

@@ -3920,6 +3920,9 @@ input:focus, select:focus, textarea:focus {
 .menu-play-button { min-width: 220px; margin: 12px 14px 0 0; box-shadow: 0 12px 32px rgba(92,145,210,.24); }
 .menu-builder-link { margin-top: 12px; }
 .invite-banner { display: inline-flex; gap: 8px; margin: 0 0 8px; padding: 9px 13px; border: 1px solid rgba(92,145,210,.42); border-radius: 12px; color: #dceafe; background: rgba(92,145,210,.1); }
+.invite-banner-action { font: inherit; cursor: pointer; }
+.invite-banner-action:hover { border-color: rgba(245,196,81,.6); background: rgba(245,196,81,.12); }
+.invite-banner-action:focus-visible { outline: 2px solid rgba(245,196,81,.7); outline-offset: 2px; }
 .game-menu-side { display: flex; flex-direction: column; gap: 13px; max-width: 380px; width: 100%; justify-self: end; }
 .profile-preview-frame {
   display: flex;
