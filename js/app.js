@@ -3715,6 +3715,7 @@ class SvoyaIgraApp {
               ${isHost ? '🎙️ Ведущий' : this.isSpectator ? '👁️ Зритель' : '🕹️ Игрок'}
             </span>
             ${isHost && v.phase === 'lobby' ? `<button class="room-code-btn" id="btn-copy-invite" title="Скопировать ссылку для друзей">Код: <strong>${escapeHtml(v.roomCode)}</strong> 📋</button>` : ''}
+            ${v.phase !== 'lobby' && v.roomCode ? `<button class="room-code-btn" id="btn-invite-in-game" title="Скопировать ссылку, чтобы позвать друзей в игру">🔗 Пригласить</button>` : ''}
             <span id="net-status-pill" class="net-pill ok">
               ${isHost ? (this.netStatus.mode === 'online' ? '● Онлайн · сервер' : `● ${escapeHtml(this.netStatus.text || 'Подключаем сервер…')}`) : (this.netStatus.connected ? '● В комнате' : '● Связь…')}
             </span>
@@ -5965,7 +5966,7 @@ class SvoyaIgraApp {
                 ${avatarMarkup(p.avatar, 'avatar-3d-fallback')}
                 ${activeCurseOnPlayer?.kind === 'upside_down' ? '<img class="curse-flip-overlay" src="./packs/media/ui/modifier-flip-animation.webp?v=modifier-audio-v1" alt="Экран перевёрнут" title="Вверх дном: экран перевёрнут" aria-hidden="true">' : ''}
                 ${activeCurseOnPlayer?.kind === 'mute_player' ? '<img class="curse-lock-overlay" src="./packs/media/ui/modifier-lock-animation.webp?v=modifier-audio-v1" alt="Кнопка ответа заблокирована" title="Кляп: кнопка ответа заблокирована" aria-hidden="true">' : ''}
-                ${fireLeaderId === p.id ? '<span class="player-frame-fire-clip" aria-hidden="true"><img class="player-frame-fire" src="./packs/media/ui/player-frame-fire.gif?v=frame-fire-v1" alt=""></span>' : ''}
+                ${fireLeaderId === p.id ? '<span class="player-frame-fire-clip" aria-hidden="true"><img class="player-frame-fire" src="./packs/media/ui/player-frame-fire-v2.webp?v=frame-fire-v2" alt=""></span>' : ''}
                 ${activeCurseOnPlayer?.kind === 'mud_screen' ? '<span class="player-frame-splat-clip" aria-hidden="true"><img class="player-frame-splat" src="./packs/media/ui/player-frame-splat.webp?v=frame-splat-v1" alt=""></span>' : ''}
                 ${showCursedFire ? `<span class="curse-fire-vfx-clip" aria-hidden="true"><img class="curse-fire-vfx" src="${cursedFrameSrc}" alt=""></span>` : ''}
                 ${showCursedAnswerVfx ? '<span class="curse-answer-vfx" aria-hidden="true"><i>✚</i><i>✦</i><i></i></span>' : ''}
@@ -6094,6 +6095,7 @@ class SvoyaIgraApp {
     });
 
     document.getElementById('btn-copy-invite')?.addEventListener('click', () => this._copyInviteLink());
+    document.getElementById('btn-invite-in-game')?.addEventListener('click', () => this._copyInviteLink());
     document.getElementById('btn-open-lobby-profile')?.addEventListener('click', () => this._openLobbyProfile());
     if (this._isLobbyProfileVisible()) this._bindLobbyProfilePanel();
     document.getElementById('btn-lobby-copy')?.addEventListener('click', () => this._copyInviteLink());
