@@ -1944,6 +1944,10 @@ class SvoyaIgraApp {
         // Новый игрок сразу должен видеть имя ведущего в доке.
         this._broadcastHostName();
         break;
+      case 'LEAVE':
+        // Игрок вышел сам: убираем его так же, как кнопкой ✕, без подтверждения.
+        this.engine.removePlayer(playerId);
+        break;
       case 'SELECT_CELL':
         this.engine.selectCell(playerId, Number(msg.themeIndex), Number(msg.qIndex));
         break;
@@ -2377,6 +2381,10 @@ class SvoyaIgraApp {
       this.hostNet = null;
     }
     if (this.playerNet) {
+      // Добровольный выход: ведущий сам убирает аватар игрока, без кика вручную.
+      if (!wasHost) {
+        try { this.playerNet.send({ action: 'LEAVE' }); } catch { /* сеть уже недоступна */ }
+      }
       this.playerNet.destroy();
       this.playerNet = null;
     }
@@ -4255,6 +4263,7 @@ class SvoyaIgraApp {
                 </button>
               `;
             }).join('')}
+            ${Array.from({ length: Math.max(0, maxCols - theme.cells.length) }, () => '<div class="si-cell-pad" aria-hidden="true"></div>').join('')}
           `).join('')}
         </div>
       </div>
