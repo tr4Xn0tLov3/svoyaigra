@@ -25,5 +25,5 @@ export function speciesOfAvatar(avatar) {
 /** URL образа ведущего для аватара ведущего; '' если образа для вида нет. */
 export function hostLookUrl(avatar) {
   const url = HOST_LOOKS[speciesOfAvatar(avatar)];
-  return url ? `${url}?v=host-looks-1` : '';
+  return url ? `${url}?v=host-looks-2` : '';
 }
