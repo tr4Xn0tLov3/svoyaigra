@@ -127,3 +127,12 @@ test('если других игроков нет, после ставки бл�
   engine.slotAction('p1', 'continue');
   assert.ok(!engine.state.questionRuntime.lockedPlayerIds.includes('p1'));
 });
+
+test('ведущий может пропустить слот-машину: вопрос без ставки, очки не меняются', (t) => {
+  const engine = makeEngine(t, 500);
+  assert.equal(engine.skipModifier('p1'), false, 'игрок не пропускает');
+  assert.equal(engine.skipModifier('__host__'), true);
+  assert.equal(engine.state.phase, 'question');
+  assert.equal(score(engine), 500);
+  assert.equal(engine.state.slotState, null);
+});

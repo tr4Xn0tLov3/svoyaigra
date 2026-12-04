@@ -1307,6 +1307,27 @@ export class GameEngine {
     return false;
   }
 
+  /**
+   * Ведущий пропускает модификатор: вопрос открывается без эффекта.
+   * Шулер и уже сработавшая или выполняющаяся пакость не пропускаются.
+   */
+  skipModifier(callerId) {
+    if (callerId !== '__host__') return false;
+    if (this.state.phase === 'slot_machine') {
+      this.state.slotState = null;
+      this._proceedToCellQuestion();
+      return true;
+    }
+    if (this.state.phase === 'nothing_personal') {
+      const ms = this.state.modifierState;
+      if (!ms || ms.kind === 'shuffler' || ms.resolving || ms.drawnKind || this.state.pendingZeroOut || this.state.shuffleRevealPending) return false;
+      this.state.modifierState = null;
+      this._proceedToCellQuestion(true);
+      return true;
+    }
+    return false;
+  }
+
   resolveModifier(callerId, targetPlayerId) {
     this.resolveNothingPersonal(callerId, targetPlayerId);
   }

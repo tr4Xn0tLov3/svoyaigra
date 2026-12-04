@@ -1420,10 +1420,7 @@ class SvoyaIgraApp {
       hostToken,
       onPlayerMessage: (playerId, payload) => this._handlePlayerActionOnHost(playerId, payload),
       onPeerConnectionChange: (playerId, online) => {
-        if (!this.engine) return;
-        // Обрыв связи = вылет: аватар убираем сразу, как кнопкой ✕. Очки и прогресс при повторном входе не сохраняются.
-        if (online) this.engine.setPlayerOnline(playerId, true);
-        else this.engine.removePlayer(playerId);
+        if (this.engine) this.engine.setPlayerOnline(playerId, online);
       },
       onStatusChange: (st) => {
         if (st.mode === 'code_changed' && st.roomCode && this.engine) {
@@ -3801,6 +3798,15 @@ class SvoyaIgraApp {
   }
 
   _renderMainStage(v) {
+    const html = this._renderMainStageInner(v);
+    // Ведущий может пропустить пакость, пока она на экране.
+    if (this.role === 'host' && (v.phase === 'slot_machine' || v.phase === 'nothing_personal')) {
+      return html + '<div class="host-skip-modifier"><button class="btn" data-skip-modifier>⏭ Пропустить модификатор</button></div>';
+    }
+    return html;
+  }
+
+  _renderMainStageInner(v) {
     switch (v.phase) {
       case 'lobby':
         return this._renderLobbyStage(v);
@@ -4351,7 +4357,7 @@ class SvoyaIgraApp {
       const idx = ss.reels ? 12 + finalIdx : 0;
       const strip = [];
       for (let c = 0; c < 3; c += 1) for (const s of symbols) strip.push(`<span>${s}</span>`);
-      return `<div class="slot-reel"><div class="slot-strip ${animate ? 'is-spinning' : 'is-final'}"
+      return `<div class="slot-reel"><div class="slot-strip ${animate ? 'is-spinning' : (ss.reels ? 'is-final' : 'is-idle')}"
         style="--slot-final:calc(var(--slot-cell) * ${-idx});animation-delay:${i * 0.3}s">${strip.join('')}</div></div>`;
     };
 
@@ -6305,6 +6311,10 @@ class SvoyaIgraApp {
       deck.addEventListener('keydown', (event) => {
         if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); draw(null); }
       });
+    });
+
+    document.querySelectorAll('[data-skip-modifier]').forEach((btn) => {
+      btn.addEventListener('click', () => { this.engine?.skipModifier('__host__'); });
     });
 
     // Слот-машина: ставку, прокрутку и отказ шлёт только выбравший

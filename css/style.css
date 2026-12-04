@@ -5274,8 +5274,13 @@ body.voice-forced-muted .voice-btn.voice-on { box-shadow: 0 0 0 3px rgba(245, 19
   display: block;
   height: var(--slot-cell);
 }
+.slot-strip.is-idle {
+  transform: none;
+  animation: none;
+}
 .slot-strip.is-final {
   transform: translateY(var(--slot-final));
+  animation: none;
 }
 .slot-strip.is-spinning {
   animation: slot-spin 1.6s cubic-bezier(0.15, 0.7, 0.2, 1) both;
@@ -5323,3 +5328,11 @@ body.voice-forced-muted .voice-btn.voice-on { box-shadow: 0 0 0 3px rgba(245, 19
 .podium-avatar-stage .player-frame-splat { display:block; width:100%; height:100%; object-fit:cover; object-position:center; transform:scale(1.1); }
 @media (prefers-reduced-motion:reduce) { .podium-avatar-stage .player-frame-splat-clip { display:none; } }
 
+
+/* Кнопки слот-машины: основное действие золотое, отказ тёмный и вторичный. */
+.slot-actions .btn { min-width: 180px; min-height: 46px; border-radius: 12px; font-weight: 700; letter-spacing: .01em; }
+.slot-actions .btn-gold { box-shadow: 0 6px 18px rgba(245, 196, 81, .35); }
+.slot-actions .btn:not(.btn-gold) { background: #2a1510; color: #ffe9b8; border: 2px solid #f5c451; }
+.slot-actions .btn:disabled { opacity: .45; box-shadow: none; }
+@media (max-width: 480px) { .slot-actions .btn { width: 100%; min-width: 0; } }
+.host-skip-modifier { display: flex; justify-content: center; margin: 14px 0 6px; }
