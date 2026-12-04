@@ -2945,8 +2945,10 @@ class SvoyaIgraApp {
   }
 
   _syncPlayerAvatarStages() {
-    const row = this.root.querySelector('.podiums-row, [data-avatar-stages-container]');
-    if (!row) {
+    // Синхронизируем все контейнеры сцен: в лобби подиумы стоят раньше оверлея редактора,
+    // и предпросмотр образа без этого не получал картинку.
+    const rows = [...this.root.querySelectorAll('.podiums-row, [data-avatar-stages-container]')];
+    if (!rows.length) {
       this.avatarStageManager?.sync(null);
       return;
     }
@@ -2968,7 +2970,8 @@ class SvoyaIgraApp {
       // Менеджер мог дочитаться между кадрами: отдаём ему контейнер ещё раз,
       // иначе только что переключённая вещь не попадёт в подбор образа.
       if (typeof manager.sync === 'function') {
-        manager.sync(this.root.querySelector('.podiums-row, [data-avatar-stages-container]'));
+        const liveRows = [...this.root.querySelectorAll('.podiums-row, [data-avatar-stages-container]')];
+        liveRows.forEach((liveRow) => manager.sync(liveRow));
       }
     });
   }
@@ -3669,6 +3672,7 @@ class SvoyaIgraApp {
 
           <div class="topbar-right">
             <span class="site-online-pill" data-site-online aria-live="polite" title="Счётчик активных посетителей">👥 Онлайн: —</span>
+            ${v.phase === 'lobby' ? `<button class="btn btn-sm btn-ghost" id="btn-open-lobby-profile" title="Сменить скин, не выходя из комнаты">🎭 Сменить скин</button>` : ''}
             ${isHost ? `<button class="btn btn-sm btn-secondary" id="btn-host-tools">⚙️ Пульт</button>` : ''}
             <button class="btn-icon" id="btn-mute-room" title="Вкл/выкл звук">${sound.muted ? '🔇' : '🔊'}</button>
             <button class="btn-icon danger-hover" id="btn-leave-room" title="Выйти из комнаты">🚪</button>
@@ -3780,7 +3784,6 @@ class SvoyaIgraApp {
     const inviteUrl = this._getInviteUrl(v.roomCode);
 
     return `
-      <div class="lobby-profile-bar"><button class="btn btn-ghost btn-sm" id="btn-open-lobby-profile">🎭 Сменить скин</button></div>
       <div class="lobby-stage-card">
         <div class="lobby-columns">
           <div class="lobby-invite-col">
@@ -5714,9 +5717,11 @@ class SvoyaIgraApp {
   // Ведущий стоит слева от игроков отдельной карточкой с короной: он не игрок,
   // но в доке должно быть видно, кто ведёт партию.
   _renderHostSeat(v) {
-    if (this.soloMode || this.role !== 'player') return '';
-    const name = this.hostDisplayName || 'Ведущий';
-    const hostAvatar = this.hostDisplayAvatar || './packs/media/avatars/animal-eagle.jpg';
+    if (this.soloMode || (this.role !== 'player' && this.role !== 'host')) return '';
+    // Ведущий видит своё кресло с собственными именем и образом (как его видят игроки).
+    const isHostView = this.role === 'host';
+    const name = (isHostView ? (this.profile?.name || '').trim() : '') || this.hostDisplayName || 'Ведущий';
+    const hostAvatar = (isHostView ? this.profile?.avatar : '') || this.hostDisplayAvatar || './packs/media/avatars/animal-eagle.jpg';
     // Образ ведущего (корона + костюм-тройка) показывается только здесь — в
     // кресле ведущего. Для видов без образа остаётся обычный аватар.
     const hostLook = hostLookUrl(hostAvatar);
