@@ -9,7 +9,7 @@ import { hostLookUrl } from './host-looks.js?v=host-looks-3';
 import { GameEngine, AVATARS, COLORS, MODIFIER_CATALOG, SCORE_ZERO_VFX_DURATION_MS, SCORE_ZERO_CHARGE_MS, SCORE_ZERO_PAUSE_MS } from './state.js?v=outfit-8';
 import { PackBuilderModal } from './editor.js';
 import { REALTIME_WS_URL } from './config.js';
-import { VoiceMesh, VoiceRoom, isSupported as voiceSupported, unsupportedReason as voiceUnsupportedReason } from './voice.js?v=voice-fix-1';
+import { VoiceMesh, VoiceRoom, isSupported as voiceSupported, unsupportedReason as voiceUnsupportedReason } from './voice.js?v=voice-fix-2';
 
 function escapeHtml(str) {
   return String(str ?? '')
@@ -5603,9 +5603,12 @@ class SvoyaIgraApp {
       if (!this.hostNet) return;
       if (packet.to) {
         this.hostNet.sendToPlayer(String(packet.to), { ...packet, from: 'host' });
-      } else if (packet.type === 'VOICE_SPEAKING' || packet.type === 'VOICE_MUTE') {
-        // Индикатор «говорит» и мут ведущего тоже должны видеть игроки.
+      } else if (packet.type === 'VOICE_SPEAKING') {
+        // Индикатор «говорит» у ведущего тоже должны видеть игроки.
         this.voiceRoom?.broadcastFromHost(packet);
+      } else if (packet.type === 'VOICE_MUTE') {
+        // Игроки видят на кресле ведущего, открыт ли у него микрофон.
+        this.voiceRoom?.setHostMuted(Boolean(packet.muted));
       }
       return;
     }
@@ -5723,9 +5726,17 @@ class SvoyaIgraApp {
         this.render();
         return;
       }
-      // Включаемся с закрытым микрофоном: вход в голосовой чат не должен
-      // сразу транслировать комнату.
-      voice.setMuted(true);
+      // Игрок входит с закрытым микрофоном: вход в чат не должен сразу
+      // транслировать комнату. Ведущий — наоборот: он ведёт партию голосом,
+      // и раньше игроки его не слышали, пока он не находил кнопку 🔇.
+      const hostSpeaks = this.role === 'host';
+      voice.setMuted(!hostSpeaks);
+      if (hostSpeaks) this._toast('🎙️ Микрофон включён — игроки вас слышат. Выключить — кнопкой 🎙️', 'gold');
+      this._refreshMicList();
+      if (!this._micWatch && navigator.mediaDevices?.addEventListener) {
+        this._micWatch = () => this._refreshMicList();
+        navigator.mediaDevices.addEventListener('devicechange', this._micWatch);
+      }
       if (this.role === 'host' && this.voiceRoom) {
         // Ведущий сам звонит всем, кто уже в голосе: игроки получили
         // VOICE_PEER_JOIN и ждут оффер ведущего.
@@ -5759,7 +5770,9 @@ class SvoyaIgraApp {
     const qv = v?.phase === 'question' ? v.questionView : null;
     const hasAudioQuestion = Boolean(qv?.audio);
     const revealing = qv?.runtime?.substate === 'revealed';
-    const reason = hasAudioQuestion && !revealing
+    // Ведущего не глушим: он объявляет, кто отвечает, и судит ответы. Раньше
+    // его микрофон молчал весь музыкальный вопрос — игроки не слышали ведущего.
+    const reason = this.role !== 'host' && hasAudioQuestion && !revealing
       ? (qv.audioType === 'voice' ? 'Голосовая загадка — микрофоны приглушены' : 'Играет музыка — микрофоны приглушены')
       : '';
     this.voice.setForcedMute(Boolean(reason), reason);
@@ -5818,8 +5831,9 @@ class SvoyaIgraApp {
     }
 
     document.querySelectorAll('.player-podium').forEach((node) => {
-      const id = String(node.getAttribute('data-player-id'));
+      const id = node.hasAttribute('data-host-seat') ? 'host' : String(node.getAttribute('data-player-id'));
       const isSpeaking = speaking.has(id);
+      const isMuted = this._isVoiceMuted(id);
       node.classList.toggle('voice-speaking', isSpeaking);
 
       const nameRow = node.querySelector('.podium-name');
@@ -5839,8 +5853,9 @@ class SvoyaIgraApp {
       }
       if (flag) {
         flag.classList.toggle('speaking', isSpeaking);
-        flag.textContent = isSpeaking ? '🔊' : '🎙️';
-        flag.title = isSpeaking ? 'Говорит сейчас' : 'В голосовом чате';
+        flag.classList.toggle('muted', !isSpeaking && isMuted);
+        flag.textContent = isSpeaking ? '🔊' : (isMuted ? '🔇' : '🎙️');
+        flag.title = isSpeaking ? 'Говорит сейчас' : (isMuted ? 'В голосовом чате, микрофон выключен' : 'В голосовом чате, микрофон включён');
       }
     });
 
@@ -5850,6 +5865,18 @@ class SvoyaIgraApp {
       hint.textContent = state.forcedReason || '';
       hint.classList.toggle('visible', Boolean(state.forcedReason));
     }
+  }
+
+  /** Микрофон участника закрыт (по roster от ведущего или по своему состоянию). */
+  _isVoiceMuted(playerId) {
+    const id = String(playerId);
+    if (id === String(this._voiceSelfId())) return !this.voiceState?.micOpen;
+    if (this.role === 'host') {
+      const member = this.voiceRoom?.members?.get(id);
+      return member ? Boolean(member.muted) : false;
+    }
+    const entry = (this.voiceRoster || []).find((m) => String(m.id) === id);
+    return entry ? Boolean(entry.muted) : false;
   }
 
   /** Кто сейчас в голосовом чате — по возможно более раннему признаку. */
@@ -5878,6 +5905,25 @@ class SvoyaIgraApp {
     `;
   }
 
+  /** Выбор микрофона: показывается, только если микрофонов больше одного. */
+  _renderMicPicker() {
+    const mics = this._micList || [];
+    if (!this.voice?.wantsMic || mics.length < 2) return '';
+    const current = this.voice.currentMicId();
+    const options = mics.map((m) => `<option value="${escapeHtml(m.id)}" ${m.id === current ? 'selected' : ''}>${escapeHtml(m.label)}</option>`).join('');
+    return `<label class="voice-device" title="Какой микрофон слушать"><span aria-hidden="true">🎚️</span><select data-voice-device aria-label="Микрофон">${options}</select></label>`;
+  }
+
+  async _refreshMicList() {
+    if (!this.voice?.active || !this.voice.wantsMic) return;
+    const list = await this.voice.listMicrophones();
+    const key = list.map((m) => m.id + m.label).join('|');
+    if (key === this._micListKey) return;
+    this._micList = list;
+    this._micListKey = key;
+    this.render();
+  }
+
   _renderVoiceBar() {
     if (!voiceSupported()) {
       return `<div class="voice-bar voice-unsupported" title="${escapeHtml(voiceUnsupportedReason() || 'Голосовой чат недоступен')}">🎧 ${escapeHtml(voiceUnsupportedReason() || 'Голосовой чат недоступен в этом браузере')}</div>`;
@@ -5901,6 +5947,7 @@ class SvoyaIgraApp {
           <span aria-hidden="true">🔈</span>
           <input type="range" min="5" max="100" value="${Math.round((this.voice?.volume || 0.9) * 100)}" data-voice-volume aria-label="Громкость голосов">
         </label>
+        ${this._renderMicPicker()}
         <button type="button" class="voice-btn voice-deafen ${this.voice?.deafened ? 'active' : ''}" data-voice-deafen
           aria-pressed="${this.voice?.deafened ? 'true' : 'false'}"
           title="${this.voice?.deafened ? 'Включить звук' : 'Заглушить голоса, оставив игру'}">${this.voice?.deafened ? '🔇' : '🔉'}</button>
@@ -6122,6 +6169,10 @@ class SvoyaIgraApp {
     });
     document.querySelector('[data-voice-volume]')?.addEventListener('input', (event) => {
       this.voice?.setVolume(Number(event.target.value) / 100);
+    });
+    document.querySelector('[data-voice-device]')?.addEventListener('change', async (event) => {
+      const ok = await this.voice?.switchMicrophone(event.target.value);
+      if (ok) this._toast('🎚️ Микрофон переключён — скажите что-нибудь: ваша тумба должна подсветиться');
     });
     // Долгое нажатие на кнопку микрофона в доке открывает микрофон сразу,
     // без промежуточного «включить чат».

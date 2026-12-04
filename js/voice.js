@@ -18,6 +18,29 @@
 
 const VOICE_ENABLED_KEY = 'si_voice_enabled';
 const VOICE_VOLUME_KEY = 'si_voice_volume';
+const VOICE_DEVICE_KEY = 'si_voice_mic_device';
+
+function loadMicDevice() {
+  try { return localStorage.getItem(VOICE_DEVICE_KEY) || ''; } catch { return ''; }
+}
+
+function saveMicDevice(id) {
+  try { localStorage.setItem(VOICE_DEVICE_KEY, id || ''); } catch { /* private mode */ }
+}
+
+/** Voice-call capture settings; a chosen microphone is preferred, not forced. */
+function micConstraints(deviceId, exact = false) {
+  const audio = {
+    // Voice-call tuning: the game already plays music, so the mic must
+    // not pick it up from the speakers.
+    echoCancellation: true,
+    noiseSuppression: true,
+    autoGainControl: true,
+    channelCount: 1,
+  };
+  if (deviceId) audio.deviceId = exact ? { exact: deviceId } : { ideal: deviceId };
+  return { audio, video: false };
+}
 
 // ICE servers.
 //
@@ -255,6 +278,7 @@ export class VoiceMesh {
     this.warning = '';
     this.speakingPeers = new Set();
     this.pendingIce = new Map(); // peerId -> ICE candidates that beat the introduction
+    this.selfSpeaking = false;
     this._needsGesture = false;
     // Голосовое проклятие: null — обычный голос, иначе { kind, stream, dispose }.
     this.voiceEffect = null;
@@ -281,7 +305,9 @@ export class VoiceMesh {
       error: this.error,
       warning: this.warning,
       volume: this.volume,
-      speaking: [...this.speakingPeers],
+      // Свой индикатор тоже: по нему видно, что микрофон реально ловит голос.
+      speaking: this.selfSpeaking && this.micOpen ? [...this.speakingPeers, this.selfId] : [...this.speakingPeers],
+      micLabel: this.localStream?.getAudioTracks?.()[0]?.label || '',
       connectedPeers: [...this.peers.keys()].filter((id) => this.peers.get(id).audio),
     };
   }
@@ -312,17 +338,7 @@ export class VoiceMesh {
     }
     this.starting = (async () => {
       try {
-        this.localStream = await navigator.mediaDevices.getUserMedia({
-          audio: {
-            // Voice-call tuning: the game already plays music, so the mic must
-            // not pick it up from the speakers.
-            echoCancellation: true,
-            noiseSuppression: true,
-            autoGainControl: true,
-            channelCount: 1,
-          },
-          video: false,
-        });
+        this.localStream = await navigator.mediaDevices.getUserMedia(micConstraints(loadMicDevice()));
       } catch (error) {
         const name = error?.name || '';
         this.error = name === 'NotAllowedError' || name === 'SecurityError'
@@ -340,10 +356,7 @@ export class VoiceMesh {
       // Start closed: joining the voice room must never broadcast the room
       // before the player asked for it.
       for (const track of this.localStream.getAudioTracks()) track.enabled = false;
-      this.meter = new SpeechMeter(this.localStream, (speaking) => {
-        if (!this.micOpen) return;
-        this.send({ type: 'VOICE_SPEAKING', speaking });
-      });
+      this._startMeter();
       await iceReady;
       this.started = true;
       this.error = '';
@@ -641,6 +654,66 @@ export class VoiceMesh {
     if (!quiet) this._changed();
   }
 
+  _startMeter() {
+    this.meter?.destroy();
+    this.selfSpeaking = false;
+    this.meter = new SpeechMeter(this.localStream, (speaking) => {
+      const was = this.selfSpeaking && this.micOpen;
+      this.selfSpeaking = speaking;
+      if (this.micOpen) this.send({ type: 'VOICE_SPEAKING', speaking });
+      if (was !== (speaking && this.micOpen)) this._changed();
+    });
+  }
+
+  /** Микрофоны компьютера (подписи доступны после разрешения на микрофон). */
+  async listMicrophones() {
+    try {
+      const devices = await navigator.mediaDevices.enumerateDevices();
+      return devices
+        .filter((d) => d.kind === 'audioinput')
+        .map((d, i) => ({ id: d.deviceId, label: d.label || `Микрофон ${i + 1}` }));
+    } catch {
+      return [];
+    }
+  }
+
+  currentMicId() {
+    return this.localStream?.getAudioTracks?.()[0]?.getSettings?.().deviceId || loadMicDevice();
+  }
+
+  /**
+   * Сменить микрофон на ходу: у всех собеседников подменяется трек, соединения
+   * не пересобираются. Частая причина «меня не слышно» — браузер взял не тот
+   * микрофон (выключенная веб-камера, «Стерео микшер», гарнитура в другом ПК).
+   */
+  async switchMicrophone(deviceId) {
+    if (!this.active || !this.wantsMic) return false;
+    let next;
+    try {
+      next = await navigator.mediaDevices.getUserMedia(micConstraints(deviceId, true));
+    } catch {
+      this.warning = 'Не удалось переключиться на этот микрофон.';
+      this._changed();
+      return false;
+    }
+    const previous = this.localStream;
+    this.localStream = next;
+    saveMicDevice(deviceId);
+    for (const track of next.getAudioTracks()) track.enabled = this.micOpen;
+    this._startMeter();
+    const curse = this.voiceEffect?.kind || null;
+    if (curse) {
+      this._disposeVoiceEffect();
+      await this.setVoiceEffect(curse);
+    } else {
+      await this._swapOutgoingStream(next);
+    }
+    for (const track of previous?.getTracks() || []) track.stop();
+    this._applyMic();
+    this._changed();
+    return true;
+  }
+
   setMuted(muted) {
     this.muted = Boolean(muted);
     this._applyMic();
@@ -778,6 +851,14 @@ export class VoiceRoom {
     this.sendToPlayer = sendToPlayer;
     this.members = new Map(); // playerId -> { enabled, muted, forced, name }
     this.hostEnabled = false;
+    this.hostMuted = true;
+  }
+
+  setHostMuted(muted) {
+    const next = Boolean(muted);
+    if (next === this.hostMuted) return;
+    this.hostMuted = next;
+    this.broadcastState();
   }
 
   /**
@@ -843,7 +924,7 @@ export class VoiceRoom {
 
   roster() {
     const list = [...this.members.entries()].map(([id, m]) => ({ id, muted: Boolean(m.muted), forced: Boolean(m.forced) }));
-    if (this.hostEnabled) list.push({ id: 'host', muted: false, forced: false, host: true });
+    if (this.hostEnabled) list.push({ id: 'host', muted: Boolean(this.hostMuted), forced: false, host: true });
     return list;
   }
 

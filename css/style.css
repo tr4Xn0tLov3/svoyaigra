@@ -4661,6 +4661,21 @@ body.music-disco-active .podium-avatar-stage.avatar-3d-ready::after {
   cursor: pointer;
 }
 
+.voice-device { display: flex; align-items: center; gap: 4px; min-width: 0; }
+.voice-device span { font-size: 12px; opacity: .7; }
+.voice-device select {
+  max-width: 150px;
+  height: 26px;
+  padding: 0 6px;
+  font: 600 11px/1 'Rubik', sans-serif;
+  color: #f0eadc;
+  background: rgba(13, 22, 39, .85);
+  border: 1px solid rgba(240, 234, 220, .25);
+  border-radius: 8px;
+  cursor: pointer;
+  text-overflow: ellipsis;
+}
+
 /* Подсказка «микрофоны приглушены» на время трека. */
 .voice-forced {
   display: none;
@@ -4691,6 +4706,7 @@ body.voice-forced-muted .voice-btn.voice-on { box-shadow: 0 0 0 3px rgba(245, 19
   background: rgba(240, 234, 220, .13);
   border: 1px solid rgba(240, 234, 220, .34);
 }
+.podium-voice-flag.muted { opacity: .6; filter: grayscale(.6); }
 .podium-voice-flag.speaking {
   background: #f5c451;
   border-color: #fff6de;

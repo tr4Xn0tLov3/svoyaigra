@@ -121,3 +121,18 @@ test('turning voice off removes the member instead of leaving a ghost', () => {
   room.setMember('p1', { enabled: false });
   assert.equal(room.members.size, 0);
 });
+test('players see on the host seat whether the host microphone is open', () => {
+  const { room, to } = makeRoom();
+  room.setMember('p1', { enabled: true, name: 'Аня' });
+  room.setHostEnabled(true);
+  room.setHostMuted(false);
+  const roster = to('p1').filter((m) => m.type === 'VOICE_ROSTER').pop().members;
+  assert.deepEqual(roster.find((m) => m.id === 'host'), { id: 'host', muted: false, forced: false, host: true });
+});
+
+test('the host speaks with an open mic and is never force-muted by music questions', async () => {
+  const fs = await import('node:fs');
+  const app = fs.readFileSync(new URL('../js/app.js', import.meta.url), 'utf8');
+  assert.match(app, /voice\.setMuted\(!hostSpeaks\)/, 'host joins voice with the microphone open');
+  assert.match(app, /const reason = this\.role !== 'host' && hasAudioQuestion/, 'host is exempt from forced mute');
+});
