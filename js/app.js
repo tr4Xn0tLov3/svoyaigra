@@ -101,6 +101,40 @@ function avatarMarkup(avatar, className = '') {
   return `<span class="avatar-emoji ${className}">${escapeHtml(avatar || '')}</span>`;
 }
 
+/**
+ * Импульс отвечающего бежит по всему контуру карточки: SVG получает реальные
+ * размеры карточки в пикселях, а скругление берётся из её border-radius.
+ * Без этого (процентный viewBox) углы искажаются и импульс идёт по квадратному контуру.
+ */
+function fitPodiumFrameRunners(root) {
+  if (!root?.querySelectorAll) return;
+  root.querySelectorAll('.podium-frame-runner').forEach((svg) => {
+    const card = svg.parentElement;
+    const w = card?.offsetWidth || 0;
+    const h = card?.offsetHeight || 0;
+    if (!w || !h) return;
+    const cs = getComputedStyle(card);
+    // Смещение SVG относительно внешнего края рамки карточки (SVG-элементы не имеют offsetLeft).
+    const cardBox = card.getBoundingClientRect();
+    const svgBox = svg.getBoundingClientRect();
+    const offsetX = svgBox.left - cardBox.left;
+    const offsetY = svgBox.top - cardBox.top;
+    const svgW = svgBox.width || w;
+    const svgH = svgBox.height || h;
+    // Импульс идёт по центральной линии рамки (≈1px от внешнего края), скругление — как у карточки.
+    const radius = Math.max(0, (parseFloat(cs.borderTopLeftRadius) || 16) - 1);
+    svg.setAttribute('viewBox', `0 0 ${svgW} ${svgH}`);
+    svg.setAttribute('preserveAspectRatio', 'none');
+    svg.querySelectorAll('rect').forEach((rect) => {
+      rect.setAttribute('x', String(1 - offsetX));
+      rect.setAttribute('y', String(1 - offsetY));
+      rect.setAttribute('width', String(Math.max(0, w - 2)));
+      rect.setAttribute('height', String(Math.max(0, h - 2)));
+      rect.setAttribute('rx', String(radius));
+    });
+  });
+}
+
 /** Мини-иконка предмета гардероба: силуэт по типу слота. */
 function outfitItemIcon(slotId, item) {
   const icons = {
@@ -2771,6 +2805,11 @@ class SvoyaIgraApp {
 
     this._animateScoreValues();
     this._syncPlayerAvatarStages();
+    fitPodiumFrameRunners(this.root);
+    if (!this._podiumRunnerResizeBound) {
+      this._podiumRunnerResizeBound = true;
+      window.addEventListener('resize', () => fitPodiumFrameRunners(this.root));
+    }
     this._syncMudOverlay();
     this._bindVideoAudioToggles();
     this._updateSiteOnlineBadge();
