@@ -4,6 +4,17 @@ import { normalizeLook } from './avatar-outfits.js?v=outfit-16';
 
 // Максимум тем в раунде: пак может отдавать 25 плиток на колесо.
 const MAX_ROUND_THEMES = 25;
+// Поле колеса в раунде может вмещать до 40 тем (пак растёт); выбор ведущего — по-прежнему до 25.
+const ROUND_THEME_LIMIT = 40;
+
+// «Что больше: X или Y?» — две картинки слева и справа, «или» посередине, подписи снизу.
+function normalizeVersus(v) {
+  if (!v || !Array.isArray(v.sides) || v.sides.length !== 2) return null;
+  return {
+    middle: String(v.middle || 'или'),
+    sides: v.sides.map((side) => ({ image: String(side?.image || ''), caption: String(side?.caption || '') }))
+  };
+}
 
 // Перемешивает пул тем и оставляет на колесе ровно count плиток.
 function pickWheelThemes(pool, count) {
@@ -420,6 +431,7 @@ export class GameEngine {
           text: String(q.text || ''),
           difficulty: String(q.difficulty || ''),
           image: q.image || '',
+          versus: normalizeVersus(q.versus),
           audio: q.audio || '',
           audioType: String(q.audioType || ''),
           audioStartSeconds: Number(q.audioStartSeconds) || 0,
@@ -851,7 +863,7 @@ export class GameEngine {
     // в этом раунде. Весь подходящий пул лежит в fieldPool, а колесо каждый раз
     // перемешивает его заново — так уменьшение выборки сразу уменьшает колесо,
     // и при этом темы не залипают на одни и те же позиции.
-    const wheelTarget = Math.max(1, Math.min(MAX_ROUND_THEMES, themes.length));
+    const wheelTarget = Math.max(1, Math.min(ROUND_THEME_LIMIT, themes.length));
     const spread = [];
     const takenPerFamily = new Map();
     let placed = true;
@@ -2810,6 +2822,7 @@ export class GameEngine {
         modifier: s.activeCell.modifier,
         text: showQuestionBody ? q.text : '',
         image: showQuestionBody ? q.image : '',
+        versus: showQuestionBody ? (q.versus || null) : null,
         audio: showQuestionBody ? q.audio : '',
         audioType: showQuestionBody ? (q.audioType || '') : '',
         audioStartSeconds: showQuestionBody ? (q.audioStartSeconds || 0) : 0,

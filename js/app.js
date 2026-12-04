@@ -4656,7 +4656,18 @@ class SvoyaIgraApp {
           <div class="question-body-wrap">
             <div class="question-body ${isUpsideDownMe ? 'cursed-upside-down' : ''}"
               ${mudWipesLeft > 0 ? `style="filter: blur(${(mudWipesLeft * 2.4).toFixed(1)}px); user-select: none;"` : ''}>
-              ${qv.image ? `
+              ${qv.versus ? `
+                <div class="versus-grid">
+                  ${qv.versus.sides.map((side, index) => `
+                    <figure class="versus-side">
+                      <img src="${escapeHtml(side.image)}" alt="${escapeHtml(side.caption)}" class="versus-img">
+                      <figcaption class="versus-caption">${escapeHtml(side.caption)}</figcaption>
+                    </figure>
+                    ${index === 0 ? `<div class="versus-middle">${escapeHtml(qv.versus.middle)}</div>` : ''}
+                  `).join('')}
+                </div>
+              ` : ''}
+              ${qv.image && !qv.versus ? `
                 <div class="q-media-box q-image-box">
                   <img src="${escapeHtml(qv.image)}" alt="Кадр к вопросу" class="q-image zoomable" id="btn-zoom-q-img" title="Нажмите, чтобы развернуть картинку на весь экран">
                   ${qv.videoCredit ? `<a class="audio-credit" href="${escapeHtml(qv.videoSourceUrl || '#')}" target="_blank" rel="noopener">Источник кадра: ${escapeHtml(qv.videoCredit)} ↗</a>` : ''}

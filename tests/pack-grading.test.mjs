@@ -20,11 +20,20 @@ for (const id of PACKS) {
   const pack = load(id);
 
   const expectedThemes = THEMES_PER_LEVEL[id] || 15;
-  test(`${id}: в каждом уровне ровно ${expectedThemes} тем`, () => {
-    for (const round of pack.rounds) {
-      assert.equal(round.themes.length, expectedThemes, `${round.name}: тем ${round.themes.length}`);
-    }
-  });
+  if (id === 'friends-party') {
+    // Пак растёт: в уровне от 25 до 40 тем (новые добавляются по мере готовности).
+    test(`${id}: в каждом уровне от 25 до 40 тем`, () => {
+      for (const round of pack.rounds) {
+        assert.ok(round.themes.length >= 25 && round.themes.length <= 40, `${round.name}: тем ${round.themes.length}`);
+      }
+    });
+  } else {
+    test(`${id}: в каждом уровне ровно ${expectedThemes} тем`, () => {
+      for (const round of pack.rounds) {
+        assert.equal(round.themes.length, expectedThemes, `${round.name}: тем ${round.themes.length}`);
+      }
+    });
+  }
 
   test(`${id}: названия тем не повторяются между раундами`, () => {
     const seen = new Map();
