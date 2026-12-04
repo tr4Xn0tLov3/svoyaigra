@@ -4288,8 +4288,11 @@ class SvoyaIgraApp {
     // Ключ сцены: по нему DOM пересобирается ровно один раз — на перевороте,
     // поэтому анимация веера и «слёт» карт проигрываются от начала.
     const stageKey = revealed ? `revealed-${drawnKind}` : 'fan';
-    const cards = [-2, -1, 0, 1, 2].map((offset) => {
-      const isCenter = offset === 0;
+    // Лицом открывается карта, которую игрок выбрал кликом (по умолчанию — центральная).
+    const pick = this._shufflerPick && this._shufflerPick.actorId === ms?.actorId ? this._shufflerPick.index : 2;
+    const chosen = revealed ? pick : 2;
+    const cards = [-2, -1, 0, 1, 2].map((offset, slot) => {
+      const isCenter = slot === chosen;
       const rot = offset * 11;
       const lift = Math.abs(offset) * 9;
       const face = isCenter && drawn
@@ -4299,7 +4302,7 @@ class SvoyaIgraApp {
            </span>`
         : '';
       return `
-        <div class="scard ${isCenter ? 'scard-center' : ''}" style="--rot:${rot}deg; --lift:${lift}px; --i:${Math.abs(offset)}; z-index:${5 - Math.abs(offset)}" aria-hidden="${isCenter ? 'false' : 'true'}">
+        <div class="scard ${isCenter ? 'scard-center' : ''} ${revealed && isCenter ? 'is-chosen' : ''}" data-pick="${slot}" style="--rot:${rot}deg; --lift:${lift}px; --i:${Math.abs(offset)}; z-index:${5 - Math.abs(offset)}" aria-hidden="${isCenter ? 'false' : 'true'}">
           <div class="scard-inner">
             <span class="scard-shirt"></span>
             ${face}
@@ -6185,8 +6188,15 @@ class SvoyaIgraApp {
 
     // Шулер: карту тянут касанием по вееру, а не кнопкой.
     document.querySelectorAll('[data-shuffler-draw]').forEach((deck) => {
-      const draw = () => {
-        // Карта «подаётся» вверх, дальше её переворачивает уже движок.
+      const draw = (event) => {
+        // Выбранная карта под курсором (по умолчанию центральная, для клавиатуры)
+        // подаётся вверх, остальные гаснут; дальше её переворачивает движок.
+        const pressed = event?.target?.closest?.('.scard');
+        const slot = pressed ? Number(pressed.dataset.pick) : 2;
+        const actorId = deck.dataset.shufflerDraw;
+        this._shufflerPick = { actorId, index: Number.isFinite(slot) ? slot : 2 };
+        pressed?.classList.add('is-chosen');
+        sound.playShufflerPick();
         deck.classList.add('is-picking');
         if (this.role === 'host') {
           // Шулер всегда бьёт по тянувшему — ведущий лишь открывает ему карту.
@@ -6198,9 +6208,9 @@ class SvoyaIgraApp {
         this._shufflerDrawnLocally = true;
         this._act('RESOLVE_NOTHING_PERSONAL', { targetId: this.playerId });
       };
-      deck.addEventListener('click', draw);
+      deck.addEventListener('click', (event) => draw(event));
       deck.addEventListener('keydown', (event) => {
-        if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); draw(); }
+        if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); draw(null); }
       });
     });
 

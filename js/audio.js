@@ -230,6 +230,22 @@ class StudioAudio {
     } catch (_) {}
   }
 
+  // Звук выбора карты веера шулера: переворот из ролика (фрагмент 5.5–7.0 с).
+  playShufflerPick() {
+    if (this.muted || typeof Audio === 'undefined') return;
+    try {
+      if (!this.shufflerPickAudio) {
+        const url = new URL('../packs/media/audio/effects/modifiers/shuffler-pick.mp3', import.meta.url).href;
+        this.shufflerPickAudio = new Audio(url);
+        this.shufflerPickAudio.preload = 'auto';
+      }
+      this.shufflerPickAudio.pause();
+      this.shufflerPickAudio.currentTime = 0;
+      this.shufflerPickAudio.volume = Math.min(1, this.volume + 0.1);
+      this.shufflerPickAudio.play().catch(() => {});
+    } catch (_) {}
+  }
+
   playEffectApplied() {
     if (this.muted || typeof Audio === 'undefined') return;
     if (!this.effectAppliedAudio) {
