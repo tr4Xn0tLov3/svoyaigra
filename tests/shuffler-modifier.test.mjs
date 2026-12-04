@@ -96,7 +96,8 @@ test('a drawn steal moves points from the chosen victim to the shuffler', () => 
 test('no drawn card leaves the game stuck on the modifier stage', () => {
   // Баг из прода: после переворота карты вопрос не открывался, потому что
   // обнуление и грабёж не уходили в свою ветку и фаза оставалась прежней.
-  const kinds = MODIFIER_IDS.filter((id) => id !== 'shuffler');
+  // Слот-машина в колоду шулера не входит: у неё свой поток (ставка → барабан → вопрос).
+  const kinds = MODIFIER_IDS.filter((id) => id !== 'shuffler' && id !== 'slot_machine');
   for (const kind of kinds) {
     const engine = setup({ deck: [kind] });
     try {

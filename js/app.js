@@ -1966,6 +1966,9 @@ class SvoyaIgraApp {
       case 'WIPE_MUD_SCREEN':
         this.engine.wipeMudScreen(playerId, Number(msg.erasedPercent));
         break;
+      case 'SLOT_ACTION':
+        this.engine.slotAction(playerId, String(msg.action || ''), Number(msg.amount));
+        break;
       case 'BUZZ':
         // В окне окончательного ответа кнопка не открывает обычный ответ:
         // иначе время ответа продлевается и табличка «пропадает».
@@ -3786,7 +3789,7 @@ class SvoyaIgraApp {
   _getStageTitle(v) {
     if (v.phase === 'lobby') return `Лобби · ${v.packMeta?.title || 'Ожидание'}`;
     if (v.phase === 'category_select') return `Выбор подтем · ${v.categorySelection?.roundName || 'Раунд'}`;
-    if (v.phase === 'board' || v.phase === 'cell_preview' || v.phase === 'question' || v.phase === 'cat_select' || v.phase === 'auction' || v.phase === 'nothing_personal') {
+    if (v.phase === 'board' || v.phase === 'cell_preview' || v.phase === 'question' || v.phase === 'cat_select' || v.phase === 'auction' || v.phase === 'nothing_personal' || v.phase === 'slot_machine') {
       return v.board?.name || 'Раунд';
     }
     if (v.phase.startsWith('final_')) return 'ФИНАЛЬНЫЙ РАУНД';
@@ -3805,6 +3808,8 @@ class SvoyaIgraApp {
         return this._renderBoardStage(v);
       case 'nothing_personal':
         return this._renderNothingPersonalStage(v);
+      case 'slot_machine':
+        return this._renderSlotMachineStage(v);
       case 'cat_select':
         return this._renderCatSelectStage(v);
       case 'auction':
@@ -3886,6 +3891,7 @@ class SvoyaIgraApp {
                   <select id="set-np-mode">
                     <option value="party" ${(v.settings.nothingPersonalMode === 'party' || v.settings.nothingPersonalMode === 'auto') ? 'selected' : ''}>🎉 Вечеринка! (случайные пакости)</option>
                     <option value="chaos" ${v.settings.nothingPersonalMode === 'chaos' ? 'selected' : ''}>🔥 Полный ХАОС! (случайные пакости)</option>
+                    <option value="massacre" ${v.settings.nothingPersonalMode === 'massacre' ? 'selected' : ''}>🩸 Режим бойни! (2/3 вопросов с пакостями, минимум 3 «Ничего личного»)</option>
                     <option value="pack_only" ${v.settings.nothingPersonalMode === 'pack_only' ? 'selected' : ''}>📦 Только те, что прописаны в JSON</option>
                     <option value="0" ${v.settings.nothingPersonalMode === '0' ? 'selected' : ''}>🚫 Выключить пакости (классика)</option>
                   </select>
@@ -3947,7 +3953,7 @@ class SvoyaIgraApp {
                     <label>Уровень ${roundIndex + 1}
                       <input type="number" min="0" max="15" step="1" inputmode="numeric" data-modifier-round="${roundIndex}"
                         value="${v.settings.modifiersPerRound?.[roundIndex] ?? 5}"
-                        ${['pack_only', '0'].includes(v.settings.nothingPersonalMode) ? 'disabled' : ''}
+                        ${['pack_only', '0', 'massacre'].includes(v.settings.nothingPersonalMode) ? 'disabled' : ''}
                         aria-label="Количество модификаторов в раунде ${roundIndex + 1}">
                     </label>
                   `).join('')}
@@ -3963,6 +3969,7 @@ class SvoyaIgraApp {
                 <span title="Кнопка упрыгивает 3 раза">🤡 Убегающая кнопка</span>
                 <span title="Украсть 25% баллов соперника">🧛 Грабёж</span>
                 <span title="+2× за ответ, −2× за ошибку">💣 Проклятая метка</span>
+                <span title="Ставка очков на барабан: тройка ×3, два одинаковых — возврат, мимо — ставка сгорает">🎰 Слот-машина</span>
               </div>
 
               <button class="btn btn-gold btn-lg full-w start-game-cta" id="btn-start-game">
@@ -3970,7 +3977,7 @@ class SvoyaIgraApp {
               </button>
             ` : `
               <div class="readonly-rules-summary">
-                <div>😈 Модификаторы-пакости: <b>${v.settings.nothingPersonalMode === '0' ? 'Выключены' : v.settings.nothingPersonalMode === 'chaos' ? '🔥 ПОЛНЫЙ ХАОС!' : 'Включены все 7 пакостей!'}</b></div>
+                <div>😈 Модификаторы-пакости: <b>${v.settings.nothingPersonalMode === '0' ? 'Выключены' : v.settings.nothingPersonalMode === 'chaos' ? '🔥 ПОЛНЫЙ ХАОС!' : v.settings.nothingPersonalMode === 'massacre' ? '🩸 РЕЖИМ БОЙНИ! 2/3 вопросов, минимум 3 «Ничего личного»' : 'Включены все 7 пакостей!'}</b></div>
                 <div>💡 Подсказки: <b>${v.settings.hintsMode === 'off' ? 'Выключены' : v.settings.hintsMode === 'host_only' ? 'Только от ведущего' : v.settings.hintsMode === 'generous' ? 'По 6 подсказок каждому!' : 'По 3 подсказки каждому (💡 Наводка, 🔤 Буквы, 🛡️ Страховка)'}</b></div>
                 <div>📈 Шкала камбэка: <b>${v.settings.priceScaleMode !== 'pack' ? '100 → 500 → 1000+' : 'По паку'}</b></div>
                 <div>⏱️ Подумать: <b>${v.settings.buzzTimeSec} сек</b> · На ответ: <b>${v.settings.answerTimeSec} сек</b></div>
@@ -4321,6 +4328,77 @@ class SvoyaIgraApp {
   }
 
   // --- Сцена: Розыгрыш пакостного модификатора (все 7 видов!) ---
+
+  // Барабан слот-машины: три колонки символов. Анимация прокрутки — только при
+  // первом показе результата (по seq), чтобы повторные перерисовки не дёргали барабан.
+  _renderSlotMachineStage(v) {
+    const ss = v.slotState;
+    if (!ss) return '';
+    const symbols = ['🍒', '🍋', '🔔', '⭐', '💎', '7️⃣'];
+    const actor = v.players.find((p) => p.id === ss.actorId);
+    const name = actor ? actor.name : 'Ведущий';
+    const balance = Math.max(0, Math.floor(Number(actor?.score) || 0));
+    const canAct = (this.role === 'player' && !this.isSpectator && ss.actorId === this.playerId)
+      || (this.role === 'host' && ss.actorId === '__host__');
+    const animate = ss.status === 'result' && this._slotShownSeq !== ss.seq;
+    if (ss.status === 'result') this._slotShownSeq = ss.seq;
+
+    const reel = (i) => {
+      const finalIdx = ss.reels ? Math.max(0, symbols.indexOf(ss.reels[i])) : 0;
+      const idx = ss.reels ? 12 + finalIdx : 0;
+      const strip = [];
+      for (let c = 0; c < 3; c += 1) for (const s of symbols) strip.push(`<span>${s}</span>`);
+      return `<div class="slot-reel"><div class="slot-strip ${animate ? 'is-spinning' : 'is-final'}"
+        style="--slot-final:calc(var(--slot-cell) * ${-idx});animation-delay:${i * 0.3}s">${strip.join('')}</div></div>`;
+    };
+
+    let resultLine = '';
+    if (ss.status === 'choose') {
+      resultLine = `${escapeHtml(name)} решает: поставить очки, крутить или отказаться.`;
+    } else if (ss.status === 'bet') {
+      resultLine = `Ставка: <b>${formatScore(ss.stake)}</b>. Крутим барабан?`;
+    } else if (ss.status === 'result') {
+      if (ss.outcome === 'triple') resultLine = `🎉 Тройка! Ставка ×3: <b>+${formatScore(ss.delta)}</b>`;
+      else if (ss.outcome === 'pair') resultLine = `Два одинаковых — ставка <b>${formatScore(ss.stake)}</b> возвращается.`;
+      else resultLine = `💸 Мимо! Ставка <b>${formatScore(ss.stake)}</b> сгорает.`;
+      if (ss.questionPassed) resultLine += '<br>Вопрос уходит другому игроку.';
+    }
+
+    let controls = '';
+    if (canAct && ss.status === 'choose') {
+      controls = `
+        <label class="slot-stake-label">Ставка (1–${formatScore(balance)})
+          <input type="number" id="slot-stake" min="1" max="${balance}" step="1" inputmode="numeric"
+            value="${Math.min(100, balance) || ''}" ${balance < 1 ? 'disabled' : ''}>
+        </label>
+        <div class="slot-actions">
+          <button class="btn btn-gold" data-slot-action="bet" ${balance < 1 ? 'disabled' : ''}>🪙 Поставить</button>
+          <button class="btn" data-slot-action="refuse">🙅 Отказаться и отвечать на вопрос</button>
+        </div>`;
+    } else if (canAct && ss.status === 'bet') {
+      controls = `<div class="slot-actions"><button class="btn btn-gold btn-lg" data-slot-action="spin">🎰 Крутить</button></div>`;
+    } else if (canAct && ss.status === 'result') {
+      controls = `<div class="slot-actions"><button class="btn btn-gold btn-lg" data-slot-action="continue">➡️ Дальше: вопрос</button></div>`;
+    } else {
+      controls = `<p class="waiting-note">Ждём решение игрока ${escapeHtml(name)}…</p>`;
+    }
+
+    return `
+      <div class="special-event-card slot-machine-card tone-amber">
+        <div class="panel-tag">🎰 МОДИФИКАТОР ВОПРОСА</div>
+        <div class="np-badge">🎰 СЛОТ-МАШИНА</div>
+        <h2>Рискнём очками на барабане?</h2>
+        <p class="special-sub">
+          ${actor ? `Игрок <strong class="gold-text">${avatarMarkup(actor.avatar, 'inline-player-avatar')} ${escapeHtml(name)}</strong>` : 'Ведущий'}
+          · Счёт: <b>${formatScore(balance)}</b>
+        </p>
+        <div class="slot-machine ${escapeHtml(ss.status)}">
+          <div class="slot-window">${[0, 1, 2].map(reel).join('')}</div>
+        </div>
+        <p class="slot-result-line">${resultLine}</p>
+        ${controls}
+      </div>`;
+  }
 
   _renderNothingPersonalStage(v) {
     const ms = v.modifierState;
@@ -5831,8 +5909,8 @@ class SvoyaIgraApp {
     const leader = standings[0];
     const runnerUpScore = standings[1]?.score ?? 0;
     // Fire is a playful badge for a clear lead, not just being one point ahead.
-    const fireLeaderId = leader && leader.score > 0 && leader.score - runnerUpScore >= 1000 ? leader.id : null;
     const reduceMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    const fireLeaderId = leader && leader.score > 0 && leader.score - runnerUpScore >= 1000 ? leader.id : null;
     const cursedFrameSrc = reduceMotion
       ? './packs/media/ui/cursed-mark-frame-still.png?v=cursed-frame-v2'
       : './packs/media/ui/cursed-mark-frame.webp?v=cursed-frame-v2';
@@ -5863,9 +5941,8 @@ class SvoyaIgraApp {
           const isVoiceConnected = this._isInVoice(p.id);
           const isSpeaking = (this.voiceState?.speaking || []).includes(String(p.id));
           return `
-            <div class="player-podium ${isFalseStart ? 'false-start' : ''} ${fireLeaderId === p.id ? 'leader-fire-active' : ''} ${showCursedFire ? 'cursed-mark-active' : ''} ${isAnswering ? 'answering' : ''} ${answeredCorrectly ? 'correct-answer' : ''} ${isChooser ? 'choosing' : ''} ${wasJustZeroed || (activeCurseOnPlayer && !isAnswering) ? 'zeroed-flash' : ''} ${isMe ? 'me' : ''} ${!p.online ? 'offline' : ''} ${isCategoryShooter ? 'category-turn-active' : ''}"
+            <div class="player-podium ${isFalseStart ? 'false-start' : ''} ${showCursedFire ? 'cursed-mark-active' : ''} ${isAnswering ? 'answering' : ''} ${answeredCorrectly ? 'correct-answer' : ''} ${isChooser ? 'choosing' : ''} ${wasJustZeroed || (activeCurseOnPlayer && !isAnswering) ? 'zeroed-flash' : ''} ${isMe ? 'me' : ''} ${!p.online ? 'offline' : ''} ${isCategoryShooter ? 'category-turn-active' : ''}"
               data-player-id="${escapeHtml(p.id)}" style="--p-color: ${playerColor}" data-voice-connected="${isVoiceConnected ? 'true' : 'false'}">
-              ${fireLeaderId === p.id ? '<span class="leader-fire-vfx-clip" aria-hidden="true"><img class="leader-fire-vfx" src="./packs/media/ui/leader-fire-vfx.gif?v=pin-2Zvlnhndc-20261127" alt=""></span>' : ''}
               <div class="podium-avatar-stage" data-avatar-stage data-player-id="${escapeHtml(p.id)}"
                 data-avatar="${escapeHtml(p.avatar || '')}" data-color="${playerColor}" data-look="${escapeHtml(JSON.stringify(normalizeLook(p.look)))}" data-score="${Number(p.score) || 0}"
                 data-answering="${isAnswering ? 'true' : 'false'}" data-rotatable="true">
@@ -5879,6 +5956,7 @@ class SvoyaIgraApp {
                 ${avatarMarkup(p.avatar, 'avatar-3d-fallback')}
                 ${activeCurseOnPlayer?.kind === 'upside_down' ? '<img class="curse-flip-overlay" src="./packs/media/ui/modifier-flip-animation.webp?v=modifier-audio-v1" alt="Экран перевёрнут" title="Вверх дном: экран перевёрнут" aria-hidden="true">' : ''}
                 ${activeCurseOnPlayer?.kind === 'mute_player' ? '<img class="curse-lock-overlay" src="./packs/media/ui/modifier-lock-animation.webp?v=modifier-audio-v1" alt="Кнопка ответа заблокирована" title="Кляп: кнопка ответа заблокирована" aria-hidden="true">' : ''}
+                ${fireLeaderId === p.id ? '<span class="player-frame-splat-clip" aria-hidden="true"><img class="player-frame-splat" src="./packs/media/ui/player-frame-splat.webp?v=frame-splat-v1" alt=""></span>' : ''}
                 ${showCursedFire ? `<span class="curse-fire-vfx-clip" aria-hidden="true"><img class="curse-fire-vfx" src="${cursedFrameSrc}" alt=""></span>` : ''}
                 ${showCursedAnswerVfx ? '<span class="curse-answer-vfx" aria-hidden="true"><i>✚</i><i>✦</i><i></i></span>' : ''}
                 ${activeCurseOnPlayer?.kind === 'mud_screen' ? '<img class="curse-avatar-overlay" src="./packs/media/ui/mud-victim-red.gif" alt="" aria-hidden="true">' : ''}
@@ -6222,6 +6300,19 @@ class SvoyaIgraApp {
       deck.addEventListener('click', (event) => draw(event));
       deck.addEventListener('keydown', (event) => {
         if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); draw(null); }
+      });
+    });
+
+    // Слот-машина: ставку, прокрутку и отказ шлёт только выбравший
+    document.querySelectorAll('[data-slot-action]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const action = btn.dataset.slotAction;
+        const amount = Number(document.getElementById('slot-stake')?.value || 0);
+        if (this.role === 'host') {
+          this.engine?.slotAction('__host__', action, amount);
+        } else {
+          this._act('SLOT_ACTION', { action, amount });
+        }
       });
     });
 

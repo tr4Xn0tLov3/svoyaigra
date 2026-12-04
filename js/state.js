@@ -60,6 +60,17 @@ export function getComebackBaseUnit(roundIndex) {
 
 // Каталог весёлых пакостных модификаторов для игры с друзьями
 export const MODIFIER_CATALOG = {
+  slot_machine: {
+    id: 'slot_machine',
+    icon: '🎰',
+    badge: '🎰 СЛОТ-МАШИНА',
+    shortName: 'Слот-машина (ставка на барабан)',
+    title: 'Рискнём очками на барабане?',
+    desc: 'Выбравший ставит свои очки и крутит барабан: три одинаковых — ×3 от ставки, два — ставка возвращается, иначе ставка сгорает. Можно отказаться и отвечать на вопрос без ставки.',
+    cta: '🎰 Крутить!',
+    allowSelf: true,
+    tone: 'amber'
+  },
   nothing_personal: {
     id: 'nothing_personal',
     icon: '🕶️',
@@ -164,6 +175,9 @@ export const MODIFIER_CATALOG = {
 
 export const MODIFIER_IDS = Object.keys(MODIFIER_CATALOG);
 
+// Барабан слот-машины: символы равновероятны; тройка даёт ×3 от ставки.
+export const SLOT_SYMBOLS = ['🍒', '🍋', '🔔', '⭐', '💎', '7️⃣'];
+
 export class GameEngine {
   constructor({ roomCode, onChange, onSound }) {
     this.roomCode = roomCode;
@@ -215,6 +229,8 @@ export class GameEngine {
 
       activeCell: null,    // { roundIndex, themeIndex, qIndex, themeName, nominalCost, question, modifier }
       modifierState: null, // { kind, actorId, selfOnly? }
+      slotState: null, // { actorId, status: 'choose'|'bet'|'result', stake, reels, outcome, delta, questionPassed, seq }
+      slotLockedPlayerId: null, // выбравший после ставки не отвечает на этот вопрос
       modifierRefusal: null, // { reason, seq } — почему цель не принята
       shuffleReveal: null, // { drawnKind, actorName, targetName, seq } — карта шулера
       // Кто и когда перевернул карту: клиенты проигрывают «слёт карт» ровно в этот момент.
@@ -357,12 +373,19 @@ export class GameEngine {
     );
 
     const mode = this.settings.nothingPersonalMode;
-    const pool = ['nothing_personal', 'mute_player', 'upside_down', 'mud_screen', 'runaway_buzzer', 'score_steal', 'voice_chipmunk', 'cursed_mark', 'shuffler'];
+    const pool = ['nothing_personal', 'mute_player', 'upside_down', 'mud_screen', 'runaway_buzzer', 'score_steal', 'voice_chipmunk', 'cursed_mark', 'slot_machine', 'shuffler'];
 
     this.state.runtimeModifiers = this.pack.rounds.map((r) => {
       const grid = r.themes.map((t) =>
         t.questions.map((q) => (mode === '0' ? null : q.modifier || null))
       );
+
+      // Режим бойни: распределяем по всем темам раунда (на случай, если выбор тем не делался).
+      // Точное распределение на выбранные темы выполняется в момент старта доски.
+      if (mode === 'massacre') {
+        this._assignMassacre(grid, r, r.themes.map((_, index) => index));
+        return grid;
+      }
 
       if (mode === '0' || mode === 'pack_only') return grid;
 
@@ -411,6 +434,58 @@ export class GameEngine {
 
       return grid;
     });
+  }
+
+  // Режим бойни: на выбранные темы приходятся две трети клеток с пакостями,
+  // из них минимум три «Ничего личного». Модификаторы, прописанные в паке, учитываются.
+  _assignMassacre(grid, round, themeIndexes) {
+    const share = 2 / 3;
+    const minNothingPersonal = 3;
+    const pool = ['nothing_personal', 'mute_player', 'upside_down', 'mud_screen', 'runaway_buzzer', 'score_steal', 'voice_chipmunk', 'cursed_mark', 'slot_machine', 'shuffler'];
+    const cells = [];
+    let total = 0;
+    let authored = 0;
+    let authoredNothingPersonal = 0;
+    for (const ti of themeIndexes) {
+      const theme = round.themes[ti];
+      if (!theme) continue;
+      theme.questions.forEach((q, qi) => {
+        total += 1;
+        if (q.modifier && MODIFIER_IDS.includes(q.modifier)) {
+          authored += 1;
+          if (q.modifier === 'nothing_personal') authoredNothingPersonal += 1;
+          grid[ti][qi] = q.modifier;
+          return;
+        }
+        grid[ti][qi] = null;
+        if (q.type === 'normal') cells.push([ti, qi]);
+      });
+    }
+    const target = Math.round(total * share);
+    const need = Math.max(0, target - authored);
+    for (let i = cells.length - 1; i > 0; i -= 1) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [cells[i], cells[j]] = [cells[j], cells[i]];
+    }
+    let nothingPersonalLeft = Math.max(0, minNothingPersonal - authoredNothingPersonal);
+    const offset = Math.floor(Math.random() * pool.length);
+    for (let k = 0; k < Math.min(need, cells.length); k += 1) {
+      const [ti, qi] = cells[k];
+      if (nothingPersonalLeft > 0) {
+        grid[ti][qi] = 'nothing_personal';
+        nothingPersonalLeft -= 1;
+      } else {
+        grid[ti][qi] = pool[(offset + k) % pool.length];
+      }
+    }
+  }
+
+  _applyMassacreForSelection(roundIndex, themeIndexes) {
+    if (this.settings.nothingPersonalMode !== 'massacre') return;
+    const round = this.pack?.rounds?.[roundIndex];
+    const grid = this.state.runtimeModifiers?.[roundIndex];
+    if (!round || !grid) return;
+    this._assignMassacre(grid, round, themeIndexes);
   }
 
   _normalizePack(raw) {
@@ -1021,6 +1096,7 @@ export class GameEngine {
     this.state.selectedThemeIndexesByRound[cs.roundIndex] = filled;
     const roundName = this.pack?.rounds?.[cs.roundIndex]?.name || `Раунд ${cs.roundIndex + 1}`;
     this.state.categorySelection = null;
+    this._applyMassacreForSelection(cs.roundIndex, filled);
     this.state.phase = 'board';
     this._banner(`${roundName} — пропуск выбора: все ${filled.length} подтем добавлены на табло`, 'gold');
     this._sound('roundStart');
@@ -1049,6 +1125,7 @@ export class GameEngine {
     this.state.selectedThemeIndexesByRound[cs.roundIndex] = [...cs.selectedThemeIndexes];
     const roundName = this.pack?.rounds?.[cs.roundIndex]?.name || `Раунд ${cs.roundIndex + 1}`;
     this.state.categorySelection = null;
+    this._applyMassacreForSelection(cs.roundIndex, cs.selectedThemeIndexes);
     this.state.phase = 'board';
     this._banner(`${roundName} — играем с ${cs.selectedThemeIndexes.length} категориями!`, 'gold');
     this._sound('roundStart');
@@ -1120,6 +1197,10 @@ export class GameEngine {
   // --- Весёлые пакостные модификаторы («Ничего личного», «Кляп», «Грязь», «Перевёртыш» и др.) ---
 
   _enterModifierPhase(kind) {
+    if (kind === 'slot_machine') {
+      this._enterSlotMachine();
+      return;
+    }
     const meta = MODIFIER_CATALOG[kind] || MODIFIER_CATALOG.nothing_personal;
     this._stopTimer();
     this.state.phase = 'nothing_personal';
@@ -1137,6 +1218,93 @@ export class GameEngine {
     this._sound(meta.id === 'nothing_personal' ? 'nothingPersonal' : 'sabotage');
     this._banner(`${meta.badge}! ${meta.title}`, 'purple');
     this._emit();
+  }
+
+  // --- Слот-машина: выбравший ставит очки, крутит барабан или отказывается ---
+
+  _enterSlotMachine() {
+    this._stopTimer();
+    this.state.phase = 'slot_machine';
+    const activePlayers = this.state.players.filter((player) => !player.isSpectator);
+    const activePlayerIds = new Set(activePlayers.map((player) => player.id));
+    const chooserId = activePlayerIds.has(this.state.chooserId) ? this.state.chooserId : activePlayers[0]?.id;
+    this.state.modifierState = null;
+    this.state.slotState = {
+      actorId: chooserId || '__host__',
+      status: 'choose',
+      stake: 0,
+      reels: null,
+      outcome: null,
+      delta: 0,
+      seq: (this.state.slotState?.seq || 0) + 1
+    };
+    this._sound('modifier:slot_machine');
+    this._banner('🎰 Слот-машина! Ставка на барабан или отказ', 'amber');
+    this._emit();
+  }
+
+  /**
+   * Действия слот-машины: bet (ставка), spin (крутить), refuse (отказ — сразу
+   * вопрос, ход не уходит), continue (после результата — вопрос).
+   * Действовать может только выбравший. Соло-ведущий ставить не может: у него нет очков.
+   */
+  slotAction(callerId, action, amount = 0) {
+    const ss = this.state.slotState;
+    if (this.state.phase !== 'slot_machine' || !ss || callerId !== ss.actorId) return false;
+    const actor = this.state.players.find((p) => p.id === ss.actorId);
+    const balance = Math.max(0, Math.floor(Number(actor?.score) || 0));
+
+    if (action === 'bet') {
+      if (ss.status !== 'choose') return false;
+      const stake = Math.floor(Number(amount));
+      if (!Number.isFinite(stake) || stake < 1 || stake > balance) return false;
+      ss.stake = stake;
+      ss.status = 'bet';
+      ss.seq += 1;
+      this._emit();
+      return true;
+    }
+
+    if (action === 'spin') {
+      if (ss.status !== 'bet') return false;
+      const reels = (typeof this.slotReelsOverride === 'function' && this.slotReelsOverride())
+        || [0, 1, 2].map(() => SLOT_SYMBOLS[Math.floor(Math.random() * SLOT_SYMBOLS.length)]);
+      const counts = new Map();
+      for (const symbol of reels) counts.set(symbol, (counts.get(symbol) || 0) + 1);
+      const top = Math.max(...counts.values());
+      let outcome = 'none';
+      let delta = -ss.stake;
+      if (top >= 3) { outcome = 'triple'; delta = ss.stake * 2; }
+      else if (top === 2) { outcome = 'pair'; delta = 0; }
+      if (actor && delta) actor.score = Math.max(0, actor.score + delta);
+      // Ставка передаёт вопрос другим игрокам: выбравший заблокирован на этот вопрос.
+      // Если других активных игроков нет, блокировку не ставим — иначе вопрос никому не достанется.
+      const others = this.state.players.filter((p) => !p.isSpectator && p.id !== ss.actorId);
+      ss.questionPassed = others.length > 0;
+      this.state.slotLockedPlayerId = ss.questionPassed ? ss.actorId : null;
+      ss.reels = reels;
+      ss.outcome = outcome;
+      ss.delta = delta;
+      ss.status = 'result';
+      ss.seq += 1;
+      this._emit();
+      return true;
+    }
+
+    if (action === 'refuse') {
+      if (ss.status !== 'choose') return false;
+      this.state.slotState = null;
+      this._proceedToCellQuestion();
+      return true;
+    }
+
+    if (action === 'continue') {
+      if (ss.status !== 'result') return false;
+      this.state.slotState = null;
+      this._proceedToCellQuestion();
+      return true;
+    }
+    return false;
   }
 
   resolveModifier(callerId, targetPlayerId) {
@@ -1158,8 +1326,8 @@ export class GameEngine {
    * `state.shuffleDeck` позволяет тестам и повторным прогонам задать порядок.
    */
   drawShufflerCard() {
-    const deck = (this.shufflerDeck?.() || MODIFIER_IDS.filter((id) => id !== 'shuffler' && id !== 'nothing_personal'))
-      .filter((id) => id !== 'shuffler' && MODIFIER_CATALOG[id]);
+    const deck = (this.shufflerDeck?.() || MODIFIER_IDS.filter((id) => id !== 'shuffler' && id !== 'nothing_personal' && id !== 'slot_machine'))
+      .filter((id) => id !== 'shuffler' && id !== 'slot_machine' && MODIFIER_CATALOG[id]);
     if (!deck.length) return null;
     const index = Math.floor(Math.random() * deck.length);
     return deck[index];
@@ -1455,6 +1623,8 @@ export class GameEngine {
     } else {
       this._enterNormalQuestion(skipOpenSound);
     }
+    // Блокировка слот-машины живёт только до входа в вопрос.
+    this.state.slotLockedPlayerId = null;
   }
 
   _enterNormalQuestion(skipOpenSound = false) {
@@ -1469,6 +1639,7 @@ export class GameEngine {
     if (this.state.activeCurse?.kind === 'mute_player' && this.state.activeCurse.targetId) {
       initialLocked.push(this.state.activeCurse.targetId);
     }
+    if (this.state.slotLockedPlayerId) initialLocked.push(this.state.slotLockedPlayerId);
 
     const previewDelayMs = mode === 'auto_delay'
       ? Math.min(6500, Math.max(3000, this.state.activeCell.question.text.split(/\s+/).length * 220))
@@ -3003,6 +3174,7 @@ export class GameEngine {
       scoreStealEvent: s.scoreStealEvent,
       board: currentRoundBoard,
       modifierState: s.modifierState,
+      slotState: s.slotState ? { ...s.slotState } : null,
       cursedMark: s.cursedMark ? { ...s.cursedMark } : null,
       activeCurse: s.activeCurse ? {
         ...s.activeCurse,

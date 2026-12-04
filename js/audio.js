@@ -216,6 +216,7 @@ class StudioAudio {
       upside_down: 'upside-down-whoosh.mp3',  // свайп-ракета — мир переворачивается
       mud_screen: 'mud-splat.mp3',            // влажный шлепок в стекло
       cursed_mark: 'cursed-mark-trailer.mp3', // нарастание и обрыв — «сейчас будет плохо»
+      slot_machine: 'slot-machine.mp3',       // щелчки барабана, остановка и звон монет
       nothing_personal: 'nothing-personal-growl.mp3', // рык: «ничего личного»
       runaway_buzzer: 'runaway-laugh.mp3',    // кнопка ржёт и уворачивается
       score_steal: 'steal-coins.mp3'          // монеты пересыпаются в карман
