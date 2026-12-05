@@ -21,9 +21,10 @@ test('огонь лидера: рамка на всю карточку игро�
   assert.match(css, /\.player-podium > \.player-card-fire \{[^}]*inset:0/);
 });
 
-test('the leader fire shows the original animation as is: no clipping, masks or slicing', () => {
+test('the leader fire is the original animation enlarged past the card and clipped to the player card', () => {
   const css = fs.readFileSync(path.join(root, 'css/style.css'), 'utf8');
   const rule = css.match(/\.player-podium > \.player-card-fire \{[^}]*\}/)[0];
-  assert.doesNotMatch(rule, /mask|blur|gradient|border-image|overflow|clip/, 'анимация не обрезается');
-  assert.match(css, /\.player-podium > \.player-card-fire img \{[^}]*width:100%; height:100%; object-fit:fill;/, 'кадр на всю карточку');
+  assert.match(rule, /overflow:hidden; border-radius:14px/, 'огонь не выходит за рамку карточки игрока');
+  assert.doesNotMatch(rule, /mask|blur|gradient|border-image/, 'без масок и нарезки');
+  assert.match(css, /\.player-podium > \.player-card-fire img \{[^}]*inset:-6% -7%;[^}]*width:114%; height:112%; object-fit:fill;/, 'кадр увеличен и выходит за края');
 });

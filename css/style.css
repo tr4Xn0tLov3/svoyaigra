@@ -5337,10 +5337,11 @@ body.voice-forced-muted .voice-btn.voice-on { box-shadow: 0 0 0 3px rgba(245, 19
 /* Огонь лидера идёт по внутреннему краю рамки карточки. Оверлей занимает внутреннюю
    часть карточки; маска (SVG) оставляет полосу у рамки и мягко вырезает центр.
    Радиус 14px = внутренний радиус рамки карточки (16px минус толщина рамки 2px). */
-/* Огонь лидера: оригинальная анимация пламени как есть — без обрезки, масок,
-   нарезки и размытия. Кадр просто растянут на всю карточку игрока. */
-.player-podium > .player-card-fire { position:absolute; z-index:4; pointer-events:none; inset:0; }
-.player-podium > .player-card-fire img { position:absolute; inset:0; display:block; width:100%; height:100%; object-fit:fill; }
+/* Огонь лидера: оригинальная анимация пламени, сильно увеличенная — кадр
+   больше карточки и выходит за её края, но всё лишнее обрезается по рамке
+   карточки игрока: огонь не вылезает наружу, а внутри остаётся тонкая полоса. */
+.player-podium > .player-card-fire { position:absolute; z-index:4; pointer-events:none; inset:0; overflow:hidden; border-radius:14px; }
+.player-podium > .player-card-fire img { position:absolute; inset:-6% -7%; display:block; width:114%; height:112%; object-fit:fill; }
 @media (prefers-reduced-motion:reduce) { .player-podium > .player-card-fire { display:none; } }
 
 /* Кляксы: на рамке игрока, накрытого грязным экраном, на всю рамку проигрывается анимация. Эффект на самом игроке не меняется. */
