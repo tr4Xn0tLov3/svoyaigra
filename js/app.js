@@ -6,7 +6,7 @@ import { HostNetwork, PlayerNetwork, generateRoomCode, generateHostToken } from 
 import { OUTFIT_SLOTS, OUTFIT_ITEMS, emptyLook, normalizeLook, outfitItem } from './avatar-outfits.js?v=outfit-16';
 import { decodeLookKey, exactLookKey, lookImageUrl, pickLookKey } from './avatar-looks.js?v=pig-looks-1';
 import { hostLookUrl } from './host-looks.js?v=host-looks-3';
-import { GameEngine, AVATARS, COLORS, MODIFIER_CATALOG, SCORE_ZERO_VFX_DURATION_MS, SCORE_ZERO_CHARGE_MS, SCORE_ZERO_PAUSE_MS } from './state.js?v=shuffler-fix-1';
+import { GameEngine, AVATARS, COLORS, MODIFIER_CATALOG, SCORE_ZERO_VFX_DURATION_MS, SCORE_ZERO_CHARGE_MS, SCORE_ZERO_PAUSE_MS } from './state.js?v=mud-skip-1';
 import { PackBuilderModal } from './editor.js';
 import { REALTIME_WS_URL } from './config.js';
 import { VoiceMesh, VoiceRoom, isSupported as voiceSupported, unsupportedReason as voiceUnsupportedReason } from './voice.js?v=voice-fix-2';
@@ -3833,8 +3833,10 @@ class SvoyaIgraApp {
   _renderMainStage(v) {
     const html = this._renderMainStageInner(v);
     // Ведущий может пропустить пакость, пока она на экране.
-    if (this.role === 'host' && (v.phase === 'slot_machine' || v.phase === 'nothing_personal')) {
-      return html + '<div class="host-skip-modifier"><button class="btn" data-skip-modifier>⏭ Пропустить модификатор</button></div>';
+    // Кнопка показывается, только пока пропуск реально возможен: у шулера —
+    // до переворота карты, у остальных — пока пакость не начала срабатывать.
+    if (this.role === 'host' && this.engine?.canSkipModifier?.('__host__')) {
+      return `<div class="modifier-stage-wrap">${html}<div class="host-skip-modifier"><button type="button" class="btn btn-secondary btn-lg" data-skip-modifier>⏭️ Пропустить модификатор</button></div></div>`;
     }
     return html;
   }
@@ -6081,7 +6083,6 @@ class SvoyaIgraApp {
                 ${activeCurseOnPlayer?.kind === 'mud_screen' ? '<span class="player-frame-splat-clip" aria-hidden="true"><img class="player-frame-splat" src="./packs/media/ui/player-frame-splat.webp?v=frame-splat-v1" alt=""></span>' : ''}
                 ${showCursedFire ? `<span class="curse-fire-vfx-clip" aria-hidden="true"><img class="curse-fire-vfx" src="${cursedFrameSrc}" alt=""></span>` : ''}
                 ${showCursedAnswerVfx ? '<span class="curse-answer-vfx" aria-hidden="true"><i>✚</i><i>✦</i><i></i></span>' : ''}
-                ${activeCurseOnPlayer?.kind === 'mud_screen' ? '<img class="curse-avatar-overlay" src="./packs/media/ui/mud-victim-red.gif" alt="" aria-hidden="true">' : ''}
                 <span class="online-dot ${p.online ? 'on' : 'off'}" title="${p.online ? 'Онлайн' : 'Оффлайн'}"></span>
 
                 ${curseIcon && activeCurseOnPlayer?.kind !== 'mud_screen' && activeCurseOnPlayer?.kind !== 'mute_player' && activeCurseOnPlayer?.kind !== 'upside_down' && !hasCursedMark ? `<span class="curse-target-marker" title="${escapeHtml(MODIFIER_CATALOG[activeCurseOnPlayer.kind]?.shortName || 'Модификатор')}">${escapeHtml(curseIcon)}</span>` : ''}

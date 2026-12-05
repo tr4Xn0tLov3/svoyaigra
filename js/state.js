@@ -1315,23 +1315,30 @@ export class GameEngine {
 
   /**
    * Ведущий пропускает модификатор: вопрос открывается без эффекта.
-   * Шулер и уже сработавшая или выполняющаяся пакость не пропускаются.
+   * Шулер — только до переворота карты; сработавшая пакость не пропускается.
    */
-  skipModifier(callerId) {
+  canSkipModifier(callerId) {
     if (callerId !== '__host__') return false;
+    if (this.state.phase === 'slot_machine') return Boolean(this.state.slotState);
+    if (this.state.phase !== 'nothing_personal') return false;
+    const ms = this.state.modifierState;
+    // Шулера можно пропустить, пока карта не перевёрнута: после переворота
+    // пакость уже легла на игрока и отменять её нельзя.
+    return Boolean(ms && !ms.resolving && !ms.drawnKind && !ms.revealedCard
+      && !this.state.pendingZeroOut && !this.state.shuffleRevealPending);
+  }
+
+  skipModifier(callerId) {
+    if (!this.canSkipModifier(callerId)) return false;
     if (this.state.phase === 'slot_machine') {
       this.state.slotState = null;
       this._proceedToCellQuestion();
       return true;
     }
-    if (this.state.phase === 'nothing_personal') {
-      const ms = this.state.modifierState;
-      if (!ms || ms.kind === 'shuffler' || ms.resolving || ms.drawnKind || this.state.pendingZeroOut || this.state.shuffleRevealPending) return false;
-      this.state.modifierState = null;
-      this._proceedToCellQuestion(true);
-      return true;
-    }
-    return false;
+    this.state.modifierState = null;
+    this._banner('⏭️ Ведущий пропустил модификатор — играем вопрос без пакостей.', 'emerald');
+    this._proceedToCellQuestion(true);
+    return true;
   }
 
   resolveModifier(callerId, targetPlayerId) {

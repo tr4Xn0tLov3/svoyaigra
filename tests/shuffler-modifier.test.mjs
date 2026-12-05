@@ -225,3 +225,39 @@ test('the client draw guard is per scene and expires, so the next shuffler is dr
   assert.match(app, /_shufflerDrawSent = \{ key: sceneKey, at: Date\.now\(\) \}/);
   assert.match(app, /SHUFFLER_DRAW_RETRY_MS/);
 });
+
+test('the host can skip the shuffler before the card is drawn, but not after', () => {
+  const engine = setup({ deck: ['mute_player'] });
+  try {
+    assert.equal(engine.canSkipModifier('actor'), false, 'игрок не пропускает');
+    assert.equal(engine.canSkipModifier('__host__'), true, 'до переворота ведущий может пропустить');
+    assert.equal(engine.skipModifier('__host__'), true);
+    assert.equal(engine.state.phase, 'question');
+    assert.equal(engine.state.modifierState, null);
+  } finally {
+    engine.destroy();
+  }
+  const drawn = setup({ deck: ['mute_player'] });
+  try {
+    drawn.resolveNothingPersonal('actor', 'actor');
+    assert.equal(drawn.canSkipModifier('__host__'), false, 'перевёрнутую карту не отменить');
+    assert.equal(drawn.skipModifier('__host__'), false);
+    assert.equal(drawn.state.activeCurse.kind, 'mute_player');
+  } finally {
+    drawn.destroy();
+  }
+});
+
+test('the host skip button is styled like the other buttons and sits under the card', () => {
+  const app = fs.readFileSync(new URL('../js/app.js', import.meta.url).pathname, 'utf8');
+  assert.match(app, /class="btn btn-secondary btn-lg" data-skip-modifier/);
+  assert.match(app, /canSkipModifier\?\.\('__host__'\)/, 'кнопка видна, только когда пропуск возможен');
+  const css = fs.readFileSync(new URL('../css/style.css', import.meta.url).pathname, 'utf8');
+  assert.match(css, /\.modifier-stage-wrap \{[^}]*flex-direction: column/);
+});
+
+test('the mud curse no longer draws the round splash over the victim avatar', () => {
+  const app = fs.readFileSync(new URL('../js/app.js', import.meta.url).pathname, 'utf8');
+  assert.doesNotMatch(app, /curse-avatar-overlay|mud-victim-red/);
+  assert.match(app, /player-frame-splat/, 'клякса по рамке осталась');
+});
