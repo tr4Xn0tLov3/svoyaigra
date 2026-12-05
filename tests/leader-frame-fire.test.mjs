@@ -11,31 +11,32 @@ const css = fs.readFileSync(path.join(root, 'css/style.css'), 'utf8');
 test('огонь лидера: рамка на всю карточку игрока, старого огня нет', () => {
   // Новый оверлей вставляется в карточку, а не в блок образа.
   assert.match(app, /fireLeaderId === p\.id \? '<span class="player-card-fire"/);
-  assert.match(app, /player-frame-ring-v5\.webp/);
+  assert.match(app, /player-frame-ring-v6\.webp/);
   assert.equal(/player-frame-fire/.test(app), false, 'старый огонь удалён из разметки');
   assert.equal(/player-frame-fire/.test(css), false, 'старый огонь удалён из CSS');
-  assert.ok(fs.existsSync(path.join(root, 'packs/media/ui/player-frame-ring-v5.webp')), 'ассет рамки на месте');
+  assert.ok(fs.existsSync(path.join(root, 'packs/media/ui/player-frame-ring-v6.webp')), 'ассет рамки на месте');
   assert.equal(fs.existsSync(path.join(root, 'packs/media/ui/player-frame-fire-v2.webp')), false, 'старый ассет удалён');
   // Оверлей не перехватывает клики и уходит за края карточки.
   assert.match(css, /\.player-podium > \.player-card-fire \{[^}]*pointer-events:none/);
   assert.match(css, /\.player-podium > \.player-card-fire \{[^}]*inset:0/);
 });
 
-test('the leader fire is the original animation enlarged past the card and clipped to the player card', () => {
+test('the leader fire lies exactly on the player card and never leaves it', () => {
   const css = fs.readFileSync(path.join(root, 'css/style.css'), 'utf8');
   const rule = css.match(/\.player-podium > \.player-card-fire \{[^}]*\}/)[0];
   assert.match(rule, /overflow:hidden; border-radius:14px/, 'огонь не выходит за рамку карточки игрока');
   assert.doesNotMatch(rule, /mask|blur|gradient|border-image/, 'без масок и нарезки');
-  assert.match(css, /\.player-podium > \.player-card-fire img \{[^}]*inset:-6% -7%;[^}]*width:114%; height:112%; object-fit:fill;/, 'кадр увеличен и выходит за края');
+  assert.match(css, /\.player-podium > \.player-card-fire img \{[^}]*inset:0;[^}]*width:100%; height:100%;/);
+  assert.ok(fs.existsSync(path.join(root, 'tools/build-leader-fire.py')), 'скрипт сборки анимации в репозитории');
 });
 
 test('the leader fire frames have crisp flames: no translucent blurred glow layer', async () => {
   // В v4 внутрь шёл полупрозрачный тёмно-красный градиент («размытие»).
   // В v5 пиксель либо огонь, либо прозрачный — промежуточных значений мало.
   const { execFileSync } = await import('node:child_process');
-  const file = path.join(root, 'packs/media/ui/player-frame-ring-v5.webp');
+  const file = path.join(root, 'packs/media/ui/player-frame-ring-v6.webp');
   assert.ok(fs.existsSync(file));
-  assert.equal(fs.existsSync(path.join(root, 'packs/media/ui/player-frame-ring-v4.webp')), false, 'старый кадр удалён');
+  assert.equal(fs.existsSync(path.join(root, 'packs/media/ui/player-frame-ring-v5.webp')), false, 'старый кадр удалён');
   let out;
   try {
     out = execFileSync('python3', ['-c', `
