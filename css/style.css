@@ -5335,11 +5335,11 @@ body.voice-forced-muted .voice-btn.voice-on { box-shadow: 0 0 0 3px rgba(245, 19
 .player-podium > .player-card-fire { position:absolute; z-index:4; pointer-events:none; inset:0; overflow:hidden; border-radius:14px; }
 .player-podium > .player-card-fire img { position:absolute; inset:0; display:block; width:100%; height:100%; object-fit:fill; }
 /* Свет от огня лидера падает на всё вокруг: тёплый свет заливает задний фон
-   карточки (ярче у боков, где горит пламя), плашку счёта и самого персонажа —
+   карточки — сильный у боков, где горит пламя, и тусклый к центру, плашку счёта и самого персонажа —
    без обводки вокруг фигуры: тепло ложится прямо на картинку (см. .look-firelight)
    и на 3D-фигуру (точечные источники в avatars3d.js). Яркость мерцает, как пламя. */
 .player-podium > .player-card-firelight { position:absolute; z-index:1; inset:0; border-radius:14px; pointer-events:none; mix-blend-mode:screen;
-  background:radial-gradient(ellipse 62% 78% at 0% 50%,rgba(255,112,24,.5),rgba(255,96,20,.18) 55%,transparent 82%),radial-gradient(ellipse 62% 78% at 100% 50%,rgba(255,112,24,.5),rgba(255,96,20,.18) 55%,transparent 82%),linear-gradient(rgba(255,120,40,.12),rgba(255,90,20,.16));
+  background:linear-gradient(90deg,rgba(255,104,16,.72) 0%,rgba(255,112,22,.42) 9%,rgba(255,110,24,.16) 22%,rgba(255,100,20,.04) 36%,transparent 50%,rgba(255,100,20,.04) 64%,rgba(255,110,24,.16) 78%,rgba(255,112,22,.42) 91%,rgba(255,104,16,.72) 100%);
   animation:leader-firelight-flicker 2.3s linear infinite; }
 .player-podium.leader-fire .podium-score-card { animation:leader-firelight-score 1.9s linear infinite; }
 @keyframes leader-firelight-flicker { 0%{opacity:.78} 9%{opacity:1} 17%{opacity:.7} 26%{opacity:.92} 33%{opacity:.66} 45%{opacity:1} 52%{opacity:.8} 61%{opacity:.95} 70%{opacity:.68} 79%{opacity:.9} 88%{opacity:.74} 100%{opacity:.78} }
@@ -5349,9 +5349,9 @@ body.voice-forced-muted .voice-btn.voice-on { box-shadow: 0 0 0 3px rgba(245, 19
 .look-firelight-box { position:absolute; z-index:5; left:50%; bottom:0; height:100%; aspect-ratio:720 / 1024; transform:translateX(-50%); pointer-events:none; }
 .look-firelight { position:absolute; inset:0; display:block; pointer-events:none;
   -webkit-mask-size:100% 100%; mask-size:100% 100%; -webkit-mask-repeat:no-repeat; mask-repeat:no-repeat; }
-.look-firelight.warm { mix-blend-mode:soft-light; background:linear-gradient(90deg,rgba(255,104,16,.78) 0%,rgba(255,130,40,.42) 26%,rgba(255,150,60,.22) 50%,rgba(255,130,40,.42) 74%,rgba(255,104,16,.78) 100%);
+.look-firelight.warm { mix-blend-mode:soft-light; background:linear-gradient(90deg,rgba(255,96,12,1) 0%,rgba(255,110,24,.75) 16%,rgba(255,130,40,.3) 32%,rgba(255,140,50,.08) 50%,rgba(255,130,40,.3) 68%,rgba(255,110,24,.75) 84%,rgba(255,96,12,1) 100%);
   animation:leader-firelight-flicker 2.1s linear infinite; }
-.look-firelight.glow { mix-blend-mode:screen; background:linear-gradient(90deg,rgba(255,104,20,.26) 0%,rgba(255,120,30,.08) 22%,transparent 36%,transparent 64%,rgba(255,120,30,.08) 78%,rgba(255,104,20,.26) 100%);
+.look-firelight.glow { mix-blend-mode:screen; background:linear-gradient(90deg,rgba(255,100,16,.55) 0%,rgba(255,112,24,.28) 12%,rgba(255,120,30,.08) 26%,transparent 38%,transparent 62%,rgba(255,120,30,.08) 74%,rgba(255,112,24,.28) 88%,rgba(255,100,16,.55) 100%);
   animation:leader-firelight-flicker 1.7s linear infinite reverse; }
 @media (prefers-reduced-motion:reduce) { .player-podium > .player-card-fire,.player-podium > .player-card-firelight,.look-firelight-box { display:none; } .player-podium.leader-fire .podium-score-card { animation:none; } }
 
