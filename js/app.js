@@ -2935,7 +2935,7 @@ class SvoyaIgraApp {
     if (!this.avatarStageManagerPromise) {
       // Сначала готовые образы (лис нарисован целиком), и только для зверей без
       // образов грузится тяжёлая 3D-сцена.
-      this.avatarStageManagerPromise = import('./standing-looks.js?v=standing-looks-11')
+      this.avatarStageManagerPromise = import('./standing-looks.js?v=leader-firelight-1')
         .then(({ StandingLookManager }) => {
           this.avatarStageManager = new StandingLookManager();
           return this.avatarStageManager;
@@ -3334,7 +3334,7 @@ class SvoyaIgraApp {
     const species = this._speciesOfAvatar(this.profile.avatar);
     const caption = document.getElementById('cp-caption');
     this.conveyor = null;
-    const { hasStandingLooks, loadLookCatalog } = await import('./standing-looks.js?v=standing-looks-11');
+    const { hasStandingLooks, loadLookCatalog } = await import('./standing-looks.js?v=leader-firelight-1');
     if (!hasStandingLooks(species)) {
       track.innerHTML = '';
       if (caption) caption.textContent = 'Готовые образы для этого персонажа ещё не опубликованы.';
@@ -5965,12 +5965,12 @@ class SvoyaIgraApp {
           const isVoiceConnected = this._isInVoice(p.id);
           const isSpeaking = (this.voiceState?.speaking || []).includes(String(p.id));
           return `
-            <div class="player-podium ${isFalseStart ? 'false-start' : ''} ${showCursedFire ? 'cursed-mark-active' : ''} ${isAnswering ? 'answering' : ''} ${answeredCorrectly ? 'correct-answer' : ''} ${isChooser ? 'choosing' : ''} ${wasJustZeroed || (activeCurseOnPlayer && !isAnswering) ? 'zeroed-flash' : ''} ${isMe ? 'me' : ''} ${!p.online ? 'offline' : ''} ${isCategoryShooter ? 'category-turn-active' : ''}"
+            <div class="player-podium ${isFalseStart ? 'false-start' : ''} ${showCursedFire ? 'cursed-mark-active' : ''} ${isAnswering ? 'answering' : ''} ${answeredCorrectly ? 'correct-answer' : ''} ${isChooser ? 'choosing' : ''} ${wasJustZeroed || (activeCurseOnPlayer && !isAnswering) ? 'zeroed-flash' : ''} ${isMe ? 'me' : ''} ${!p.online ? 'offline' : ''} ${isCategoryShooter ? 'category-turn-active' : ''} ${fireLeaderId === p.id ? 'leader-fire' : ''}"
               data-player-id="${escapeHtml(p.id)}" style="--p-color: ${playerColor}" data-voice-connected="${isVoiceConnected ? 'true' : 'false'}">
-              ${fireLeaderId === p.id ? '<span class="player-card-fire" aria-hidden="true"><img src="./packs/media/ui/player-frame-ring-v9.webp?v=frame-ring-v9" alt=""></span>' : ''}
+              ${fireLeaderId === p.id ? '<span class="player-card-fire" aria-hidden="true"><img src="./packs/media/ui/player-frame-ring-v9.webp?v=frame-ring-v9" alt=""></span><span class="player-card-firelight" aria-hidden="true"></span>' : ''}
               <div class="podium-avatar-stage" data-avatar-stage data-player-id="${escapeHtml(p.id)}"
                 data-avatar="${escapeHtml(p.avatar || '')}" data-color="${playerColor}" data-look="${escapeHtml(JSON.stringify(normalizeLook(p.look)))}" data-score="${Number(p.score) || 0}"
-                data-answering="${isAnswering ? 'true' : 'false'}" data-rotatable="true">
+                data-answering="${isAnswering ? 'true' : 'false'}" data-leader-fire="${fireLeaderId === p.id ? 'true' : 'false'}" data-rotatable="true">
                 <div class="podium-stage-glow" aria-hidden="true"></div>
                 ${chatBubble ? `<div class="player-chat-bubble" role="status" aria-live="polite" title="Сообщение от ${escapeHtml(chatBubble.senderName)}">${escapeHtml(chatBubble.text)}</div>` : ''}
                 ${isAnswering ? `<svg class="podium-frame-runner" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">

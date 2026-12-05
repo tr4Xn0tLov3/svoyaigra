@@ -54,7 +54,7 @@ export class StandingLookManager {
    */
   _three3dManager() {
     if (!this.three3dPromise) {
-      this.three3dPromise = import('./avatars3d.js?v=podium-compact-v2')
+      this.three3dPromise = import('./avatars3d.js?v=leader-firelight-1')
         .then(({ AvatarStageManager }) => {
           this.three3d = new AvatarStageManager();
           return this.three3d;
@@ -109,9 +109,42 @@ export class StandingLookManager {
         frame.alt = '';
       }
       stage.classList.add('has-standing-look');
+      this._syncFireLight(stage, frame, stage.dataset.leaderFire === 'true');
     }
     if (needs3d) this._three3dManager().then((manager) => manager && manager.sync(row));
     else this.three3d?.sync(null);
+  }
+
+  /**
+   * Огонь лидера освещает фигуру: поверх картинки лежат слои, вырезанные по её
+   * силуэту. Тёплый свет с боков и яркая кайма по левому и правому контуру
+   * мерцают как пламя — края персонажа «загораются» от огня рядом.
+   */
+  _syncFireLight(stage, frame, on) {
+    let box = stage.querySelector('.look-firelight-box');
+    if (!on) { box?.remove(); return; }
+    if (!box) {
+      box = document.createElement('span');
+      box.className = 'look-firelight-box';
+      box.setAttribute('aria-hidden', 'true');
+      box.innerHTML = '<i class="look-firelight side"></i><i class="look-firelight rim left"></i><i class="look-firelight rim right"></i>';
+      stage.appendChild(box);
+    }
+    const fit = () => {
+      if (frame.naturalWidth && frame.naturalHeight) box.style.aspectRatio = `${frame.naturalWidth} / ${frame.naturalHeight}`;
+    };
+    if (frame.complete) fit(); else frame.addEventListener('load', fit, { once: true });
+    const src = frame.getAttribute('src');
+    if (!src) return;
+    const url = new URL(src, document.baseURI).href;
+    if (box.dataset.src === url) return;
+    box.dataset.src = url;
+    const mask = `url("${url}")`;
+    box.querySelectorAll('.look-firelight').forEach((layer) => {
+      const value = layer.classList.contains('rim') ? `${mask}, ${mask}` : mask;
+      layer.style.webkitMaskImage = value;
+      layer.style.maskImage = value;
+    });
   }
 
   _ensureFrame(stage) {

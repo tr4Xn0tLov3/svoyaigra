@@ -54,6 +54,25 @@ export function disposeObject(object) {
   object.traverse((node)=>{ if(node.geometry)node.geometry.dispose(); if(node.material)for(const mat of Array.isArray(node.material)?node.material:[node.material])mat.dispose(); });
 }
 
+// Огонь лидера освещает фигуру: по бокам стоят мерцающие тёплые источники света
+// (как настоящее пламя у краёв карточки). Края фигуры, одежда и голова
+// загораются оранжевыми отсветами, яркость и оттенок живут как у огня.
+const FIRE_LIGHT_SPOTS=[[-1.55,.55,.35,0],[-1.45,1.95,.25,1.7],[1.55,.55,.35,3.1],[1.45,1.95,.25,4.6]];
+function fireFlicker(time,seed){return .62+.16*Math.sin(time*9.3+seed)+.11*Math.sin(time*15.7+seed*2.3)+.07*Math.sin(time*23.1+seed*.7)+.05*Math.sin(time*4.1+seed*1.9);}
+function updateLeaderFireLight(model,time){
+  if(!model.fire&&!model.fireLights)return;
+  if(!model.fireLights){
+    model.fireLights=FIRE_LIGHT_SPOTS.map(([x,y,z,seed])=>{const light=new THREE.PointLight('#ff8a2a',0,6,2);light.position.set(x,y,z);light.userData.seed=seed;model.scene.add(light);return light;});
+    model.fireLevel=0;
+  }
+  model.fireLevel+=((model.fire?1:0)-model.fireLevel)*.12;
+  for(const light of model.fireLights){
+    const seed=light.userData.seed,flicker=fireFlicker(time,seed);
+    light.intensity=model.fireLevel*7.5*flicker;
+    light.color.setRGB(1,.42+.16*flicker,.10+.06*Math.sin(time*11+seed));
+  }
+}
+
 export class AvatarStageManager {
   constructor() {
     this.renderer=null; this.canvas=null; this.row=null; this.models=new Map(); this.disabled=false; this.lastFrame=0; this.lastWidth=0; this.lastHeight=0;
@@ -105,7 +124,7 @@ export class AvatarStageManager {
         applyOutfit(model.avatar,model.outfitGroups,look,color); model.lookKey=key;
       }
       const score=Number(stage.dataset.score)||0; if(model.previousScore!==null&&score>model.previousScore)model.cheerUntil=performance.now()+1100;
-      model.previousScore=score; model.answering=stage.dataset.answering==='true'; this._bindRotation(stage,id); if(model.avatar.texture?.userData?.ready)stage.classList.add('avatar-3d-ready');
+      model.previousScore=score; model.answering=stage.dataset.answering==='true'; model.fire=stage.dataset.leaderFire==='true'&&!window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches; this._bindRotation(stage,id); if(model.avatar.texture?.userData?.ready)stage.classList.add('avatar-3d-ready');
     }
     for(const [id,model] of this.models)if(!liveIds.has(id)){this.sceneRemove(model);disposeObject(model.avatar.root);this.models.delete(id);}
   }
@@ -146,6 +165,7 @@ export class AvatarStageManager {
       else if(now<model.cheerUntil){const progress=clamp((model.cheerUntil-now)/1100,0,1);model.avatar.rightArm.rotation.z=-1.15+progress*.36;model.avatar.leftArm.rotation.z=.55-progress*.35;model.avatar.root.rotation.z=Math.sin(time*7)*.045*progress;}
       else model.avatar.root.rotation.z=0;
       if(model.avatar.tail)model.avatar.tail.rotation.y=Math.sin(time*2.4+model.phase)*.20;
+      updateLeaderFireLight(model,time);
       this.renderer.render(model.scene,model.camera);
     }
     const maskImage=avatarMasks.length?avatarMasks.join(','):'none';
