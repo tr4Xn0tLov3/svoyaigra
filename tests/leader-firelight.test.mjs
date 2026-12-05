@@ -15,10 +15,11 @@ test('огонь лидера освещает персонажа, фон кар
   assert.match(app, /data-leader-fire="\$\{fireLeaderId === p\.id \? 'true' : 'false'\}"/, 'сцена знает, что рядом огонь');
   assert.match(app, /\$\{fireLeaderId === p\.id \? 'leader-fire' : ''\}/);
   assert.match(app, /<span class="player-card-firelight" aria-hidden="true"><\/span>/);
-  // Персонаж-картинка: слои по силуэту и кайма по контуру.
+  // Персонаж-картинка: тёплый свет по силуэту, без обводки вокруг фигуры.
   assert.match(looks, /this\._syncFireLight\(stage, frame, stage\.dataset\.leaderFire === 'true'\)/);
-  assert.match(looks, /look-firelight side.*look-firelight rim left.*look-firelight rim right/);
-  assert.match(css, /\.look-firelight\.rim \{[^}]*mask-composite:subtract/);
+  assert.match(looks, /look-firelight warm.*look-firelight glow/);
+  assert.doesNotMatch(looks + css, /look-firelight rim|look-firelight\.rim/, 'обводки свечения вокруг персонажа нет');
+  assert.match(css, /\.look-firelight\.warm \{[^}]*mix-blend-mode:soft-light/);
   assert.match(css, /\.player-podium > \.player-card-firelight \{[^}]*mix-blend-mode:screen/);
   assert.match(css, /\.player-podium\.leader-fire \.podium-score-card \{[^}]*animation:leader-firelight-score/);
   // 3D-персонажи: мерцающие точечные источники света по бокам.

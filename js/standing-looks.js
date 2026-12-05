@@ -117,8 +117,8 @@ export class StandingLookManager {
 
   /**
    * Огонь лидера освещает фигуру: поверх картинки лежат слои, вырезанные по её
-   * силуэту. Тёплый свет с боков и яркая кайма по левому и правому контуру
-   * мерцают как пламя — края персонажа «загораются» от огня рядом.
+   * силуэту, — тёплый оттенок и свет с боков ложатся прямо на персонажа
+   * и мерцают как пламя. Обводки вокруг фигуры нет.
    */
   _syncFireLight(stage, frame, on) {
     let box = stage.querySelector('.look-firelight-box');
@@ -127,7 +127,7 @@ export class StandingLookManager {
       box = document.createElement('span');
       box.className = 'look-firelight-box';
       box.setAttribute('aria-hidden', 'true');
-      box.innerHTML = '<i class="look-firelight side"></i><i class="look-firelight rim left"></i><i class="look-firelight rim right"></i>';
+      box.innerHTML = '<i class="look-firelight warm"></i><i class="look-firelight glow"></i>';
       stage.appendChild(box);
     }
     const fit = () => {
@@ -141,9 +141,8 @@ export class StandingLookManager {
     box.dataset.src = url;
     const mask = `url("${url}")`;
     box.querySelectorAll('.look-firelight').forEach((layer) => {
-      const value = layer.classList.contains('rim') ? `${mask}, ${mask}` : mask;
-      layer.style.webkitMaskImage = value;
-      layer.style.maskImage = value;
+      layer.style.webkitMaskImage = mask;
+      layer.style.maskImage = mask;
     });
   }
 

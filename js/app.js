@@ -2935,7 +2935,7 @@ class SvoyaIgraApp {
     if (!this.avatarStageManagerPromise) {
       // Сначала готовые образы (лис нарисован целиком), и только для зверей без
       // образов грузится тяжёлая 3D-сцена.
-      this.avatarStageManagerPromise = import('./standing-looks.js?v=leader-firelight-1')
+      this.avatarStageManagerPromise = import('./standing-looks.js?v=leader-firelight-2')
         .then(({ StandingLookManager }) => {
           this.avatarStageManager = new StandingLookManager();
           return this.avatarStageManager;
@@ -3334,7 +3334,7 @@ class SvoyaIgraApp {
     const species = this._speciesOfAvatar(this.profile.avatar);
     const caption = document.getElementById('cp-caption');
     this.conveyor = null;
-    const { hasStandingLooks, loadLookCatalog } = await import('./standing-looks.js?v=leader-firelight-1');
+    const { hasStandingLooks, loadLookCatalog } = await import('./standing-looks.js?v=leader-firelight-2');
     if (!hasStandingLooks(species)) {
       track.innerHTML = '';
       if (caption) caption.textContent = 'Готовые образы для этого персонажа ещё не опубликованы.';

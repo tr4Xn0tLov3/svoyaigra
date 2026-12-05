@@ -5334,26 +5334,25 @@ body.voice-forced-muted .voice-btn.voice-on { box-shadow: 0 0 0 3px rgba(245, 19
    Кадр лежит ровно по карточке и не выходит за рамку. */
 .player-podium > .player-card-fire { position:absolute; z-index:4; pointer-events:none; inset:0; overflow:hidden; border-radius:14px; }
 .player-podium > .player-card-fire img { position:absolute; inset:0; display:block; width:100%; height:100%; object-fit:fill; }
-/* Свет от огня лидера падает на всё вокруг: на фон карточки (тёплые пятна у
-   боков), на плашку счёта и на самого персонажа (см. .look-firelight ниже и
-   точечные источники света в 3D-сцене). Яркость неровно мерцает, как пламя. */
+/* Свет от огня лидера падает на всё вокруг: тёплый свет заливает задний фон
+   карточки (ярче у боков, где горит пламя), плашку счёта и самого персонажа —
+   без обводки вокруг фигуры: тепло ложится прямо на картинку (см. .look-firelight)
+   и на 3D-фигуру (точечные источники в avatars3d.js). Яркость мерцает, как пламя. */
 .player-podium > .player-card-firelight { position:absolute; z-index:1; inset:0; border-radius:14px; pointer-events:none; mix-blend-mode:screen;
-  background:radial-gradient(ellipse 34% 62% at 0% 52%,rgba(255,112,24,.34),transparent 72%),radial-gradient(ellipse 34% 62% at 100% 48%,rgba(255,112,24,.34),transparent 72%);
+  background:radial-gradient(ellipse 62% 78% at 0% 50%,rgba(255,112,24,.5),rgba(255,96,20,.18) 55%,transparent 82%),radial-gradient(ellipse 62% 78% at 100% 50%,rgba(255,112,24,.5),rgba(255,96,20,.18) 55%,transparent 82%),linear-gradient(rgba(255,120,40,.12),rgba(255,90,20,.16));
   animation:leader-firelight-flicker 2.3s linear infinite; }
 .player-podium.leader-fire .podium-score-card { animation:leader-firelight-score 1.9s linear infinite; }
 @keyframes leader-firelight-flicker { 0%{opacity:.78} 9%{opacity:1} 17%{opacity:.7} 26%{opacity:.92} 33%{opacity:.66} 45%{opacity:1} 52%{opacity:.8} 61%{opacity:.95} 70%{opacity:.68} 79%{opacity:.9} 88%{opacity:.74} 100%{opacity:.78} }
 @keyframes leader-firelight-score { 0%,100%{box-shadow:-4px 0 12px -3px rgba(255,110,20,.5),4px 0 12px -3px rgba(255,110,20,.42),0 7px 18px rgba(0,0,0,.24)} 23%{box-shadow:-5px 0 14px -3px rgba(255,130,30,.68),4px 0 11px -3px rgba(255,110,20,.36),0 7px 18px rgba(0,0,0,.24)} 47%{box-shadow:-3px 0 10px -3px rgba(255,100,20,.4),5px 0 14px -3px rgba(255,135,35,.62),0 7px 18px rgba(0,0,0,.24)} 71%{box-shadow:-5px 0 13px -3px rgba(255,125,28,.6),5px 0 13px -3px rgba(255,120,28,.56),0 7px 18px rgba(0,0,0,.24)} }
-/* Персонаж-картинка: слои по силуэту образа (маска = та же картинка). */
+/* Персонаж-картинка: тёплый свет ложится прямо на фигуру — слой вырезан по её
+   силуэту (маска = та же картинка), ничего не выходит за контур. */
 .look-firelight-box { position:absolute; z-index:5; left:50%; bottom:0; height:100%; aspect-ratio:720 / 1024; transform:translateX(-50%); pointer-events:none; }
-.look-firelight { position:absolute; inset:0; display:block; mix-blend-mode:screen; pointer-events:none;
+.look-firelight { position:absolute; inset:0; display:block; pointer-events:none;
   -webkit-mask-size:100% 100%; mask-size:100% 100%; -webkit-mask-repeat:no-repeat; mask-repeat:no-repeat; }
-.look-firelight.side { background:linear-gradient(90deg,rgba(255,116,26,.62) 0%,rgba(255,140,40,.22) 24%,transparent 42%,transparent 58%,rgba(255,140,40,.22) 76%,rgba(255,116,26,.62) 100%);
+.look-firelight.warm { mix-blend-mode:soft-light; background:linear-gradient(90deg,rgba(255,104,16,.78) 0%,rgba(255,130,40,.42) 26%,rgba(255,150,60,.22) 50%,rgba(255,130,40,.42) 74%,rgba(255,104,16,.78) 100%);
   animation:leader-firelight-flicker 2.1s linear infinite; }
-/* Кайма по контуру: силуэт минус тот же силуэт, сдвинутый вглубь на 4px. */
-.look-firelight.rim { -webkit-mask-composite:source-out; mask-composite:subtract; background:linear-gradient(180deg,#ffd27a 0%,#ffa23a 45%,#ff6a12 100%); }
-.look-firelight.rim.left { -webkit-mask-position:0 0,4px 0; mask-position:0 0,4px 0; animation:leader-firelight-rim 1.7s linear infinite; }
-.look-firelight.rim.right { -webkit-mask-position:0 0,-4px 0; mask-position:0 0,-4px 0; animation:leader-firelight-rim 1.45s linear infinite reverse; }
-@keyframes leader-firelight-rim { 0%{opacity:.62} 12%{opacity:.95} 21%{opacity:.55} 34%{opacity:.88} 43%{opacity:.7} 55%{opacity:1} 66%{opacity:.6} 78%{opacity:.9} 89%{opacity:.66} 100%{opacity:.62} }
+.look-firelight.glow { mix-blend-mode:screen; background:linear-gradient(90deg,rgba(255,104,20,.26) 0%,rgba(255,120,30,.08) 22%,transparent 36%,transparent 64%,rgba(255,120,30,.08) 78%,rgba(255,104,20,.26) 100%);
+  animation:leader-firelight-flicker 1.7s linear infinite reverse; }
 @media (prefers-reduced-motion:reduce) { .player-podium > .player-card-fire,.player-podium > .player-card-firelight,.look-firelight-box { display:none; } .player-podium.leader-fire .podium-score-card { animation:none; } }
 
 /* Кляксы: на рамке игрока, накрытого грязным экраном, на всю рамку проигрывается анимация. Эффект на самом игроке не меняется. */
