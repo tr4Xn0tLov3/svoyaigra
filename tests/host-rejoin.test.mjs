@@ -15,3 +15,12 @@ test('ведущий, открывший свою ссылку-приглаше�
   assert.equal((src.match(/id="btn-resume-host-room"/g) || []).length, 1);
   assert.match(src, /_renderHostRecoveryCallout\(recovery\) \{/);
 });
+
+test('выход ведущего не удаляет резервную копию, а помечает её; главный экран её не предлагает', () => {
+  assert.match(src, /this\._markHostBackupExited\(\);/);
+  assert.match(src, /_markHostBackupExited\(\) \{[\s\S]{0,300}exited: true/);
+  assert.match(src, /recovery && !recovery\.exited \? this\._renderHostRecoveryCallout/);
+  // В _leaveRoom резервную копию ведущего больше не удаляем.
+  const leave = src.slice(src.indexOf('  _leaveRoom() {'), src.indexOf('  _applyCustomPackObject('));
+  assert.doesNotMatch(leave, /removeItem\('si_host_room_backup'\)/);
+});

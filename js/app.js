@@ -1442,6 +1442,16 @@ class SvoyaIgraApp {
     return `<section class="host-recovery-callout"><div><strong>🎙️ Комната ведущего сохранена</strong><span>Код ${escapeHtml(recovery.roomCode)} · можно восстановить в этом браузере</span></div><button class="btn btn-secondary" id="btn-resume-host-room">↩ Вернуться в комнату</button></section>`;
   }
 
+  _markHostBackupExited() {
+    try {
+      const backup = JSON.parse(localStorage.getItem('si_host_room_backup') || 'null');
+      if (!backup) return;
+      localStorage.setItem('si_host_room_backup', JSON.stringify({ ...backup, exited: true }));
+    } catch (err) {
+      console.warn('Не удалось пометить комнату как покинутую:', err);
+    }
+  }
+
   _getHostRecoveryBackup() {
     try {
       const backup = JSON.parse(localStorage.getItem('si_host_room_backup') || 'null');
@@ -2381,8 +2391,10 @@ class SvoyaIgraApp {
     this.soloMode = false;
     sessionStorage.removeItem('si_active_player_session');
     if (wasHost) {
+      // Копию комнаты не удаляем: по ссылке-приглашению ведущий сможет вернуться.
+      // Помечаем как вышедшую, чтобы главный экран её не предлагал.
       sessionStorage.removeItem('si_host_room_active');
-      localStorage.removeItem('si_host_room_backup');
+      this._markHostBackupExited();
     }
     clearTimeout(this.hostBackupTimer);
     this.hostBackupTimer = null;
@@ -3328,7 +3340,7 @@ class SvoyaIgraApp {
     const recovery = this._getHostRecoveryBackup();
     if (view === 'menu') {
       content = `
-        ${recovery ? this._renderHostRecoveryCallout(recovery) : ''}
+        ${recovery && !recovery.exited ? this._renderHostRecoveryCallout(recovery) : ''}
         <section class="game-menu-hero glass-panel">
           <div class="game-menu-copy">
             <div class="panel-tag">🎮 ВЫБЕРИ СВОЮ РОЛЬ</div>
