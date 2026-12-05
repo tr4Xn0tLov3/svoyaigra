@@ -5337,12 +5337,32 @@ body.voice-forced-muted .voice-btn.voice-on { box-shadow: 0 0 0 3px rgba(245, 19
 /* Огонь лидера идёт по внутреннему краю рамки карточки. Оверлей занимает внутреннюю
    часть карточки; маска (SVG) оставляет полосу у рамки и мягко вырезает центр.
    Радиус 14px = внутренний радиус рамки карточки (16px минус толщина рамки 2px). */
+/* Огонь лидера: тонкая полоса по краю карточки. Кадры рамки режутся по 9 частям
+   (border-image), поэтому языки пламени сохраняют форму, но полоса тоньше.
+   У самих кадров внутренний край — прямая размытая линия, поэтому языки плавно
+   гасятся маской к центру: края анимации не видно, огонь будто идёт от рамки. */
 .player-podium > .player-card-fire {
+  --fire-w:24px; --fire-solid:8px;
   position:absolute; z-index:4; pointer-events:none; inset:0; overflow:hidden; border-radius:14px;
-  -webkit-mask-image:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1000 1000' preserveAspectRatio='none'><defs><filter id='b' x='-20%' y='-20%' width='140%' height='140%'><feGaussianBlur stdDeviation='14'/></filter></defs><rect width='1000' height='1000' fill='%23fff'/><rect x='190' y='140' width='620' height='720' rx='90' fill='%23000' filter='url(%23b)'/></svg>"); -webkit-mask-size:100% 100%;
-  mask-image:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1000 1000' preserveAspectRatio='none'><defs><filter id='b' x='-20%' y='-20%' width='140%' height='140%'><feGaussianBlur stdDeviation='14'/></filter></defs><rect width='1000' height='1000' fill='%23fff'/><rect x='190' y='140' width='620' height='720' rx='90' fill='%23000' filter='url(%23b)'/></svg>"); mask-size:100% 100%;
+  box-sizing:border-box; border:var(--fire-w) solid transparent;
+  border-image:url("../packs/media/ui/player-frame-ring-v4.webp?v=frame-ring-v4") 64 / var(--fire-w) / 0 stretch;
+  -webkit-mask-image:
+    linear-gradient(to right, #000 var(--fire-solid), transparent var(--fire-w)),
+    linear-gradient(to left, #000 var(--fire-solid), transparent var(--fire-w)),
+    linear-gradient(to bottom, #000 var(--fire-solid), transparent var(--fire-w)),
+    linear-gradient(to top, #000 var(--fire-solid), transparent var(--fire-w));
+  mask-image:
+    linear-gradient(to right, #000 var(--fire-solid), transparent var(--fire-w)),
+    linear-gradient(to left, #000 var(--fire-solid), transparent var(--fire-w)),
+    linear-gradient(to bottom, #000 var(--fire-solid), transparent var(--fire-w)),
+    linear-gradient(to top, #000 var(--fire-solid), transparent var(--fire-w));
+  -webkit-mask-composite:source-over; mask-composite:add;
 }
-.player-podium > .player-card-fire img { position:absolute; inset:0; display:block; width:100%; height:100%; object-fit:fill; }
+/* Картинка остаётся в разметке как предзагрузка кадров, рисует огонь border-image. */
+.player-podium > .player-card-fire img { display:none; }
+@media (max-width:700px) {
+  .player-podium > .player-card-fire { --fire-w:18px; --fire-solid:6px; }
+}
 @media (prefers-reduced-motion:reduce) { .player-podium > .player-card-fire { display:none; } }
 
 /* Кляксы: на рамке игрока, накрытого грязным экраном, на всю рамку проигрывается анимация. Эффект на самом игроке не меняется. */

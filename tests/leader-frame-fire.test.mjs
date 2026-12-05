@@ -20,5 +20,16 @@ test('огонь лидера: рамка на всю карточку игро�
   assert.match(css, /\.player-podium > \.player-card-fire \{[^}]*pointer-events:none/);
   assert.match(css, /\.player-podium > \.player-card-fire \{[^}]*inset:0/);
   assert.match(css, /\.player-podium > \.player-card-fire \{[^}]*border-radius:14px/);
-  assert.match(css, /mask-image:url\("data:image\/svg\+xml/);
+  // Мягкий внутренний край даёт маска из градиентов (см. тест ниже).
+  assert.match(css, /\.player-podium > \.player-card-fire \{[^}]*mask-image:/);
+});
+
+test('the leader fire is a thin 9-slice band with a soft inner edge, not the full stretched frame', () => {
+  const css = fs.readFileSync(path.join(root, 'css/style.css'), 'utf8');
+  const rule = css.match(/\.player-podium > \.player-card-fire \{[^}]*\}/)[0];
+  assert.match(rule, /border-image:url\("\.\.\/packs\/media\/ui\/player-frame-ring-v4\.webp[^"]*"\) 64 \/ var\(--fire-w\)/, 'кадры режутся по 9 частям');
+  assert.match(rule, /--fire-w:24px/, 'полоса огня тонкая');
+  assert.match(rule, /mask-image:\s*linear-gradient\(to right, #000 var\(--fire-solid\), transparent var\(--fire-w\)\)/, 'языки гаснут к центру');
+  assert.doesNotMatch(rule, /feGaussianBlur/, 'старая маска с прямыми краями убрана');
+  assert.match(css, /\.player-podium > \.player-card-fire img \{ display:none; \}/);
 });
