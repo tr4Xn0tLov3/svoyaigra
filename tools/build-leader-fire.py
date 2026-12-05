@@ -1,45 +1,48 @@
 #!/usr/bin/env python3
-"""Огненная рамка лидера: процедурная мультяшная анимация с цельными языками.
+"""Огонь лидера: прежняя анимация пламени (v4) без обрезки.
 
-Классический «toon fire»: градиент от края карточки + бегущий внутрь
-фрактальный шум, разбитый на 4 цветовых слоя. Языки пламени растут от
-краёв внутрь и сами сходят на нет — без обрезок, масок и размытия.
-Шум зациклен и по периметру, и по времени — анимация бесшовная.
+В исходных кадрах v4 языки пламени срезаны прямоугольником, а внутрь шёл
+полупрозрачный тёмно-красный градиент («размытие»). Скрипт берёт те же
+40 кадров и:
+  1. оставляет только сами языки пламени — полностью непрозрачными
+     (тёмный фон между ними становится прозрачным, градиент убран);
+  2. заканчивает языки естественными кончиками: огонь гасится движущимся
+     «языковым» контуром, который всегда короче места обрезки исходника,
+     поэтому прямой срез нигде не виден.
 
-Запуск: python3 tools/build-leader-fire.py → packs/media/ui/player-frame-ring-v6.webp
+Исходник: git show 33d5bcc:packs/media/ui/player-frame-ring-v4.webp > /tmp/v4.webp
+Запуск:   python3 tools/build-leader-fire.py /tmp/v4.webp
+Результат: packs/media/ui/player-frame-ring-v7.webp
 """
 import math
 import os
+import sys
 import numpy as np
 from PIL import Image
 
-W, H = 320, 400           # пропорции карточки игрока (4:5)
-SS = 2                    # суперсэмплинг для гладких краёв
-FRAMES = int(os.environ.get('FIRE_FRAMES', 40))
-FRAME_MS = 40
-REACH = float(os.environ.get('FIRE_REACH', 62))   # макс. длина языков, px
-OUT = os.environ.get('FIRE_OUT', 'packs/media/ui/player-frame-ring-v6.webp')
-SEED = int(os.environ.get('FIRE_SEED', 7))
+SRC = sys.argv[1] if len(sys.argv) > 1 else '/tmp/v4.webp'
+OUT = os.environ.get('FIRE_OUT', 'packs/media/ui/player-frame-ring-v7.webp')
+LIMIT = float(os.environ.get('FIRE_LIMIT', 40))   # дальше этого (px) языки не заходят
+ONLY = os.environ.get('FIRE_ONLY')                # отладка: номера кадров через запятую
 
-rng = np.random.default_rng(SEED)
-w, h = W * SS, H * SS
-yy, xx = np.mgrid[0:h, 0:w].astype(np.float64) + 0.5
-cx, cy = w / 2, h / 2
+src = Image.open(SRC)
+W, H = src.size
+N = src.n_frames
+rng = np.random.default_rng(7)
 
-# Расстояние до края карточки (скруглённый прямоугольник).
-r = 0.08 * w
-qx = np.abs(xx - cx) - (w / 2 - r)
-qy = np.abs(yy - cy) - (h / 2 - r)
+yy, xx = np.mgrid[0:H, 0:W].astype(np.float64) + 0.5
+cx, cy = W / 2, H / 2
+r = 0.08 * W
+qx = np.abs(xx - cx) - (W / 2 - r)
+qy = np.abs(yy - cy) - (H / 2 - r)
 outside = np.hypot(np.maximum(qx, 0), np.maximum(qy, 0)) + np.minimum(np.maximum(qx, qy), 0)
-d = np.maximum(0.0, r - outside) / SS            # px от края внутрь (в масштабе W×H)
+d = np.maximum(0.0, r - outside)                  # px от края внутрь
 
-# Координата вдоль периметра: угол (непрерывен по кругу) → длина периметра.
 PERIM = 2 * (W + H)
-theta = np.arctan2((yy - cy) / h, (xx - cx) / w)
-u = (theta / (2 * math.pi) + 0.5) * PERIM        # 0…PERIM, бесшовно
+theta = np.arctan2((yy - cy) / H, (xx - cx) / W)
+u = (theta / (2 * math.pi) + 0.5) * PERIM
 
 def tile_noise(u, v, cell, pu, pv, grid):
-    """Гладкий value-noise, периодичный по u (pu клеток) и v (pv клеток)."""
     gu, gv = u / cell, v / cell
     iu, iv = np.floor(gu).astype(int), np.floor(gv).astype(int)
     fu, fv = gu - iu, gv - iv
@@ -50,44 +53,45 @@ def tile_noise(u, v, cell, pu, pv, grid):
     e = grid[(iu + 1) % pu, (iv + 1) % pv]
     return (a * (1 - su) + b * su) * (1 - sv) + (c * (1 - su) + e * su) * sv
 
-# Октавы шума. По v период = путь, который пламя проходит за цикл.
-# Клетки вытянуты внутрь (по v) — получаются длинные языки, а не пятна.
-OCTAVES = [(22.0, 2.4, 1.0), (11.0, 2.0, 0.5), (5.5, 1.6, 0.25)]
-LOOP_V = 211.2           # px за цикл (кратно размерам клеток)
+OCTAVES = [(20.0, 2.4, 1.0), (10.0, 2.0, 0.5), (5.0, 1.6, 0.25)]
+LOOP_V = 192.0
 grids = []
 for cell, stretch, amp in OCTAVES:
-    cu = PERIM / max(1, round(PERIM / cell))
-    cv = LOOP_V / max(1, round(LOOP_V / (cell * stretch)))
-    grids.append((cu, cv, round(PERIM / cu), round(LOOP_V / cv), rng.random((round(PERIM / cu), round(LOOP_V / cv))), amp))
+    pu = max(1, round(PERIM / cell)); cu = PERIM / pu
+    pv = max(1, round(LOOP_V / (cell * stretch))); cv = LOOP_V / pv
+    grids.append((cu, cv, pu, pv, rng.random((pu, pv)), amp))
 
-def fbm(u, v):
-    acc = np.zeros_like(u)
-    tot = 0.0
+def fbm(v):
+    acc = np.zeros_like(u); tot = 0.0
     for cu, cv, pu, pv, grid, amp in grids:
-        # tile_noise работает с квадратной клеткой cu — сжимаем v под cv.
-        acc += amp * tile_noise(u, v * (cu / cv), cu, pu, pv, grid)
-        tot += amp
+        acc += amp * tile_noise(u, v * (cu / cv), cu, pu, pv, grid); tot += amp
     return acc / tot
 
-# Палитра в духе прежней анимации: тёмно-красный контур → оранжевый → жёлтый → светлое ядро.
-PAL = [(0.00, (190, 30, 6)), (0.10, (245, 90, 0)), (0.30, (255, 176, 8)), (0.74, (255, 238, 150))]
+def tongue_field(t):
+    """Поле языков: >0 внутри пламени. Даже самые длинные кончики (при
+    минимуме шума) сходят на нет раньше LIMIT — жёсткого среза нет."""
+    n = fbm(d - LOOP_V * t)
+    reach = LIMIT / 1.3
+    return (1 - d / reach) * 1.3 - (n - 0.5) * 1.5 - 0.3
 
-frames = []
-for fi in range(FRAMES):
-    t = fi / FRAMES
-    v = d - LOOP_V * t                                   # шум бежит от края внутрь
-    n = fbm(u, v)
-    # Медленная «дышащая» высота вдоль края, тоже зациклена.
-    breathe = 0.85 + 0.15 * np.sin(2 * math.pi * (u / PERIM * 5 + t) + 1.3)
-    shape = 1 - d / (REACH * breathe)
-    val = shape * 1.3 - (n - 0.5) * 1.5 - 0.3
-    rgb = np.zeros((h, w, 3))
-    for lo, col in PAL:
-        rgb[val > lo] = col
-    alpha = np.clip(val / 0.02, 0, 1)                    # чёткая граница, без размытия
-    img = Image.fromarray(np.dstack([rgb, alpha * 255]).astype('uint8'), 'RGBA')
-    frames.append(img.resize((W, H), Image.LANCZOS))
+frames, durs = [], []
+idx = range(N) if not ONLY else [int(i) for i in ONLY.split(',')]
+for i in idx:
+    src.seek(i)
+    durs.append(src.info.get('duration', 30))
+    a = np.array(src.convert('RGBA')).astype(np.float64)
+    rgb, al = a[:, :, :3], a[:, :, 3]
+    lum = 0.3 * rgb[:, :, 0] + 0.59 * rgb[:, :, 1] + 0.11 * rgb[:, :, 2]
+    flame = np.clip((lum - 70) / 40, 0, 1); flame = flame * flame * (3 - 2 * flame)
+    valid = np.clip(al / 3, 0, 1)                       # где у исходника есть пиксели
+    tf = tongue_field(i / N)
+    alpha = flame * valid * np.clip(tf / 0.03, 0, 1)
+    # Где контур языка срезает пламя исходника — тёмно-красная обводка,
+    # как у остальных языков: кончик выглядит нарисованным, а не обрезанным.
+    rim = (tf < 0.09)[..., None]
+    rgb = np.where(rim, np.array([196.0, 34.0, 6.0]), rgb)
+    frames.append(Image.fromarray(np.dstack([rgb, alpha * 255]).astype('uint8'), 'RGBA'))
 
-frames[0].save(OUT, save_all=True, append_images=frames[1:], duration=FRAME_MS,
+frames[0].save(OUT, save_all=True, append_images=frames[1:], duration=durs,
                loop=0, quality=88, method=6)
 print('saved', OUT, len(frames))

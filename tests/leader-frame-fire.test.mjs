@@ -11,10 +11,10 @@ const css = fs.readFileSync(path.join(root, 'css/style.css'), 'utf8');
 test('огонь лидера: рамка на всю карточку игрока, старого огня нет', () => {
   // Новый оверлей вставляется в карточку, а не в блок образа.
   assert.match(app, /fireLeaderId === p\.id \? '<span class="player-card-fire"/);
-  assert.match(app, /player-frame-ring-v6\.webp/);
+  assert.match(app, /player-frame-ring-v7\.webp/);
   assert.equal(/player-frame-fire/.test(app), false, 'старый огонь удалён из разметки');
   assert.equal(/player-frame-fire/.test(css), false, 'старый огонь удалён из CSS');
-  assert.ok(fs.existsSync(path.join(root, 'packs/media/ui/player-frame-ring-v6.webp')), 'ассет рамки на месте');
+  assert.ok(fs.existsSync(path.join(root, 'packs/media/ui/player-frame-ring-v7.webp')), 'ассет рамки на месте');
   assert.equal(fs.existsSync(path.join(root, 'packs/media/ui/player-frame-fire-v2.webp')), false, 'старый ассет удалён');
   // Оверлей не перехватывает клики и уходит за края карточки.
   assert.match(css, /\.player-podium > \.player-card-fire \{[^}]*pointer-events:none/);
@@ -34,9 +34,9 @@ test('the leader fire frames have crisp flames: no translucent blurred glow laye
   // В v4 внутрь шёл полупрозрачный тёмно-красный градиент («размытие»).
   // В v5 пиксель либо огонь, либо прозрачный — промежуточных значений мало.
   const { execFileSync } = await import('node:child_process');
-  const file = path.join(root, 'packs/media/ui/player-frame-ring-v6.webp');
+  const file = path.join(root, 'packs/media/ui/player-frame-ring-v7.webp');
   assert.ok(fs.existsSync(file));
-  assert.equal(fs.existsSync(path.join(root, 'packs/media/ui/player-frame-ring-v5.webp')), false, 'старый кадр удалён');
+  assert.equal(fs.existsSync(path.join(root, 'packs/media/ui/player-frame-ring-v6.webp')), false, 'старый кадр удалён');
   let out;
   try {
     out = execFileSync('python3', ['-c', `
