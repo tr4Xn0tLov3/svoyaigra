@@ -14,9 +14,7 @@ const three = read('js/avatars3d.js');
 test('огонь лидера освещает персонажа, фон карточки и плашку счёта', () => {
   assert.match(app, /data-leader-fire="\$\{fireLeaderId === p\.id \? 'true' : 'false'\}"/, 'сцена знает, что рядом огонь');
   assert.match(app, /\$\{fireLeaderId === p\.id \? 'leader-fire' : ''\}/);
-  // Свет на фоне — тот же кадр огня (синхронно), размытый в пятно света.
-  assert.match(app, /<span class="player-card-firelight" aria-hidden="true"><img class="wide" src="\.\/packs\/media\/ui\/player-frame-ring-v9\.webp\?v=frame-ring-v9" alt=""><img class="near" src="\.\/packs\/media\/ui\/player-frame-ring-v9\.webp\?v=frame-ring-v9" alt=""><\/span>/);
-  assert.match(css, /\.player-card-firelight img\.near \{[^}]*filter:blur\(/);
+  assert.match(app, /<span class="player-card-firelight" aria-hidden="true"><\/span>/);
   // Персонаж-картинка: тёплый свет по силуэту, без обводки вокруг фигуры.
   assert.match(looks, /this\._syncFireLight\(stage, frame, stage\.dataset\.leaderFire === 'true'\)/);
   assert.match(looks, /look-firelight warm.*look-firelight glow/);
