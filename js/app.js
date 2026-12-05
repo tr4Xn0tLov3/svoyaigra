@@ -1438,6 +1438,10 @@ class SvoyaIgraApp {
     this._onHostEngineChange();
   }
 
+  _renderHostRecoveryCallout(recovery) {
+    return `<section class="host-recovery-callout"><div><strong>🎙️ Комната ведущего сохранена</strong><span>Код ${escapeHtml(recovery.roomCode)} · можно восстановить в этом браузере</span></div><button class="btn btn-secondary" id="btn-resume-host-room">↩ Вернуться в комнату</button></section>`;
+  }
+
   _getHostRecoveryBackup() {
     try {
       const backup = JSON.parse(localStorage.getItem('si_host_room_backup') || 'null');
@@ -3321,10 +3325,10 @@ class SvoyaIgraApp {
     `;
     let content = '';
 
+    const recovery = this._getHostRecoveryBackup();
     if (view === 'menu') {
-      const recovery = this._getHostRecoveryBackup();
       content = `
-        ${recovery ? `<section class="host-recovery-callout"><div><strong>🎙️ Комната ведущего сохранена</strong><span>Код ${escapeHtml(recovery.roomCode)} · можно восстановить в этом браузере</span></div><button class="btn btn-secondary" id="btn-resume-host-room">↩ Вернуться в комнату</button></section>` : ''}
+        ${recovery ? this._renderHostRecoveryCallout(recovery) : ''}
         <section class="game-menu-hero glass-panel">
           <div class="game-menu-copy">
             <div class="panel-tag">🎮 ВЫБЕРИ СВОЮ РОЛЬ</div>
@@ -3362,7 +3366,10 @@ class SvoyaIgraApp {
     } else if (view === 'settings') {
       content = this._renderProfileEditorPanel(false);
     } else if (view === 'player') {
+      const joinRoom = String(this.drafts.joinCode || '').trim().toUpperCase();
+      const ownRoom = joinRoom && recovery && recovery.roomCode === joinRoom;
       content = `
+        ${ownRoom ? this._renderHostRecoveryCallout(recovery) : ''}
         <section class="home-flow-panel glass-panel">
           <button class="btn btn-ghost btn-sm home-back-button" data-home-view="role">← Выбор роли</button>
           <div class="panel-tag">🎯 ИГРАТЬ</div><h2>Один или с компанией?</h2>
