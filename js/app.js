@@ -61,7 +61,7 @@ function wheelPositions(count) {
 // Повторная отправка «тяну карту», если ответ хоста не пришёл (обрыв связи).
 const SHUFFLER_DRAW_RETRY_MS = 2500;
 // «Грабёж»: поток монет со шлейфами (кадры готовит tools/build-steal-coins.py).
-const SCORE_STEAL_COINS_SRC = './packs/media/ui/score-steal-coins.webp?v=steal-coins-1';
+const SCORE_STEAL_COINS_SRC = './packs/media/ui/score-steal-coins.webp?v=steal-coins-2';
 
 const AVATAR_META = {
   './packs/media/avatars/animal-cat.jpg': { name: 'Кошка', glyph: '🐱' },

@@ -12,7 +12,9 @@ from PIL import Image
 
 SRC = sys.argv[1]
 OUT = sys.argv[2] if len(sys.argv) > 2 else 'packs/media/ui/score-steal-coins.webp'
-CROP = (24, 34, 456, 244)        # поле, где летят монеты (с запасом под свечение)
+CROP = (24, 34, 456, 244)
+GAIN = float(__import__('os').environ.get('COINS_GAIN', 1.2))      # плотность свечения
+BRIGHT = float(__import__('os').environ.get('COINS_BRIGHT', 1.35))  # яркость относительно исходника        # поле, где летят монеты (с запасом под свечение)
 
 src = Image.open(SRC)
 frames, durs = [], []
@@ -24,9 +26,11 @@ bg = np.min(frames, axis=0)
 out = []
 for f in frames:
     d = np.clip(f - bg - 3, 0, None)
-    a = np.clip(d.max(axis=2) / 190.0, 0, 1)
-    rgb = np.where(a[..., None] > 0, d / np.maximum(a[..., None], 1e-6) * (190.0 / 255.0), 0)
-    rgb = np.clip(rgb * 255.0 / 190.0, 0, 255)
+    dmax = d.max(axis=2)
+    # Ярче исходника: каждая точка светит в BRIGHT раз сильнее (рисунок монет
+    # сохраняется), свечение плотнее в GAIN раз.
+    a = np.clip(dmax * GAIN / 190.0, 0, 1)
+    rgb = np.clip(d * BRIGHT / np.maximum(a, 1e-6)[..., None], 0, 255)
     im = Image.fromarray(np.dstack([rgb, a * 255]).astype('uint8'), 'RGBA').crop(CROP)
     out.append(im)
 out[0].save(OUT, save_all=True, append_images=out[1:], duration=30, loop=0, quality=65, alpha_quality=80, method=4)
