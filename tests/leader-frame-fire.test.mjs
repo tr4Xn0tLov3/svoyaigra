@@ -24,12 +24,11 @@ test('огонь лидера: рамка на всю карточку игро�
   assert.match(css, /\.player-podium > \.player-card-fire \{[^}]*mask-image:/);
 });
 
-test('the leader fire is a thin 9-slice band with a soft inner edge, not the full stretched frame', () => {
+test('the leader fire forms a soft oval: 9-slice flames masked by an ellipse', () => {
   const css = fs.readFileSync(path.join(root, 'css/style.css'), 'utf8');
   const rule = css.match(/\.player-podium > \.player-card-fire \{[^}]*\}/)[0];
   assert.match(rule, /border-image:url\("\.\.\/packs\/media\/ui\/player-frame-ring-v4\.webp[^"]*"\) 64 \/ var\(--fire-w\)/, 'кадры режутся по 9 частям');
-  assert.match(rule, /--fire-w:24px/, 'полоса огня тонкая');
-  assert.match(rule, /mask-image:\s*linear-gradient\(to right, #000 var\(--fire-solid\), transparent var\(--fire-w\)\)/, 'языки гаснут к центру');
-  assert.doesNotMatch(rule, /feGaussianBlur/, 'старая маска с прямыми краями убрана');
+  assert.match(rule, /mask-image:radial-gradient\(ellipse closest-side at 50% 50%, transparent var\(--fire-oval-in\), #000 var\(--fire-oval-out\)\)/, 'внутренний край огня — овал');
+  assert.doesNotMatch(rule, /feGaussianBlur|linear-gradient/, 'прямых краёв маски нет');
   assert.match(css, /\.player-podium > \.player-card-fire img \{ display:none; \}/);
 });
