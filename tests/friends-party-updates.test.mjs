@@ -373,15 +373,14 @@ test('Nothing Personal shield is private, consumes immediately, scores a wrong a
 
   engine.state.phase = 'nothing_personal';
   engine.state.modifierState = { kind: 'nothing_personal', actorId: 'p2' };
+  // Ведущий выбрал жертву за игрока — щит срабатывает так же, как от самого игрока.
   engine.resolveNothingPersonal('__host__', 'p1');
-  assert.equal(p1.score, 700, 'the host cannot choose a modifier target');
-  engine.resolveNothingPersonal('p2', 'p1');
   assert.equal(p1.score, 700);
   assert.equal(engine.privateNothingPersonalShields.has('p1'), false);
   assert.equal(engine.state.pendingZeroOut, null);
 });
 
-test('all question modifiers route their target choice to the active player, even when the host opens the question', (t) => {
+test('the host can also choose the modifier target on behalf of the active player', (t) => {
   const engine = makeEngine();
   t.after(() => { engine._stopTimer(); clearInterval(engine._tickInterval); });
   setQuestion(engine);
@@ -389,14 +388,48 @@ test('all question modifiers route their target choice to the active player, eve
   engine._enterModifierPhase('mute_player');
   assert.equal(engine.state.modifierState.actorId, 'p1');
 
-  engine.resolveNothingPersonal('__host__', 'p2');
+  // Чужой игрок выбрать не может.
+  engine.resolveNothingPersonal('p2', 'p1');
   assert.equal(engine.state.phase, 'nothing_personal');
-  assert.equal(engine.state.activeCurse, null);
+  // «Пощадить всех» за игрока ведущий не нажимает.
+  engine.resolveNothingPersonal('__host__', '__spare__');
+  assert.equal(engine.state.phase, 'nothing_personal');
 
-  engine.resolveNothingPersonal('p1', 'p2');
+  engine.resolveNothingPersonal('__host__', 'p2');
   assert.equal(engine.state.phase, 'question');
   assert.equal(engine.state.activeCurse.kind, 'mute_player');
   assert.equal(engine.state.activeCurse.targetId, 'p2');
+});
+
+test('the active player can still choose the modifier target himself', (t) => {
+  const engine = makeEngine();
+  t.after(() => { engine._stopTimer(); clearInterval(engine._tickInterval); });
+  setQuestion(engine);
+  engine.state.chooserId = 'p1';
+  engine._enterModifierPhase('mute_player');
+  engine.resolveNothingPersonal('p1', 'p2');
+  assert.equal(engine.state.phase, 'question');
+  assert.equal(engine.state.activeCurse.targetId, 'p2');
+});
+
+test('a host-chosen robbery still pays the player who drew it, and the host cannot draw a shuffler card for him', (t) => {
+  const engine = makeEngine();
+  t.after(() => { engine._stopTimer(); clearInterval(engine._tickInterval); });
+  setQuestion(engine);
+  engine.state.chooserId = 'p1';
+  const p1 = engine.state.players.find((p) => p.id === 'p1');
+  const p2 = engine.state.players.find((p) => p.id === 'p2');
+  p2.score = 2000;
+  const before = p1.score;
+  engine._enterModifierPhase('score_steal');
+  engine.resolveNothingPersonal('__host__', 'p2');
+  assert.ok(p2.score < 2000, 'очки забрали у жертвы, которую выбрал ведущий');
+  assert.equal(p1.score - before, 2000 - p2.score, 'очки ушли игроку, вытянувшему «Грабёж»');
+
+  engine.state.phase = 'nothing_personal';
+  engine.state.modifierState = { kind: 'shuffler', actorId: 'p1', selfOnly: true, targetId: 'p1' };
+  engine.resolveNothingPersonal('__host__', 'p1');
+  assert.equal(engine.state.modifierState.drawnKind, undefined, 'шулера ведущий за игрока не тянет');
 });
 
 test('cursed mark persists through wrong answers and other players correct answers, then clears after its target is correct', (t) => {

@@ -6,7 +6,7 @@ import { HostNetwork, PlayerNetwork, generateRoomCode, generateHostToken } from 
 import { OUTFIT_SLOTS, OUTFIT_ITEMS, emptyLook, normalizeLook, outfitItem } from './avatar-outfits.js?v=outfit-16';
 import { decodeLookKey, exactLookKey, lookImageUrl, pickLookKey } from './avatar-looks.js?v=pig-looks-1';
 import { hostLookUrl } from './host-looks.js?v=host-looks-3';
-import { GameEngine, AVATARS, COLORS, MODIFIER_CATALOG, ACHIEVEMENTS, SCORE_ZERO_VFX_DURATION_MS, SCORE_ZERO_CHARGE_MS, SCORE_ZERO_PAUSE_MS } from './state.js?v=ward-round-1';
+import { GameEngine, AVATARS, COLORS, MODIFIER_CATALOG, ACHIEVEMENTS, SCORE_ZERO_VFX_DURATION_MS, SCORE_ZERO_CHARGE_MS, SCORE_ZERO_PAUSE_MS } from './state.js?v=host-pick-2';
 import { PackBuilderModal } from './editor.js';
 import { startSnow } from './seasonal.js?v=skin-1';
 import { initButtonFx } from './fx.js?v=fx-1';
@@ -4504,7 +4504,9 @@ class SvoyaIgraApp {
     const actor = v.players.find((p) => p.id === ms.actorId);
     const isSoloHostChoice = this.role === 'host' && ms.actorId === '__host__' && !v.players.some((player) => !player.isSpectator);
     const isMyChoice = this.role === 'player' && !this.isSpectator && ms.actorId === this.playerId;
-    const canDecide = (isMyChoice || isSoloHostChoice) && !ms.resolving;
+    // Ведущий тоже может выбрать жертву за игрока (кроме шулера: там жертву не выбирают).
+    const isHostPick = this.role === 'host' && !isSoloHostChoice && Boolean(actor) && meta.id !== 'shuffler';
+    const canDecide = (isMyChoice || isSoloHostChoice || isHostPick) && !ms.resolving;
     // Шулер: карту тянет тот, кем выпал модификатор, — жертву не выбирают.
     // Исключение — «Грабёж»: только он позволяет выбрать соперника.
     const selfDraw = meta.id === 'shuffler';
@@ -4590,25 +4592,29 @@ class SvoyaIgraApp {
             <button type="button" class="btn btn-secondary btn-lg" data-np-target="__spare__">⏭️ Пропустить модификатор</button>
           </div>
         ` : `
+          ${isHostPick ? `
+          <div class="host-pick-note">🎙️ Вы ведущий — можете сами выбрать, кому достанется пакость игрока <strong>${escapeHtml(actor.name)}</strong>. Кто нажмёт первым — тот и решил.</div>
+          ` : ''}
           <div class="target-players-grid">
             ${targetList.map((p) => `
               <button type="button" class="target-player-btn np-victim-btn" data-np-target="${escapeHtml(p.id)}">
                 <span class="tp-avatar">${avatarMarkup(p.avatar, 'target-avatar-image')}</span>
-                <span class="tp-name">${escapeHtml(p.name)}${p.id === ms.actorId ? ' (Вы!)' : ''}</span>
+                <span class="tp-name">${escapeHtml(p.name)}${p.id === ms.actorId ? (isHostPick ? ' (сам себе)' : ' (Вы!)') : ''}</span>
                 <span class="np-score-preview">${renderTargetPreview(p)}</span>
                 <span class="np-kill-cta">${escapeHtml(meta.cta)}</span>
               </button>
             `).join('')}
           </div>
 
+          ${isHostPick ? '' : `
           <div class="mt-md">
             <button type="button" class="btn btn-secondary btn-lg" data-np-target="__spare__">
               😇 Пощадить всех и сразу открыть вопрос
             </button>
-          </div>
+          </div>`}
         ` : `
           <div class="waiting-note np-pulse">
-            😨 Затаили дыхание! Сейчас <strong>${escapeHtml(actor?.name || 'выбирающий')}</strong> выбирает жертву для пакости «${escapeHtml(meta.badge)}»…
+            😨 Затаили дыхание! Сейчас <strong>${escapeHtml(actor?.name || 'выбирающий')}</strong> или ведущий выбирает жертву для пакости «${escapeHtml(meta.badge)}»…
           </div>
         `}
       </div>

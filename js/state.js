@@ -1842,8 +1842,15 @@ export class GameEngine {
       this._emit();
     };
     const meta = MODIFIER_CATALOG[kind] || MODIFIER_CATALOG.nothing_personal;
-    // Modifier targets are chosen only by the active player, never by the host.
-    if (!actorId || callerId !== actorId) return;
+    // Жертву выбирает игрок, вытянувший пакость, — или ведущий за него
+    // (кто первым нажал). Пакость всё равно идёт от имени игрока: «Грабёж»
+    // переводит очки ему, статистика тоже его.
+    const byHost = callerId === '__host__' && actorId !== '__host__';
+    if (!actorId || (callerId !== actorId && !byHost)) return;
+    // Шулера ведущий за игрока не тянет — там жертву не выбирают.
+    if (byHost && isShuffler) return;
+    // «Пощадить всех» — решение самого игрока; у ведущего есть «Пропустить модификатор».
+    if (byHost && (!targetPlayerId || targetPlayerId === '__spare__')) return;
 
     if (isShuffler) {
       // Карта уже перевёрнута (повторный клик, повтор сообщения после
