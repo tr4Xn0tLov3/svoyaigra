@@ -8,10 +8,12 @@
   3. языки заканчиваются движущимися кончиками с тёмно-красной обводкой —
      прямых срезов нигде нет. Наружу за рамку карточки огонь не выходит.
      Цикл бесшовный.
+  4. огонь только по бокам карточки (слева и справа), сверху и снизу его нет:
+     каждая боковая полоса горит от края внутрь по горизонтали.
 
 Исходник: git show 33d5bcc:packs/media/ui/player-frame-ring-v4.webp > /tmp/v4.webp
 Запуск:   python3 tools/build-leader-fire.py /tmp/v4.webp
-Результат: packs/media/ui/player-frame-ring-v8.webp (ровно по карточке)
+Результат: packs/media/ui/player-frame-ring-v9.webp (ровно по карточке)
 """
 import math
 import os
@@ -20,7 +22,7 @@ import numpy as np
 from PIL import Image
 
 SRC = sys.argv[1] if len(sys.argv) > 1 else '/tmp/v4.webp'
-OUT = os.environ.get('FIRE_OUT', 'packs/media/ui/player-frame-ring-v8.webp')
+OUT = os.environ.get('FIRE_OUT', 'packs/media/ui/player-frame-ring-v9.webp')
 ONLY = os.environ.get('FIRE_ONLY')                 # отладка: номера кадров через запятую
 STRETCH = float(os.environ.get('FIRE_STRETCH', 1.6))   # во сколько раз глубже языки внутрь
 SRC_LIMIT = 40.0          # глубже этого (px исходника) у v4 уже срез
@@ -41,10 +43,11 @@ qy = np.abs(py - cy) - (CH / 2 - r)
 sdf = np.hypot(np.maximum(qx, 0), np.maximum(qy, 0)) + np.minimum(np.maximum(qx, qy), 0) - r
 t = -sdf                                           # >0 внутри карточки, <0 снаружи
 
-# Нормаль к краю (внутрь) — по градиенту SDF.
-gy, gx = np.gradient(t)
-gl = np.hypot(gx, gy) + 1e-9
-nx, ny = gx / gl, gy / gl
+# Огонь только по бокам: расстояние считается до левого/правого края,
+# нормаль строго горизонтальная — сверху и снизу пламени нет.
+left = px < cx
+t = np.where(left, px, CW - px)
+nx = np.where(left, 1.0, -1.0); ny = np.zeros_like(t)
 
 # Откуда брать пиксель исходника: полоса огня исходника (0…SRC_LIMIT от края
 # кадра) растягивается на полосу 0…IN_DEPTH внутри карточки — языки длиннее.
@@ -65,6 +68,7 @@ def sample(img):
 PERIM = 2 * (CW + CH)
 theta = np.arctan2((py - cy) / CH, (px - cx) / CW)
 u = (theta / (2 * math.pi) + 0.5) * PERIM
+u = np.where(left, py, CH + 60 + py)               # координата вдоль боковой стороны
 
 def tile_noise(u, v, cell, pu, pv, grid):
     gu, gv = u / cell, v / cell
