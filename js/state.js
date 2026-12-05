@@ -348,7 +348,10 @@ export class GameEngine {
     this.state.shuffleRevealPending = false;
     // The blast sound is fired by the client at the exact moment the full-screen
     // animation ignites, so the impact lands with the first frame everywhere.
-    this._proceedToCellQuestion(true);
+    // Вопрос открываем, только если сцена модификатора ещё на экране: повторный
+    // вход в вопрос сбросил бы уже идущий раунд ответов.
+    if (this.state.phase === 'nothing_personal') this._proceedToCellQuestion(true);
+    else this._emit();
   }
 
   setPack(packData) {
@@ -1373,6 +1376,10 @@ export class GameEngine {
     if (!actorId || callerId !== actorId) return;
 
     if (isShuffler) {
+      // Карта уже перевёрнута (повторный клик, повтор сообщения после
+      // переподключения) — второй раз не тянем: иначе выпадает вторая пакость,
+      // а таймер сцены перезапускается.
+      if (this.state.modifierState.revealedCard || this.state.shuffleRevealPending) return;
       const drawn = this.drawShufflerCard();
       if (!drawn) return;
       this.state.modifierState = { ...this.state.modifierState, drawnKind: drawn };
@@ -1395,7 +1402,11 @@ export class GameEngine {
       const victim = this.state.players.find((p) => p.id === targetForDraw)
         || (soloSelf ? { id: '__host__', name: 'Ведущий', score: 0, stats: {} } : null);
       if (!victim) {
-        if (isShuffler) this._proceedToCellQuestion(true);
+        if (isShuffler) {
+          this.state.modifierState = null;
+          this._proceedToCellQuestion(true);
+          this._emit();
+        }
         return;
       }
       // Шулер всегда бьёт по тянувшему — «нельзя на себя» к нему не относится.
@@ -1414,7 +1425,10 @@ export class GameEngine {
         this.privateNothingPersonalShields.delete(victim.id);
         this._banner('🕶️ Ничего личного! Атака сорвалась.', 'gold');
         // Щит погасил вытянутую карту — иначе сцена модификатора зависнет.
-        if (isShuffler) this._proceedToCellQuestion(true);
+        if (isShuffler) {
+          this.state.modifierState = null;
+          this._proceedToCellQuestion(true);
+        }
         this._emit();
         return;
       }
@@ -1442,8 +1456,10 @@ export class GameEngine {
         // Сцена остаётся на экране: карта переворачивается, остальные слетают вниз.
         this.state.modifierState = { ...this.state.modifierState, drawnKind: shuffledInto, revealedCard: true, targetId: victim.id };
         this.applyDrawnCurse(shuffledInto, actorId, victim, actorName, { keepScene: true });
-        // «Ничего личного» закрывает сцену само — после взрыва.
-        if (this.state.modifierState) this._scheduleShuffleProceed();
+        // «Ничего личного» закрывает сцену само — после взрыва. Если запустить
+        // ещё и таймер карты, вопрос откроется посреди обнуления, а взрыв потом
+        // откроет его второй раз: таймер, ответ и буззеры сбрасываются.
+        if (this.state.modifierState && !this.state.pendingZeroOut) this._scheduleShuffleProceed();
         return;
       }
 
@@ -1589,6 +1605,11 @@ export class GameEngine {
       // а полноэкранная анимация не стартует — и всем кажется, что игра зависла.
       const chargeAt = startedAt + SCORE_ZERO_CHARGE_MS;
       this.state.zeroOutEvent = { seq, targetId: victim.id, actorId: actorId || null, ts: startedAt, chargeAt, finishAt };
+      // Клиенты запускают огненную рамку и взрыв только при resolving и
+      // совпадающей цели — без этого у шулера обнуление проходило «молча».
+      if (this.state.modifierState) {
+        this.state.modifierState = { ...this.state.modifierState, resolving: true, targetId: victim.id };
+      }
       this._banner(`🕶️ Ничего личного! Счёт игрока ${victim.name} сейчас обнулится!`, 'red');
       this._sound('nothingPersonal');
       this._stopTimer();

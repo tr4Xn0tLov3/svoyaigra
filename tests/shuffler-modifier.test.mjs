@@ -149,3 +149,79 @@ test('a drawn steal still lets the drawer aim at an opponent', () => {
     engine.destroy();
   }
 });
+
+test('a second draw on an already revealed card is ignored (no double curse, no timer restart)', () => {
+  const engine = setup({ deck: ['mute_player'] });
+  try {
+    engine.resolveNothingPersonal('actor', 'actor');
+    const reveal = engine.state.shuffleReveal;
+    const timer = engine._shuffleRevealTimer;
+    engine.shufflerDeck = () => ['upside_down'];
+    engine.resolveNothingPersonal('actor', 'actor');
+    assert.equal(engine.state.shuffleReveal.seq, reveal.seq, 'карта не перевернулась второй раз');
+    assert.equal(engine.state.activeCurse.kind, 'mute_player', 'вторая пакость не наложилась');
+    assert.equal(engine._shuffleRevealTimer, timer, 'таймер сцены не перезапущен');
+  } finally {
+    engine.destroy();
+  }
+});
+
+test('a drawn "nothing_personal" opens the question exactly once — after the blast', async () => {
+  const engine = setup({ deck: ['nothing_personal'] });
+  try {
+    engine.privateNothingPersonalShields.clear();
+    let entries = 0;
+    const original = engine._proceedToCellQuestion.bind(engine);
+    engine._proceedToCellQuestion = (...args) => { entries += 1; return original(...args); };
+    engine.resolveNothingPersonal('actor', 'actor');
+    // Клиенты запускают огненную рамку и взрыв только при resolving и совпадающей цели.
+    assert.equal(engine.state.modifierState.resolving, true);
+    assert.equal(engine.state.modifierState.targetId, engine.state.zeroOutEvent.targetId);
+    assert.equal(engine.state.shuffleRevealPending, false, 'таймер карты не дублирует взрыв');
+    assert.equal(engine._shuffleRevealTimer ?? null, null);
+    engine._finishPendingZeroOut(engine.state.pendingZeroOut.seq);
+    assert.equal(engine.state.phase, 'question');
+    assert.equal(engine.state.players[0].score, 0, 'тянувший обнулён');
+    assert.equal(entries, 1, 'вопрос открыт один раз');
+  } finally {
+    engine.destroy();
+  }
+});
+
+test('a late zero-out never re-enters a question that is already running', () => {
+  const engine = setup({ deck: ['nothing_personal'] });
+  try {
+    engine.privateNothingPersonalShields.clear();
+    engine.resolveNothingPersonal('actor', 'actor');
+    const seq = engine.state.pendingZeroOut.seq;
+    // Вопрос уже открыт другим путём и идёт полным ходом.
+    engine.state.modifierState = null;
+    engine._proceedToCellQuestion(true);
+    const runtime = engine.state.questionRuntime;
+    runtime.substate = 'buzzing';
+    engine._finishPendingZeroOut(seq);
+    assert.equal(engine.state.questionRuntime, runtime, 'рантайм вопроса не пересоздан');
+    assert.equal(engine.state.questionRuntime.substate, 'buzzing');
+  } finally {
+    engine.destroy();
+  }
+});
+
+test('a shield on a drawn "nothing_personal" closes the modifier scene', () => {
+  const engine = setup({ deck: ['nothing_personal'] });
+  try {
+    engine.privateNothingPersonalShields.add('actor');
+    engine.resolveNothingPersonal('actor', 'actor');
+    assert.equal(engine.state.phase, 'question');
+    assert.equal(engine.state.modifierState, null);
+  } finally {
+    engine.destroy();
+  }
+});
+
+test('the client draw guard is per scene and expires, so the next shuffler is drawable without a rejoin', () => {
+  const app = fs.readFileSync(new URL('../js/app.js', import.meta.url).pathname, 'utf8');
+  assert.doesNotMatch(app, /_shufflerDrawnLocally/, 'вечный флаг «уже тянул» убран');
+  assert.match(app, /_shufflerDrawSent = \{ key: sceneKey, at: Date\.now\(\) \}/);
+  assert.match(app, /SHUFFLER_DRAW_RETRY_MS/);
+});

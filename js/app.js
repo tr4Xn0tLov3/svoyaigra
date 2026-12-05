@@ -6,7 +6,7 @@ import { HostNetwork, PlayerNetwork, generateRoomCode, generateHostToken } from 
 import { OUTFIT_SLOTS, OUTFIT_ITEMS, emptyLook, normalizeLook, outfitItem } from './avatar-outfits.js?v=outfit-16';
 import { decodeLookKey, exactLookKey, lookImageUrl, pickLookKey } from './avatar-looks.js?v=pig-looks-1';
 import { hostLookUrl } from './host-looks.js?v=host-looks-3';
-import { GameEngine, AVATARS, COLORS, MODIFIER_CATALOG, SCORE_ZERO_VFX_DURATION_MS, SCORE_ZERO_CHARGE_MS, SCORE_ZERO_PAUSE_MS } from './state.js?v=outfit-8';
+import { GameEngine, AVATARS, COLORS, MODIFIER_CATALOG, SCORE_ZERO_VFX_DURATION_MS, SCORE_ZERO_CHARGE_MS, SCORE_ZERO_PAUSE_MS } from './state.js?v=shuffler-fix-1';
 import { PackBuilderModal } from './editor.js';
 import { REALTIME_WS_URL } from './config.js';
 import { VoiceMesh, VoiceRoom, isSupported as voiceSupported, unsupportedReason as voiceUnsupportedReason } from './voice.js?v=voice-fix-2';
@@ -57,6 +57,9 @@ function wheelPositions(count) {
   }
   return positions;
 }
+
+// Повторная отправка «тяну карту», если ответ хоста не пришёл (обрыв связи).
+const SHUFFLER_DRAW_RETRY_MS = 2500;
 
 const AVATAR_META = {
   './packs/media/avatars/animal-cat.jpg': { name: 'Кошка', glyph: '🐱' },
@@ -6417,8 +6420,14 @@ class SvoyaIgraApp {
           if (actorId) this.engine?.resolveNothingPersonal(actorId, actorId);
           return;
         }
-        if (this._shufflerDrawnLocally) return;
-        this._shufflerDrawnLocally = true;
+        // Защита от двойного клика — только в пределах этой сцены и на пару секунд.
+        // Раньше флаг ставился навсегда: при следующем шулере (или если сообщение
+        // потерялось при переподключении) карта больше не тянулась до перезахода,
+        // а ведущий шулера пропустить не может — игра вставала.
+        const sceneKey = `${this.view?.questionView?.questionKey || ''}:${actorId || ''}`;
+        const last = this._shufflerDrawSent;
+        if (last && last.key === sceneKey && Date.now() - last.at < SHUFFLER_DRAW_RETRY_MS) return;
+        this._shufflerDrawSent = { key: sceneKey, at: Date.now() };
         this._act('RESOLVE_NOTHING_PERSONAL', { targetId: this.playerId });
       };
       deck.addEventListener('click', (event) => draw(event));
