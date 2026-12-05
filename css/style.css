@@ -5337,8 +5337,8 @@ body.voice-forced-muted .voice-btn.voice-on { box-shadow: 0 0 0 3px rgba(245, 19
 /* Огонь лидера идёт по внутреннему краю рамки карточки. Оверлей занимает внутреннюю
    часть карточки; маска (SVG) оставляет полосу у рамки и мягко вырезает центр.
    Радиус 14px = внутренний радиус рамки карточки (16px минус толщина рамки 2px). */
-/* Огонь лидера: прежняя анимация пламени, языки заканчиваются естественными
-   кончиками, без обрезки и размытия (кадры готовит tools/build-leader-fire.py).
+/* Огонь лидера: прежняя анимация пламени с удлинёнными языками, кончики
+   естественные, без обрезки и размытия (кадры готовит tools/build-leader-fire.py).
    Кадр лежит ровно по карточке и не выходит за рамку. */
 .player-podium > .player-card-fire { position:absolute; z-index:4; pointer-events:none; inset:0; overflow:hidden; border-radius:14px; }
 .player-podium > .player-card-fire img { position:absolute; inset:0; display:block; width:100%; height:100%; object-fit:fill; }
