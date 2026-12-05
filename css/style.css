@@ -4357,26 +4357,17 @@ input:focus, select:focus, textarea:focus {
 
 /* Score theft: a custom gold particle ribbon flows from the robbed avatar to the thief. */
 .score-steal-vfx { position:fixed; z-index:100000; inset:0; overflow:visible; pointer-events:none; }
-.score-steal-stream { position:absolute; inset:0; display:block; width:100vw; height:100vh; overflow:visible; }
-.score-steal-dash { animation:score-steal-dash 1s linear infinite; }
-.score-steal-dash.alternate { animation-duration:1.3s; }
-@keyframes score-steal-dash { to { stroke-dashoffset:-76; } }
-.score-steal-particle,.score-steal-coin-flight { pointer-events:none; }
-.score-steal-ring { fill:none; stroke:#ffe29a; stroke-width:2.2; opacity:.9; transform-box:fill-box; transform-origin:center; animation:score-steal-ring-pop 760ms cubic-bezier(.16,.76,.28,1) both; }
-.score-steal-ring.second { animation-delay:180ms; stroke:#ffc653; stroke-width:1.35; }
-@keyframes score-steal-ring-pop { 0% { opacity:.95; transform:scale(.15); } 100% { opacity:0; transform:scale(2.7); } }
-.score-steal-ray { stroke:#fff0b6; stroke-width:2.4; stroke-linecap:round; opacity:0; transform-box:fill-box; transform-origin:center; animation:score-steal-ray-pop 580ms ease-out both; }
-@keyframes score-steal-ray-pop { 0% { opacity:0; transform:scale(.15); } 28% { opacity:1; } 100% { opacity:0; transform:scale(1.22); } }
-.score-steal-glint { fill:none; stroke:#fff3bf; stroke-width:2; stroke-linecap:round; filter:drop-shadow(0 0 6px #ffd66d); animation:score-steal-glint-pop 680ms ease-out both; }
-@keyframes score-steal-glint-pop { 0% { opacity:0; transform:scale(.25); } 30% { opacity:1; } 100% { opacity:0; transform:scale(1.3); } }
+/* «Грабёж»: поток монет со шлейфами от жертвы к вору (score-steal-coins.webp). */
+.score-steal-coins { position:absolute; display:block; max-width:none; object-fit:fill; transform-origin:center; pointer-events:none; animation:score-steal-coins-life 3s linear both; }
+@keyframes score-steal-coins-life { 0% { opacity:0; } 8%,86% { opacity:1; } 100% { opacity:0; } }
 .score-steal-amount { position:absolute; z-index:1; transform:translate(-50%,-50%); padding:.42rem .72rem; border:1px solid rgba(255,216,123,.74); border-radius:999px; color:#fff2bd; background:linear-gradient(135deg,rgba(30,24,13,.94),rgba(13,13,19,.92)); box-shadow:0 0 22px rgba(255,173,20,.38),0 6px 18px rgba(0,0,0,.32); font:950 clamp(.88rem,2.2vw,1.22rem) 'JetBrains Mono',monospace; white-space:nowrap; animation:score-steal-amount-pop 2.1s cubic-bezier(.18,.74,.28,1) both; }
 .score-steal-amount.loss { border-color:rgba(255,132,151,.72); color:#ffc1cb; box-shadow:0 0 20px rgba(255,98,127,.3),0 6px 18px rgba(0,0,0,.32); animation-delay:100ms; }
 .score-steal-amount.gain { border-color:rgba(255,220,128,.82); color:#fff0ae; }
 @keyframes score-steal-amount-pop { 0% { opacity:0; transform:translate(-50%,0) scale(.68); } 15% { opacity:1; transform:translate(-50%,-50%) scale(1.08); } 31%,78% { opacity:1; transform:translate(-50%,-50%) scale(1); } 100% { opacity:0; transform:translate(-50%,-115%) scale(.96); } }
 @media (max-width:600px) { .score-steal-amount { padding:.34rem .55rem; font-size:clamp(.78rem,3.4vw,1rem); } }
 @media (prefers-reduced-motion: reduce) {
-  .score-steal-dash,.score-steal-ring,.score-steal-ray,.score-steal-glint,.score-steal-amount { animation:none !important; }
-  .score-steal-stream.reduced-motion > path { opacity:.72 !important; }
+  .score-steal-amount { animation:none !important; }
+  .score-steal-coins { display:none; }
   .score-steal-amount { opacity:1; }
 }
 

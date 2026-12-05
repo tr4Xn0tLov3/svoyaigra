@@ -60,6 +60,8 @@ function wheelPositions(count) {
 
 // Повторная отправка «тяну карту», если ответ хоста не пришёл (обрыв связи).
 const SHUFFLER_DRAW_RETRY_MS = 2500;
+// «Грабёж»: поток монет со шлейфами (кадры готовит tools/build-steal-coins.py).
+const SCORE_STEAL_COINS_SRC = './packs/media/ui/score-steal-coins.webp?v=steal-coins-1';
 
 const AVATAR_META = {
   './packs/media/avatars/animal-cat.jpg': { name: 'Кошка', glyph: '🐱' },
@@ -254,6 +256,8 @@ class SvoyaIgraApp {
     this.scoreStealVfxRetryTimer = null;
     this.scoreStealVfxRetryKey = '';
     this.scoreStealVfxRetryCount = 0;
+    // Заранее подгружаем анимацию кражи, чтобы она сразу играла у всех.
+    this.scoreStealCoinsPreload = typeof Image === 'function' ? Object.assign(new Image(), { src: SCORE_STEAL_COINS_SRC }) : null;
     this.scoreZeroVfxOverlay = null;
     this.scoreZeroVfxTimers = [];
     this.scoreZeroVfxBlobUrl = null;
@@ -1622,17 +1626,6 @@ class SvoyaIgraApp {
     const travelX = to.x - from.x;
     const travelY = to.y - from.y;
     const travelDistance = Math.hypot(travelX, travelY);
-    const normal = { x: -travelY / travelDistance, y: travelX / travelDistance };
-    // Keep the main ribbon above the player row where possible, even when travel is reversed.
-    const bendSign = travelX >= 0 ? -1 : 1;
-    const baseBend = Math.max(34, Math.min(126, travelDistance * 0.13));
-    const pathFor = (extra = 0) => {
-      const bend = (baseBend + extra) * bendSign;
-      const c1 = { x: from.x + travelX * 0.31 + normal.x * bend, y: from.y + travelY * 0.31 + normal.y * bend };
-      const c2 = { x: from.x + travelX * 0.69 + normal.x * bend, y: from.y + travelY * 0.69 + normal.y * bend };
-      return `M ${from.x} ${from.y} C ${c1.x} ${c1.y}, ${c2.x} ${c2.y}, ${to.x} ${to.y}`;
-    };
-    const paths = [pathFor(0), pathFor(27), pathFor(-22)];
     const reduceMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches || false;
     const amountText = formatScore(event.amount);
 
@@ -1643,115 +1636,24 @@ class SvoyaIgraApp {
     overlay.setAttribute('role', 'status');
     overlay.setAttribute('aria-label', `Кража: ${event.actorName} украл ${amountText} очков у ${event.targetName}`);
 
-    const svgNS = 'http://www.w3.org/2000/svg';
-    const svg = document.createElementNS(svgNS, 'svg');
-    svg.classList.add('score-steal-stream');
-    if (reduceMotion) svg.classList.add('reduced-motion');
-    svg.setAttribute('viewBox', `0 0 ${window.innerWidth} ${window.innerHeight}`);
-    svg.setAttribute('preserveAspectRatio', 'none');
-    svg.setAttribute('aria-hidden', 'true');
-    const addSvg = (tag, attrs = {}, parent = svg) => {
-      const node = document.createElementNS(svgNS, tag);
-      for (const [name, value] of Object.entries(attrs)) node.setAttribute(name, String(value));
-      parent.appendChild(node);
-      return node;
-    };
-    const defs = addSvg('defs');
-    const gradientId = `score-steal-gold-${event.seq}-${Date.now()}`;
-    const gradient = addSvg('linearGradient', {
-      id: gradientId, gradientUnits: 'userSpaceOnUse',
-      x1: from.x, y1: from.y, x2: to.x, y2: to.y
-    }, defs);
-    [['0%', '#ff718c', '.2'], ['20%', '#ffb33f', '1'], ['50%', '#fff1ae', '1'], ['80%', '#ffd05e', '1'], ['100%', '#6fe0b0', '.35']].forEach(([offset, color, opacity]) => {
-      addSvg('stop', { offset, 'stop-color': color, 'stop-opacity': opacity }, gradient);
-    });
-    const coinGradientId = `${gradientId}-coin`;
-    const coinGradient = addSvg('radialGradient', { id: coinGradientId, cx: '32%', cy: '28%', r: '76%' }, defs);
-    [['0%', '#fff9da'], ['48%', '#ffe27d'], ['82%', '#ffb437'], ['100%', '#db781d']].forEach(([offset, color]) => {
-      addSvg('stop', { offset, 'stop-color': color }, coinGradient);
-    });
-    const blurFilter = addSvg('filter', { id: `${gradientId}-blur`, x: '-80%', y: '-180%', width: '260%', height: '460%' }, defs);
-    addSvg('feGaussianBlur', { in: 'SourceGraphic', stdDeviation: '5', result: 'blur' }, blurFilter);
-    const merge = addSvg('feMerge', {}, blurFilter);
-    addSvg('feMergeNode', { in: 'blur' }, merge);
-    addSvg('feMergeNode', { in: 'SourceGraphic' }, merge);
-    const glowFilter = addSvg('filter', { id: `${gradientId}-glow`, x: '-100%', y: '-100%', width: '300%', height: '300%' }, defs);
-    addSvg('feGaussianBlur', { in: 'SourceGraphic', stdDeviation: '3', result: 'blur' }, glowFilter);
-    const glowMerge = addSvg('feMerge', {}, glowFilter);
-    addSvg('feMergeNode', { in: 'blur' }, glowMerge);
-    addSvg('feMergeNode', { in: 'SourceGraphic' }, glowMerge);
-
-    paths.forEach((d, index) => {
-      addSvg('path', { d, fill: 'none', stroke: `url(#${gradientId})`, 'stroke-width': index === 0 ? 10 : 5, 'stroke-linecap': 'round', opacity: index === 0 ? '.22' : '.12', filter: `url(#${gradientId}-blur)` });
-      addSvg('path', { d, fill: 'none', stroke: `url(#${gradientId})`, 'stroke-width': index === 0 ? 2.8 : 1.35, 'stroke-linecap': 'round', opacity: index === 0 ? '.86' : '.45' });
-    });
+    // Поток монет со шлейфами (анимация пользователя): монеты в кадре летят слева
+    // направо, поэтому кадр растягивается от жертвы к вору и поворачивается по линии.
+    // Если вор левее жертвы, кадр ещё и отражается по вертикали — монеты не вверх ногами.
     if (!reduceMotion) {
-      paths.slice(0, 2).forEach((d, index) => {
-        const dash = addSvg('path', { d, class: `score-steal-dash${index ? ' alternate' : ''}`, fill: 'none', stroke: `url(#${gradientId})`, 'stroke-width': index ? 1.8 : 2.5, 'stroke-linecap': 'round', 'stroke-dasharray': index ? '1 20' : '2 16', filter: `url(#${gradientId}-glow)` });
-        dash.style.animationDelay = `${index ? '-.48s' : '0s'}`;
-      });
-    }
-
-    // Endpoint glow and the destination's quick, readable impact burst.
-    addSvg('circle', { cx: from.x, cy: from.y, r: 17, fill: '#ffc857', opacity: '.25', filter: `url(#${gradientId}-blur)` });
-    addSvg('circle', { cx: to.x, cy: to.y, r: 22, fill: '#ffe18a', opacity: '.28', filter: `url(#${gradientId}-blur)` });
-    if (!reduceMotion) {
-      [0, 1].forEach((index) => addSvg('circle', { cx: to.x, cy: to.y, r: 11, class: `score-steal-ring${index ? ' second' : ''}` }));
-      for (let i = 0; i < 10; i += 1) {
-        const angle = (Math.PI * 2 * i) / 10;
-        const inner = 11;
-        const outer = 26 + (i % 3) * 4;
-        const ray = addSvg('line', {
-          x1: to.x + Math.cos(angle) * inner, y1: to.y + Math.sin(angle) * inner,
-          x2: to.x + Math.cos(angle) * outer, y2: to.y + Math.sin(angle) * outer,
-          class: 'score-steal-ray'
-        });
-        ray.style.animationDelay = `${(i % 5) * 45}ms`;
-      }
-    } else {
-      addSvg('circle', { cx: to.x, cy: to.y, r: 16, fill: 'none', stroke: '#ffe18a', 'stroke-width': 2, opacity: '.8' });
-    }
-
-    const addMotionCircle = (d, r, color, duration, delay, index) => {
-      const circle = addSvg('circle', { r, fill: color, class: 'score-steal-particle', filter: `url(#${gradientId}-glow)` });
-      circle.style.opacity = String(index % 3 === 0 ? '.98' : '.78');
-      if (reduceMotion) {
-        circle.setAttribute('cx', String(from.x + travelX * 0.5));
-        circle.setAttribute('cy', String(from.y + travelY * 0.5));
-      } else {
-        const motion = addSvg('animateMotion', { dur: `${duration}s`, begin: `${delay}s`, repeatCount: 'indefinite', path: d }, circle);
-        motion.setAttribute('calcMode', 'paced');
-      }
-    };
-    if (!reduceMotion) {
-      const beadData = [
-        [paths[0], 5.8, '#fff2b7', 1.24, -.08], [paths[0], 3.2, '#ffd168', 1.24, -.32],
-        [paths[0], 4.4, '#ffc14a', 1.24, -.61], [paths[0], 2.6, '#fff5ca', 1.24, -.88],
-        [paths[1], 3.4, '#fff0a8', 1.48, -.14], [paths[1], 5.2, '#ffc95c', 1.48, -.51],
-        [paths[1], 2.5, '#fff7da', 1.48, -.83], [paths[2], 3.6, '#ffcf64', 1.36, -.38],
-        [paths[2], 2.4, '#fff2b7', 1.36, -.91]
-      ];
-      beadData.forEach((data, index) => addMotionCircle(...data, index));
-      [[paths[0], 1.65, -.53, 10], [paths[1], 1.92, -1.18, 7.5]].forEach(([d, duration, delay, radius], index) => {
-        const motionGroup = addSvg('g', { class: 'score-steal-coin-flight' });
-        addSvg('animateMotion', { dur: `${duration}s`, begin: `${delay}s`, repeatCount: 'indefinite', path: d }, motionGroup);
-        const coin = addSvg('g', {}, motionGroup);
-        addSvg('animateTransform', { attributeName: 'transform', type: 'rotate', values: '0;180;360', dur: '.62s', repeatCount: 'indefinite' }, coin);
-        addSvg('circle', { cx: 0, cy: 0, r: radius, fill: 'url(#' + coinGradientId + ')', stroke: '#fff1b1', 'stroke-width': 1.3, filter: `url(#${gradientId}-glow)` }, coin);
-        addSvg('text', { x: 0, y: radius * .36, 'text-anchor': 'middle', fill: '#99621d', 'font-size': radius * .92, 'font-weight': 1000 }, coin).textContent = '✦';
-      });
-    } else {
-      const staticLoot = addSvg('g', { transform: `translate(${from.x + travelX * 0.5} ${from.y + travelY * 0.5})` });
-      addSvg('circle', { cx: 0, cy: 0, r: 13, fill: `url(#${coinGradientId})`, stroke: '#fff1b1', 'stroke-width': 1.5 }, staticLoot);
-      addSvg('text', { x: 0, y: 4, 'text-anchor': 'middle', fill: '#98621d', 'font-size': 12, 'font-weight': 1000 }, staticLoot).textContent = '✦';
-      [-18, 18].forEach((offset) => addSvg('circle', { cx: from.x + travelX * .5 + offset, cy: from.y + travelY * .5 - 12, r: 3.5, fill: '#fff1ae' }));
-    }
-
-    const sourceMark = addSvg('path', { d: `M ${from.x} ${from.y - 8} v 16 M ${from.x - 8} ${from.y} h 16`, class: 'score-steal-glint' });
-    const targetMark = addSvg('path', { d: `M ${to.x} ${to.y - 10} v 20 M ${to.x - 10} ${to.y} h 20`, class: 'score-steal-glint' });
-    if (reduceMotion) {
-      sourceMark.style.opacity = '.8';
-      targetMark.style.opacity = '.8';
+      const angle = Math.atan2(travelY, travelX);
+      const width = Math.max(220, travelDistance * 1.12);
+      const height = Math.max(120, Math.min(210, width * 0.42));
+      const coins = document.createElement('img');
+      coins.className = 'score-steal-coins';
+      coins.alt = '';
+      coins.setAttribute('aria-hidden', 'true');
+      coins.src = SCORE_STEAL_COINS_SRC;
+      coins.style.left = `${from.x + travelX / 2}px`;
+      coins.style.top = `${from.y + travelY / 2}px`;
+      coins.style.width = `${width}px`;
+      coins.style.height = `${height}px`;
+      coins.style.transform = `translate(-50%,-50%) rotate(${angle}rad)${Math.abs(angle) > Math.PI / 2 ? ' scaleY(-1)' : ''}`;
+      overlay.appendChild(coins);
     }
 
     const makeAmount = (kind, text, point) => {
@@ -1762,7 +1664,6 @@ class SvoyaIgraApp {
       chip.style.top = `${point.y - Math.max(50, point.rect.height * 0.38)}px`;
       return chip;
     };
-    overlay.appendChild(svg);
     overlay.appendChild(makeAmount('loss', `−${amountText}`, victim));
     overlay.appendChild(makeAmount('gain', `+${amountText}`, thief));
     document.body.appendChild(overlay);
@@ -1772,7 +1673,7 @@ class SvoyaIgraApp {
       if (this.scoreStealVfxOverlay === overlay) this.scoreStealVfxOverlay = null;
       this.scoreStealVfxTimer = null;
       overlay.remove();
-    }, 2450);
+    }, 3000);
   }
 
   _syncWrongAnswerVfx(view) {
