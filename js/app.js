@@ -5967,7 +5967,7 @@ class SvoyaIgraApp {
           return `
             <div class="player-podium ${isFalseStart ? 'false-start' : ''} ${showCursedFire ? 'cursed-mark-active' : ''} ${isAnswering ? 'answering' : ''} ${answeredCorrectly ? 'correct-answer' : ''} ${isChooser ? 'choosing' : ''} ${wasJustZeroed || (activeCurseOnPlayer && !isAnswering) ? 'zeroed-flash' : ''} ${isMe ? 'me' : ''} ${!p.online ? 'offline' : ''} ${isCategoryShooter ? 'category-turn-active' : ''} ${fireLeaderId === p.id ? 'leader-fire' : ''}"
               data-player-id="${escapeHtml(p.id)}" style="--p-color: ${playerColor}" data-voice-connected="${isVoiceConnected ? 'true' : 'false'}">
-              ${fireLeaderId === p.id ? '<span class="player-card-fire" aria-hidden="true"><img src="./packs/media/ui/player-frame-ring-v9.webp?v=frame-ring-v9" alt=""></span><span class="player-card-firelight" aria-hidden="true"></span>' : ''}
+              ${fireLeaderId === p.id ? '<span class="player-card-fire" aria-hidden="true"><img src="./packs/media/ui/player-frame-ring-v9.webp?v=frame-ring-v9" alt=""></span><span class="player-card-firelight" aria-hidden="true"><img class="wide" src="./packs/media/ui/player-frame-ring-v9.webp?v=frame-ring-v9" alt=""><img class="near" src="./packs/media/ui/player-frame-ring-v9.webp?v=frame-ring-v9" alt=""></span>' : ''}
               <div class="podium-avatar-stage" data-avatar-stage data-player-id="${escapeHtml(p.id)}"
                 data-avatar="${escapeHtml(p.avatar || '')}" data-color="${playerColor}" data-look="${escapeHtml(JSON.stringify(normalizeLook(p.look)))}" data-score="${Number(p.score) || 0}"
                 data-answering="${isAnswering ? 'true' : 'false'}" data-leader-fire="${fireLeaderId === p.id ? 'true' : 'false'}" data-rotatable="true">

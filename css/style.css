@@ -5338,9 +5338,15 @@ body.voice-forced-muted .voice-btn.voice-on { box-shadow: 0 0 0 3px rgba(245, 19
    карточки — сильный у боков, где горит пламя, и тусклый к центру, плашку счёта и самого персонажа —
    без обводки вокруг фигуры: тепло ложится прямо на картинку (см. .look-firelight)
    и на 3D-фигуру (точечные источники в avatars3d.js). Яркость мерцает, как пламя. */
-.player-podium > .player-card-firelight { position:absolute; z-index:1; inset:0; border-radius:14px; pointer-events:none; mix-blend-mode:screen;
+.player-podium > .player-card-firelight { position:absolute; z-index:1; inset:0; overflow:hidden; border-radius:14px; pointer-events:none; mix-blend-mode:screen;
   background:linear-gradient(90deg,rgba(255,108,20,0.460) 0%,rgba(255,108,20,0.442) 5%,rgba(255,108,20,0.392) 10%,rgba(255,108,20,0.318) 15%,rgba(255,108,20,0.233) 20%,rgba(255,108,20,0.152) 25%,rgba(255,108,20,0.084) 30%,rgba(255,108,20,0.037) 35%,rgba(255,108,20,0.011) 40%,rgba(255,108,20,0.001) 45%,rgba(255,108,20,0.000) 50%,rgba(255,108,20,0.001) 55%,rgba(255,108,20,0.011) 60%,rgba(255,108,20,0.037) 65%,rgba(255,108,20,0.084) 70%,rgba(255,108,20,0.152) 75%,rgba(255,108,20,0.233) 80%,rgba(255,108,20,0.318) 85%,rgba(255,108,20,0.392) 90%,rgba(255,108,20,0.442) 95%,rgba(255,108,20,0.460) 100%);
   animation:leader-firelight-flicker 2.3s linear infinite; }
+/* Отсвет на фоне повторяет сам огонь: это тот же кадр анимации (тот же файл —
+   кадры идут синхронно), размытый в пятно света. Языки пламени вытягиваются —
+   вслед за ними двигается и свет на фоне. Ближний слой яркий, дальний — широкий. */
+.player-podium > .player-card-firelight img { position:absolute; inset:0; display:block; width:100%; height:100%; object-fit:fill; }
+.player-podium > .player-card-firelight img.wide { filter:blur(22px) brightness(1.5) saturate(1.4); opacity:.95; transform:scale(1.04); }
+.player-podium > .player-card-firelight img.near { filter:blur(9px) brightness(1.9) saturate(1.3); opacity:.9; }
 .player-podium.leader-fire .podium-score-card { animation:leader-firelight-score 1.9s linear infinite; }
 @keyframes leader-firelight-flicker { 0%{opacity:.78} 9%{opacity:1} 17%{opacity:.7} 26%{opacity:.92} 33%{opacity:.66} 45%{opacity:1} 52%{opacity:.8} 61%{opacity:.95} 70%{opacity:.68} 79%{opacity:.9} 88%{opacity:.74} 100%{opacity:.78} }
 @keyframes leader-firelight-score { 0%,100%{box-shadow:-4px 0 12px -3px rgba(255,110,20,.5),4px 0 12px -3px rgba(255,110,20,.42),0 7px 18px rgba(0,0,0,.24)} 23%{box-shadow:-5px 0 14px -3px rgba(255,130,30,.68),4px 0 11px -3px rgba(255,110,20,.36),0 7px 18px rgba(0,0,0,.24)} 47%{box-shadow:-3px 0 10px -3px rgba(255,100,20,.4),5px 0 14px -3px rgba(255,135,35,.62),0 7px 18px rgba(0,0,0,.24)} 71%{box-shadow:-5px 0 13px -3px rgba(255,125,28,.6),5px 0 13px -3px rgba(255,120,28,.56),0 7px 18px rgba(0,0,0,.24)} }
