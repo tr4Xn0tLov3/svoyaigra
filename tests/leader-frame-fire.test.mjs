@@ -19,14 +19,11 @@ test('огонь лидера: рамка на всю карточку игро�
   // Оверлей не перехватывает клики и уходит за края карточки.
   assert.match(css, /\.player-podium > \.player-card-fire \{[^}]*pointer-events:none/);
   assert.match(css, /\.player-podium > \.player-card-fire \{[^}]*inset:0/);
-  assert.match(css, /\.player-podium > \.player-card-fire \{[^}]*border-radius:14px/);
 });
 
-test('the leader fire is the original flame animation in a thin 9-slice band, no masks or blur', () => {
+test('the leader fire shows the original animation as is: no clipping, masks or slicing', () => {
   const css = fs.readFileSync(path.join(root, 'css/style.css'), 'utf8');
   const rule = css.match(/\.player-podium > \.player-card-fire \{[^}]*\}/)[0];
-  assert.match(rule, /border-image:url\("\.\.\/packs\/media\/ui\/player-frame-ring-v4\.webp[^"]*"\) 64 \/ var\(--fire-w\)/, 'кадры режутся по 9 частям');
-  assert.match(rule, /--fire-w:34px/, 'полоса огня тонкая');
-  assert.doesNotMatch(rule, /mask|blur|gradient/, 'никаких масок и размытия — языки пламени свободно заходят внутрь');
-  assert.match(css, /\.player-podium > \.player-card-fire img \{ display:none; \}/);
+  assert.doesNotMatch(rule, /mask|blur|gradient|border-image|overflow|clip/, 'анимация не обрезается');
+  assert.match(css, /\.player-podium > \.player-card-fire img \{[^}]*width:100%; height:100%; object-fit:fill;/, 'кадр на всю карточку');
 });
