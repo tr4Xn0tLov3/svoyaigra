@@ -5337,17 +5337,15 @@ body.voice-forced-muted .voice-btn.voice-on { box-shadow: 0 0 0 3px rgba(245, 19
 /* Огонь лидера идёт по внутреннему краю рамки карточки. Оверлей занимает внутреннюю
    часть карточки; маска (SVG) оставляет полосу у рамки и мягко вырезает центр.
    Радиус 14px = внутренний радиус рамки карточки (16px минус толщина рамки 2px). */
-/* Огонь лидера: тонкая полоса пламени по краю карточки. Внутренний край —
-   скруглённый прямоугольник (между квадратом и овалом, ближе к квадрату),
-   чёткий, без размытия. Кадры режутся по 9 частям (border-image), поэтому
-   языки пламени не растягиваются. */
+/* Огонь лидера: оригинальная анимация пламени без масок и размытия.
+   Кадры режутся по 9 частям (border-image): углы кадра со своим скруглением
+   ложатся в углы карточки, стороны тянутся только вдоль — пламя не искажается,
+   полоса тонкая, а языки огня свободно заходят внутрь за край рамки. */
 .player-podium > .player-card-fire {
   --fire-w:34px;
   position:absolute; z-index:4; pointer-events:none; inset:0; overflow:hidden; border-radius:14px;
   box-sizing:border-box; border:var(--fire-w) solid transparent;
   border-image:url("../packs/media/ui/player-frame-ring-v4.webp?v=frame-ring-v4") 64 / var(--fire-w) / 0 stretch;
-  -webkit-mask-image:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1000 1000' preserveAspectRatio='none'><path fill-rule='evenodd' fill='%23000' d='M0 0H1000V1000H0Z M250 70H750A180 160 0 0 1 930 230V770A180 160 0 0 1 750 930H250A180 160 0 0 1 70 770V230A180 160 0 0 1 250 70Z'/></svg>"); -webkit-mask-size:100% 100%;
-  mask-image:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1000 1000' preserveAspectRatio='none'><path fill-rule='evenodd' fill='%23000' d='M0 0H1000V1000H0Z M250 70H750A180 160 0 0 1 930 230V770A180 160 0 0 1 750 930H250A180 160 0 0 1 70 770V230A180 160 0 0 1 250 70Z'/></svg>"); mask-size:100% 100%;
 }
 /* Картинка остаётся в разметке как предзагрузка кадров, рисует огонь border-image. */
 .player-podium > .player-card-fire img { display:none; }
