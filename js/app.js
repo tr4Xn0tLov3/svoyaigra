@@ -164,6 +164,15 @@ function getTabPlayerId() {
   return id;
 }
 
+// Склонение слова «тема» для счётчика выбора: 1 тему, 2–4 темы, 5+ тем.
+function pluralThemes(n) {
+  const mod10 = n % 10;
+  const mod100 = n % 100;
+  if (mod10 === 1 && mod100 !== 11) return 'тему';
+  if (mod10 >= 2 && mod10 <= 4 && (mod100 < 10 || mod100 >= 20)) return 'темы';
+  return 'тем';
+}
+
 class SvoyaIgraApp {
   constructor() {
     this.root = document.getElementById('app');
@@ -4069,7 +4078,9 @@ class SvoyaIgraApp {
         <header class="category-select-header">
           <div class="category-select-intro">
             <div class="panel-tag">🎯 ПОДГОТОВКА ${escapeHtml(selection.roundName)}</div>
-            <h2>Выберите до ${required} ${required === 1 ? 'темы' : 'тем'} из ${(selection.themeGroups?.length || selection.themes.length)}</h2>
+            <h2>${count >= required
+              ? `Выбрано ${count} из ${required}. Можно начинать`
+              : `Выберите ещё ${required - count} ${pluralThemes(required - count)} из ${wheelTiles.length}`}</h2>
             <p>Каждая плитка — тема, внутри неё несколько подтем и разные вопросы. Начать можно уже с одной. Боезапас выдаётся отдельно на этот раунд: после выстрелов первого участника очередь полностью переходит следующему.</p>
             ${ammoDistributed ? `<p class="category-personal-ammo">У вас осталось ${shotsLeft} из ${shotsTotal} патронов.</p><p class="category-active-turn">${selection.battleStarted ? `Сейчас стреляет: <strong>${escapeHtml(activeShooterName)}</strong>.` : 'Ведущий выбирает, кто начнёт.'}</p><div class="category-magazines">${shooterRows}</div>` : ''}
             ${selection.rules ? `<div class="readonly-rules-summary pack-rules-note"><strong>📖 Правила этого пака</strong><div>${escapeHtml(selection.rules)}</div></div>` : ''}
