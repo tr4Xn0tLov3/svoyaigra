@@ -21,43 +21,23 @@ function escapeHtml(str) {
     .replace(/"/g, '&quot;');
 }
 
-// Раскладка мишеней на колесе. До 11 тем — один круг, дальше два кольца:
-// иначе 25 плиток слипаются и подписи не читаются.
-function wheelPositions(count) {
-  const positions = [];
-  if (count <= 11) {
-    for (let i = 0; i < count; i += 1) {
-      const angle = (-90 + (360 * i) / Math.max(1, count)) * Math.PI / 180;
-      const radius = count > 8 ? 39.5 : 37;
-      positions.push({
-        left: 50 + Math.cos(angle) * radius,
-        top: 50 + Math.sin(angle) * radius,
-        width: count > 8 ? 96 : 132,
-        ring: 'single'
-      });
-    }
-    return positions;
-  }
-  // Внешнее кольцо берёт больше плиток, внутреннее — меньше: так между
-  // кольцами остаётся зазор и подписи не наезжают друг на друга.
-  const outer = Math.min(count, Math.ceil(count * 0.62) + 1);
-  const inner = count - outer;
-  for (let i = 0; i < count; i += 1) {
-    const isOuter = i < outer;
-    const total = isOuter ? outer : Math.max(1, inner);
-    const index = isOuter ? i : i - outer;
-    // Внутреннее кольцо смещено на полшага, чтобы плитки не вставали в одну линию.
-    const offset = isOuter ? -90 : -90 + 180 / total;
-    const angle = (offset + (360 * index) / total) * Math.PI / 180;
-    const radius = isOuter ? 47 : 30.5;
-    positions.push({
-      left: 50 + Math.cos(angle) * radius,
-      top: 50 + Math.sin(angle) * radius,
-      width: isOuter ? 86 : 74,
-      ring: isOuter ? 'outer' : 'inner'
-    });
-  }
-  return positions;
+// Конвейер тем: плитки раскладываются по лентам (1–3 ленты по числу тем).
+// Каждая лента — бесконечная петля: набор плиток повторяется, пока его хватает
+// на ширину экрана, и удваивается для бесшовного прокручивания.
+const CONVEYOR_SLOT_PX = 192;      // ширина плитки + зазор
+const CONVEYOR_MIN_PER_LOOP = 7;   // столько плиток в одной петле, чтобы лента не пустела
+function conveyorLanes(tiles) {
+  const laneCount = tiles.length <= 7 ? 1 : tiles.length <= 15 ? 2 : 3;
+  const lanes = Array.from({ length: laneCount }, () => []);
+  tiles.forEach((tile, index) => lanes[index % laneCount].push({ tile, index }));
+  return lanes.filter((lane) => lane.length).map((items, laneIndex) => {
+    const repeats = Math.max(1, Math.ceil(CONVEYOR_MIN_PER_LOOP / items.length));
+    const loop = Array.from({ length: repeats }, () => items).flat();
+    // Ленты едут в разные стороны и с разной скоростью — как цеховые конвейеры.
+    const speed = [58, 50, 66][laneIndex % 3];
+    const loopPx = loop.length * CONVEYOR_SLOT_PX;
+    return { laneIndex, loop, unique: items.length, loopPx, speed, duration: loopPx / speed, reverse: laneIndex % 2 === 1 };
+  });
 }
 
 // Повторная отправка «тяну карту», если ответ хоста не пришёл (обрыв связи).
@@ -2015,7 +1995,7 @@ class SvoyaIgraApp {
     // весь набор подтем раунда и идём прямо к табло.
     if (engine.state.phase === 'category_select') {
       // skipCategorySelection требует розданного боезапаса — без него молча
-      // ничего не делает. Раздаём и сразу пропускаем рулетку.
+      // ничего не делает. Раздаём и сразу пропускаем конвейер.
       engine.distributeCategoryAmmo('__host__');
       engine.startCategoryBattle('__host__');
       engine.skipCategorySelection('__host__');
@@ -3299,7 +3279,7 @@ class SvoyaIgraApp {
               <div class="game-menu-art-badge">КОМАНДА ХАОСА <span>15 подтем · лимит задаёт ведущий</span></div>
             </div>
             <div class="menu-feature-list">
-              <span>15 подтем; лимит задаёт ведущий перед рулеткой</span><span>Боезапас раздаётся на каждый раунд</span><span>Друзья играют со своих устройств</span>
+              <span>15 подтем; лимит задаёт ведущий перед конвейером</span><span>Боезапас раздаётся на каждый раунд</span><span>Друзья играют со своих устройств</span>
             </div>
           </div>
         </section>
@@ -3966,7 +3946,7 @@ class SvoyaIgraApp {
                 </label>
               </div>
 
-              <p class="muted-sm category-ammo-lobby-note">Лимит подтем и раздачу патронов ведущий настроит на экране рулетки после старта.</p>
+              <p class="muted-sm category-ammo-lobby-note">Лимит подтем и раздачу патронов ведущий настроит на экране конвейера после старта.</p>
 
               <div class="round-modifier-counts">
                 <strong>Количество пакостей по раундам</strong>
@@ -3995,7 +3975,7 @@ class SvoyaIgraApp {
               </div>
 
               <button class="btn btn-gold btn-lg full-w start-game-cta" id="btn-start-game">
-                🎯 Перейти к рулетке (${v.players.length} игр.)
+                🎯 Перейти к конвейеру (${v.players.length} игр.)
               </button>
             ` : `
               <div class="readonly-rules-summary">
@@ -4066,7 +4046,10 @@ class SvoyaIgraApp {
     const wheelTiles = (selection.themeGroups && selection.themeGroups.length)
       ? selection.themeGroups
       : selection.themes;
-    const wheelSpots = wheelPositions(wheelTiles.length);
+    const lanes = conveyorLanes(wheelTiles);
+    // Позиция ленты считается от общего времени: при перерисовке экрана плитки
+    // не прыгают в начало, а едут дальше.
+    const conveyorNow = Date.now() / 1000;
 
     return `
       <section class="category-select-screen">
@@ -4084,9 +4067,9 @@ class SvoyaIgraApp {
             <div class="category-hit-counter"><strong>${count}</strong><span>из ${required}</span></div>
             ${canConfigureAmmo ? `
               <div class="subtopic-slider-setting category-select-ammo-setup">
-                <label for="set-subtopics-per-round">🎯 Тем на колесе в раунде</label>
-                <input type="range" class="subtopic-count-range" id="set-subtopics-per-round" min="1" max="25" step="1" value="${required}" aria-label="Сколько тем вытянуть на колесо в этом раунде">
-                <small>На колесе будет <output id="set-subtopics-per-round-value">${required}</output> плиток из 25: меньше выборка — меньше мишеней. Боезапас раздаётся на каждый раунд отдельно.</small>
+                <label for="set-subtopics-per-round">🎯 Тем на конвейере в раунде</label>
+                <input type="range" class="subtopic-count-range" id="set-subtopics-per-round" min="1" max="25" step="1" value="${required}" aria-label="Сколько тем пустить на конвейер в этом раунде">
+                <small>На конвейере будет <output id="set-subtopics-per-round-value">${required}</output> плиток из 25: меньше выборка — меньше мишеней. Боезапас раздаётся на каждый раунд отдельно.</small>
                 ${soloMode
                   ? `<button type="button" class="btn btn-gold" id="btn-start-category-battle" ${canStartSolo ? '' : 'disabled'}>🎮 Играть соло</button><small class="muted-sm">Весь боезапас этого раунда автоматически достанется ведущему.</small>`
                   : `<button type="button" class="btn btn-gold" id="btn-distribute-ammo" ${canDistributeAmmo ? '' : 'disabled'}>🔫 Раздать патроны</button><small class="muted-sm">Сначала подключите игроков, затем раздайте боезапас.</small>`}
@@ -4095,55 +4078,58 @@ class SvoyaIgraApp {
               <div class="category-ammo-summary"><strong>🕹️ Соло-режим</strong><span>Боезапас ведущего на этот раунд: ${hostAmmo}.</span></div>
             ` : `
               <div class="category-ammo-summary"><strong>🔫 Патроны розданы</strong><span>Ведущий — ${hostAmmo}; ${ammoRoster || 'игроков нет'}.</span></div>
-            ` : `<div class="category-ammo-summary">Ждём, когда ведущий настроит рулетку.</div>`}
+            ` : `<div class="category-ammo-summary">Ждём, когда ведущий настроит конвейер.</div>`}
           </aside>
         </header>
 
-        <div class="category-wheel-shell ${wheelTiles.length > 11 ? 'category-wheel-many category-wheel-full category-wheel-ringed' : wheelTiles.length > 8 ? 'category-wheel-many' : ''}">
-          <div class="category-wheel-dial" aria-hidden="true"></div>
-          <div class="category-wheel-hub">
-            <span class="hub-crosshair">⌖</span>
-            <strong>${count}/${required}</strong>
-            <small>попаданий</small>
-          </div>
-          <div class="category-targets ${wheelTiles.length > 11 ? 'category-targets-many category-targets-full category-targets-ringed' : wheelTiles.length > 8 ? 'category-targets-many' : ''}">
-            ${wheelTiles.map((theme, index) => {
-              const spot = wheelSpots[index];
-              const left = spot.left;
-              const top = spot.top;
+        <div class="category-conveyor" aria-label="Конвейер тем">
+          ${lanes.map((lane) => {
+            const renderTile = ({ tile: theme }, copy) => {
               const isGroup = Array.isArray(theme.themeIndexes);
               const hit = isGroup ? theme.fullySelected : theme.selected;
               const themeIndex = isGroup ? (theme.nextThemeIndex ?? theme.themeIndexes[0]) : theme.themeIndex;
               const activeExplosion = this.categoryExplosions.get(themeIndex);
               const exploding = hit && activeExplosion && activeExplosion.roundIndex === selection.roundIndex;
-              const targetPosition = `--target-left:${left.toFixed(2)}%;--target-top:${top.toFixed(2)}%;--target-w:${spot.width}px`;
-              if (hit && !exploding) return '';
+              // Сбитая плитка оставляет пустое место на ленте — остальные не сдвигаются.
+              if (hit && !exploding) return '<span class="conveyor-slot conveyor-gap" aria-hidden="true"></span>';
               const canShoot = !hit && isShooter && selection.battleStarted && activeShooterId === myId && shotsLeft > 0 && count < required;
               const subtopicNote = isGroup && theme.themeIndexes.length > 1
                 ? `${theme.themeIndexes.length} подтем`
                 : 'подтема';
               return `
-                <button type="button" class="category-target ${hit ? 'target-hit target-exploding' : ''}"
-                  style="${targetPosition}"
-                  data-shoot-theme="${themeIndex}" ${canShoot ? '' : 'disabled'}
-                  aria-label="${hit ? 'Попадание: ' : 'Выбрать тему: '}${escapeHtml(theme.name)}">
-                  <span class="category-target-content">
-                    <span class="target-art" aria-hidden="true">
-                      <span class="target-rings">◎</span>
-                      ${hit ? '<span class="target-bullet-hole">●</span>' : '<span class="target-crosshair">＋</span>'}
+                <span class="conveyor-slot">
+                  <button type="button" class="category-target conveyor-item ${hit ? 'target-hit target-exploding' : ''}"
+                    data-shoot-theme="${themeIndex}" ${canShoot ? '' : 'disabled'} ${copy ? 'tabindex="-1" aria-hidden="true"' : ''}
+                    aria-label="${hit ? 'Попадание: ' : 'Выбрать тему: '}${escapeHtml(theme.name)}">
+                    <span class="category-target-content">
+                      <span class="target-art" aria-hidden="true">
+                        <span class="target-rings">◎</span>
+                        ${hit ? '<span class="target-bullet-hole">●</span>' : '<span class="target-crosshair">＋</span>'}
+                      </span>
+                      <span class="target-label">${escapeHtml(theme.name)}</span>
+                      <span class="target-state">${hit ? 'ПОПАДАНИЕ' : subtopicNote}</span>
                     </span>
-                    <span class="target-label">${escapeHtml(theme.name)}</span>
-                    <span class="target-state">${hit ? 'ПОПАДАНИЕ' : subtopicNote}</span>
-                  </span>
-                  ${exploding && activeExplosion.objectUrl ? `
-                    <span class="category-vfx-overlay" aria-hidden="true">
-                      <img src="${activeExplosion.objectUrl}" alt="" class="category-explosion-vfx">
-                    </span>
-                  ` : ''}
-                </button>
-              `;
-            }).join('')}
-          </div>
+                    ${exploding && activeExplosion.objectUrl ? `
+                      <span class="category-vfx-overlay" aria-hidden="true">
+                        <img src="${activeExplosion.objectUrl}" alt="" class="category-explosion-vfx">
+                      </span>
+                    ` : ''}
+                  </button>
+                </span>`;
+            };
+            const delay = -((conveyorNow + lane.laneIndex * 1.7) % lane.duration);
+            return `
+              <div class="conveyor-lane ${lane.reverse ? 'is-reverse' : ''}" style="--loop-px:${lane.loopPx}px;--dur:${lane.duration.toFixed(2)}s;--delay:${delay.toFixed(2)}s;--belt-dur:${(24 / lane.speed).toFixed(3)}s">
+                <span class="conveyor-roller left" aria-hidden="true"></span>
+                <div class="conveyor-belt">
+                  <div class="conveyor-strip">
+                    ${lane.loop.map((item, i) => renderTile(item, i >= lane.unique)).join('')}
+                    ${lane.loop.map((item) => renderTile(item, true)).join('')}
+                  </div>
+                </div>
+                <span class="conveyor-roller right" aria-hidden="true"></span>
+              </div>`;
+          }).join('')}
         </div>
 
         <footer class="category-select-actions">
@@ -4155,7 +4141,7 @@ class SvoyaIgraApp {
               ${canSkip ? '<button type="button" class="btn btn-secondary" id="btn-skip-category-select">⏭️ Пропустить</button>' : ''}
               <button type="button" class="btn btn-gold btn-lg" id="btn-confirm-categories" ${canStart ? '' : 'disabled'}>Начать раунд${count ? ` · ${count} ${count === 1 ? 'подтема' : count < 5 ? 'подтемы' : 'подтем'}` : ''} →</button>
             </div>
-          ` : `<div class="muted-sm">${soloMode ? 'Выберите лимит и нажмите «Играть соло».' : 'Сначала настройте лимит и раздайте патроны справа.'}</div>` : `<div class="muted-sm">${selection.battleStarted ? (activeShooterId === myId ? 'Нажмите на свободную тему, чтобы выстрелить.' : shotsLeft ? `Сейчас стреляет ${escapeHtml(activeShooterName)}; дождитесь своей очереди.` : 'Ваш боезапас на этот раунд исчерпан.') : 'Ведущий готовит рулетку и боезапас.'}</div>`}
+          ` : `<div class="muted-sm">${soloMode ? 'Выберите лимит и нажмите «Играть соло».' : 'Сначала настройте лимит и раздайте патроны справа.'}</div>` : `<div class="muted-sm">${selection.battleStarted ? (activeShooterId === myId ? 'Стреляйте по плиткам на конвейере — попадите в тему, пока она едет мимо.' : shotsLeft ? `Сейчас стреляет ${escapeHtml(activeShooterName)}; дождитесь своей очереди.` : 'Ваш боезапас на этот раунд исчерпан.') : 'Ведущий готовит конвейер и боезапас.'}</div>`}
         </footer>
         ${ammoDistributed && !selection.battleStarted ? `
           <div class="modal-backdrop category-battle-backdrop" id="category-battle-backdrop">

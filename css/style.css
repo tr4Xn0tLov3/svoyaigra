@@ -3554,7 +3554,7 @@ input:focus, select:focus, textarea:focus {
 }
 
 
-/* Выбор 10 тем из набора: рулетка-мишень с визуальным попаданием */
+/* Выбор тем из набора: конвейер-тир — темы едут по лентам, игроки стреляют */
 .category-select-screen {
   width: min(1120px, 100%);
   margin: 0 auto;
@@ -3634,64 +3634,101 @@ input:focus, select:focus, textarea:focus {
   font-weight: 700;
 }
 .category-hit-counter strong { color: var(--gold); font-size: 1.8rem; font-family: 'JetBrains Mono', monospace; }
-.category-wheel-shell {
+.category-conveyor {
   position: relative;
-  width: min(720px, 100%);
-  aspect-ratio: 1;
-  margin: 0 auto;
-  border: 1px solid rgba(92, 145, 210, 0.3);
-  border-radius: 50%;
-  background: radial-gradient(circle at center, rgba(92, 145, 210, 0.13) 0 22%, transparent 22.3%),
-    repeating-conic-gradient(from -7deg, rgba(92, 145, 210, 0.12) 0deg 1deg, transparent 1deg 22.5deg),
-    radial-gradient(circle, #101d33 0 50%, #0a1426 72%, #08101e 100%);
-  box-shadow: inset 0 0 0 10px rgba(92, 145, 210, 0.035), inset 0 0 34px rgba(92, 145, 210, 0.12), 0 0 40px rgba(0, 0, 0, 0.24);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  width: 100%;
+  margin: 6px auto 0;
+  padding: 18px 0;
+  border: 1px solid rgba(92, 145, 210, 0.26);
+  border-radius: 20px;
+  background:
+    repeating-linear-gradient(135deg, rgba(245, 196, 81, 0.07) 0 14px, transparent 14px 28px) top / 100% 8px no-repeat,
+    repeating-linear-gradient(135deg, rgba(245, 196, 81, 0.07) 0 14px, transparent 14px 28px) bottom / 100% 8px no-repeat,
+    radial-gradient(ellipse at center, rgba(92, 145, 210, 0.1), rgba(5, 10, 22, 0.9) 75%);
+  overflow: hidden;
 }
-.category-wheel-shell.category-wheel-many {
-  background: radial-gradient(circle at center, rgba(92, 145, 210, 0.13) 0 22%, transparent 22.3%),
-    repeating-conic-gradient(from -90deg, rgba(92, 145, 210, 0.12) 0deg 1deg, transparent 1deg 15deg),
-    radial-gradient(circle, #101d33 0 50%, #0a1426 72%, #08101e 100%);
+.conveyor-lane {
+  position: relative;
+  display: flex;
+  align-items: center;
 }
-.category-wheel-shell::before,
-.category-wheel-shell::after {
+.conveyor-belt {
+  position: relative;
+  flex: 1 1 auto;
+  min-width: 0;
+  padding: 12px 0;
+  overflow: hidden;
+  border-top: 3px solid #2b3a52;
+  border-bottom: 3px solid #2b3a52;
+  background:
+    repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.045) 0 2px, transparent 2px 24px),
+    linear-gradient(180deg, #121a28, #0b111c 50%, #121a28);
+  box-shadow: inset 0 8px 14px rgba(0, 0, 0, 0.45), inset 0 -8px 14px rgba(0, 0, 0, 0.45);
+  animation: conveyorBeltMove var(--belt-dur, 0.4s) linear infinite;
+}
+/* Взрыв сбитой плитки не обрезается лентой по вертикали, только по краям. */
+@supports (overflow: clip) {
+  .category-conveyor { overflow: visible; }
+  .conveyor-belt { overflow-x: clip; overflow-y: visible; }
+}
+.conveyor-belt::before,
+.conveyor-belt::after {
   content: '';
   position: absolute;
-  inset: 7%;
-  border: 1px dashed rgba(92, 145, 210, 0.25);
-  border-radius: 50%;
+  z-index: 4;
+  top: 0;
+  bottom: 0;
+  width: 46px;
   pointer-events: none;
 }
-.category-wheel-shell::after { inset: 25%; border-style: solid; border-color: rgba(92, 145, 210, 0.12); }
-.category-wheel-dial { position: absolute; inset: 0; border-radius: 50%; pointer-events: none; }
-.category-wheel-hub {
-  position: absolute;
-  z-index: 1;
-  left: 50%; top: 50%;
+.conveyor-belt::before { left: 0; background: linear-gradient(90deg, #0b111c, rgba(11, 17, 28, 0)); }
+.conveyor-belt::after { right: 0; background: linear-gradient(270deg, #0b111c, rgba(11, 17, 28, 0)); }
+.conveyor-lane:has(.target-exploding) { z-index: 3; }
+.conveyor-strip {
   display: flex;
-  width: clamp(95px, 19vw, 138px);
-  aspect-ratio: 1;
-  transform: translate(-50%, -50%);
-  flex-direction: column;
-  align-items: center;
+  width: max-content;
+  animation: conveyorRoll var(--dur, 24s) linear var(--delay, 0s) infinite;
+  will-change: transform;
+}
+.conveyor-lane.is-reverse .conveyor-strip { animation-name: conveyorRollReverse; }
+.conveyor-lane.is-reverse .conveyor-belt { animation-direction: reverse; }
+@keyframes conveyorBeltMove { from { background-position: 0 0, 0 0; } to { background-position: 24px 0, 0 0; } }
+@keyframes conveyorRoll { from { transform: translateX(calc(-1 * var(--loop-px))); } to { transform: translateX(0); } }
+@keyframes conveyorRollReverse { from { transform: translateX(0); } to { transform: translateX(calc(-1 * var(--loop-px))); } }
+.conveyor-roller {
+  position: relative;
+  z-index: 2;
+  flex: 0 0 22px;
+  height: calc(100% + 6px);
+  min-height: 140px;
+  border-radius: 11px;
+  background: repeating-linear-gradient(180deg, #46566f 0 6px, #2a3446 6px 12px);
+  box-shadow: inset 0 0 6px rgba(0, 0, 0, 0.6), 0 0 10px rgba(0, 0, 0, 0.4);
+  animation: conveyorRollerSpin 0.6s linear infinite;
+}
+.conveyor-lane.is-reverse .conveyor-roller { animation-direction: reverse; }
+@keyframes conveyorRollerSpin { from { background-position: 0 0; } to { background-position: 0 12px; } }
+.conveyor-slot {
+  flex: 0 0 192px;
+  display: flex;
   justify-content: center;
-  border: 2px solid rgba(92, 145, 210, 0.46);
-  border-radius: 50%;
-  background: radial-gradient(circle, #172a46, #0a1424 72%);
-  box-shadow: 0 0 24px rgba(92, 145, 210, 0.18), inset 0 0 18px rgba(92, 145, 210, 0.12);
-  color: #dceafe;
-  text-align: center;
-  pointer-events: none;
+  align-items: center;
+  min-height: 124px;
 }
-.category-wheel-hub strong { color: var(--gold); font: 900 1.2rem 'JetBrains Mono', monospace; }
-.category-wheel-hub small { font-size: 0.68rem; color: #a9bdd9; }
-.hub-crosshair { color: var(--gold); font-size: 1.25rem; line-height: 1; }
-.category-targets { position: absolute; inset: 0; z-index: 2; }
+.conveyor-gap::before {
+  content: '';
+  width: 40px;
+  height: 6px;
+  border-radius: 3px;
+  background: rgba(229, 115, 85, 0.18);
+}
 .category-target {
-  position: absolute;
-  left: var(--target-left);
-  top: var(--target-top);
-  transform: translate(-50%, -50%);
+  position: relative;
   display: flex;
-  width: clamp(112px, 19vw, 166px);
+  width: 168px;
   min-height: 118px;
   flex-direction: column;
   align-items: center;
@@ -3704,63 +3741,17 @@ input:focus, select:focus, textarea:focus {
   color: #edf4ff;
   text-align: center;
   cursor: crosshair;
-  box-shadow: 0 7px 20px rgba(0, 0, 0, 0.32);
+  box-shadow: 0 7px 20px rgba(0, 0, 0, 0.42);
   transition: border-color 150ms ease, background 150ms ease, box-shadow 150ms ease, transform 150ms ease;
 }
-.category-targets.category-targets-many .category-target {
-  width: clamp(76px, 12.5vw, 104px);
-  min-height: 66px;
-  padding: 5px 7px;
-  gap: 1px;
-}
-.category-targets.category-targets-many .target-art { width: 26px; height: 26px; }
-.category-targets.category-targets-many .target-rings { font-size: 1.8rem; }
-.category-targets.category-targets-many .target-label { font-size: clamp(0.58rem, 1vw, 0.72rem); line-height: 1.15; }
-/* Полная рулетка из 15 тем: плитки мельче и расходятся шире, чтобы не слипались. */
-.category-targets.category-targets-full .category-target {
-  width: clamp(72px, 11.5vw, 96px);
-  min-height: 62px;
-  padding: 5px 6px;
-}
-.category-targets.category-targets-full .target-art { width: 22px; height: 22px; }
-.category-targets.category-targets-full .target-rings { font-size: 1.5rem; }
-.category-targets.category-targets-full .target-label { font-size: clamp(0.54rem, 0.92vw, 0.68rem); line-height: 1.12; }
-.category-targets.category-targets-full .target-state { font-size: 0.56rem; }
-/* Два кольца мишеней: плитка шире не растягивается, подпись держится в две строки. */
-.category-targets-ringed .category-target {
-  width: var(--target-w, 86px);
-  min-height: 54px;
-  max-height: 60px;
-  padding: 4px 5px;
-  border-radius: 13px;
-  overflow: hidden;
-}
-.category-targets-ringed .target-art { width: 18px; height: 18px; }
-.category-targets-ringed .target-rings { font-size: 1.15rem; }
-.category-targets-ringed .target-label {
-  font-size: clamp(0.5rem, 0.82vw, 0.62rem);
-  line-height: 1.1;
+.category-target .target-label {
   display: -webkit-box;
   -webkit-line-clamp: 3;
   -webkit-box-orient: vertical;
   overflow: hidden;
 }
-.category-targets-ringed .target-state { font-size: 0.5rem; letter-spacing: 0.02em; }
-/* Два кольца: колесо шире и с большим зазором между рядами мишеней. */
-.category-wheel-shell.category-wheel-ringed { width: min(900px, 100%); }
-.category-wheel-shell.category-wheel-ringed::after { inset: 22%; }
-@media (max-width: 720px) {
-  .category-targets-ringed .category-target {
-    width: calc(var(--target-w, 86px) * 0.78);
-    min-height: 46px;
-    max-height: 54px;
-    padding: 3px 4px;
-  }
-  .category-targets-ringed .target-art { display: none; }
-  .category-targets-ringed .target-label { font-size: 0.5rem; -webkit-line-clamp: 2; }
-  .category-targets-ringed .target-state { display: none; }
-}
-.category-target:not(:disabled):hover { transform: translate(-50%, -50%) scale(1.055); border-color: var(--gold); box-shadow: 0 0 18px rgba(92, 145, 210, 0.32); }
+.category-target:not(:disabled):hover { transform: scale(1.06); border-color: var(--gold); box-shadow: 0 0 18px rgba(245, 196, 81, 0.35); }
+.category-target:not(:disabled):active { transform: scale(0.94); }
 .category-target:disabled:not(.target-hit) { opacity: 0.62; cursor: default; }
 .category-target.target-hit {
   border-color: #e57355;
@@ -3847,7 +3838,7 @@ input:focus, select:focus, textarea:focus {
 }
 .target-last-shot { animation: targetShotImpact 520ms cubic-bezier(.2,.8,.25,1); }
 .target-impact { position: absolute; z-index: 3; color: #ffd278; font-size: 1.4rem; animation: targetSpark 520ms ease-out both; }
-@keyframes targetShotImpact { 0% { transform: translate(-50%, -50%) scale(1); } 24% { transform: translate(-50%, -50%) scale(.92) rotate(-2deg); } 55% { transform: translate(-50%, -50%) scale(1.08); } 100% { transform: translate(-50%, -50%) scale(1); } }
+@keyframes targetShotImpact { 0% { transform: scale(1); } 24% { transform: scale(.92) rotate(-2deg); } 55% { transform: scale(1.08); } 100% { transform: scale(1); } }
 @keyframes targetSpark { from { opacity: 1; transform: scale(.4); } to { opacity: 0; transform: scale(2.5); } }
 .category-select-actions {
   display: flex;
@@ -3867,15 +3858,13 @@ input:focus, select:focus, textarea:focus {
   .category-select-tools { width: 100%; flex-basis: auto; }
   .category-select-tools .category-hit-counter { align-self: flex-start; }
   .category-select-ammo-setup button { align-self: stretch; }
-  .category-wheel-shell { width: 100%; aspect-ratio: auto; padding: 16px; border-radius: 22px; background: radial-gradient(circle at center, rgba(92,145,210,.12), #0a1426 70%); }
-  .category-wheel-shell::before, .category-wheel-shell::after { inset: 8px; border-radius: 16px; }
-  .category-wheel-hub { position: relative; left: auto; top: auto; margin: 0 auto 14px; width: 86px; }
-  .category-targets { position: relative; inset: auto; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; }
-  .category-target { position: relative; inset: auto; left: auto; top: auto; transform: none; width: 100%; min-height: 94px; padding: 7px; }
-  .category-targets.category-targets-many .category-target { width: 100%; min-height: 94px; }
-  .category-target.target-exploding { min-height: 112px; }
-  .category-vfx-overlay { width: min(180px, 55vw); }
-  .category-target:not(:disabled):hover { transform: scale(1.025); }
+  .category-conveyor { gap: 10px; padding: 12px 0; }
+  .conveyor-roller { flex-basis: 12px; min-height: 104px; }
+  .conveyor-belt { padding: 8px 0; }
+  .conveyor-slot { flex-basis: 148px; min-height: 100px; }
+  .category-target { width: 134px; min-height: 94px; padding: 6px 7px; }
+  .category-target .target-label { font-size: 0.74rem; }
+  .category-vfx-overlay { width: min(170px, 50vw); }
   .category-target-last-shot, .category-target.target-last-shot { animation-name: targetShotImpactMobile; }
   @keyframes targetShotImpactMobile { 0% { transform: scale(1); } 24% { transform: scale(.94) rotate(-2deg); } 55% { transform: scale(1.04); } 100% { transform: scale(1); } }
   .category-select-actions { flex-direction: column; align-items: stretch; }
@@ -4469,12 +4458,6 @@ input:focus, select:focus, textarea:focus {
 .magazine-chip.empty { opacity: .55; }
 .magazine-chip.active-turn { border-color:rgba(245,203,101,.78); color:#fff2c8; background:rgba(245,196,81,.18); box-shadow:0 0 12px rgba(245,196,81,.22); }
 
-@media (min-width: 701px) {
-  .category-targets.category-targets-many .category-target { width: clamp(68px, 8.5vw, 86px); min-height: 78px; padding: 5px 6px; border-radius: 12px; }
-  .category-targets.category-targets-many .target-art { width: 20px; height: 20px; }
-  .category-targets.category-targets-many .target-rings { font-size: 1.45rem; }
-  .category-targets.category-targets-many .target-label { font-size: clamp(.56rem, .8vw, .7rem); line-height: 1.08; }
-  .category-targets.category-targets-many .target-state { font-size: .45rem; }
 }
 @media (max-width: 700px) {
   .room-chat { right: 10px; bottom: max(10px, env(safe-area-inset-bottom)); width: min(340px, calc(100vw - 20px)); }
