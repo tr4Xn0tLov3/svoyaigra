@@ -261,7 +261,8 @@ export class GameEngine {
       runtimeWards: [], // [roundIdx][themeIdx][qIdx] = true | false
       eventLog: [], // пункт 3b: журнал изменений очков
       appeal: null, // пункт 3a: { playerId, name, delta, status: 'pending' }
-      wardReveal: null, // { actorId, items, seq } на фазе ward_reveal
+      wardReveal: null, // { actorId, items, grid, square, seq } на фазе ward_reveal
+      wardSquare: null, // квадрат варда на доске для игрока, который его вскрыл: { playerId, roundIndex, themeIndex, qIndex, grid }
       players: [],
       spectatorsCount: 0,
       chooserId: null,
@@ -526,6 +527,23 @@ export class GameEngine {
       }
     }
     return grid;
+  }
+
+  // Квадрат варда, который видит именно этот игрок на доске (только в текущем раунде).
+  _wardSquareFor(viewerId) {
+    const sq = this.state.wardSquare;
+    if (!sq || sq.playerId !== viewerId || sq.roundIndex !== this.state.roundIndex) return null;
+    return sq;
+  }
+
+  // Отметка варда для клетки доски (только для вскрывшего игрока). Центр — сам вопрос, его не отмечаем.
+  _wardMarkFor(sq, tIdx, qIdx) {
+    if (!sq) return null;
+    const dt = tIdx - sq.themeIndex;
+    const dq = qIdx - sq.qIndex;
+    if (Math.abs(dt) > 1 || Math.abs(dq) > 1 || (!dt && !dq)) return null;
+    const entry = sq.grid[(dt + 1) * 3 + (dq + 1)];
+    return entry && !entry.center ? entry : null;
   }
 
   _wardRevealItems(rIdx, themeIndex, qIndex) {
@@ -848,8 +866,8 @@ export class GameEngine {
     if (!player || !ACHIEVEMENTS[id]) return;
     player.achievements ||= [];
     if (player.achievements.includes(id)) return;
+    // Во время игры не показываем: значки выводятся только в финале (см. app.js, подиум).
     player.achievements.push(id);
-    this._banner(`🏆 ${player.name}: ${ACHIEVEMENTS[id].title}`, 'gold');
   }
 
   // Пункт 26 и 29: эффекты, которые ведущий включает на текущем вопросе (до решения).
@@ -1047,6 +1065,7 @@ export class GameEngine {
   startGame() {
     if (!this.pack) return;
     this.state.players.forEach((p) => { p.diceUsed = false; p.goldenMouth = null; });
+    this.state.wardSquare = null;
     this._reshuffleQuestionsForNewGame();
     this.state.roundIndex = 0;
     this.privateNothingPersonalShields.clear();
@@ -1499,6 +1518,7 @@ export class GameEngine {
       actorId: cell.pickedBy || this.state.chooserId || '__host__',
       items: this._wardRevealItems(cell.roundIndex, cell.themeIndex, cell.qIndex),
       grid: this._wardRevealGrid(cell.roundIndex, cell.themeIndex, cell.qIndex),
+      square: { roundIndex: cell.roundIndex, themeIndex: cell.themeIndex, qIndex: cell.qIndex },
       seq: (this.state.wardReveal?.seq || 0) + 1
     };
     this._banner('👁️ Вард: рядом с вопросом есть пакости', 'amber');
@@ -1510,6 +1530,10 @@ export class GameEngine {
     const wr = this.state.wardReveal;
     if (this.state.phase !== 'ward_reveal' || !wr) return false;
     if (actorId !== '__host__' && actorId !== wr.actorId) return false;
+    // Квадрат остаётся на доске у игрока, который вскрыл вард, до конца раунда. Ведущий и так видит всё.
+    if (wr.actorId !== '__host__' && wr.grid && wr.square) {
+      this.state.wardSquare = { playerId: wr.actorId, ...wr.square, grid: wr.grid };
+    }
     this.state.wardReveal = null;
     this._afterCellPreview(false);
     return true;
@@ -3476,6 +3500,7 @@ export class GameEngine {
       const boardThemeIndexes = Array.isArray(pickedIndexes) && pickedIndexes.length
         ? pickedIndexes
         : r.themes.map((_, index) => index);
+      const wardSq = this._wardSquareFor(viewerId);
       currentRoundBoard = {
         roundIndex: s.roundIndex,
         totalRounds: this.pack.rounds.length,
@@ -3493,7 +3518,10 @@ export class GameEngine {
                 selected: s.phase === 'cell_preview' && s.activeCell?.roundIndex === s.roundIndex && s.activeCell?.themeIndex === tIdx && s.activeCell?.qIndex === qIdx,
                 hostHintType: isHost ? q.type : undefined,
                 hostHintModifier: isHost ? mod : undefined,
-                ward: isHost ? Boolean(s.runtimeWards?.[s.roundIndex]?.[tIdx]?.[qIdx]) : undefined
+                ward: isHost ? Boolean(s.runtimeWards?.[s.roundIndex]?.[tIdx]?.[qIdx]) : undefined,
+                // Квадрат варда: видит только тот, кто его вскрыл (остальным поля не уходят)
+                wardIcon: wardSq ? (this._wardMarkFor(wardSq, tIdx, qIdx)?.icon || undefined) : undefined,
+                wardTitle: wardSq ? (this._wardMarkFor(wardSq, tIdx, qIdx)?.title || undefined) : undefined
               };
             })
           };

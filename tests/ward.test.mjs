@@ -133,3 +133,35 @@ test('варды: квадрат 3×3 совпадает со списком, ц
   assert.equal(grid[5].modifierId, 'upside_down');
   assert.equal(grid[7].modifierId, 'score_steal');
 });
+
+test('варды: квадрат остаётся на доске только у вскрывшего игрока до конца раунда', (t) => {
+  const engine = makeEngine(t);
+  engine.handlePlayerJoin('p3', { name: 'Игрок 3' });
+  const rIdx = 0;
+  engine.state.runtimeModifiers[rIdx] = engine.state.runtimeModifiers[rIdx].map((row) => row.map(() => null));
+  engine.state.runtimeWards[rIdx] = engine.state.runtimeWards[rIdx].map((row) => row.map(() => false));
+  engine.state.runtimeModifiers[rIdx][0][0] = 'mud_screen';
+  engine.state.runtimeWards[rIdx][1][1] = true;
+  engine.state.roundIndex = rIdx;
+  engine.state.activeCell = { roundIndex: rIdx, themeIndex: 1, qIndex: 1, themeName: 'Т', nominalCost: 100, question: { cost: 100, text: 'Q', answer: 'A' }, pickedBy: 'p1' };
+  engine.state.wardReveal = {
+    actorId: 'p1',
+    items: engine._wardRevealItems(rIdx, 1, 1),
+    grid: engine._wardRevealGrid(rIdx, 1, 1),
+    square: { roundIndex: rIdx, themeIndex: 1, qIndex: 1 },
+    seq: 1
+  };
+  engine.state.phase = 'ward_reveal';
+  engine.ackWardReveal('p1');
+
+  const cellAt = (view, tIdx, qIdx) => view.board.themes.find((th) => th.themeIndex === tIdx).cells[qIdx];
+  const mine = engine.buildViewFor('p1');
+  assert.equal(cellAt(mine, 0, 0).wardIcon, MODIFIER_CATALOG.mud_screen.icon, 'вскрывший видит пакость на клетке');
+  assert.equal(engine.buildViewFor('p2').board.themes.some((th) => th.cells.some((c) => c.wardIcon)), false, 'другой игрок не видит');
+  assert.equal(engine.buildViewFor('p3').board.themes.some((th) => th.cells.some((c) => c.wardIcon)), false, 'третий игрок не видит');
+  assert.equal(engine.buildViewFor('__host__').board.themes.some((th) => th.cells.some((c) => c.wardIcon)), false, 'ведущему поле не нужно: он видит всё по своей подсказке');
+
+  // Смена раунда: квадрат пропадает
+  engine.state.roundIndex = 1;
+  assert.equal(engine.buildViewFor('p1').board?.themes?.some((th) => th.cells.some((c) => c.wardIcon)) || false, false);
+});

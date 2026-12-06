@@ -3284,8 +3284,8 @@ class SvoyaIgraApp {
           </div>
           <div class="game-menu-side">
             <div class="game-menu-art" aria-hidden="true">
-              <img loading="lazy" decoding="async" src="./packs/media/images/absurd/job-capybara-hr.jpg" alt="">
-              <div class="game-menu-art-badge">КОМАНДА ХАОСА <span>★ 15 подтем · лимит задаёт ведущий</span></div>
+              <img loading="lazy" decoding="async" src="./packs/media/avatars/host-looks/host-fox.webp" alt="">
+              <div class="game-menu-art-badge">КОМАНДА ХАОСА <span>15 подтем · лимит задаёт ведущий</span></div>
             </div>
             <div class="menu-feature-list">
               <span>15 подтем; лимит задаёт ведущий перед рулеткой</span><span>Боезапас раздаётся на каждый раунд</span><span>Друзья играют со своих устройств</span>
@@ -4286,11 +4286,14 @@ class SvoyaIgraApp {
                 else if (cell.hostHintType === 'noRisk') secretIcons += '🛡️';
               }
               if (cell.ward) secretIcons += '👁️';
+              // Квадрат варда у вскрывшего игрока: иконка пакости на клетке, видна только ему
+              const wardMark = cell.wardIcon ? `<span class="ward-cell-mark" title="${escapeHtml(cell.wardTitle || '')}" aria-hidden="true">${escapeHtml(cell.wardIcon)}</span>` : '';
               return `
                 <button type="button"
-                  class="si-price-cell ${cell.selected ? 'selected-preview' : ''} ${canClickCells && !cell.selected ? 'clickable' : 'readonly'}"
+                  class="si-price-cell ${cell.selected ? 'selected-preview' : ''} ${cell.wardIcon ? 'has-ward' : ''} ${canClickCells && !cell.selected ? 'clickable' : 'readonly'}"
                   ${canClickCells && !cell.selected ? `data-cell="${theme.themeIndex ?? tIdx}:${qIdx}"` : 'disabled'}>
                   <span class="price-digits">${cell.cost}</span>
+                  ${wardMark}
                   ${secretIcons ? `<span class="host-cell-secret" title="Секрет ячейки (видно только ведущему)">${secretIcons}</span>` : ''}
                 </button>
               `;
@@ -6112,7 +6115,7 @@ class SvoyaIgraApp {
                   ${(Number(p.streak) || 0) >= 2 ? `<span class="player-streak-badge" title="Верных подряд">🔥${Number(p.streak)}</span>` : ''}
                   ${p.catchUpTag ? '<span class="player-catchup-badge" title="Бонус отстающему: +50%">+50%</span>' : ''}
                   ${p.lohTitle ? '<span class="player-loh-badge" title="Титул: в минусе в конце раунда">🥔 лох</span>' : ''}
-                  ${(p.achievements || []).map((id) => `<span class="player-ach-badge" title="${escapeHtml(ACHIEVEMENTS[id]?.title || id)}">${ACHIEVEMENTS[id]?.icon || '🏆'}</span>`).join('')}
+                  ${v.phase === 'podium' ? (p.achievements || []).map((id) => `<span class="player-ach-badge" title="${escapeHtml(ACHIEVEMENTS[id]?.title || id)}">${ACHIEVEMENTS[id]?.icon || '🏆'}</span>`).join('') : ''}
                 </div>
                 <div class="podium-score-card" aria-label="Счёт игрока">
                   <span class="podium-score-label">СЧЁТ</span>

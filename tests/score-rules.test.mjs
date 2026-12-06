@@ -168,7 +168,8 @@ test('ачивка «первый верный» выдаётся один ра�
   askAndAnswer(engine, 'p1', true);
   const p1 = engine.state.players.find((p) => p.id === 'p1');
   assert.deepEqual(p1.achievements.filter((id) => id === 'first_correct'), ['first_correct']);
-  assert.match(engine.banners.join('|'), /Первый верный ответ/);
+  // Ачивки в игре не показываются баннером: значки выводятся только в финале.
+  assert.equal(engine.banners.filter((b) => /Первый верный/.test(String(b))).length, 0);
 });
 
 test('ачивка «выбрался из минуса» при переходе через ноль', (t) => {
