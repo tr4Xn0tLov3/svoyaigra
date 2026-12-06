@@ -263,24 +263,24 @@ html.theme-newyear .glass-panel::before {
     linear-gradient(var(--gold), var(--gold)) bottom right / 2px 18px no-repeat;
 }
 
-/* Гирлянда: тонкий провод и тёплые лампочки по верхнему краю */
+/* Гирлянда: провод с провисом и лампочки, мигают вместе */
 html.theme-newyear .glass-panel::after {
   content: '';
   position: absolute;
-  top: -6px;
-  left: 16px;
-  right: 16px;
-  height: 12px;
+  top: -13px;
+  left: 14px;
+  right: 14px;
+  height: 26px;
   pointer-events: none;
-  background:
-    radial-gradient(circle at 12px 4px, #ffd77e 0 2.6px, transparent 3.2px),
-    radial-gradient(circle at 36px 7px, #ffc35a 0 2.6px, transparent 3.2px),
-    radial-gradient(circle at 60px 4px, #ffe39a 0 2.6px, transparent 3.2px),
-    radial-gradient(circle at 84px 7px, #ffc35a 0 2.6px, transparent 3.2px),
-    linear-gradient(90deg, transparent, rgba(200, 215, 235, 0.35) 15%, rgba(200, 215, 235, 0.35) 85%, transparent) 0 3px / 100% 1px no-repeat;
-  background-size: 96px 12px, 96px 12px, 96px 12px, 96px 12px, 100% 1px;
-  background-repeat: repeat-x, repeat-x, repeat-x, repeat-x, no-repeat;
-  opacity: 0.85;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='110' height='26' viewBox='0 0 110 26'%3E%3Cpath d='M0 3 Q55 24 110 3' fill='none' stroke='%23aebfd6' stroke-opacity='.6' stroke-width='1.1'/%3E%3Cg%3E%3Crect x='26' y='9.6' width='3' height='2' rx='.6' fill='%235d6878'/%3E%3Ccircle cx='27.5' cy='14.6' r='3.1' fill='%23ffc35a'/%3E%3Ccircle cx='26.6' cy='13.6' r='.9' fill='%23fff6d2'/%3E%3Crect x='81' y='9.6' width='3' height='2' rx='.6' fill='%235d6878'/%3E%3Ccircle cx='82.5' cy='14.6' r='3.1' fill='%23dcefff'/%3E%3Ccircle cx='81.6' cy='13.6' r='.9' fill='%23ffffff'/%3E%3C/g%3E%3C/svg%3E");
+  background-size: 110px 26px;
+  background-repeat: repeat-x;
+  background-position: center top;
+  animation: fxGarlandTwinkle 2.6s ease-in-out infinite alternate;
+}
+@keyframes fxGarlandTwinkle {
+  from { opacity: 0.72; filter: drop-shadow(0 0 2px rgba(255, 200, 100, 0.45)); }
+  to { opacity: 1; filter: drop-shadow(0 0 6px rgba(255, 200, 100, 0.85)); }
 }
 
 html.theme-newyear .btn-gold {
@@ -476,6 +476,7 @@ html.theme-newyear h2 > span {
     animation: none !important;
   }
   .fx-ripple { display: none; }
+  html.theme-newyear .glass-panel::after { animation: none; }
   h2 > span { color: #f3c96e; background: none; }
 }
 
