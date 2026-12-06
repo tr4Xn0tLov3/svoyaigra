@@ -3419,6 +3419,14 @@ export class GameEngine {
 
   _banner(text, tone = 'gold') {
     this.state.eventBanner = { text, tone, ts: Date.now() };
+    // Тот же текст, что видят все, попадает и в «Список действий» (модификаторы, эффекты, кубики, вард).
+    this._logAction(text);
+  }
+
+  _logAction(text) {
+    this.state.eventLog ||= [];
+    this.state.eventLog.push({ seq: (this.state.eventLog.at(-1)?.seq || 0) + 1, kind: 'action', text: String(text || '') });
+    if (this.state.eventLog.length > 60) this.state.eventLog.splice(0, this.state.eventLog.length - 60);
   }
 
   _sound(name) {

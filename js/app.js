@@ -6,7 +6,7 @@ import { HostNetwork, PlayerNetwork, generateRoomCode, generateHostToken } from 
 import { OUTFIT_SLOTS, OUTFIT_ITEMS, emptyLook, normalizeLook, outfitItem } from './avatar-outfits.js?v=outfit-16';
 import { decodeLookKey, exactLookKey, lookImageUrl, pickLookKey } from './avatar-looks.js?v=pig-looks-1';
 import { hostLookUrl } from './host-looks.js?v=host-looks-3';
-import { GameEngine, AVATARS, COLORS, MODIFIER_CATALOG, ACHIEVEMENTS, SCORE_ZERO_VFX_DURATION_MS, SCORE_ZERO_CHARGE_MS, SCORE_ZERO_PAUSE_MS } from './state.js?v=dice-rot-1';
+import { GameEngine, AVATARS, COLORS, MODIFIER_CATALOG, ACHIEVEMENTS, SCORE_ZERO_VFX_DURATION_MS, SCORE_ZERO_CHARGE_MS, SCORE_ZERO_PAUSE_MS } from './state.js?v=actions-log-1';
 import { PackBuilderModal } from './editor.js';
 import { startSnow } from './seasonal.js?v=skin-1';
 import { initButtonFx } from './fx.js?v=fx-1';
@@ -2762,7 +2762,6 @@ class SvoyaIgraApp {
       this._resetChatForNewGame(this.view);
       this.root.innerHTML = this._renderRoomShell();
       if (this._isLobbyProfileVisible()) this.root.insertAdjacentHTML('beforeend', `<div class="lobby-profile-overlay">${this._renderProfileEditorPanel(true)}</div>`);
-      this._placeEventPanelBesideBuzzer();
       this._bindRoomEvents();
     }
 
@@ -2797,19 +2796,6 @@ class SvoyaIgraApp {
         }
       }
     }
-  }
-
-  // Список действий (журнал очков) ставим справа от большой кнопки «ответить».
-  // Переносим уже отрисованные узлы, поэтому обработчики и состояние не теряются.
-  _placeEventPanelBesideBuzzer() {
-    const zone = this.root?.querySelector('.buzzer-zone');
-    const panel = this.root?.querySelector('.studio-stage > .event-panel');
-    if (!zone || !panel || zone.parentElement?.classList.contains('buzz-row')) return;
-    const row = document.createElement('div');
-    row.className = 'buzz-row';
-    zone.parentNode.insertBefore(row, zone);
-    row.append(zone, panel);
-    panel.setAttribute('open', '');
   }
 
   _playScreenTransition() {
@@ -3736,7 +3722,7 @@ class SvoyaIgraApp {
             </div>
           ` : ''}
           ${this._renderMainStage(v)}
-          ${this._renderEventPanel(v, isHost)}
+          ${v.phase === 'board' || v.phase === 'cell_preview' ? '' : this._renderEventPanel(v, isHost)}
         </main>
 
         ${this.soloMode ? '' : this._renderRoomChat()}
@@ -3783,7 +3769,7 @@ class SvoyaIgraApp {
   }
 
   // Пункты 3a и 3b: журнал очков и апелляция. Виден всем, решает ведущий.
-  _renderEventPanel(v, isHost) {
+  _renderEventPanel(v, isHost, inline = false) {
     const log = Array.isArray(v.eventLog) ? v.eventLog : [];
     const ap = v.appeal;
     const judged = v.questionView?.runtime?.lastJudgment;
@@ -3799,11 +3785,13 @@ class SvoyaIgraApp {
     const me = v.players?.find((x) => x.id === this.playerId);
     const diceButton = !isHost && me && !me.diceUsed && v.phase !== 'podium'
       ? '<button type="button" class="btn btn-secondary" id="btn-dice">🎲 Бросить кубики (раз за игру)</button>' : '';
-    const rows = log.slice().reverse().map((e) => `
+    const rows = log.slice().reverse().map((e) => (e.kind === 'action'
+      ? `<li class="ev-action">${escapeHtml(e.text)}</li>`
+      : `
       <li><span class="${e.delta > 0 ? 'ev-plus' : 'ev-minus'}">${e.delta > 0 ? '+' : ''}${escapeHtml(String(e.delta))}</span>
-        ${escapeHtml(e.name)} <span class="muted-sm">${escapeHtml(e.reason || '')}</span></li>`).join('');
+        ${escapeHtml(e.name)} <span class="muted-sm">${escapeHtml(e.reason || '')}</span></li>`)).join('');
     return `
-      <details class="event-panel" ${log.length || ap ? '' : ''}>
+      <details class="event-panel${inline ? ' event-panel-inline' : ''}" ${inline ? 'open' : ''}>
         <summary>📋 Список действий${log.length ? ` · ${log.length}` : ''}</summary>
         ${appealBlock}
         ${diceButton}
@@ -4272,22 +4260,6 @@ class SvoyaIgraApp {
     this.categoryShotTracker = { roundIndex, shotSeq, selectedCount };
   }
 
-  _renderWardSquarePanel(sq) {
-    let k = 0;
-    const tiles = sq.grid.map((cell) => {
-      if (cell?.center) return `<div class="ward-tile is-center"><span class="ward-tile-icon">?</span><small>${escapeHtml(sq.themeName)} · ${formatScore(sq.cost)}</small></div>`;
-      if (!cell) return '<div class="ward-tile is-empty"></div>';
-      const delay = k++ * 90;
-      return `<div class="ward-tile has-mod" style="animation-delay:${delay}ms" title="${escapeHtml(cell.title)} · ${escapeHtml(cell.themeName)} · ${formatScore(cell.cost)}"><span class="ward-tile-icon" aria-hidden="true">${escapeHtml(cell.icon || '😈')}</span><small>${escapeHtml(cell.title)} · ${formatScore(cell.cost)}</small></div>`;
-    }).join('');
-    const count = sq.grid.filter((c) => c && !c.center).length;
-    return `
-      <section class="ward-square-panel" aria-label="Квадрат варда">
-        <div class="ward-square-title">Ваш вард · ${count ? `пакостей рядом: ${count}` : 'рядом пакостей нет'}</div>
-        <div class="ward-grid">${tiles}</div>
-      </section>`;
-  }
-
   _renderBoardStage(v) {
     const b = v.board;
     if (!b) return '';
@@ -4297,12 +4269,9 @@ class SvoyaIgraApp {
     const chooser = v.players.find((p) => p.id === v.chooserId);
 
     const maxCols = Math.max(1, ...b.themes.map((t) => t.cells.length));
-    // Квадрат варда: отдельная панель 3×3, потому что на доске видны не все темы из квадрата
-    const wardPanel = b.wardSquare ? this._renderWardSquarePanel(b.wardSquare) : '';
 
     return `
       <div class="board-wrapper">
-        ${wardPanel}
         <div class="board-Prompt-bar">
           ${chooser
             ? (isMyChooseTurn
@@ -4310,7 +4279,10 @@ class SvoyaIgraApp {
                 : `<span>Выбирает вопрос: <strong class="gold-text">👑 ${avatarMarkup(chooser.avatar, 'inline-player-avatar')} ${escapeHtml(chooser.name)}</strong></span>`)
             : `<span>Ведущий выбирает вопрос на табло</span>`
           }
-          ${isHost ? `<button class="btn btn-tiny-outline" id="btn-skip-round">Следующий этап →</button>` : ''}
+          <div class="board-actions">
+            ${isHost ? `<button class="btn btn-tiny-outline" id="btn-skip-round">Следующий этап →</button>` : ''}
+            ${this._renderEventPanel(v, isHost, true)}
+          </div>
         </div>
 
         <div class="si-board-grid" style="--cols: ${maxCols}">

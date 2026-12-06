@@ -263,18 +263,21 @@ html.theme-newyear .glass-panel::before {
     linear-gradient(var(--gold), var(--gold)) bottom right / 2px 18px no-repeat;
 }
 
+/* Герой обрезает всё за своей рамкой; гирлянда висит над верхним краем, поэтому выпускаем переполнение. */
+html.theme-newyear .game-menu-hero { overflow: visible; margin-top: 34px; }
+
 /* Гирлянда: провод с провисом и лампочки, мигают вместе */
 html.theme-newyear .glass-panel::after {
   content: '';
   position: absolute;
-  top: -13px;
+  top: -29px;
   left: 14px;
   right: 14px;
-  height: 26px;
+  height: 30px;
   pointer-events: none;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='110' height='26' viewBox='0 0 110 26'%3E%3Cpath d='M0 3 Q55 24 110 3' fill='none' stroke='%23aebfd6' stroke-opacity='.6' stroke-width='1.1'/%3E%3Cg%3E%3Crect x='26' y='9.6' width='3' height='2' rx='.6' fill='%235d6878'/%3E%3Ccircle cx='27.5' cy='14.6' r='3.1' fill='%23ffc35a'/%3E%3Ccircle cx='26.6' cy='13.6' r='.9' fill='%23fff6d2'/%3E%3Crect x='81' y='9.6' width='3' height='2' rx='.6' fill='%235d6878'/%3E%3Ccircle cx='82.5' cy='14.6' r='3.1' fill='%23dcefff'/%3E%3Ccircle cx='81.6' cy='13.6' r='.9' fill='%23ffffff'/%3E%3C/g%3E%3C/svg%3E");
-  background-size: 110px 26px;
-  background-repeat: repeat-x;
+  background-image: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='110'%20height='30'%20viewBox='0%200%20110%2030'%3E%3Cpath%20d='M0%203%20C22%203%2033%2021%2055%2021%20C77%2021%2088%203%20110%203'%20fill='none'%20stroke='%23aebfd6'%20stroke-opacity='.6'%20stroke-width='1.1'/%3E%3Cline%20x1='27.5'%20y1='12.00'%20x2='27.5'%20y2='13.60'%20stroke='%235d6878'%20stroke-width='.9'/%3E%3Ccircle%20cx='27.5'%20cy='16.40'%20r='2.6'%20fill='%23ffc35a'/%3E%3Ccircle%20cx='26.6'%20cy='15.50'%20r='.8'%20fill='%23fff6d2'/%3E%3Cline%20x1='82.5'%20y1='12.00'%20x2='82.5'%20y2='13.60'%20stroke='%235d6878'%20stroke-width='.9'/%3E%3Ccircle%20cx='82.5'%20cy='16.40'%20r='2.6'%20fill='%23dcefff'/%3E%3Ccircle%20cx='81.6'%20cy='15.50'%20r='.8'%20fill='%23ffffff'/%3E%3C/svg%3E");
+  background-size: 110px 30px;
+  background-repeat: round no-repeat;
   background-position: center top;
   animation: fxGarlandTwinkle 2.6s ease-in-out infinite alternate;
 }
@@ -640,29 +643,20 @@ html.theme-newyear .panel-tag {
   width: min(330px, 100%);
 }
 
-/* Большая кнопка «ответить» и список действий рядом */
-.buzz-row {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(240px, 320px);
-  gap: 14px;
-  align-items: stretch;
-}
-.buzz-row > .event-panel {
-  margin-top: 0;
+/* Список действий в строке доски, справа от «Следующий этап» */
+.board-actions {
   display: flex;
-  flex-direction: column;
-  min-height: 0;
+  align-items: center;
+  gap: 10px;
+  margin-left: auto;
+  min-width: 0;
 }
-.buzz-row .event-list {
-  max-height: 280px;
+.board-Prompt-bar .event-panel-inline {
+  margin: 0;
+  width: min(340px, 60vw);
+}
+.board-Prompt-bar .event-panel-inline .event-list {
+  max-height: 240px;
   overflow: auto;
 }
-@media (max-width: 760px) {
-  .buzz-row { grid-template-columns: 1fr; }
-}
-.buzz-row > .event-panel .btn {
-  white-space: normal;
-  width: 100%;
-  max-width: 100%;
-  margin: 6px 0;
-}
+.ev-action { color: var(--text-muted, #8f9bb0); }
