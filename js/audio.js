@@ -1,6 +1,6 @@
 // Синтезатор звуковых эффектов в стиле телестудии «Своя игра» (Web Audio API)
 
-// Темп песни вечеринки (packs/media/audio/party/party-song.mp3): 150 BPM.
+// Темп песни вечеринки (packs/media/audio/party/oiia-psytrance-remix.mp3): 150 BPM.
 const PARTY_BEAT_MS = 400;
 
 class StudioAudio {
@@ -237,7 +237,7 @@ class StudioAudio {
       // Вечеринка играет полную песню из packs/media/audio/party (версия в адресе
       // сбрасывает кэш медиа в service worker), остальные — короткие эффекты.
       const url = kind === 'party'
-        ? new URL('../packs/media/audio/party/party-song.mp3?v=user-song-1', import.meta.url).href
+        ? new URL('../packs/media/audio/party/oiia-psytrance-remix.mp3?v=oiia-1', import.meta.url).href
         : new URL(`../packs/media/audio/effects/modifiers/${file}`, import.meta.url).href;
       const clip = new Audio(url);
       clip.volume = Math.min(1, this.volume + 0.12); // эффекты чуть громче музыки
