@@ -1,173 +1,202 @@
 /* ==========================================================================
-   СВОЯ ИГРА — скин «Кузница» (графит, латунь, фактура металла).
+   СВОЯ ИГРА — взрослый скин: графит, латунь, сталь.
    Подключается после style.css и переопределяет его.
-   Новогодняя тема: html.theme-newyear (с 1 декабря по 31 января, либо ?theme=newyear).
+   Новогодняя тема: html.theme-newyear (1 дек – 31 янв, или ?theme=newyear).
    ========================================================================== */
 
 :root {
-  --bg-deep: #07080a;
-  --bg-studio: #0e1013;
-  --bg-card: linear-gradient(180deg, rgba(34, 37, 43, 0.96), rgba(18, 20, 24, 0.97));
-  --bg-card-solid: #1b1e23;
-  --cell-gray-top: #2a2e35;
-  --cell-gray-bot: #17191e;
+  --bg-deep: #06080c;
+  --bg-studio: #0d1017;
+  --bg-card: linear-gradient(180deg, rgba(34, 38, 46, 0.96), rgba(16, 18, 23, 0.97));
+  --bg-card-solid: #1a1d24;
+  --cell-gray-top: #2a2f38;
+  --cell-gray-bot: #15181e;
   --cell-border: rgba(217, 164, 65, 0.22);
-  --gold: #e7b34f;           /* латунь: главный акцент */
-  --gold-strong: #b9822a;
-  --gold-glow: rgba(231, 179, 79, 0.28);
-  --emerald: #3fbf7a;
-  --crimson: #d9463f;
-  --purple: #9b6dd6;
-  --text-main: #f4f1ea;
-  --text-muted: #9aa0aa;
-  --radius-lg: 14px;
-  --radius-md: 10px;
-  --radius-sm: 6px;
-  --shadow-studio: 0 22px 60px rgba(0, 0, 0, 0.7), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  --gold: #e3b257;
+  --gold-strong: #b07f2c;
+  --gold-glow: rgba(227, 178, 87, 0.22);
+  --emerald: #46b983;
+  --crimson: #d4483f;
+  --purple: #9b72d0;
+  --text-main: #f2efe8;
+  --text-muted: #9ca3b0;
+  --radius-lg: 12px;
+  --radius-md: 8px;
+  --radius-sm: 4px;
+  --shadow-studio: 0 24px 60px rgba(0, 0, 0, 0.72), inset 0 1px 0 rgba(255, 255, 255, 0.05);
   --steel-noise: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 .07 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  --chamfer: polygon(9px 0, 100% 0, 100% calc(100% - 9px), calc(100% - 9px) 100%, 0 100%, 0 9px);
+  --font-display: 'Montserrat', 'Arial Black', sans-serif;
 }
 
 html, body {
   background:
     var(--steel-noise),
-    radial-gradient(circle at 20% 0%, rgba(217, 164, 65, 0.09), transparent 45%),
-    radial-gradient(circle at 90% 100%, rgba(217, 164, 65, 0.05), transparent 50%),
-    linear-gradient(180deg, #111318 0%, #050608 100%);
+    linear-gradient(180deg, #111419 0%, #040508 100%);
   background-attachment: fixed;
 }
 
-/* --- Заголовки: плотнее, жирнее, без сюсюканья --- */
-.brand-logo h1,
-.glass-panel h2,
-.question-card .q-text {
-  font-family: 'Montserrat', 'Rubik', sans-serif;
-  letter-spacing: -0.01em;
+/* ---------- Живой фон: медленный дрейф света и плёночное зерно ---------- */
+body::before {
+  content: '';
+  position: fixed;
+  inset: -20%;
+  z-index: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(closest-side, rgba(227, 178, 87, 0.13), transparent) 30% 40% / 46vmax 46vmax no-repeat,
+    radial-gradient(closest-side, rgba(120, 150, 190, 0.11), transparent) 72% 62% / 52vmax 52vmax no-repeat,
+    radial-gradient(closest-side, rgba(227, 178, 87, 0.06), transparent) 55% 92% / 38vmax 38vmax no-repeat;
+  animation: skinDrift 42s ease-in-out infinite alternate;
+  will-change: transform;
+}
+body::after {
+  content: '';
+  position: fixed;
+  inset: -50%;
+  z-index: 0;
+  pointer-events: none;
+  background-image: var(--steel-noise);
+  opacity: 0.55;
+  animation: skinGrain 1.2s steps(6) infinite;
+  will-change: transform;
+}
+@keyframes skinDrift {
+  from { transform: translate3d(-4%, -3%, 0) scale(1); }
+  to { transform: translate3d(4%, 3%, 0) scale(1.08); }
+}
+@keyframes skinGrain {
+  0% { transform: translate(0, 0); }
+  20% { transform: translate(-3%, 2%); }
+  40% { transform: translate(2%, -3%); }
+  60% { transform: translate(-2%, -1%); }
+  80% { transform: translate(3%, 3%); }
+  100% { transform: translate(0, 0); }
+}
+#app { position: relative; z-index: 1; }
+
+/* --- Заголовки: узкий жирный шрифт, как в кинотитрах --- */
+h1, h2, .brand-logo h1, .glass-panel h2 {
+  font-family: var(--font-display);
+  font-weight: 900;
+  letter-spacing: -0.02em;
+  line-height: 1.02;
 }
 .brand-logo h1 {
-  font-weight: 900;
+  font-size: 2.3rem;
   text-shadow: 0 2px 0 rgba(0, 0, 0, 0.6);
 }
 .brand-logo h1::after {
   content: '';
   display: block;
-  width: 64px;
-  height: 3px;
+  width: 72px;
+  height: 2px;
   margin-top: 6px;
   background: linear-gradient(90deg, var(--gold), transparent);
-  border-radius: 2px;
 }
 
-/* --- Панели: стальная пластина с латунными уголками --- */
+/* --- Панели: стальная пластина с тонкой рамкой и уголками --- */
 .glass-panel {
   position: relative;
   background:
     var(--steel-noise),
-    linear-gradient(180deg, rgba(40, 44, 52, 0.97), rgba(19, 21, 26, 0.98));
-  border: 1px solid rgba(217, 164, 65, 0.18);
+    linear-gradient(180deg, rgba(38, 42, 50, 0.97), rgba(17, 19, 24, 0.98));
+  border: 1px solid rgba(217, 164, 65, 0.16);
   border-radius: var(--radius-lg);
   box-shadow: var(--shadow-studio);
 }
 .glass-panel::before {
   content: '';
   position: absolute;
-  inset: 6px;
-  border: 1px solid rgba(217, 164, 65, 0.09);
-  border-radius: calc(var(--radius-lg) - 6px);
+  inset: 5px;
+  border: 1px solid rgba(217, 164, 65, 0.07);
+  border-radius: calc(var(--radius-lg) - 5px);
   pointer-events: none;
   background:
-    linear-gradient(var(--gold), var(--gold)) top left / 22px 2px no-repeat,
-    linear-gradient(var(--gold), var(--gold)) top left / 2px 22px no-repeat,
-    linear-gradient(var(--gold), var(--gold)) bottom right / 22px 2px no-repeat,
-    linear-gradient(var(--gold), var(--gold)) bottom right / 2px 22px no-repeat;
-  opacity: 0.85;
+    linear-gradient(var(--gold), var(--gold)) top left / 18px 2px no-repeat,
+    linear-gradient(var(--gold), var(--gold)) top left / 2px 18px no-repeat,
+    linear-gradient(var(--gold), var(--gold)) bottom right / 18px 2px no-repeat,
+    linear-gradient(var(--gold), var(--gold)) bottom right / 2px 18px no-repeat;
+  opacity: 0.8;
 }
 .panel-tag {
-  font-family: 'JetBrains Mono', ui-monospace, monospace;
-  font-size: 0.72rem;
+  font-family: var(--font-display);
+  font-size: 0.74rem;
+  font-weight: 800;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: #1b1408;
-  background: linear-gradient(180deg, #f3cd72, #c58b2e);
+  color: #17110a;
+  background: linear-gradient(180deg, #f1cb7c, #c48a31);
   border: 0;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.5), 0 2px 8px rgba(217, 164, 65, 0.25);
+  border-radius: 2px;
+  padding: 3px 12px;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45);
 }
 
-/* --- Кнопки: металл, фаска, заклёпки по углам, блик при наведении --- */
+/* --- Кнопки: срезанные углы, металл, без подсветки --- */
 .btn {
   position: relative;
   overflow: hidden;
-  border-radius: var(--radius-sm);
+  border: 0;
+  border-radius: 0;
+  clip-path: var(--chamfer);
+  font-family: var(--font-display);
   font-weight: 800;
-  letter-spacing: 0.02em;
-  text-shadow: 0 1px 0 rgba(0, 0, 0, 0.35);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), inset 0 -2px 0 rgba(0, 0, 0, 0.32), 0 4px 12px rgba(0, 0, 0, 0.45);
+  font-size: 0.98rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  box-shadow: none;
+  transition: transform 0.12s ease, filter 0.16s ease, background 0.16s ease;
 }
-.btn::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  background:
-    radial-gradient(circle at 7px 7px, rgba(255, 255, 255, 0.32) 0 1.3px, transparent 1.8px),
-    radial-gradient(circle at calc(100% - 7px) 7px, rgba(255, 255, 255, 0.32) 0 1.3px, transparent 1.8px),
-    radial-gradient(circle at 7px calc(100% - 7px), rgba(255, 255, 255, 0.22) 0 1.3px, transparent 1.8px),
-    radial-gradient(circle at calc(100% - 7px) calc(100% - 7px), rgba(255, 255, 255, 0.22) 0 1.3px, transparent 1.8px);
-  opacity: 0;
-  transition: opacity 0.2s ease;
-}
-.btn:hover:not(:disabled)::before { opacity: 1; }
+.btn:hover:not(:disabled) { transform: translateY(-1px); filter: brightness(1.08); }
+.btn:active:not(:disabled) { transform: translateY(1px); filter: brightness(0.95); }
 .btn::after {
   content: '';
   position: absolute;
   top: 0;
-  left: -75%;
-  width: 50%;
+  left: -80%;
+  width: 40%;
   height: 100%;
-  background: linear-gradient(100deg, transparent, rgba(255, 255, 255, 0.28), transparent);
+  background: linear-gradient(100deg, transparent, rgba(255, 255, 255, 0.22), transparent);
   transform: skewX(-18deg);
   pointer-events: none;
 }
-.btn:hover:not(:disabled)::after { animation: skinSheen 0.9s ease; }
-@keyframes skinSheen { to { left: 130%; } }
+.btn:hover:not(:disabled)::after { animation: skinSheen 0.8s ease; }
+@keyframes skinSheen { to { left: 140%; } }
 
+/* Основная кнопка: латунь */
 .btn-gold {
-  background: linear-gradient(180deg, #f6d27a 0%, #e0a43a 48%, #b5771f 100%);
-  color: #1a1206;
-  box-shadow: inset 0 1px 0 rgba(255, 250, 220, 0.6), inset 0 -2px 0 rgba(90, 50, 5, 0.45), 0 6px 22px rgba(217, 164, 65, 0.32);
+  background: linear-gradient(180deg, #f3cf82 0%, #d9a04a 100%);
+  color: #17110a;
+  text-shadow: none;
+  box-shadow: inset 0 2px 0 rgba(255, 250, 225, 0.55), inset 0 -3px 0 rgba(90, 55, 12, 0.5);
 }
-.btn-gold:hover:not(:disabled) {
-  box-shadow: inset 0 1px 0 rgba(255, 250, 220, 0.7), inset 0 -2px 0 rgba(90, 50, 5, 0.45), 0 8px 30px rgba(231, 179, 79, 0.5);
+.btn-gold:hover:not(:disabled) { background: linear-gradient(180deg, #f8d990 0%, #e2ab57 100%); }
+
+/* Вторичная: тёмная сталь */
+.btn-secondary {
+  background: linear-gradient(180deg, #3a3f49, #1c1f26);
+  color: var(--text-main);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1), inset 0 -2px 0 rgba(0, 0, 0, 0.4);
 }
-.btn-gold::before {
-  background:
-    radial-gradient(circle at 7px 7px, rgba(90, 50, 5, 0.45) 0 1.3px, transparent 1.8px),
-    radial-gradient(circle at calc(100% - 7px) 7px, rgba(90, 50, 5, 0.45) 0 1.3px, transparent 1.8px),
-    radial-gradient(circle at 7px calc(100% - 7px), rgba(90, 50, 5, 0.35) 0 1.3px, transparent 1.8px),
-    radial-gradient(circle at calc(100% - 7px) calc(100% - 7px), rgba(90, 50, 5, 0.35) 0 1.3px, transparent 1.8px);
+.btn-secondary:hover:not(:disabled) { color: #ffe2a0; }
+
+.btn-primary {
+  background: linear-gradient(180deg, #4d5d74, #26313f);
+  color: #f5f8fc;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), inset 0 -2px 0 rgba(0, 0, 0, 0.4);
 }
 
-.btn-primary,
-.btn-secondary,
-.btn-ghost {
-  border-color: rgba(217, 164, 65, 0.28);
-}
-.btn-secondary {
-  background: linear-gradient(180deg, #33373f, #1b1d22);
-  color: var(--text-main);
-}
-.btn-secondary:hover:not(:disabled) {
-  border-color: var(--gold);
-  color: #ffe6a6;
-}
 .btn-ghost {
   background: transparent;
-  box-shadow: none;
+  color: var(--text-muted);
+  box-shadow: inset 0 0 0 1px rgba(217, 164, 65, 0.25);
 }
 
-/* --- Поля ввода: тёмный металл --- */
+/* --- Поля ввода --- */
 input, textarea, select {
-  background: #0c0d10;
-  border: 1px solid rgba(217, 164, 65, 0.22);
+  background: #0b0d11;
+  border: 1px solid rgba(217, 164, 65, 0.2);
   border-radius: var(--radius-sm);
   color: var(--text-main);
   box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.5);
@@ -175,85 +204,105 @@ input, textarea, select {
 input:focus, textarea:focus, select:focus {
   outline: none;
   border-color: var(--gold);
-  box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.5), 0 0 0 3px rgba(231, 179, 79, 0.18);
+  box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.5), 0 0 0 2px rgba(227, 178, 87, 0.16);
 }
 
-/* --- Выделения и мелочи --- */
-::selection { background: rgba(231, 179, 79, 0.35); color: #fff; }
+::selection { background: rgba(227, 178, 87, 0.35); color: #fff; }
 ::-webkit-scrollbar { width: 10px; height: 10px; }
-::-webkit-scrollbar-track { background: #0a0b0d; }
-::-webkit-scrollbar-thumb { background: linear-gradient(#5b4522, #33270f); border-radius: 8px; border: 2px solid #0a0b0d; }
+::-webkit-scrollbar-track { background: #07080b; }
+::-webkit-scrollbar-thumb { background: linear-gradient(#5a4a2c, #2f2715); border-radius: 6px; border: 2px solid #07080b; }
 
 /* ==========================================================================
-   НОВОГОДНЯЯ ТЕМА: ёлочный лес, латунь, гирлянда, снег
+   НОВОГОДНЯЯ ТЕМА: полночный лес, иней, тёплые огоньки гирлянды, снег.
+   Без зелёного и красной подсветки: сталь + иней + янтарь.
    ========================================================================== */
 
 html.theme-newyear,
 html.theme-newyear body {
-  --bg-deep: #03090a;
-  --bg-studio: #07150f;
-  --cell-border: rgba(231, 179, 79, 0.28);
-  --gold: #f0c262;
-  --gold-strong: #b8862c;
-  --gold-glow: rgba(240, 194, 98, 0.32);
-  --emerald: #46d68a;
-  --crimson: #e0463b;
-  --text-muted: #a7bfb1;
+  --bg-deep: #04070c;
+  --bg-studio: #0a1019;
+  --cell-border: rgba(214, 226, 240, 0.2);
+  --gold: #f2c46b;
+  --gold-strong: #b98530;
+  --gold-glow: rgba(242, 196, 107, 0.2);
+  --emerald: #6fd1a0;
+  --crimson: #e06a5f;
+  --text-main: #eef3f9;
+  --text-muted: #8f9bb0;
 }
 
-html.theme-newyear body {
+/* Фон: лес медленно плывёт (Ken Burns), поверх — сине-стальная вуаль и иней */
+html.theme-newyear body::before {
+  inset: 0;
   background:
-    linear-gradient(180deg, rgba(3, 9, 10, 0.35) 0%, rgba(3, 9, 10, 0.92) 70%, #020506 100%),
-    url('../assets/skin/newyear-bg.jpg') center top / cover no-repeat fixed,
-    #03090a;
+    radial-gradient(closest-side, rgba(242, 196, 107, 0.10), transparent) 22% 30% / 44vmax 44vmax no-repeat,
+    radial-gradient(closest-side, rgba(170, 196, 230, 0.10), transparent) 78% 70% / 50vmax 50vmax no-repeat,
+    linear-gradient(180deg, rgba(4, 7, 12, 0.55) 0%, rgba(4, 7, 12, 0.9) 75%, #03050a 100%),
+    url('../assets/skin/newyear-bg.jpg') center top / cover no-repeat;
+  animation: skinKenBurns 60s ease-in-out infinite alternate;
 }
+@keyframes skinKenBurns {
+  from { transform: scale(1) translate3d(0, 0, 0); }
+  to { transform: scale(1.1) translate3d(-1.5%, -1%, 0); }
+}
+html.theme-newyear body::after { opacity: 0.4; }
 
 html.theme-newyear .glass-panel {
   background:
     var(--steel-noise),
-    linear-gradient(180deg, rgba(14, 40, 30, 0.93), rgba(6, 20, 15, 0.96));
-  border-color: rgba(240, 194, 98, 0.26);
-  box-shadow: 0 22px 60px rgba(0, 0, 0, 0.7), 0 0 0 1px rgba(240, 194, 98, 0.06), inset 0 1px 0 rgba(255, 255, 255, 0.07);
+    linear-gradient(180deg, rgba(24, 33, 46, 0.94), rgba(9, 13, 20, 0.97));
+  border-color: rgba(214, 226, 240, 0.16);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.72), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+}
+html.theme-newyear .glass-panel::before {
+  border-color: rgba(214, 226, 240, 0.07);
+  background:
+    linear-gradient(var(--gold), var(--gold)) top left / 18px 2px no-repeat,
+    linear-gradient(var(--gold), var(--gold)) top left / 2px 18px no-repeat,
+    linear-gradient(var(--gold), var(--gold)) bottom right / 18px 2px no-repeat,
+    linear-gradient(var(--gold), var(--gold)) bottom right / 2px 18px no-repeat;
 }
 
-/* Гирлянда по верхнему краю панелей */
+/* Гирлянда: тонкий провод и тёплые лампочки по верхнему краю */
 html.theme-newyear .glass-panel::after {
   content: '';
   position: absolute;
-  top: -7px;
-  left: 18px;
-  right: 18px;
-  height: 14px;
+  top: -6px;
+  left: 16px;
+  right: 16px;
+  height: 12px;
   pointer-events: none;
   background:
-    radial-gradient(circle at 10px 6px, #e0463b 0 3.2px, transparent 3.6px),
-    radial-gradient(circle at 30px 9px, #f0c262 0 3.2px, transparent 3.6px),
-    radial-gradient(circle at 50px 6px, #46d68a 0 3.2px, transparent 3.6px),
-    radial-gradient(circle at 70px 9px, #f0c262 0 3.2px, transparent 3.6px);
-  background-size: 60px 14px;
-  background-repeat: repeat-x;
-  filter: drop-shadow(0 0 4px rgba(240, 194, 98, 0.5));
-  opacity: 0.9;
+    radial-gradient(circle at 12px 4px, #ffd77e 0 2.6px, transparent 3.2px),
+    radial-gradient(circle at 36px 7px, #ffc35a 0 2.6px, transparent 3.2px),
+    radial-gradient(circle at 60px 4px, #ffe39a 0 2.6px, transparent 3.2px),
+    radial-gradient(circle at 84px 7px, #ffc35a 0 2.6px, transparent 3.2px),
+    linear-gradient(90deg, transparent, rgba(200, 215, 235, 0.35) 15%, rgba(200, 215, 235, 0.35) 85%, transparent) 0 3px / 100% 1px no-repeat;
+  background-size: 96px 12px, 96px 12px, 96px 12px, 96px 12px, 100% 1px;
+  background-repeat: repeat-x, repeat-x, repeat-x, repeat-x, no-repeat;
+  opacity: 0.85;
 }
 
 html.theme-newyear .btn-gold {
-  background: linear-gradient(180deg, #ffe593 0%, #f0b84a 60%, #d99a2e 100%);
-  color: #1a1206;
-  text-shadow: 0 1px 0 rgba(255, 245, 210, 0.5);
-  box-shadow: inset 0 1px 0 rgba(255, 250, 220, 0.7), inset 0 -4px 0 #9d1420, 0 6px 24px rgba(240, 194, 98, 0.35);
+  background: linear-gradient(180deg, #f6d487 0%, #d9a040 100%);
+  color: #14100a;
+  box-shadow: inset 0 2px 0 rgba(255, 250, 225, 0.6), inset 0 -3px 0 #8a5a16;
 }
 html.theme-newyear .btn-primary {
-  background: linear-gradient(180deg, #d9413a, #8c1119);
-  color: #fff4e0;
-  border-color: rgba(240, 194, 98, 0.45);
-  box-shadow: inset 0 1px 0 rgba(255, 220, 200, 0.25), inset 0 -2px 0 rgba(60, 0, 5, 0.5), 0 6px 22px rgba(224, 70, 59, 0.35);
+  background: linear-gradient(180deg, #6a86ad, #34496a);
+  color: #f5f9ff;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2), inset 0 -3px 0 rgba(10, 18, 30, 0.6);
 }
 html.theme-newyear .btn-secondary {
-  background: linear-gradient(180deg, #1f4a37, #0d2a1f);
-  border-color: rgba(240, 194, 98, 0.32);
+  background: linear-gradient(180deg, #2b3a4f, #161f2c);
+  border: 0;
+  box-shadow: inset 0 1px 0 rgba(214, 226, 240, 0.12), inset 0 -2px 0 rgba(0, 0, 0, 0.45);
+}
+html.theme-newyear .panel-tag {
+  background: linear-gradient(180deg, #f6d487, #d09a3a);
 }
 
-/* Снег: canvas поверх фона, под интерфейсом, не мешает кликам */
+/* Снег: canvas на весь экран, не мешает кликам */
 #snow-canvas {
   position: fixed;
   inset: 0;
@@ -262,9 +311,98 @@ html.theme-newyear .btn-secondary {
   pointer-events: none;
   z-index: 0;
 }
-html.theme-newyear #app { position: relative; z-index: 1; }
 
 @media (prefers-reduced-motion: reduce) {
+  body::before, body::after, html.theme-newyear body::before { animation: none; }
   .btn::after { display: none; }
   #snow-canvas { display: none; }
+}
+
+/* ==========================================================================
+   ЭФФЕКТЫ: открытие окон, нажатия, плавающий и переливающийся текст.
+   Окна анимируются при показе (класс .hidden снимается), без JS.
+   ========================================================================== */
+
+@keyframes fxFadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes fxModalIn {
+  from { opacity: 0; transform: perspective(1200px) translateY(34px) scale(0.93) rotateX(10deg); filter: blur(8px); }
+  60% { filter: blur(0); }
+  to { opacity: 1; transform: none; filter: none; }
+}
+@keyframes fxZoomIn {
+  from { opacity: 0; transform: scale(0.86); filter: blur(6px); }
+  to { opacity: 1; transform: none; filter: none; }
+}
+
+.modal-backdrop:not(.hidden) {
+  animation: fxFadeIn 0.3s ease both;
+}
+.modal-backdrop:not(.hidden) .modal-card {
+  animation: fxModalIn 0.5s cubic-bezier(0.2, 0.9, 0.25, 1.08) both;
+  transform-origin: 50% 40%;
+}
+.lightbox-backdrop {
+  animation: fxFadeIn 0.25s ease both;
+}
+.lightbox-img {
+  animation: fxZoomIn 0.45s cubic-bezier(0.2, 0.9, 0.25, 1.1) both;
+}
+
+/* Нажатие: кнопка чуть проседает и даёт волну от точки касания */
+.btn {
+  isolation: isolate;
+}
+.btn:active:not(:disabled) {
+  transform: translateY(1px) scale(0.975);
+}
+.fx-ripple {
+  position: absolute;
+  z-index: 0;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.5) 0%, rgba(255, 255, 255, 0.14) 45%, transparent 70%);
+  transform: scale(0);
+  opacity: 1;
+  pointer-events: none;
+  animation: fxRipple 0.65s cubic-bezier(0.2, 0.7, 0.3, 1) forwards;
+}
+@keyframes fxRipple {
+  to { transform: scale(1); opacity: 0; }
+}
+
+/* Плавающий заголовок и переливающееся золото */
+@keyframes fxFloat {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-4px); }
+}
+@keyframes fxShimmer {
+  from { background-position: 120% 0; }
+  to { background-position: -120% 0; }
+}
+.brand-logo h1 {
+  animation: fxFloat 6s ease-in-out infinite;
+}
+h2:has(> span) {
+  animation: fxFloat 7s ease-in-out infinite;
+}
+h2 > span {
+  background: linear-gradient(100deg, #b98530 0%, #f6d487 32%, #fff4cf 50%, #f6d487 68%, #b98530 100%) 0 0 / 260% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: fxShimmer 6s linear infinite;
+}
+html.theme-newyear h2 > span {
+  background-image: linear-gradient(100deg, #9fb6d4 0%, #eef5ff 32%, #ffe7a8 50%, #eef5ff 68%, #9fb6d4 100%);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .modal-backdrop, .modal-backdrop .modal-card, .lightbox-backdrop, .lightbox-img,
+  .brand-logo h1, h2:has(> span), h2 > span, .fx-ripple {
+    animation: none !important;
+  }
+  .fx-ripple { display: none; }
+  h2 > span { color: #f3c96e; background: none; }
 }

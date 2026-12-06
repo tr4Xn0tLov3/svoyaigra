@@ -9,6 +9,7 @@ import { hostLookUrl } from './host-looks.js?v=host-looks-3';
 import { GameEngine, AVATARS, COLORS, MODIFIER_CATALOG, ACHIEVEMENTS, SCORE_ZERO_VFX_DURATION_MS, SCORE_ZERO_CHARGE_MS, SCORE_ZERO_PAUSE_MS } from './state.js?v=dice-rot-1';
 import { PackBuilderModal } from './editor.js';
 import { startSnow } from './seasonal.js?v=skin-1';
+import { initButtonFx } from './fx.js?v=fx-1';
 import { REALTIME_WS_URL } from './config.js';
 import { VoiceMesh, VoiceRoom, isSupported as voiceSupported, unsupportedReason as voiceUnsupportedReason } from './voice.js?v=voice-fix-2';
 
@@ -404,7 +405,7 @@ class SvoyaIgraApp {
   }
 
   _updateSiteOnlineBadge() {
-    const text = this.siteOnlineCount === null ? '👥 Онлайн: —' : `👥 Онлайн: ${this.siteOnlineCount}`;
+    const text = this.siteOnlineCount === null ? 'Онлайн: —' : `Онлайн: ${this.siteOnlineCount}`;
     const title = this.sitePresenceState === 'online'
       ? 'Число уникальных браузеров с открытым сайтом; обновляется в реальном времени.'
       : 'Онлайн-счётчик временно не подключён.';
@@ -3240,12 +3241,12 @@ class SvoyaIgraApp {
     const topbar = `
       <header class="home-topbar">
         <div class="brand-logo">
-          <div><h1>Broken Brain <span class="brand-brain" role="img" aria-label="мозг">🧠</span></h1>
+          <div><h1>Broken Brain</h1>
             <p class="subtitle">Викторина, где здравый смысл — необязательный участник</p></div>
         </div>
         <div class="topbar-actions">
-          <span class="site-online-pill" data-site-online aria-live="polite" title="Счётчик активных посетителей">👥 Онлайн: —</span>
-          <button class="btn btn-ghost btn-sm" id="btn-open-profile">⚙️ Настройки</button>
+          <span class="site-online-pill" data-site-online aria-live="polite" title="Счётчик активных посетителей">Онлайн: —</span>
+          <button class="btn btn-ghost btn-sm" id="btn-open-profile">Настройки</button>
           <button class="btn-icon" id="btn-mute-home" title="Звук">${sound.muted ? '🔇' : '🔊'}</button>
         </div>
       </header>
@@ -3258,12 +3259,12 @@ class SvoyaIgraApp {
         ${recovery && !recovery.exited ? this._renderHostRecoveryCallout(recovery) : ''}
         <section class="game-menu-hero glass-panel">
           <div class="game-menu-copy">
-            <div class="panel-tag">🎮 ВЫБЕРИ СВОЮ РОЛЬ</div>
+            <div class="panel-tag">ВЫБЕРИ СВОЮ РОЛЬ</div>
             <h2>Собирай друзей.<br><span>Разрушай логику.</span></h2>
             <p class="panel-desc">Один ведёт игру, остальные спорят, жмут на кнопку и доказывают, что «так тоже можно».</p>
-            ${this.drafts.joinCode ? `<button type="button" class="invite-banner invite-banner-action" id="btn-invite-join" title="Войти в комнату ${escapeHtml(this.drafts.joinCode)}">🔗 Вас позвали в комнату <strong>${escapeHtml(this.drafts.joinCode)}</strong> · Войти →</button>` : ''}
-            <button class="btn btn-gold btn-lg menu-play-button" id="btn-menu-play">▶ Играть</button>
-            <button class="btn btn-ghost menu-builder-link" id="btn-open-builder">🛠️ Собрать свой пак вопросов</button>
+            ${this.drafts.joinCode ? `<button type="button" class="invite-banner invite-banner-action" id="btn-invite-join" title="Войти в комнату ${escapeHtml(this.drafts.joinCode)}">Вас позвали в комнату <strong>${escapeHtml(this.drafts.joinCode)}</strong> · Войти →</button>` : ''}
+            <button class="btn btn-gold btn-lg menu-play-button" id="btn-menu-play">Играть</button>
+            <button class="btn btn-ghost menu-builder-link" id="btn-open-builder">Собрать свой пак вопросов</button>
           </div>
           <div class="game-menu-side">
             <div class="game-menu-art" aria-hidden="true">
@@ -3271,12 +3272,11 @@ class SvoyaIgraApp {
               <div class="game-menu-art-badge">КОМАНДА ХАОСА <span>★ 15 подтем · лимит задаёт ведущий</span></div>
             </div>
             <div class="menu-feature-list">
-              <span>🎯 15 подтем; лимит задаёт ведущий перед рулеткой</span><span>🔫 Боезапас раздаётся на каждый раунд</span><span>📱 Друзья играют со своих устройств</span>
+              <span>15 подтем; лимит задаёт ведущий перед рулеткой</span><span>Боезапас раздаётся на каждый раунд</span><span>Друзья играют со своих устройств</span>
             </div>
           </div>
-          <div class="hero-orbit orbit-one">🦝</div><div class="hero-orbit orbit-two">🐧</div><div class="hero-orbit orbit-three">🎯</div>
         </section>
-        <footer class="home-footer"><div class="rules-pills"><span>🎙️ Ведущий создаёт комнату</span><span>📲 Игроки заходят по ссылке или коду</span><span>🎭 Имя, биография и аватар героя</span></div></footer>
+        <footer class="home-footer"><div class="rules-pills"><span>Ведущий создаёт комнату</span><span>Игроки заходят по ссылке или коду</span><span>Имя, биография и аватар героя</span></div></footer>
       `;
     } else if (view === 'role') {
       content = `
@@ -3306,7 +3306,7 @@ class SvoyaIgraApp {
               <strong>🙋 Одиночная игра</strong>
               <p>Ведущий не нужен. Выбираете подтемы, читаете вопрос и вводите ответ — игра проверяет сама. Пакости и модификаторы в одиночке отключены, чтобы не мешали себе же.</p>
             </div>
-            <button class="btn btn-gold btn-lg" id="btn-start-solo">▶ Играть одному</button>
+            <button class="btn btn-gold btn-lg" id="btn-start-solo">Играть одному</button>
           </div>
           <div class="player-entry-layout" style="margin-top:18px"><div class="player-entry-form form-stack">
             <span class="field-label">Или подключиться к комнате ведущего</span>
@@ -3640,7 +3640,7 @@ class SvoyaIgraApp {
           <div class="spinner-ring"></div>
           <h2>Подключение к комнате…</h2>
           <p class="muted-sm">${escapeHtml(this.netStatus.text || 'Ищем ведущего…')} Проверьте ссылку-приглашение или введённый код.</p>
-          <span class="site-online-pill" data-site-online aria-live="polite" title="Счётчик активных посетителей">👥 Онлайн: —</span>
+          <span class="site-online-pill" data-site-online aria-live="polite" title="Счётчик активных посетителей">Онлайн: —</span>
           <button class="btn btn-ghost" id="btn-cancel-connect">← На главную</button>
         </div>
       `;
@@ -3670,7 +3670,7 @@ class SvoyaIgraApp {
           </div>
 
           <div class="topbar-right">
-            <span class="site-online-pill" data-site-online aria-live="polite" title="Счётчик активных посетителей">👥 Онлайн: —</span>
+            <span class="site-online-pill" data-site-online aria-live="polite" title="Счётчик активных посетителей">Онлайн: —</span>
             <button class="btn btn-sm btn-ghost" id="btn-open-lobby-profile" title="Сменить скин, не выходя из комнаты">🎭 Сменить скин</button>
             ${isHost ? `<button class="btn btn-sm btn-secondary" id="btn-host-tools">⚙️ Пульт</button>` : ''}
             <button class="btn-icon" id="btn-mute-room" title="Вкл/выкл звук">${sound.muted ? '🔇' : '🔊'}</button>
@@ -6796,4 +6796,5 @@ class SvoyaIgraApp {
 window.addEventListener('DOMContentLoaded', () => {
   window.__svoyaIgraApp = new SvoyaIgraApp();
   startSnow();
+  initButtonFx();
 });
