@@ -50,4 +50,4 @@
   сгенерированы скриптом (numpy + soundfile), без сторонних записей.
 
 ## Музыка вечеринки
-- modifier-party.mp3 — полный 12-секундный клип «Flight of the Bumblebee» (повторяется, пока открыт вопрос с вечеринкой) (U.S. Air Force Band of the Rockies), Public Domain, [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Flight_of_the_Bumblebee_-_Concert_Band_-_United_States_Air_Force_Band_of_the_Rockies.mp3). Источник: packs/media/audio/tracks/open/public-domain-bumblebee-clip.ogg.
+- modifier-party.mp3 — 12-секундный фрагмент (с 40-й секунды) трека «Dubstep Restoration» из альбома «Mystified – Dubstep Odyssey» (треки Treetrunk Netlabels, 2013), [Internet Archive](https://archive.org/details/Dubstep_Odyssey). Лицензия: **Public Domain Mark 1.0** (общественное достояние), указание автора не требуется. Повторяется, пока открыт вопрос с вечеринкой. Обрезан до 12 кГц, моно, 32 kbps, с плавным входом и выходом.
