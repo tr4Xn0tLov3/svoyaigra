@@ -50,4 +50,4 @@
   сгенерированы скриптом (numpy + soundfile), без сторонних записей.
 
 ## Музыка вечеринки
-- modifier-party.mp3 — первые 8 с клипа «Flight of the Bumblebee» (U.S. Air Force Band of the Rockies), Public Domain, [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Flight_of_the_Bumblebee_-_Concert_Band_-_United_States_Air_Force_Band_of_the_Rockies.mp3). Источник: packs/media/audio/tracks/open/public-domain-bumblebee-clip.ogg.
+- modifier-party.mp3 — полный 12-секундный клип «Flight of the Bumblebee» (повторяется, пока открыт вопрос с вечеринкой) (U.S. Air Force Band of the Rockies), Public Domain, [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Flight_of_the_Bumblebee_-_Concert_Band_-_United_States_Air_Force_Band_of_the_Rockies.mp3). Источник: packs/media/audio/tracks/open/public-domain-bumblebee-clip.ogg.

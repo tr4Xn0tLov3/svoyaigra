@@ -1,6 +1,6 @@
 // Главный контроллер интерфейса «Своя Игра Онлайн» (Ведущий + Игрок + Зритель)
 
-import { sound } from './audio.js';
+import { sound } from './audio.js?v=party-loop-1';
 import { selectUniqueImageQuestions } from './question-frame-rotation.js?v=frame-mixer-deezer-vfx-v2';
 import { HostNetwork, PlayerNetwork, generateRoomCode, generateHostToken } from './network.js?v=host-recovery-20261128';
 import { OUTFIT_SLOTS, OUTFIT_ITEMS, emptyLook, normalizeLook, outfitItem } from './avatar-outfits.js?v=outfit-16';
@@ -2766,6 +2766,7 @@ class SvoyaIgraApp {
     let fog = document.getElementById('party-fog');
     if (!on) {
       fog?.remove();
+      sound.stopPartyClip();
       return;
     }
     if (!fog) {
@@ -2774,21 +2775,26 @@ class SvoyaIgraApp {
       fog.setAttribute('aria-hidden', 'true');
       document.body.appendChild(fog);
     }
-    const sel = '.studio-topbar, .player-podium, .question-card, .studio-audio-card, .buzzer-zone, .actions-row, .event-panel, .voice-bar, .dock-extras, .question-hints-zone, .room-chat';
+    const sel = '.studio-topbar, .player-podium, .question-card, .studio-audio-card, .buzzer-zone, .actions-row, .event-panel, .voice-bar, .dock-extras, .room-chat';
+    // Окна верхнего уровня; кнопки подсказок летают отдельно, даже внутри карточки вопроса.
     const nodes = [...this.root.querySelectorAll(sel)].filter((el) => !el.parentElement?.closest(sel));
+    nodes.push(...this.root.querySelectorAll('.btn-lifeline'));
     const now = Date.now() / 1000;
     nodes.forEach((el, i) => {
       const rnd = (k) => {
         const x = Math.sin(i * 12.9898 + k * 78.233) * 43758.5453;
         return x - Math.floor(x);
       };
-      const dur = 6 + rnd(0) * 6;
+      const dur = 3 + rnd(0) * 3;
+      const glowDur = 1.8 + rnd(7) * 1.6;
       el.classList.add('party-flight');
       el.style.setProperty('--fd', `${dur.toFixed(2)}s`);
       el.style.setProperty('--fdelay', `-${(now % dur).toFixed(2)}s`);
+      el.style.setProperty('--gdelay', `-${(now % glowDur).toFixed(2)}s`);
       for (let k = 0; k < 3; k += 1) {
-        el.style.setProperty(`--fx${k}`, `${((rnd(1 + k * 2) - 0.5) * 16).toFixed(2)}vw`);
-        el.style.setProperty(`--fy${k}`, `${((rnd(2 + k * 2) - 0.5) * 12).toFixed(2)}vh`);
+        el.style.setProperty(`--fx${k}`, `${((rnd(1 + k * 2) - 0.5) * 18).toFixed(2)}vw`);
+        el.style.setProperty(`--fy${k}`, `${((rnd(2 + k * 2) - 0.5) * 14).toFixed(2)}vh`);
+        el.style.setProperty(`--fr${k}`, `${((rnd(9 + k) - 0.5) * 16).toFixed(2)}deg`);
       }
     });
   }

@@ -232,8 +232,20 @@ class StudioAudio {
       const url = new URL(`../packs/media/audio/effects/modifiers/${file}`, import.meta.url).href;
       const clip = new Audio(url);
       clip.volume = Math.min(1, this.volume + 0.12); // эффекты чуть громче музыки
+      if (kind === 'party') {
+        // Музыка вечеринки повторяется, пока открыт вопрос с ней (см. stopPartyClip).
+        this.stopPartyClip();
+        clip.loop = true;
+        this._partyClip = clip;
+      }
       clip.play().catch(() => {});
     } catch (_) {}
+  }
+
+  stopPartyClip() {
+    if (!this._partyClip) return;
+    try { this._partyClip.pause(); } catch (_) { /* уже остановлен */ }
+    this._partyClip = null;
   }
 
   // Звук выбора карты веера шулера: переворот из ролика (фрагмент 5.5–7.0 с).
