@@ -1,0 +1,564 @@
+/* ==========================================================================
+   BROKEN BRAIN — «Золото на чёрном» (по макету главного экрана).
+   Подключается последним, после style.css и skin.css, и переопределяет их.
+   Чёрно-коричневый фон с золотыми волнами, стеклянные панели с тёплым
+   свечением рамки, золотые кнопки-пилюли, иконки в золоте.
+   Селекторы с html:root — чтобы перебить html.theme-newyear из skin.css.
+   ========================================================================== */
+
+:root,
+html.theme-newyear,
+html.theme-newyear body {
+  --bb-bg: #090605;
+  --bb-panel: rgba(20, 15, 13, 0.78);
+  --bb-panel-solid: #15100d;
+  --bb-panel-2: rgba(30, 23, 19, 0.82);
+  --bb-gold: #f7c65a;
+  --bb-gold-hi: #ffe39a;
+  --bb-gold-lo: #e09a2c;
+  --bb-gold-line: rgba(247, 198, 90, 0.55);
+  --bb-gold-soft: rgba(247, 198, 90, 0.22);
+  --bb-gold-glow: rgba(255, 176, 64, 0.32);
+  --bb-text: #f6f1ea;
+  --bb-muted: #b3a89c;
+  --bb-radius: 26px;
+
+  --bg-deep: #090605;
+  --bg-studio: #0e0a08;
+  --bg-card: linear-gradient(180deg, rgba(30, 23, 19, 0.92), rgba(14, 10, 8, 0.95));
+  --bg-card-solid: #17110e;
+  --cell-gray-top: #2a211b;
+  --cell-gray-bot: #120d0b;
+  --cell-border: rgba(247, 198, 90, 0.24);
+  --gold: #f7c65a;
+  --gold-strong: #d99a30;
+  --gold-glow: rgba(247, 198, 90, 0.24);
+  --text-main: #f6f1ea;
+  --text-muted: #b3a89c;
+  --radius-lg: 22px;
+  --radius-md: 14px;
+  --radius-sm: 10px;
+  --shadow-studio: 0 24px 60px rgba(0, 0, 0, 0.6), 0 0 28px rgba(255, 176, 64, 0.1);
+}
+
+/* ---------- Фон: чёрный бархат с золотыми волнами ---------- */
+html:root,
+html:root body {
+  background: #090605 url('../assets/skin/gold-waves-bg.jpg') center / cover no-repeat fixed;
+  color: var(--bb-text);
+}
+html:root body::before {
+  inset: 0;
+  background:
+    radial-gradient(closest-side, rgba(255, 176, 64, 0.09), transparent) 12% 88% / 50vmax 50vmax no-repeat,
+    radial-gradient(closest-side, rgba(255, 176, 64, 0.07), transparent) 92% 12% / 44vmax 44vmax no-repeat,
+    radial-gradient(ellipse at 50% 40%, rgba(9, 6, 5, 0) 0%, rgba(9, 6, 5, 0.35) 70%, rgba(9, 6, 5, 0.7) 100%);
+  animation: bbGlowDrift 30s ease-in-out infinite alternate;
+}
+@keyframes bbGlowDrift {
+  from { transform: translate3d(-1.5%, 1%, 0) scale(1); opacity: 0.85; }
+  to { transform: translate3d(1.5%, -1%, 0) scale(1.05); opacity: 1; }
+}
+/* Зерно плёнки оставляем, но едва заметным. Во время вечеринки body::after занят её светом. */
+html:root body:not(.party-chaos-active)::after { opacity: 0.22; }
+
+/* ---------- Типографика ---------- */
+html:root h1,
+html:root h2,
+html:root .brand-logo h1,
+html:root .glass-panel h2 {
+  font-family: 'Montserrat', 'Arial Black', sans-serif;
+  font-weight: 900;
+  letter-spacing: -0.025em;
+}
+html:root .brand-logo h1 {
+  color: #fffaf3;
+  font-size: clamp(1.9rem, 3.2vw, 2.6rem);
+  text-shadow: 0 2px 18px rgba(0, 0, 0, 0.7);
+}
+html:root .brand-logo h1::after { display: none; }
+html:root .brand-logo .subtitle { color: #cfc6bb; font-size: 1rem; }
+html:root h2 > span,
+html:root.theme-newyear h2 > span {
+  background: linear-gradient(100deg, #f0ae3c 0%, #ffcc5c 30%, #ffe08a 50%, #ffcc5c 70%, #f0ae3c 100%) 0 0 / 260% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  text-shadow: none;
+  filter: drop-shadow(0 4px 18px rgba(255, 176, 64, 0.28));
+}
+html:root .panel-desc,
+html:root .muted-sm { color: var(--bb-muted); }
+
+/* ---------- Иконки ---------- */
+.ui-icon {
+  display: inline-grid;
+  place-items: center;
+  width: 1.15em;
+  height: 1.15em;
+  flex: 0 0 auto;
+  font-style: normal;
+  line-height: 1;
+}
+.ui-icon svg { width: 100%; height: 100%; display: block; }
+.btn-with-icon { display: inline-flex; align-items: center; gap: 9px; }
+.btn-with-icon .ui-icon { width: 1.25em; height: 1.25em; }
+
+/* ---------- Панели: тёмное стекло, рамка светится золотом ---------- */
+html:root .glass-panel,
+html:root.theme-newyear .glass-panel,
+html:root .modal-card {
+  background:
+    radial-gradient(120% 80% at 0% 0%, rgba(255, 190, 90, 0.07), transparent 55%),
+    radial-gradient(120% 90% at 100% 100%, rgba(255, 170, 60, 0.07), transparent 55%),
+    linear-gradient(160deg, rgba(26, 20, 17, 0.86), rgba(12, 9, 8, 0.9));
+  border: 1px solid var(--bb-gold-line);
+  border-radius: var(--bb-radius);
+  box-shadow:
+    0 0 0 1px rgba(255, 220, 140, 0.05) inset,
+    0 1px 0 rgba(255, 236, 190, 0.12) inset,
+    0 0 22px rgba(255, 176, 64, 0.22),
+    0 0 70px rgba(255, 176, 64, 0.08),
+    0 30px 70px rgba(0, 0, 0, 0.55);
+  backdrop-filter: blur(14px) saturate(120%);
+  -webkit-backdrop-filter: blur(14px) saturate(120%);
+}
+/* Вместо уголков-скобок — яркие блики рамки в углах, как на макете. */
+html:root .glass-panel::before,
+html:root.theme-newyear .glass-panel::before {
+  inset: -1px;
+  border: 0;
+  border-radius: inherit;
+  padding: 1.5px;
+  opacity: 1;
+  background:
+    radial-gradient(40% 55% at 0% 100%, rgba(255, 214, 120, 0.95), transparent 70%),
+    radial-gradient(40% 55% at 100% 100%, rgba(255, 214, 120, 0.85), transparent 70%),
+    radial-gradient(30% 45% at 0% 0%, rgba(255, 214, 120, 0.7), transparent 70%),
+    radial-gradient(30% 45% at 100% 0%, rgba(255, 214, 120, 0.45), transparent 70%);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  pointer-events: none;
+}
+
+/* Гирлянда над героем: золотой провод и тёплые лампочки */
+html:root.theme-newyear .glass-panel::after {
+  background-image: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='110'%20height='30'%20viewBox='0%200%20110%2030'%3E%3Cpath%20d='M0%203%20C22%203%2033%2021%2055%2021%20C77%2021%2088%203%20110%203'%20fill='none'%20stroke='%23e9b45a'%20stroke-opacity='.85'%20stroke-width='1.2'/%3E%3Cline%20x1='13.75'%20y1='9.9'%20x2='13.75'%20y2='11.7'%20stroke='%238a6a2a'%20stroke-width='.9'/%3E%3Ccircle%20cx='13.75'%20cy='14.5'%20r='2.7'%20fill='%23ffd36a'/%3E%3Ccircle%20cx='12.85'%20cy='13.6'%20r='.8'%20fill='%23fffbe8'/%3E%3Cline%20x1='41.25'%20y1='19.6'%20x2='41.25'%20y2='21.4'%20stroke='%238a6a2a'%20stroke-width='.9'/%3E%3Ccircle%20cx='41.25'%20cy='24.2'%20r='2.7'%20fill='%23fff1c4'/%3E%3Ccircle%20cx='40.35'%20cy='23.3'%20r='.8'%20fill='%23fffbe8'/%3E%3Cline%20x1='68.75'%20y1='19.6'%20x2='68.75'%20y2='21.4'%20stroke='%238a6a2a'%20stroke-width='.9'/%3E%3Ccircle%20cx='68.75'%20cy='24.2'%20r='2.7'%20fill='%23ffb347'/%3E%3Ccircle%20cx='67.85'%20cy='23.3'%20r='.8'%20fill='%23fffbe8'/%3E%3Cline%20x1='96.25'%20y1='9.9'%20x2='96.25'%20y2='11.7'%20stroke='%238a6a2a'%20stroke-width='.9'/%3E%3Ccircle%20cx='96.25'%20cy='14.5'%20r='2.7'%20fill='%23fff1c4'/%3E%3Ccircle%20cx='95.35'%20cy='13.6'%20r='.8'%20fill='%23fffbe8'/%3E%3C/svg%3E");
+}
+
+/* ---------- Чип над заголовком ---------- */
+html:root .panel-tag,
+html:root.theme-newyear .panel-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  width: fit-content;
+  padding: 7px 16px;
+  border: 1px solid var(--bb-gold-line);
+  border-radius: 999px;
+  background: rgba(30, 22, 16, 0.75);
+  color: var(--bb-gold);
+  font-family: 'Montserrat', 'Rubik', sans-serif;
+  font-size: 0.78rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  box-shadow: 0 0 14px rgba(255, 176, 64, 0.14), inset 0 1px 0 rgba(255, 236, 190, 0.1);
+}
+.hero-chip .ui-icon { width: 1.15em; height: 1.15em; color: var(--bb-gold); }
+
+/* ---------- Кнопки ---------- */
+html:root .btn {
+  border-radius: 999px;
+  font-family: 'Montserrat', 'Rubik', sans-serif;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+}
+/* Главная: литое золото с ореолом */
+html:root .btn-gold,
+html:root.theme-newyear .btn-gold {
+  background: linear-gradient(180deg, #ffe596 0%, #f8c95c 48%, #e9a43a 100%);
+  border: 1px solid rgba(255, 240, 190, 0.85);
+  color: #1b1207;
+  border-radius: 22px;
+  box-shadow:
+    inset 0 2px 0 rgba(255, 255, 240, 0.75),
+    inset 0 -3px 0 rgba(150, 90, 12, 0.45),
+    0 0 0 5px rgba(247, 198, 90, 0.14),
+    0 0 26px rgba(255, 176, 64, 0.55),
+    0 10px 30px rgba(0, 0, 0, 0.45);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+html:root .btn-gold:hover:not(:disabled),
+html:root.theme-newyear .btn-gold:hover:not(:disabled) {
+  background: linear-gradient(180deg, #fff0b8 0%, #ffd56e 48%, #f0b04a 100%);
+  border-color: #fff4cf;
+  box-shadow:
+    inset 0 2px 0 rgba(255, 255, 240, 0.8),
+    inset 0 -3px 0 rgba(150, 90, 12, 0.45),
+    0 0 0 6px rgba(247, 198, 90, 0.2),
+    0 0 36px rgba(255, 176, 64, 0.7),
+    0 12px 34px rgba(0, 0, 0, 0.5);
+}
+/* Акцентная для ведущего: янтарное стекло */
+html:root .btn-primary,
+html:root.theme-newyear .btn-primary {
+  background: linear-gradient(180deg, rgba(247, 198, 90, 0.3), rgba(200, 130, 40, 0.18));
+  border: 1px solid rgba(255, 214, 120, 0.7);
+  color: #fff4d6;
+  box-shadow: inset 0 1px 0 rgba(255, 236, 190, 0.3), 0 0 18px rgba(255, 176, 64, 0.22), 0 8px 24px rgba(0, 0, 0, 0.4);
+}
+html:root .btn-primary:hover:not(:disabled),
+html:root.theme-newyear .btn-primary:hover:not(:disabled) {
+  background: linear-gradient(180deg, rgba(247, 198, 90, 0.45), rgba(200, 130, 40, 0.28));
+  box-shadow: inset 0 1px 0 rgba(255, 236, 190, 0.35), 0 0 26px rgba(255, 176, 64, 0.36), 0 10px 28px rgba(0, 0, 0, 0.45);
+}
+/* Вторичная и без заливки: тёмное стекло в золотой рамке */
+html:root .btn-secondary,
+html:root.theme-newyear .btn-secondary,
+html:root .btn-ghost {
+  background: linear-gradient(180deg, rgba(40, 30, 24, 0.78), rgba(18, 13, 11, 0.82));
+  border: 1px solid rgba(247, 198, 90, 0.42);
+  color: var(--bb-text);
+  box-shadow: inset 0 1px 0 rgba(255, 236, 190, 0.1), 0 0 14px rgba(255, 176, 64, 0.1), 0 8px 22px rgba(0, 0, 0, 0.35);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+html:root .btn-secondary:hover:not(:disabled),
+html:root.theme-newyear .btn-secondary:hover:not(:disabled),
+html:root .btn-ghost:hover:not(:disabled) {
+  background: linear-gradient(180deg, rgba(58, 43, 32, 0.85), rgba(26, 19, 15, 0.88));
+  border-color: rgba(255, 214, 120, 0.75);
+  color: #fff;
+  box-shadow: inset 0 1px 0 rgba(255, 236, 190, 0.14), 0 0 22px rgba(255, 176, 64, 0.24), 0 10px 26px rgba(0, 0, 0, 0.4);
+}
+html:root .btn-icon {
+  display: inline-grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  padding: 0;
+  border: 1px solid rgba(247, 198, 90, 0.42);
+  border-radius: 16px;
+  background: linear-gradient(180deg, rgba(40, 30, 24, 0.8), rgba(18, 13, 11, 0.85));
+  color: var(--bb-text);
+  box-shadow: inset 0 1px 0 rgba(255, 236, 190, 0.1), 0 0 14px rgba(255, 176, 64, 0.1);
+}
+html:root .btn-icon:hover { border-color: rgba(255, 214, 120, 0.8); color: #fff; box-shadow: 0 0 20px rgba(255, 176, 64, 0.26); }
+.home-sound-toggle svg { width: 24px; height: 24px; }
+html:root .btn-link { color: var(--bb-gold); }
+html:root .btn-tiny,
+html:root .btn-tiny-outline {
+  border-radius: 999px;
+  border-color: rgba(247, 198, 90, 0.36);
+}
+
+/* ---------- Поля ---------- */
+html:root input:not([type="range"]):not([type="checkbox"]):not([type="radio"]):not([type="color"]),
+html:root textarea,
+html:root select {
+  background: rgba(12, 9, 8, 0.82);
+  border: 1px solid rgba(247, 198, 90, 0.26);
+  border-radius: 12px;
+  color: var(--bb-text);
+  box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.5);
+}
+html:root input:focus,
+html:root textarea:focus,
+html:root select:focus {
+  border-color: var(--bb-gold);
+  box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.5), 0 0 0 3px rgba(247, 198, 90, 0.18), 0 0 16px rgba(255, 176, 64, 0.2);
+}
+html:root input[type="range"],
+html:root input[type="checkbox"],
+html:root input[type="radio"] { accent-color: var(--bb-gold); }
+html:root ::selection { background: rgba(247, 198, 90, 0.38); color: #fff; }
+html:root ::-webkit-scrollbar-track { background: #0b0807; }
+html:root ::-webkit-scrollbar-thumb { background: linear-gradient(#7a5a26, #3a2a12); border-color: #0b0807; }
+
+/* ==========================================================================
+   ГЛАВНЫЙ ЭКРАН
+   ========================================================================== */
+html:root .home-page { max-width: 1240px; }
+html:root .home-topbar { align-items: flex-start; }
+html:root .topbar-actions { gap: 12px; }
+html:root .topbar-actions .btn-sm { min-height: 46px; padding: 0 20px; font-size: 0.95rem; }
+
+/* Онлайн: зелёная точка */
+html:root .site-online-pill {
+  min-height: 46px;
+  padding: 0 18px;
+  gap: 9px;
+  border-radius: 999px;
+  border: 1px solid rgba(247, 198, 90, 0.3);
+  background: rgba(20, 15, 12, 0.8);
+  color: var(--bb-muted);
+  font-family: 'Montserrat', 'Rubik', sans-serif;
+  font-size: 0.86rem;
+  font-weight: 700;
+}
+html:root .site-online-pill::before {
+  content: '';
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: #6b6259;
+}
+html:root .site-online-pill.connected {
+  color: #c9f7d8;
+  border-color: rgba(74, 222, 128, 0.55);
+  background: linear-gradient(180deg, rgba(22, 60, 38, 0.6), rgba(12, 30, 20, 0.7));
+  box-shadow: 0 0 16px rgba(74, 222, 128, 0.16);
+}
+html:root .site-online-pill.connected::before {
+  background: #34d058;
+  box-shadow: 0 0 10px #34d058;
+  animation: bbPulse 2.2s ease-in-out infinite;
+}
+@keyframes bbPulse { 50% { box-shadow: 0 0 2px #34d058; opacity: 0.75; } }
+
+/* Плашка «Комната ведущего сохранена» */
+html:root .host-recovery-callout {
+  gap: 18px;
+  margin: 0 0 18px;
+  padding: 16px 22px;
+  border: 1px solid var(--bb-gold-line);
+  border-radius: 24px;
+  background: linear-gradient(100deg, rgba(48, 34, 20, 0.72), rgba(18, 13, 11, 0.86) 45%, rgba(18, 13, 11, 0.86));
+  box-shadow: 0 0 24px rgba(255, 176, 64, 0.22), inset 0 1px 0 rgba(255, 236, 190, 0.1);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+html:root .host-recovery-callout > div { flex: 1 1 auto; }
+html:root .host-recovery-callout strong { color: #fff; font-family: 'Montserrat', sans-serif; font-weight: 800; }
+html:root .host-recovery-callout .recovery-icon { width: 34px; height: 34px; color: #f2b48a; }
+
+/* Герой */
+html:root .game-menu-hero {
+  min-height: 560px;
+  gap: clamp(22px, 4vw, 56px);
+  padding: clamp(30px, 4.6vw, 60px);
+  overflow: visible;
+}
+html:root .game-menu-copy h2 {
+  margin: 22px 0 18px;
+  font-size: clamp(2.3rem, 4.7vw, 4.3rem);
+  white-space: nowrap;
+  line-height: 0.95;
+  letter-spacing: -0.035em;
+  color: #fbf7f2;
+  text-shadow: 0 6px 30px rgba(0, 0, 0, 0.5);
+}
+html:root .game-menu-copy .panel-desc { color: #cdc3b8; font-size: 1.12rem; line-height: 1.5; max-width: 540px; }
+
+.menu-cta-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 22px;
+  margin-top: 30px;
+}
+html:root .menu-play-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  min-width: 260px;
+  min-height: 70px;
+  margin: 0;
+  padding: 0 34px;
+  font-family: 'Montserrat', sans-serif;
+  font-size: 1.45rem;
+  font-weight: 900;
+}
+.menu-play-button .play-icon { width: 30px; height: 30px; }
+.menu-play-button .arrow-icon { width: 26px; height: 26px; margin-left: 4px; opacity: 0.8; }
+html:root .menu-builder-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 64px;
+  margin: 0;
+  padding: 0 32px;
+  font-size: 1.05rem;
+  font-weight: 600;
+  letter-spacing: 0;
+}
+.menu-builder-link .dice-icon { width: 30px; height: 30px; }
+
+/* Карточка «Команда хаоса» */
+html:root .game-menu-side { max-width: 420px; gap: 18px; }
+html:root .game-menu-art {
+  min-height: 480px;
+  border: 1.5px solid rgba(255, 214, 120, 0.75);
+  border-radius: 28px;
+  background: #1a120c;
+  box-shadow: 0 0 26px rgba(255, 176, 64, 0.38), 0 0 70px rgba(255, 176, 64, 0.12), 0 24px 50px rgba(0, 0, 0, 0.5);
+}
+html:root .game-menu-art::after {
+  background: linear-gradient(180deg, transparent 52%, rgba(14, 9, 6, 0.55) 72%, rgba(12, 8, 5, 0.95) 100%);
+}
+html:root .game-menu-art img { min-height: 480px; object-position: center 22%; filter: saturate(1.05) contrast(1.03); }
+html:root .game-menu-art-badge {
+  left: 22px;
+  right: 22px;
+  bottom: 18px;
+  gap: 8px;
+  font-family: 'Montserrat', sans-serif;
+  font-size: 1.05rem;
+  font-weight: 900;
+  letter-spacing: 0.02em;
+  color: #fff;
+}
+html:root .game-menu-art-badge strong { font-weight: 900; word-spacing: 0.15em; }
+.art-badge-row { display: flex; flex-wrap: wrap; gap: 6px 20px; }
+html:root .art-badge-row span {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--bb-gold);
+  font-family: 'Rubik', sans-serif;
+  font-size: 0.92rem;
+  font-weight: 600;
+  letter-spacing: 0;
+}
+.art-badge-row .ui-icon { width: 20px; height: 20px; color: var(--bb-gold); }
+
+/* Список возможностей */
+html:root .menu-feature-list { gap: 12px; padding: 4px 6px; color: #cfc6bb; font-size: 0.95rem; }
+html:root .menu-feature-list span { display: flex; align-items: flex-start; gap: 14px; line-height: 1.4; }
+.menu-feature-list .ui-icon { width: 26px; height: 26px; color: var(--bb-gold); }
+.menu-feature-list .feat-bolt { color: #ffcc33; }
+.menu-feature-list .feat-crown { color: #f5b82e; }
+
+/* Подвал: пилюли с иконками */
+html:root .home-footer { padding-top: 26px; }
+html:root .rules-pills { gap: 22px; }
+html:root .rules-pills span {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 22px;
+  border: 1px solid rgba(247, 198, 90, 0.45);
+  border-radius: 999px;
+  background: linear-gradient(180deg, rgba(36, 27, 21, 0.82), rgba(16, 12, 10, 0.86));
+  color: #e9e1d7;
+  font-size: 0.9rem;
+  box-shadow: 0 0 16px rgba(255, 176, 64, 0.14), inset 0 1px 0 rgba(255, 236, 190, 0.08);
+}
+.rules-pills .ui-icon { width: 24px; height: 24px; color: var(--bb-gold); }
+
+/* Выбор роли и экраны входа */
+html:root .role-choice-card,
+html:root .pack-card,
+html:root .solo-lobby-card,
+html:root .custom-pack-active-card,
+html:root .readonly-rules-summary {
+  background: linear-gradient(160deg, rgba(36, 27, 21, 0.8), rgba(14, 10, 8, 0.86));
+  border: 1px solid rgba(247, 198, 90, 0.3);
+  border-radius: 20px;
+  color: var(--bb-text);
+  box-shadow: inset 0 1px 0 rgba(255, 236, 190, 0.07), 0 10px 28px rgba(0, 0, 0, 0.35);
+}
+html:root .role-choice-card:hover,
+html:root .pack-card:hover,
+html:root .pack-card.selected {
+  border-color: rgba(255, 214, 120, 0.8);
+  box-shadow: 0 0 24px rgba(255, 176, 64, 0.26), inset 0 1px 0 rgba(255, 236, 190, 0.12);
+}
+html:root .role-choice-card b,
+html:root .pack-card strong { color: var(--bb-gold); }
+html:root .pack-badge { background: rgba(247, 198, 90, 0.16); color: var(--bb-gold); border-color: rgba(247, 198, 90, 0.35); }
+html:root .profile-preview-frame {
+  background: linear-gradient(150deg, rgba(36, 27, 21, 0.9), rgba(14, 10, 8, 0.92));
+  border-radius: 22px;
+}
+html:root .invite-banner {
+  border-color: var(--bb-gold-line);
+  background: rgba(247, 198, 90, 0.12);
+  color: #fff1cf;
+  border-radius: 16px;
+}
+
+/* ==========================================================================
+   ИГРА: те же материалы на студии, доске, подиумах и окнах
+   ========================================================================== */
+html:root .studio-header,
+html:root .studio-topbar,
+html:root .event-panel,
+html:root .room-chat,
+html:root .room-chat-panel,
+html:root .category-select-screen,
+html:root .ward-square-panel {
+  background: linear-gradient(160deg, rgba(26, 20, 17, 0.86), rgba(12, 9, 8, 0.9));
+  border-color: rgba(247, 198, 90, 0.4);
+  box-shadow: 0 0 20px rgba(255, 176, 64, 0.14), 0 20px 50px rgba(0, 0, 0, 0.45);
+}
+html:root .category-select-screen { border-radius: var(--bb-radius); }
+html:root .category-select-ammo-setup,
+html:root .category-ammo-summary,
+html:root .category-hit-counter,
+html:root .magazine-chip {
+  background: rgba(20, 15, 12, 0.8);
+  border-color: rgba(247, 198, 90, 0.3);
+}
+html:root .category-conveyor {
+  border-color: rgba(247, 198, 90, 0.3);
+  background:
+    repeating-linear-gradient(135deg, rgba(247, 198, 90, 0.08) 0 14px, transparent 14px 28px) top / 100% 8px no-repeat,
+    repeating-linear-gradient(135deg, rgba(247, 198, 90, 0.08) 0 14px, transparent 14px 28px) bottom / 100% 8px no-repeat,
+    radial-gradient(ellipse at center, rgba(255, 176, 64, 0.08), rgba(8, 6, 5, 0.9) 75%);
+}
+html:root .category-target {
+  border-color: rgba(247, 198, 90, 0.42);
+  background: linear-gradient(160deg, rgba(44, 33, 25, 0.98), rgba(16, 12, 10, 0.98));
+}
+html:root .category-target:not(:disabled):hover { box-shadow: 0 0 20px rgba(255, 176, 64, 0.4); }
+
+/* Доска вопросов */
+html:root .si-price-cell:not(.used):not(.si-price-cell-used) {
+  border-color: rgba(247, 198, 90, 0.3);
+}
+html:root .si-theme-name,
+html:root .si-theme-cell {
+  border-color: rgba(247, 198, 90, 0.26);
+}
+
+/* Окна */
+html:root .modal-backdrop { background: rgba(6, 4, 3, 0.72); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
+html:root .modal-header { border-color: rgba(247, 198, 90, 0.2); }
+
+/* Всплывающие уведомления */
+html:root .toast {
+  border-radius: 16px;
+  border: 1px solid var(--bb-gold-line);
+  background: rgba(20, 15, 12, 0.92);
+  box-shadow: 0 0 18px rgba(255, 176, 64, 0.2), 0 12px 30px rgba(0, 0, 0, 0.5);
+}
+
+/* ==========================================================================
+   Адаптив
+   ========================================================================== */
+@media (max-width: 900px) {
+  html:root .game-menu-hero { min-height: unset; }
+  html:root .game-menu-art,
+  html:root .game-menu-art img { min-height: 360px; }
+}
+@media (max-width: 700px) {
+  html:root .home-topbar { gap: 14px; }
+  html:root .topbar-actions .btn-sm,
+  html:root .site-online-pill { min-height: 40px; padding: 0 14px; }
+  html:root .btn-icon { width: 40px; height: 40px; border-radius: 13px; }
+  .menu-cta-row { gap: 14px; margin-top: 22px; }
+  html:root .menu-play-button { width: 100%; min-height: 62px; font-size: 1.3rem; }
+  html:root .menu-builder-link { width: 100%; justify-content: center; min-height: 56px; }
+  html:root .rules-pills { gap: 10px; }
+  html:root .rules-pills span { padding: 9px 16px; font-size: 0.82rem; }
+  html:root .host-recovery-callout .recovery-icon { display: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html:root body::before,
+  html:root .site-online-pill.connected::before { animation: none; }
+}

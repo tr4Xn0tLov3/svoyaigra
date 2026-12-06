@@ -186,6 +186,25 @@ function pluralThemes(n) {
   return 'тем';
 }
 
+// Иконки главного экрана (линейные, цвет — currentColor).
+const UI_ICONS = {
+  play: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15a1 1 0 0 0 1.5.86l12.5-7.5a1 1 0 0 0 0-1.72L8.5 3.64A1 1 0 0 0 7 4.5z" fill="currentColor"/></svg>',
+  arrow: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15m-6-6 6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  gear: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7z" fill="none" stroke="currentColor" stroke-width="2"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.7 1.7 0 0 0-1.87-.34 1.7 1.7 0 0 0-1.03 1.56V21a2 2 0 1 1-4 0v-.09a1.7 1.7 0 0 0-1.11-1.56 1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.7 1.7 0 0 0 .34-1.87 1.7 1.7 0 0 0-1.56-1.03H3a2 2 0 1 1 0-4h.09a1.7 1.7 0 0 0 1.56-1.11 1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.7 1.7 0 0 0 1.87.34H9a1.7 1.7 0 0 0 1.03-1.56V3a2 2 0 1 1 4 0v.09a1.7 1.7 0 0 0 1.03 1.56 1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.7 1.7 0 0 0-.34 1.87V9a1.7 1.7 0 0 0 1.56 1.03H21a2 2 0 1 1 0 4h-.09a1.7 1.7 0 0 0-1.51 1z" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>',
+  soundOn: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" fill="currentColor"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>',
+  soundOff: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" fill="currentColor"/><path d="m16 9.5 5 5m0-5-5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>',
+  host: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="7.5" r="3.5" fill="currentColor"/><path d="M5 20a7 7 0 0 1 14 0z" fill="currentColor"/></svg>',
+  back: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14 4 9l5-5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>',
+  sparkle: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5c.6 4.6 2.9 6.9 7.5 7.5v1c-4.6.6-6.9 2.9-7.5 7.5h-1c-.6-4.6-2.9-6.9-7.5-7.5v-1C8.1 9.4 10.4 7.1 11 2.5z" fill="currentColor"/></svg>',
+  dice: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="4" fill="#f4ede4"/><g fill="#c0392b"><circle cx="8" cy="8" r="1.6"/><circle cx="16" cy="8" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="8" cy="16" r="1.6"/><circle cx="16" cy="16" r="1.6"/></g></svg>',
+  bolt: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13.5 2 4.5 13.5H11L9.5 22l10-12.5H13z" fill="currentColor"/></svg>',
+  crown: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7.5l4.5 4L12 4.5l4.5 7 4.5-4-2 10.5H5z" fill="currentColor"/><rect x="5" y="19" width="14" height="2" rx="1" fill="currentColor"/></svg>',
+  star: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 2.8 2.8 5.9 6.4.8-4.7 4.4 1.2 6.4L12 17.2l-5.7 3.1 1.2-6.4-4.7-4.4 6.4-.8z" fill="currentColor"/></svg>',
+  users: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.2" fill="currentColor"/><circle cx="16.5" cy="9" r="2.6" fill="currentColor" opacity=".75"/><path d="M2.5 19.5a6.5 6.5 0 0 1 13 0z" fill="currentColor"/><path d="M14.5 19.5a5.5 5.5 0 0 0-1.6-3.9A5 5 0 0 1 21.5 19.5z" fill="currentColor" opacity=".75"/></svg>',
+  chart: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><rect x="5.5" y="11" width="3" height="7" rx="1" fill="currentColor"/><rect x="10.5" y="6" width="3" height="12" rx="1" fill="currentColor"/><rect x="15.5" y="9" width="3" height="9" rx="1" fill="currentColor"/></svg>',
+  user: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4" fill="currentColor"/><path d="M4 21a8 8 0 0 1 16 0z" fill="currentColor"/></svg>'
+};
+
 class SvoyaIgraApp {
   constructor() {
     this.root = document.getElementById('app');
@@ -1471,7 +1490,7 @@ class SvoyaIgraApp {
   }
 
   _renderHostRecoveryCallout(recovery) {
-    return `<section class="host-recovery-callout"><div><strong>🎙️ Комната ведущего сохранена</strong><span>Код ${escapeHtml(recovery.roomCode)} · можно восстановить в этом браузере</span></div><button class="btn btn-secondary" id="btn-resume-host-room">↩ Вернуться в комнату</button></section>`;
+    return `<section class="host-recovery-callout"><span class="recovery-icon ui-icon">${UI_ICONS.host}</span><div><strong>Комната ведущего сохранена</strong><span>Код ${escapeHtml(recovery.roomCode)} · можно восстановить в этом браузере</span></div><button class="btn btn-secondary btn-with-icon" id="btn-resume-host-room"><span class="ui-icon">${UI_ICONS.back}</span>Вернуться в комнату</button></section>`;
   }
 
   _markHostBackupExited() {
@@ -3351,8 +3370,8 @@ class SvoyaIgraApp {
         </div>
         <div class="topbar-actions">
           <span class="site-online-pill" data-site-online aria-live="polite" title="Счётчик активных посетителей">Онлайн: —</span>
-          <button class="btn btn-ghost btn-sm" id="btn-open-profile">Настройки</button>
-          <button class="btn-icon" id="btn-mute-home" title="Звук">${sound.muted ? '🔇' : '🔊'}</button>
+          <button class="btn btn-ghost btn-sm btn-with-icon" id="btn-open-profile"><span class="ui-icon">${UI_ICONS.gear}</span>Настройки</button>
+          <button class="btn-icon home-sound-toggle" id="btn-mute-home" title="Звук" aria-label="${sound.muted ? 'Включить звук' : 'Выключить звук'}">${sound.muted ? UI_ICONS.soundOff : UI_ICONS.soundOn}</button>
         </div>
       </header>
     `;
@@ -3364,24 +3383,26 @@ class SvoyaIgraApp {
         ${recovery && !recovery.exited ? this._renderHostRecoveryCallout(recovery) : ''}
         <section class="game-menu-hero glass-panel">
           <div class="game-menu-copy">
-            <div class="panel-tag">ВЫБЕРИ СВОЮ РОЛЬ</div>
+            <div class="panel-tag hero-chip"><span class="ui-icon">${UI_ICONS.sparkle}</span>ВЫБЕРИ СВОЮ РОЛЬ</div>
             <h2>Собирай друзей.<br><span>Разрушай логику.</span></h2>
             <p class="panel-desc">Один ведёт игру, остальные спорят, жмут на кнопку и доказывают, что «так тоже можно».</p>
             ${this.drafts.joinCode ? `<button type="button" class="invite-banner invite-banner-action" id="btn-invite-join" title="Войти в комнату ${escapeHtml(this.drafts.joinCode)}">Вас позвали в комнату <strong>${escapeHtml(this.drafts.joinCode)}</strong> · Войти →</button>` : ''}
-            <button class="btn btn-gold btn-lg menu-play-button" id="btn-menu-play">Играть</button>
-            <button class="btn btn-ghost menu-builder-link" id="btn-open-builder">Собрать свой пак вопросов</button>
+            <div class="menu-cta-row">
+              <button class="btn btn-gold btn-lg menu-play-button" id="btn-menu-play"><span class="ui-icon play-icon">${UI_ICONS.play}</span><span>Играть</span><span class="ui-icon arrow-icon">${UI_ICONS.arrow}</span></button>
+              <button class="btn btn-ghost menu-builder-link" id="btn-open-builder"><span class="ui-icon dice-icon">${UI_ICONS.dice}</span><span>Собрать свой пак вопросов</span></button>
+            </div>
           </div>
           <div class="game-menu-side">
             <div class="game-menu-art" aria-hidden="true">
-              <img loading="lazy" decoding="async" src="./packs/media/avatars/host-looks/host-fox.webp" alt="">
-              <div class="game-menu-art-badge">КОМАНДА ХАОСА <span>15 подтем · лимит задаёт ведущий</span></div>
+              <img loading="eager" fetchpriority="high" decoding="async" src="./packs/media/avatars/host-looks/host-fox.webp" alt="Ведущий-лис с микрофоном">
+              <div class="game-menu-art-badge"><strong>КОМАНДА ХАОСА</strong><span class="art-badge-row"><span><i class="ui-icon">${UI_ICONS.user}</i>15 подтем</span><span><i class="ui-icon">${UI_ICONS.bolt}</i>Лимит задаёт ведущий</span></span></div>
             </div>
             <div class="menu-feature-list">
-              <span>15 подтем; лимит задаёт ведущий перед конвейером</span><span>Боезапас раздаётся на каждый раунд</span><span>Друзья играют со своих устройств</span>
+              <span><i class="ui-icon feat-bolt">${UI_ICONS.bolt}</i>15 подтем: лимит задаёт ведущий перед конвейером</span><span><i class="ui-icon feat-dice">${UI_ICONS.dice}</i>Боезапас раздаётся на каждый раунд</span><span><i class="ui-icon feat-crown">${UI_ICONS.crown}</i>Друзья играют со своих устройств</span>
             </div>
           </div>
         </section>
-        <footer class="home-footer"><div class="rules-pills"><span>Ведущий создаёт комнату</span><span>Игроки заходят по ссылке или коду</span><span>Имя, биография и аватар героя</span></div></footer>
+        <footer class="home-footer"><div class="rules-pills"><span><i class="ui-icon">${UI_ICONS.star}</i>Ведущий создаёт комнату</span><span><i class="ui-icon">${UI_ICONS.users}</i>Игроки заходят по ссылке или коду</span><span><i class="ui-icon">${UI_ICONS.chart}</i>Имя, биография и аватар героя</span></div></footer>
       `;
     } else if (view === 'role') {
       content = `
