@@ -2753,6 +2753,7 @@ class SvoyaIgraApp {
       this._resetChatForNewGame(this.view);
       this.root.innerHTML = this._renderRoomShell();
       if (this._isLobbyProfileVisible()) this.root.insertAdjacentHTML('beforeend', `<div class="lobby-profile-overlay">${this._renderProfileEditorPanel(true)}</div>`);
+      this._placeEventPanelBesideBuzzer();
       this._bindRoomEvents();
     }
 
@@ -2787,6 +2788,19 @@ class SvoyaIgraApp {
         }
       }
     }
+  }
+
+  // Список действий (журнал очков) ставим справа от большой кнопки «ответить».
+  // Переносим уже отрисованные узлы, поэтому обработчики и состояние не теряются.
+  _placeEventPanelBesideBuzzer() {
+    const zone = this.root?.querySelector('.buzzer-zone');
+    const panel = this.root?.querySelector('.studio-stage > .event-panel');
+    if (!zone || !panel || zone.parentElement?.classList.contains('buzz-row')) return;
+    const row = document.createElement('div');
+    row.className = 'buzz-row';
+    zone.parentNode.insertBefore(row, zone);
+    row.append(zone, panel);
+    panel.setAttribute('open', '');
   }
 
   _playScreenTransition() {
@@ -3781,7 +3795,7 @@ class SvoyaIgraApp {
         ${escapeHtml(e.name)} <span class="muted-sm">${escapeHtml(e.reason || '')}</span></li>`).join('');
     return `
       <details class="event-panel" ${log.length || ap ? '' : ''}>
-        <summary>📋 Журнал очков${log.length ? ` · ${log.length}` : ''}</summary>
+        <summary>📋 Список действий${log.length ? ` · ${log.length}` : ''}</summary>
         ${appealBlock}
         ${diceButton}
         <ul class="event-list">${rows || '<li class="muted-sm">Пока пусто</li>'}</ul>
