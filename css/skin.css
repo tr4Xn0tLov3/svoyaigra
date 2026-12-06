@@ -1,0 +1,270 @@
+/* ==========================================================================
+   СВОЯ ИГРА — скин «Кузница» (графит, латунь, фактура металла).
+   Подключается после style.css и переопределяет его.
+   Новогодняя тема: html.theme-newyear (с 1 декабря по 31 января, либо ?theme=newyear).
+   ========================================================================== */
+
+:root {
+  --bg-deep: #07080a;
+  --bg-studio: #0e1013;
+  --bg-card: linear-gradient(180deg, rgba(34, 37, 43, 0.96), rgba(18, 20, 24, 0.97));
+  --bg-card-solid: #1b1e23;
+  --cell-gray-top: #2a2e35;
+  --cell-gray-bot: #17191e;
+  --cell-border: rgba(217, 164, 65, 0.22);
+  --gold: #e7b34f;           /* латунь: главный акцент */
+  --gold-strong: #b9822a;
+  --gold-glow: rgba(231, 179, 79, 0.28);
+  --emerald: #3fbf7a;
+  --crimson: #d9463f;
+  --purple: #9b6dd6;
+  --text-main: #f4f1ea;
+  --text-muted: #9aa0aa;
+  --radius-lg: 14px;
+  --radius-md: 10px;
+  --radius-sm: 6px;
+  --shadow-studio: 0 22px 60px rgba(0, 0, 0, 0.7), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  --steel-noise: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 .07 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+html, body {
+  background:
+    var(--steel-noise),
+    radial-gradient(circle at 20% 0%, rgba(217, 164, 65, 0.09), transparent 45%),
+    radial-gradient(circle at 90% 100%, rgba(217, 164, 65, 0.05), transparent 50%),
+    linear-gradient(180deg, #111318 0%, #050608 100%);
+  background-attachment: fixed;
+}
+
+/* --- Заголовки: плотнее, жирнее, без сюсюканья --- */
+.brand-logo h1,
+.glass-panel h2,
+.question-card .q-text {
+  font-family: 'Montserrat', 'Rubik', sans-serif;
+  letter-spacing: -0.01em;
+}
+.brand-logo h1 {
+  font-weight: 900;
+  text-shadow: 0 2px 0 rgba(0, 0, 0, 0.6);
+}
+.brand-logo h1::after {
+  content: '';
+  display: block;
+  width: 64px;
+  height: 3px;
+  margin-top: 6px;
+  background: linear-gradient(90deg, var(--gold), transparent);
+  border-radius: 2px;
+}
+
+/* --- Панели: стальная пластина с латунными уголками --- */
+.glass-panel {
+  position: relative;
+  background:
+    var(--steel-noise),
+    linear-gradient(180deg, rgba(40, 44, 52, 0.97), rgba(19, 21, 26, 0.98));
+  border: 1px solid rgba(217, 164, 65, 0.18);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-studio);
+}
+.glass-panel::before {
+  content: '';
+  position: absolute;
+  inset: 6px;
+  border: 1px solid rgba(217, 164, 65, 0.09);
+  border-radius: calc(var(--radius-lg) - 6px);
+  pointer-events: none;
+  background:
+    linear-gradient(var(--gold), var(--gold)) top left / 22px 2px no-repeat,
+    linear-gradient(var(--gold), var(--gold)) top left / 2px 22px no-repeat,
+    linear-gradient(var(--gold), var(--gold)) bottom right / 22px 2px no-repeat,
+    linear-gradient(var(--gold), var(--gold)) bottom right / 2px 22px no-repeat;
+  opacity: 0.85;
+}
+.panel-tag {
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-size: 0.72rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #1b1408;
+  background: linear-gradient(180deg, #f3cd72, #c58b2e);
+  border: 0;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.5), 0 2px 8px rgba(217, 164, 65, 0.25);
+}
+
+/* --- Кнопки: металл, фаска, заклёпки по углам, блик при наведении --- */
+.btn {
+  position: relative;
+  overflow: hidden;
+  border-radius: var(--radius-sm);
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  text-shadow: 0 1px 0 rgba(0, 0, 0, 0.35);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), inset 0 -2px 0 rgba(0, 0, 0, 0.32), 0 4px 12px rgba(0, 0, 0, 0.45);
+}
+.btn::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(circle at 7px 7px, rgba(255, 255, 255, 0.32) 0 1.3px, transparent 1.8px),
+    radial-gradient(circle at calc(100% - 7px) 7px, rgba(255, 255, 255, 0.32) 0 1.3px, transparent 1.8px),
+    radial-gradient(circle at 7px calc(100% - 7px), rgba(255, 255, 255, 0.22) 0 1.3px, transparent 1.8px),
+    radial-gradient(circle at calc(100% - 7px) calc(100% - 7px), rgba(255, 255, 255, 0.22) 0 1.3px, transparent 1.8px);
+  opacity: 0;
+  transition: opacity 0.2s ease;
+}
+.btn:hover:not(:disabled)::before { opacity: 1; }
+.btn::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -75%;
+  width: 50%;
+  height: 100%;
+  background: linear-gradient(100deg, transparent, rgba(255, 255, 255, 0.28), transparent);
+  transform: skewX(-18deg);
+  pointer-events: none;
+}
+.btn:hover:not(:disabled)::after { animation: skinSheen 0.9s ease; }
+@keyframes skinSheen { to { left: 130%; } }
+
+.btn-gold {
+  background: linear-gradient(180deg, #f6d27a 0%, #e0a43a 48%, #b5771f 100%);
+  color: #1a1206;
+  box-shadow: inset 0 1px 0 rgba(255, 250, 220, 0.6), inset 0 -2px 0 rgba(90, 50, 5, 0.45), 0 6px 22px rgba(217, 164, 65, 0.32);
+}
+.btn-gold:hover:not(:disabled) {
+  box-shadow: inset 0 1px 0 rgba(255, 250, 220, 0.7), inset 0 -2px 0 rgba(90, 50, 5, 0.45), 0 8px 30px rgba(231, 179, 79, 0.5);
+}
+.btn-gold::before {
+  background:
+    radial-gradient(circle at 7px 7px, rgba(90, 50, 5, 0.45) 0 1.3px, transparent 1.8px),
+    radial-gradient(circle at calc(100% - 7px) 7px, rgba(90, 50, 5, 0.45) 0 1.3px, transparent 1.8px),
+    radial-gradient(circle at 7px calc(100% - 7px), rgba(90, 50, 5, 0.35) 0 1.3px, transparent 1.8px),
+    radial-gradient(circle at calc(100% - 7px) calc(100% - 7px), rgba(90, 50, 5, 0.35) 0 1.3px, transparent 1.8px);
+}
+
+.btn-primary,
+.btn-secondary,
+.btn-ghost {
+  border-color: rgba(217, 164, 65, 0.28);
+}
+.btn-secondary {
+  background: linear-gradient(180deg, #33373f, #1b1d22);
+  color: var(--text-main);
+}
+.btn-secondary:hover:not(:disabled) {
+  border-color: var(--gold);
+  color: #ffe6a6;
+}
+.btn-ghost {
+  background: transparent;
+  box-shadow: none;
+}
+
+/* --- Поля ввода: тёмный металл --- */
+input, textarea, select {
+  background: #0c0d10;
+  border: 1px solid rgba(217, 164, 65, 0.22);
+  border-radius: var(--radius-sm);
+  color: var(--text-main);
+  box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.5);
+}
+input:focus, textarea:focus, select:focus {
+  outline: none;
+  border-color: var(--gold);
+  box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.5), 0 0 0 3px rgba(231, 179, 79, 0.18);
+}
+
+/* --- Выделения и мелочи --- */
+::selection { background: rgba(231, 179, 79, 0.35); color: #fff; }
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-track { background: #0a0b0d; }
+::-webkit-scrollbar-thumb { background: linear-gradient(#5b4522, #33270f); border-radius: 8px; border: 2px solid #0a0b0d; }
+
+/* ==========================================================================
+   НОВОГОДНЯЯ ТЕМА: ёлочный лес, латунь, гирлянда, снег
+   ========================================================================== */
+
+html.theme-newyear,
+html.theme-newyear body {
+  --bg-deep: #03090a;
+  --bg-studio: #07150f;
+  --cell-border: rgba(231, 179, 79, 0.28);
+  --gold: #f0c262;
+  --gold-strong: #b8862c;
+  --gold-glow: rgba(240, 194, 98, 0.32);
+  --emerald: #46d68a;
+  --crimson: #e0463b;
+  --text-muted: #a7bfb1;
+}
+
+html.theme-newyear body {
+  background:
+    linear-gradient(180deg, rgba(3, 9, 10, 0.35) 0%, rgba(3, 9, 10, 0.92) 70%, #020506 100%),
+    url('../assets/skin/newyear-bg.jpg') center top / cover no-repeat fixed,
+    #03090a;
+}
+
+html.theme-newyear .glass-panel {
+  background:
+    var(--steel-noise),
+    linear-gradient(180deg, rgba(14, 40, 30, 0.93), rgba(6, 20, 15, 0.96));
+  border-color: rgba(240, 194, 98, 0.26);
+  box-shadow: 0 22px 60px rgba(0, 0, 0, 0.7), 0 0 0 1px rgba(240, 194, 98, 0.06), inset 0 1px 0 rgba(255, 255, 255, 0.07);
+}
+
+/* Гирлянда по верхнему краю панелей */
+html.theme-newyear .glass-panel::after {
+  content: '';
+  position: absolute;
+  top: -7px;
+  left: 18px;
+  right: 18px;
+  height: 14px;
+  pointer-events: none;
+  background:
+    radial-gradient(circle at 10px 6px, #e0463b 0 3.2px, transparent 3.6px),
+    radial-gradient(circle at 30px 9px, #f0c262 0 3.2px, transparent 3.6px),
+    radial-gradient(circle at 50px 6px, #46d68a 0 3.2px, transparent 3.6px),
+    radial-gradient(circle at 70px 9px, #f0c262 0 3.2px, transparent 3.6px);
+  background-size: 60px 14px;
+  background-repeat: repeat-x;
+  filter: drop-shadow(0 0 4px rgba(240, 194, 98, 0.5));
+  opacity: 0.9;
+}
+
+html.theme-newyear .btn-gold {
+  background: linear-gradient(180deg, #ffe593 0%, #f0b84a 60%, #d99a2e 100%);
+  color: #1a1206;
+  text-shadow: 0 1px 0 rgba(255, 245, 210, 0.5);
+  box-shadow: inset 0 1px 0 rgba(255, 250, 220, 0.7), inset 0 -4px 0 #9d1420, 0 6px 24px rgba(240, 194, 98, 0.35);
+}
+html.theme-newyear .btn-primary {
+  background: linear-gradient(180deg, #d9413a, #8c1119);
+  color: #fff4e0;
+  border-color: rgba(240, 194, 98, 0.45);
+  box-shadow: inset 0 1px 0 rgba(255, 220, 200, 0.25), inset 0 -2px 0 rgba(60, 0, 5, 0.5), 0 6px 22px rgba(224, 70, 59, 0.35);
+}
+html.theme-newyear .btn-secondary {
+  background: linear-gradient(180deg, #1f4a37, #0d2a1f);
+  border-color: rgba(240, 194, 98, 0.32);
+}
+
+/* Снег: canvas поверх фона, под интерфейсом, не мешает кликам */
+#snow-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  pointer-events: none;
+  z-index: 0;
+}
+html.theme-newyear #app { position: relative; z-index: 1; }
+
+@media (prefers-reduced-motion: reduce) {
+  .btn::after { display: none; }
+  #snow-canvas { display: none; }
+}

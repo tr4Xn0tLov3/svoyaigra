@@ -54,6 +54,34 @@ export const SCORE_ZERO_CHARGE_MS = 1600;
 export const SHUFFLE_REVEAL_MS = 2100;
 // Пауза между рамкой и взрывом.
 export const SCORE_ZERO_PAUSE_MS = 800;
+// Бонус отстающему: отставание от среднего на 5000+ даёт +50% за следующий верный ответ.
+export const CATCH_UP_GAP = 5000;
+// Пункт 23: ставка кубиков (решение: фиксированная, 500).
+export const DICE_STAKE = 500;
+// Пункт 24: золотой рот — +250% от самого дорогого вопроса раунда или −250% штрафом ведущего.
+export const GOLDEN_MOUTH_MULT = 2.5;
+// Пункт 28: ачивки (список по выбору пользователя).
+export const ACHIEVEMENTS = {
+  first_correct: { icon: '🥇', title: 'Первый верный ответ' },
+  streak5: { icon: '🔥', title: '5 верных подряд' },
+  first_five: { icon: '⚡', title: '5 верных подряд первым' },
+  out_of_minus: { icon: '🧗', title: 'Выбрался из минуса' },
+  shield_saved: { icon: '🛡️', title: 'Щит спас от минуса' },
+  five_wrong: { icon: '🥴', title: 'Пять ошибок — щит выдан' },
+  catch_up: { icon: '📈', title: 'Камбэк: бонус отстающему' }
+};
+// Пункт 11: патронов у игрока N+1, категорий на доске 2·патроны−1, выбирается половина (патроны).
+export function playerShotsPerPlayer(subtopicsPerRound) {
+  return Math.max(1, Math.floor(Number(subtopicsPerRound) || 5)) + 1;
+}
+export function wheelBoardSize(subtopicsPerRound) {
+  return 2 * playerShotsPerPlayer(subtopicsPerRound) - 1;
+}
+export const CATCH_UP_BONUS = 0.5;
+// Пять ошибок подряд не нужны: счётчик копится, на пятой даётся щит и обнуляется.
+export const WRONG_FOR_SHIELD = 5;
+// Пять верных подряд первым нажавшим → кляп на следующий вопрос.
+export const FIRST_STREAK_FOR_MUTE = 5;
 
 // Базовый шаг цены вопроса по уровням (Уровень 1 = от 100, Уровень 2 = от 500, Уровень 3 = от 1000)
 export function getComebackBaseUnit(roundIndex) {
@@ -231,6 +259,8 @@ export class GameEngine {
       playedCells: [],
       runtimeModifiers: [], // [roundIdx][themeIdx][qIdx] = null | 'nothing_personal'
       runtimeWards: [], // [roundIdx][themeIdx][qIdx] = true | false
+      eventLog: [], // пункт 3b: журнал изменений очков
+      appeal: null, // пункт 3a: { playerId, name, delta, status: 'pending' }
       wardReveal: null, // { actorId, items, seq } на фазе ward_reveal
       players: [],
       spectatorsCount: 0,
@@ -683,6 +713,11 @@ export class GameEngine {
         look: normalizeLook(look),
         score: 0,
         online: true,
+        streak: 0,
+        firstStreak: 0,
+        wrongCount: 0,
+        lohTitle: false,
+        catchUpTag: false,
         hints: this._makeInitialHints(),
         stats: {
           correct: 0,
@@ -770,12 +805,108 @@ export class GameEngine {
     this._emit();
   }
 
+  // Все начисления очков идут через эту функцию: титул «лох» снимается при выходе из минуса.
+  _addScore(player, delta, reason = '') {
+    const before = Number(player.score) || 0;
+    player.score = before + delta;
+    if (player.score >= 0) player.lohTitle = false;
+    this._logScore(player, delta, reason);
+    if (before < 0 && player.score >= 0 && delta > 0) this._unlockAchievement(player, 'out_of_minus');
+  }
+
+  _unlockAchievement(player, id) {
+    if (!player || !ACHIEVEMENTS[id]) return;
+    player.achievements ||= [];
+    if (player.achievements.includes(id)) return;
+    player.achievements.push(id);
+    this._banner(`🏆 ${player.name}: ${ACHIEVEMENTS[id].title}`, 'gold');
+  }
+
+  // Пункт 26 и 29: эффекты, которые ведущий включает на текущем вопросе (до решения).
+  setQuestionEffect(actorId, kind) {
+    if (actorId !== '__host__' || this.state.phase !== 'question') return false;
+    const rt = this.state.questionRuntime;
+    if (!rt || rt.substate === 'revealed') return false;
+    const titles = {
+      inversion: '🔄 Инверсия: верный ответ отнимает очки, неверный даёт',
+      notProven: '🙈 «Не доказали»: первый, кто нажмёт, теряет очки, вопрос закрыт',
+      party: '🎉 Вечеринка: текст вопроса плывёт и меняет цвета'
+    };
+    if (!titles[kind]) return false;
+    rt.effects = { ...(rt.effects || {}), [kind]: true };
+    this._banner(titles[kind], 'purple');
+    this._emit();
+    return true;
+  }
+
+  // Пункт 3b: журнал событий со всеми изменениями очков (последние 60).
+  _logScore(player, delta, reason) {
+    if (!delta) return;
+    this.state.eventLog ||= [];
+    this.state.eventLog.push({ seq: (this.state.eventLog.at(-1)?.seq || 0) + 1, playerId: player.id, name: player.name, delta, reason });
+    if (this.state.eventLog.length > 60) this.state.eventLog.splice(0, this.state.eventLog.length - 60);
+  }
+
+  // Отстающий: средний счёт активных игроков (без зрителей) выше его на CATCH_UP_GAP и больше.
+  _isCatchUpEligible(player) {
+    const active = this.state.players.filter((p) => !p.isSpectator);
+    if (active.length < 2) return false;
+    const avg = active.reduce((sum, p) => sum + (Number(p.score) || 0), 0) / active.length;
+    return avg - (Number(player.score) || 0) >= CATCH_UP_GAP;
+  }
+
   adjustScore(playerId, value, exact = false) {
     const p = this.state.players.find((x) => x.id === playerId);
     if (!p) return;
     const num = Number(value) || 0;
-    p.score = exact ? num : p.score + num;
+    const before = Number(p.score) || 0;
+    p.score = exact ? num : before + num;
+    if (p.score >= 0) p.lohTitle = false;
+    const diff = p.score - before;
+    this._logScore(p, diff, exact ? 'ведущий установил' : 'ведущий');
+    if (diff !== 0 || exact) {
+      // Пункт 10: все видят, что ведущий поменял очки и на сколько.
+      this._banner(exact
+        ? `🛠 Ведущий установил ${p.name}: ${p.score} очков`
+        : `🛠 Ведущий ${diff > 0 ? 'добавил' : 'отнял'} ${Math.abs(diff)} очков у игрока ${p.name}`, 'gold');
+    }
     this._emit();
+  }
+
+  // Пункт 30: божественная кара — положительные счета теряют 25%. Минусы не трогаем.
+  divineCurse(actorId) {
+    if (actorId !== '__host__' || this.state.phase === 'podium') return false;
+    const active = this.state.players.filter((p) => !p.isSpectator);
+    if (!active.length) return false;
+    active.forEach((p) => {
+      const score = Number(p.score) || 0;
+      if (score > 0) {
+        p.score = Math.floor(score * 0.75);
+        this._logScore(p, p.score - score, 'божественная кара');
+      }
+    });
+    this._banner('⚡ Божественная кара: у всех игроков минус 25% очков', 'red');
+    this._emit();
+    return true;
+  }
+
+  // Обмен очками двух игроков. Запускает только ведущий (пульт ведущего).
+  swapScores(actorId, aId, bId) {
+    if (actorId !== '__host__' || aId === bId) return false;
+    const a = this.state.players.find((p) => p.id === aId && !p.isSpectator);
+    const b = this.state.players.find((p) => p.id === bId && !p.isSpectator);
+    if (!a || !b) return false;
+    const aBefore = Number(a.score) || 0;
+    const bBefore = Number(b.score) || 0;
+    a.score = bBefore;
+    b.score = aBefore;
+    this._logScore(a, a.score - aBefore, 'обмен очками');
+    this._logScore(b, b.score - bBefore, 'обмен очками');
+    if (a.score >= 0) a.lohTitle = false;
+    if (b.score >= 0) b.lohTitle = false;
+    this._banner(`🔄 Обмен очками: ${a.name} и ${b.name} поменялись счётом`, 'purple');
+    this._emit();
+    return true;
   }
 
   setChooser(playerId) {
@@ -793,22 +924,14 @@ export class GameEngine {
     // Each round gets its own magazine budget, capped at the configured number of selected themes.
     const totalCategorySlots = subtopicsPerRound;
     const hostShots = soloHost ? totalCategorySlots : Math.min(1, totalCategorySlots);
-    const totalPlayerShots = Math.max(0, totalCategorySlots - hostShots);
     const totals = { __host__: hostShots };
     const used = { __host__: 0 };
-    const shuffled = [...playerIds];
-    for (let i = shuffled.length - 1; i > 0; i -= 1) {
-      const j = Math.floor(Math.random() * (i + 1));
-      [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
-    }
-    if (shuffled.length) {
-      const base = Math.floor(totalPlayerShots / shuffled.length);
-      const remainder = totalPlayerShots % shuffled.length;
-      shuffled.forEach((id, index) => {
-        totals[id] = base + (index < remainder ? 1 : 0);
-        used[id] = 0;
-      });
-    }
+    // Пункт 11: каждый игрок получает N+1 патрон (ведущий по-прежнему 1; в соло — все N).
+    const perPlayer = soloHost ? 0 : playerShotsPerPlayer(subtopicsPerRound);
+    playerIds.forEach((id) => {
+      totals[id] = perPlayer;
+      used[id] = 0;
+    });
     this.state.categoryAmmoTotalByPlayer = totals;
     this.state.categoryAmmoUsedByPlayer = used;
     this.state.categoryAmmoDistributed = true;
@@ -893,6 +1016,7 @@ export class GameEngine {
 
   startGame() {
     if (!this.pack) return;
+    this.state.players.forEach((p) => { p.diceUsed = false; p.goldenMouth = null; });
     this._reshuffleQuestionsForNewGame();
     this.state.roundIndex = 0;
     this.privateNothingPersonalShields.clear();
@@ -1000,6 +1124,8 @@ export class GameEngine {
     // в этом раунде. Весь подходящий пул лежит в fieldPool, а колесо каждый раз
     // перемешивает его заново — так уменьшение выборки сразу уменьшает колесо,
     // и при этом темы не залипают на одни и те же позиции.
+    const playersPresent = this.state.players.some((p) => !p.isSpectator);
+    const boardSize = playersPresent ? wheelBoardSize(this.settings.subtopicsPerRound) : null;
     const wheelTarget = Math.max(1, Math.min(ROUND_THEME_LIMIT, themes.length));
     const spread = [];
     const takenPerFamily = new Map();
@@ -1023,11 +1149,13 @@ export class GameEngine {
       ...spread,
       ...leftovers.slice(0, Math.max(0, wheelTarget - priorityThemeIndexes.length - spread.length))
     ].sort((a, b) => a - b);
-    const requiredCount = Math.max(1, Math.min(MAX_ROUND_THEMES, Math.floor(Number(this.settings.subtopicsPerRound) || 5)));
+    const requiredCount = playersPresent
+      ? Math.max(1, Math.min(MAX_ROUND_THEMES, playerShotsPerPlayer(this.settings.subtopicsPerRound)))
+      : Math.max(1, Math.min(MAX_ROUND_THEMES, Math.floor(Number(this.settings.subtopicsPerRound) || 5)));
     // Пул для колеса: всё, что подходит раунду. Колесо берёт из него 
     // requiredCount штук и перемешивает при каждой настройке.
     const fieldPool = candidateThemeIndexes;
-    candidateThemeIndexes = pickWheelThemes(fieldPool, requiredCount);
+    candidateThemeIndexes = pickWheelThemes(fieldPool, Math.min(boardSize || requiredCount, fieldPool.length));
     const playerIds = this.state.players.filter((p) => !p.isSpectator).map((p) => p.id);
     const shooters = [...playerIds, '__host__'];
     this.state.categoryAmmoDistributed = false;
@@ -1044,7 +1172,7 @@ export class GameEngine {
       shotsByPlayer,
       ammoTotalByPlayer: Object.fromEntries(shooters.map((id) => [id, Number(this.state.categoryAmmoTotalByPlayer[id]) || 0])),
       shotActorIds: [],
-      undoStack: [], // 'shot' | 'pass' — порядок действий ведущего для отмены
+      turnSeq: [], // журнал ходов: { actorId, type: 'shot' | 'pass', targetId? }
       lastShotThemeIndex: null,
       shotSeq: 0,
       turnPlayerIds: shooters,
@@ -1122,12 +1250,22 @@ export class GameEngine {
     }));
   }
 
+  // Очередь по кругу: после каждого выстрела стреляет следующий по порядку с патронами.
+  // После передачи патрона ведущего стреляет получатель.
   _getActiveCategoryShooter(cs = this.state.categorySelection) {
     if (!cs || !this.state.categoryAmmoDistributed || !cs.battleStarted) return null;
-    return (cs.turnPlayerIds || []).find((id) =>
-      (Number(this.state.categoryAmmoTotalByPlayer?.[id]) || 0)
-      > (Number(this.state.categoryAmmoUsedByPlayer?.[id]) || 0)
-    ) || null;
+    if (cs.selectedThemeIndexes.length >= cs.requiredCount) return null;
+    const order = cs.turnPlayerIds || [];
+    const hasAmmo = (id) => (Number(this.state.categoryAmmoTotalByPlayer?.[id]) || 0)
+      > (Number(this.state.categoryAmmoUsedByPlayer?.[id]) || 0);
+    const last = cs.turnSeq?.at(-1);
+    if (last?.type === 'pass' && last.targetId && hasAmmo(last.targetId)) return last.targetId;
+    const lastIndex = last ? order.indexOf(last.actorId) : -1;
+    for (let step = 1; step <= order.length; step += 1) {
+      const id = order[(lastIndex + step + order.length) % order.length];
+      if (hasAmmo(id)) return id;
+    }
+    return null;
   }
 
   shootCategory(actorId, themeIndex) {
@@ -1148,8 +1286,8 @@ export class GameEngine {
     cs.shotsByPlayer[actorId] = ammoUsed + 1;
     cs.shotActorIds ||= [];
     cs.shotActorIds.push(actorId);
-    cs.undoStack ||= [];
-    cs.undoStack.push('shot');
+    cs.turnSeq ||= [];
+    cs.turnSeq.push({ actorId, type: 'shot' });
     cs.lastShotThemeIndex = target;
     cs.shotSeq += 1;
     this._sound('categoryShot');
@@ -1183,11 +1321,11 @@ export class GameEngine {
   undoLastCategoryShot(actorId) {
     const cs = this.state.categorySelection;
     if (actorId !== '__host__' || this.state.phase !== 'category_select' || !cs) return;
-    cs.undoStack ||= [];
-    const last = cs.undoStack.pop();
-    if (last === 'pass') {
+    cs.turnSeq ||= [];
+    const entry = cs.turnSeq.pop();
+    if (entry?.type === 'pass') {
       // Отмена передачи: патрон возвращается ведущему, у получателя его забираем.
-      const targetId = cs.passTargetIds?.pop();
+      const targetId = entry.targetId;
       if (targetId) {
         this.state.categoryAmmoTotalByPlayer[targetId] = Math.max(0, (Number(this.state.categoryAmmoTotalByPlayer[targetId]) || 0) - 1);
         this.state.categoryAmmoTotalByPlayer.__host__ = (Number(this.state.categoryAmmoTotalByPlayer.__host__) || 0) + 1;
@@ -1196,7 +1334,7 @@ export class GameEngine {
       this._emit();
       return;
     }
-    if (last !== 'shot' || !cs.selectedThemeIndexes.length) return;
+    if (entry?.type !== 'shot' || !cs.selectedThemeIndexes.length) return;
     cs.selectedThemeIndexes.pop();
     const shooterId = cs.shotActorIds?.pop();
     if (shooterId) {
@@ -1224,10 +1362,8 @@ export class GameEngine {
     // Патрон переносится: у ведущего магазин уменьшается, у получателя растёт; сумма не меняется.
     this.state.categoryAmmoTotalByPlayer.__host__ -= 1;
     this.state.categoryAmmoTotalByPlayer[targetId] = (Number(this.state.categoryAmmoTotalByPlayer[targetId]) || 0) + 1;
-    cs.passTargetIds ||= [];
-    cs.passTargetIds.push(targetId);
-    cs.undoStack ||= [];
-    cs.undoStack.push('pass');
+    cs.turnSeq ||= [];
+    cs.turnSeq.push({ actorId: '__host__', type: 'pass', targetId });
     cs.shotSeq += 1;
     this._banner(`🎁 Ведущий отдал свой патрон: ${target.name} стреляет ещё раз`, 'gold');
     this._emit();
@@ -1840,6 +1976,11 @@ export class GameEngine {
       initialLocked.push(this.state.activeCurse.targetId);
     }
     if (this.state.slotLockedPlayerId) initialLocked.push(this.state.slotLockedPlayerId);
+    for (const id of this.state.nextMuteIds || []) {
+      if (!initialLocked.includes(id)) initialLocked.push(id);
+    }
+    this.state.nextMuteIds = [];
+    this.state.players.forEach((p) => { p.catchUpTag = false; });
 
     const previewDelayMs = mode === 'auto_delay'
       ? Math.min(6500, Math.max(3000, this.state.activeCell.question.text.split(/\s+/).length * 220))
@@ -2210,10 +2351,24 @@ export class GameEngine {
     if (rt.lockedPlayerIds.includes(playerId)) return;
     if (rt.falseStartUntil[playerId] && now < rt.falseStartUntil[playerId]) return;
 
+    if (rt.effects?.notProven) {
+      const cost = Number(rt.effectiveCost) || 0;
+      rt.activeResponderId = playerId;
+      this._addScore(player, -cost, 'не доказали');
+      rt.lastJudgment = { playerId, name: player.name, correct: false, delta: -cost, notProven: true };
+      rt.substate = 'revealed';
+      this._stopTimer();
+      this._banner(`🙈 ${player.name} нажал первым — «не доказали»: вопрос закрыт`, 'red');
+      this._sound('wrong');
+      this._emit();
+      return;
+    }
+
     const reactionMs = rt.buzzOpenedAt ? Math.max(40, now - rt.buzzOpenedAt) : null;
     player.stats.buzzWins += 1;
 
     rt._firstBuzzAt = now;
+    rt.firstResponderId ||= playerId;
     rt.pausedBuzzMs = this._getCurrentRemainingMs();
     rt.judgeAvailableAt = now + 1500;
     rt.substate = 'answering';
@@ -2374,10 +2529,41 @@ export class GameEngine {
     const mult = hasCursedMark ? 2 : 1;
     const cost = rt.effectiveCost * mult;
 
+    if (rt.effects?.inversion && responder) {
+      // Инверсия: верный ответ отнимает очки, неверный даёт. Вопрос закрывается решением.
+      const delta = isCorrect ? -cost : cost;
+      this._addScore(responder, delta, 'инверсия');
+      rt.lastJudgment = { playerId: responder.id, name: responder.name, correct: isCorrect, delta, inverted: true };
+      rt.substate = 'revealed';
+      this._stopTimer();
+      this._sound(isCorrect ? 'wrong' : 'correct');
+      this._banner(`🔄 Инверсия: ${responder.name} ${delta > 0 ? '+' : ''}${delta}`, 'purple');
+      this._emit();
+      return;
+    }
+
     if (isCorrect) {
+      // Бонус отстающему только на обычных вопросах: на аукционе и «коте» ставка чужая.
+      const bonus = responder && !rt.specialKind && this._isCatchUpEligible(responder)
+        ? Math.round(cost * CATCH_UP_BONUS) : 0;
+      const gained = cost + bonus;
       if (responder) {
-        responder.score += cost;
+        this._addScore(responder, gained, bonus ? 'верный ответ +50%' : 'верный ответ');
+        responder.streak = (Number(responder.streak) || 0) + 1;
+        responder.catchUpTag = bonus > 0;
+        const firstAnswer = rt.firstResponderId === responder.id;
+        responder.firstStreak = firstAnswer ? (Number(responder.firstStreak) || 0) + 1 : 0;
+        if (responder.firstStreak >= FIRST_STREAK_FOR_MUTE) {
+          this._unlockAchievement(responder, 'first_five');
+          responder.firstStreak = 0;
+          this.state.nextMuteIds ||= [];
+          if (!this.state.nextMuteIds.includes(responder.id)) this.state.nextMuteIds.push(responder.id);
+          this._banner(`🤐 ${responder.name} отвечает первым 5 раз подряд — кляп на следующий вопрос!`, 'purple');
+        }
         responder.stats.correct += 1;
+        if (responder.stats.correct === 1) this._unlockAchievement(responder, 'first_correct');
+        if (responder.streak >= 5) this._unlockAchievement(responder, 'streak5');
+        if (bonus > 0) this._unlockAchievement(responder, 'catch_up');
         if (rt.reactionMs !== null && rt.reactionMs !== undefined && (responder.stats.fastestReactionMs === null || rt.reactionMs < responder.stats.fastestReactionMs)) {
           responder.stats.fastestReactionMs = rt.reactionMs;
         }
@@ -2387,11 +2573,13 @@ export class GameEngine {
           this._banner(`💣 ${responder.name} ответил правильно — проклятая метка снята!`, 'gold');
         }
       }
+      if (responder && bonus > 0) this._banner(`📈 ${responder.name} отстаёт — +50% за верный ответ!`, 'gold');
       rt.lastJudgment = {
         playerId: responder?.id || null,
         name: responder?.name || 'Игрок',
         correct: true,
-        delta: cost
+        delta: gained,
+        catchUpBonus: bonus
       };
       rt.substate = 'revealed';
       this._stopTimer();
@@ -2417,13 +2605,26 @@ export class GameEngine {
     }
 
     if (responder) {
-      responder.score += penalty;
+      this._addScore(responder, penalty, hasShield ? 'страховка' : 'ошибка');
+      responder.streak = 0;
+      responder.firstStreak = 0;
+      responder.catchUpTag = false;
+      // Пункт 7: пять ошибок → щит, счётчик обнуляется. Таймаут ошибкой не считается.
+      responder.wrongCount = (Number(responder.wrongCount) || 0) + 1;
+      if (responder.wrongCount >= WRONG_FOR_SHIELD) {
+        responder.wrongCount = 0;
+        responder.hints ||= this._makeInitialHints();
+        responder.hints.shield = (Number(responder.hints.shield) || 0) + 1;
+        this._banner(`🛡️ ${responder.name} ошибся ${WRONG_FOR_SHIELD} раз — выдан щит!`, 'gold');
+        this._unlockAchievement(responder, 'five_wrong');
+      }
       responder.stats.wrong += 1;
       if (!rt.lockedPlayerIds.includes(responder.id)) {
         rt.lockedPlayerIds.push(responder.id);
       }
       if (hasShield) {
         this._banner(`🛡️ Страховка спасла ${responder.name} от минуса!`, 'gold');
+        this._unlockAchievement(responder, 'shield_saved');
       }
     }
 
@@ -2627,7 +2828,91 @@ export class GameEngine {
     }
   }
 
+  // Пункт 23: кубики один раз за игру. Дубль — украсть у лидера (не больше его очков),
+  // иначе игрок теряет ставку. Результат виден всем.
+  rollDice(playerId) {
+    const p = this.state.players.find((x) => x.id === playerId && !x.isSpectator);
+    if (!p || p.diceUsed || this.state.phase === 'podium') return false;
+    const victim = this.state.players
+      .filter((x) => !x.isSpectator && x.id !== playerId)
+      .sort((a, b) => (Number(b.score) || 0) - (Number(a.score) || 0))[0];
+    const stake = DICE_STAKE;
+    const dice = [1 + Math.floor(Math.random() * 6), 1 + Math.floor(Math.random() * 6)];
+    const doubles = dice[0] === dice[1];
+    p.diceUsed = true;
+    let amount;
+    if (doubles && victim) {
+      amount = Math.min(stake, Math.max(0, Number(victim.score) || 0));
+      this._addScore(victim, -amount, `кубики: украл ${p.name}`);
+      this._addScore(p, amount, 'кубики: дубль');
+      this._banner(`🎲 ${dice.join(' и ')} — дубль! ${p.name} крадёт ${amount} у ${victim.name}`, 'gold');
+    } else {
+      amount = stake;
+      this._addScore(p, -stake, 'кубики: ставка потеряна');
+      this._banner(`🎲 ${dice.join(' и ')} — дубля нет. ${p.name} теряет ${stake}`, 'red');
+    }
+    this._sound(doubles ? 'steal' : 'wrong');
+    this._emit();
+    return true;
+  }
+
+  // Пункт 24: ведущий выдаёт золотой рот игроку на текущий раунд (или снимает).
+  setGoldenMouth(actorId, playerId, on = true) {
+    if (actorId !== '__host__') return false;
+    const p = this.state.players.find((x) => x.id === playerId && !x.isSpectator);
+    if (!p) return false;
+    p.goldenMouth = on ? true : null;
+    if (on) this._banner(`🥇 ${p.name} получил золотой рот: чистый раунд — +250% от самого дорогого вопроса`, 'gold');
+    this._emit();
+    return true;
+  }
+
+  // Штраф за мат: −250% от стоимости текущего вопроса, и эффект снимается.
+  fineGoldenMouth(actorId, playerId) {
+    if (actorId !== '__host__') return false;
+    const p = this.state.players.find((x) => x.id === playerId);
+    if (!p || !p.goldenMouth) return false;
+    const cost = Number(this.state.activeCell?.question?.cost) || Number(this.state.activeCell?.nominalCost) || 0;
+    p.goldenMouth = null;
+    this._addScore(p, -Math.round(cost * GOLDEN_MOUTH_MULT), 'золотой рот: мат');
+    this._banner(`🤬 ${p.name} выругался — золотой рот снят, −${Math.round(cost * GOLDEN_MOUTH_MULT)}`, 'red');
+    this._emit();
+    return true;
+  }
+
+  // Пункт 3a: апелляция на решение ведущего. Один запрос на решение.
+  requestAppeal(playerId) {
+    const rt = this.state.questionRuntime;
+    const judged = rt?.lastJudgment;
+    if (!judged || judged.playerId !== playerId || judged.appealed || this.state.appeal) return false;
+    if (!judged.delta && !judged.correct) return false;
+    const p = this.state.players.find((x) => x.id === playerId);
+    if (!p) return false;
+    this.state.appeal = { playerId, name: p.name, delta: Number(judged.delta) || 0, correct: Boolean(judged.correct), status: 'pending' };
+    this._banner(`⚖️ ${p.name} подал апелляцию на решение ведущего`, 'purple');
+    this._emit();
+    return true;
+  }
+
+  resolveAppeal(actorId, accept) {
+    const ap = this.state.appeal;
+    if (actorId !== '__host__' || !ap) return false;
+    const rt = this.state.questionRuntime;
+    if (accept) {
+      const p = this.state.players.find((x) => x.id === ap.playerId);
+      if (p && ap.delta) this._addScore(p, -ap.delta, 'апелляция: решение отменено');
+      if (rt?.lastJudgment) rt.lastJudgment.appealed = true;
+      this._banner(`⚖️ Апелляция принята: очки ${p?.name || ''} пересчитаны`, 'gold');
+    } else {
+      this._banner(`⚖️ Апелляция отклонена`, 'gold');
+    }
+    this.state.appeal = null;
+    this._emit();
+    return true;
+  }
+
   returnToBoard() {
+    this.state.appeal = null;
     this._stopTimer();
     if (this.state.cursedMark?.clearedOnCorrect) this.state.cursedMark = null;
     this.state.activeCell = null;
@@ -2654,6 +2939,17 @@ export class GameEngine {
 
   advanceRoundOrFinal() {
     this._stopTimer();
+    // Пункт 24: золотой рот в конце раунда. Без штрафа — +250% от самого дорогого вопроса раунда.
+    const roundQuestions = this.pack?.rounds?.[this.state.roundIndex]?.themes?.flatMap((t) => t.questions || []) || [];
+    const maxCost = Math.max(0, ...roundQuestions.map((q) => Number(q.cost) || 0));
+    this.state.players.forEach((p) => {
+      if (p.goldenMouth && !p.isSpectator) {
+        this._addScore(p, Math.round(maxCost * GOLDEN_MOUTH_MULT), 'золотой рот: чистый раунд');
+      }
+      p.goldenMouth = null;
+    });
+    // Пункт 17: в конце раунда у игроков с минусом появляется титул «лох» до выхода из минуса.
+    this.state.players.forEach((p) => { p.lohTitle = !p.isSpectator && (Number(p.score) || 0) < 0; });
     if (this.state.cursedMark?.clearedOnCorrect) this.state.cursedMark = null;
     this.state.activeCell = null;
     this.state.modifierState = null;
@@ -3249,6 +3545,7 @@ export class GameEngine {
           reactionMs: rt.reactionMs,
           judgeAvailableAt: rt.judgeAvailableAt || 0,
           lastJudgment: rt.lastJudgment,
+          effects: { ...(rt.effects || {}) },
           // Окно «Ваш окончательный ответ»: игрок видит только свой текст,
           // остальные ответы открываются ведущему для судейства.
           finalAnswer: rt.finalAnswer ? {
@@ -3348,7 +3645,7 @@ export class GameEngine {
         shotSeq: s.categorySelection.shotSeq,
         turnPlayerIds: [...(s.categorySelection.turnPlayerIds || [])],
         shotsByPlayer: { ...(s.categorySelection.shotsByPlayer || {}) },
-        undoCount: (s.categorySelection.undoStack || []).length,
+        undoCount: (s.categorySelection.turnSeq || []).length,
         ammoTotalByPlayer: Object.fromEntries((s.categorySelection.turnPlayerIds || []).map((id) => [id, Number(s.categoryAmmoTotalByPlayer?.[id]) || 0])),
         ammoUsedByPlayer: Object.fromEntries((s.categorySelection.turnPlayerIds || []).map((id) => [id, Number(s.categoryAmmoUsedByPlayer?.[id]) || 0])),
         ammoRemainingByPlayer: Object.fromEntries((s.categorySelection.turnPlayerIds || []).map((id) => [id, Math.max(0, (Number(s.categoryAmmoTotalByPlayer?.[id]) || 0) - (Number(s.categoryAmmoUsedByPlayer?.[id]) || 0))])),
@@ -3370,6 +3667,8 @@ export class GameEngine {
         hasFinal: Boolean(this.pack.final)
       } : null,
       players: s.players,
+      eventLog: (s.eventLog || []).slice(-30),
+      appeal: s.appeal ? { ...s.appeal } : null,
       chooserId: s.chooserId,
       lastZeroedPlayerId: s.lastZeroedPlayerId,
       zeroOutEvent: s.zeroOutEvent,

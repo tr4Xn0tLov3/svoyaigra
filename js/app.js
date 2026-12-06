@@ -6,8 +6,9 @@ import { HostNetwork, PlayerNetwork, generateRoomCode, generateHostToken } from 
 import { OUTFIT_SLOTS, OUTFIT_ITEMS, emptyLook, normalizeLook, outfitItem } from './avatar-outfits.js?v=outfit-16';
 import { decodeLookKey, exactLookKey, lookImageUrl, pickLookKey } from './avatar-looks.js?v=pig-looks-1';
 import { hostLookUrl } from './host-looks.js?v=host-looks-3';
-import { GameEngine, AVATARS, COLORS, MODIFIER_CATALOG, SCORE_ZERO_VFX_DURATION_MS, SCORE_ZERO_CHARGE_MS, SCORE_ZERO_PAUSE_MS } from './state.js?v=mud-skip-1';
+import { GameEngine, AVATARS, COLORS, MODIFIER_CATALOG, ACHIEVEMENTS, SCORE_ZERO_VFX_DURATION_MS, SCORE_ZERO_CHARGE_MS, SCORE_ZERO_PAUSE_MS } from './state.js?v=dice-rot-1';
 import { PackBuilderModal } from './editor.js';
+import { startSnow } from './seasonal.js?v=skin-1';
 import { REALTIME_WS_URL } from './config.js';
 import { VoiceMesh, VoiceRoom, isSupported as voiceSupported, unsupportedReason as voiceUnsupportedReason } from './voice.js?v=voice-fix-2';
 
@@ -1885,6 +1886,12 @@ class SvoyaIgraApp {
       case 'WIPE_MUD_SCREEN':
         this.engine.wipeMudScreen(playerId, Number(msg.erasedPercent));
         break;
+      case 'APPEAL':
+        this.engine.requestAppeal(playerId);
+        break;
+      case 'ROLL_DICE':
+        this.engine.rollDice(playerId);
+        break;
       case 'WARD_ACK':
         this.engine.ackWardReveal(playerId);
         break;
@@ -3690,6 +3697,7 @@ class SvoyaIgraApp {
             </div>
           ` : ''}
           ${this._renderMainStage(v)}
+          ${this._renderEventPanel(v, isHost)}
         </main>
 
         ${this.soloMode ? '' : this._renderRoomChat()}
@@ -3733,6 +3741,35 @@ class SvoyaIgraApp {
     if (v.phase.startsWith('final_')) return 'ФИНАЛЬНЫЙ РАУНД';
     if (v.phase === 'podium') return 'ИТОГИ ИГРЫ';
     return 'Своя Игра';
+  }
+
+  // Пункты 3a и 3b: журнал очков и апелляция. Виден всем, решает ведущий.
+  _renderEventPanel(v, isHost) {
+    const log = Array.isArray(v.eventLog) ? v.eventLog : [];
+    const ap = v.appeal;
+    const judged = v.questionView?.runtime?.lastJudgment;
+    const canAppeal = !isHost && !ap && judged && judged.playerId === this.playerId && !judged.appealed;
+    const appealBlock = ap ? `
+      <div class="event-appeal">
+        <strong>⚖️ Апелляция: ${escapeHtml(ap.name)}</strong>
+        ${isHost ? `<div class="btn-row wrap">
+          <button type="button" class="btn btn-gold" data-appeal="accept">Принять — вернуть очки</button>
+          <button type="button" class="btn btn-secondary" data-appeal="reject">Отклонить</button>
+        </div>` : '<span class="muted-sm">Ждём решения ведущего</span>'}
+      </div>` : (canAppeal ? `<button type="button" class="btn btn-secondary" id="btn-appeal">⚖️ Апелляция</button>` : '');
+    const me = v.players?.find((x) => x.id === this.playerId);
+    const diceButton = !isHost && me && !me.diceUsed && v.phase !== 'podium'
+      ? '<button type="button" class="btn btn-secondary" id="btn-dice">🎲 Бросить кубики (раз за игру)</button>' : '';
+    const rows = log.slice().reverse().map((e) => `
+      <li><span class="${e.delta > 0 ? 'ev-plus' : 'ev-minus'}">${e.delta > 0 ? '+' : ''}${escapeHtml(String(e.delta))}</span>
+        ${escapeHtml(e.name)} <span class="muted-sm">${escapeHtml(e.reason || '')}</span></li>`).join('');
+    return `
+      <details class="event-panel" ${log.length || ap ? '' : ''}>
+        <summary>📋 Журнал очков${log.length ? ` · ${log.length}` : ''}</summary>
+        ${appealBlock}
+        ${diceButton}
+        <ul class="event-list">${rows || '<li class="muted-sm">Пока пусто</li>'}</ul>
+      </details>`;
   }
 
   _renderMainStage(v) {
@@ -4818,7 +4855,7 @@ class SvoyaIgraApp {
               ` : ''}
 
               ${qv.difficulty === 'pro' ? '<div class="q-difficulty-badge">🧠 Для профи</div>' : ''}
-              <div class="q-text">${escapeHtml(qv.text)}</div>
+              <div class="q-text ${qv.runtime?.effects?.party ? 'party-blur' : ''}">${escapeHtml(qv.text)}</div>
             </div>
 
           </div>
@@ -6046,6 +6083,10 @@ class SvoyaIgraApp {
                   ${isChooser ? `<span class="chooser-crown" title="Выбирает вопрос">👑</span> ` : ''}
                   ${isVoiceConnected ? `<span class="podium-voice-flag ${isSpeaking ? 'speaking' : ''}" title="${isSpeaking ? 'Говорит сейчас' : 'В голосовом чате'}">${isSpeaking ? '🔊' : '🎙️'}</span>` : ''}
                   ${escapeHtml(p.name)}${isMe ? ' (Вы)' : ''}
+                  ${(Number(p.streak) || 0) >= 2 ? `<span class="player-streak-badge" title="Верных подряд">🔥${Number(p.streak)}</span>` : ''}
+                  ${p.catchUpTag ? '<span class="player-catchup-badge" title="Бонус отстающему: +50%">+50%</span>' : ''}
+                  ${p.lohTitle ? '<span class="player-loh-badge" title="Титул: в минусе в конце раунда">🥔 лох</span>' : ''}
+                  ${(p.achievements || []).map((id) => `<span class="player-ach-badge" title="${escapeHtml(ACHIEVEMENTS[id]?.title || id)}">${ACHIEVEMENTS[id]?.icon || '🏆'}</span>`).join('')}
                 </div>
                 <div class="podium-score-card" aria-label="Счёт игрока">
                   <span class="podium-score-label">СЧЁТ</span>
@@ -6075,6 +6116,24 @@ class SvoyaIgraApp {
           </div>
 
           <div class="host-tools-section">
+            <h4>🎭 Эффекты текущего вопроса</h4>
+            <div class="hp-controls">
+              <button class="btn-tiny" data-q-effect="inversion" ${v.phase === 'question' ? '' : 'disabled'} title="Верный ответ отнимает очки, неверный даёт">🔄 Инверсия</button>
+              <button class="btn-tiny" data-q-effect="notProven" ${v.phase === 'question' ? '' : 'disabled'} title="Первый, кто нажмёт, теряет очки, вопрос закрыт">🙈 Не доказали</button>
+              <button class="btn-tiny" data-q-effect="party" ${v.phase === 'question' ? '' : 'disabled'} title="Текст вопроса плывёт и меняет цвета">🎉 Вечеринка</button>
+            </div>
+            <h4>⚡ Кара и обмен очками</h4>
+            <div class="hp-controls">
+              <button class="btn-tiny danger" id="btn-divine-curse" title="У всех с плюсом счёт минус 25%">⚡ Божественная кара (−25%)</button>
+            </div>
+            <div class="hp-controls">
+              <select id="swap-a" class="hp-select">${v.players.filter((p) => !p.isSpectator).map((p) => `<option value="${escapeHtml(p.id)}">${escapeHtml(p.name)}</option>`).join('')}</select>
+              <span aria-hidden="true">⇄</span>
+              <select id="swap-b" class="hp-select">${v.players.filter((p) => !p.isSpectator).map((p, i) => `<option value="${escapeHtml(p.id)}" ${i === 1 ? 'selected' : ''}>${escapeHtml(p.name)}</option>`).join('')}</select>
+              <button class="btn-tiny" id="btn-swap-scores">🔄 Обменять очки</button>
+            </div>
+          </div>
+          <div class="host-tools-section">
             <h4>Игроки, баллы и право хода</h4>
             ${v.players.length === 0 ? `<p class="muted-sm">Пока нет подключённых игроков.</p>` : ''}
             <div class="host-players-table">
@@ -6087,6 +6146,8 @@ class SvoyaIgraApp {
                     <button class="btn-tiny" data-adj-score="${escapeHtml(p.id)}:100">+100</button>
                     <button class="btn-tiny" data-zero-player="${escapeHtml(p.id)}" title="Обнулить счёт">0</button>
                     <button class="btn-tiny ${v.chooserId === p.id ? 'gold-active' : ''}" data-set-chooser="${escapeHtml(p.id)}" title="Передать ход">👑 Ход</button>
+                    <button class="btn-tiny ${p.goldenMouth ? 'gold-active' : ''}" data-golden="${escapeHtml(p.id)}" title="Золотой рот на раунд: чистый раунд даёт +250%">🥇 Рот</button>
+                    <button class="btn-tiny" data-golden-fine="${escapeHtml(p.id)}" ${p.goldenMouth ? '' : 'disabled'} title="Мат: −250% от текущего вопроса">🤬 Штраф</button>
                     <button class="btn-tiny danger" data-kick-player="${escapeHtml(p.id)}" title="Удалить">✕</button>
                   </div>
                 </div>
@@ -6654,6 +6715,40 @@ class SvoyaIgraApp {
         this.engine?.adjustScore(pid, Number(deltaStr), false);
       });
     });
+    document.getElementById('btn-appeal')?.addEventListener('click', () => {
+      if (this.role === 'host') return;
+      if (this.role === 'player') this._act('APPEAL');
+    });
+    document.querySelectorAll('[data-appeal]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        this.engine?.resolveAppeal('__host__', btn.dataset.appeal === 'accept');
+      });
+    });
+    document.querySelectorAll('[data-golden]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const p = this.engine?.state.players.find((x) => x.id === btn.dataset.golden);
+        this.engine?.setGoldenMouth('__host__', btn.dataset.golden, !p?.goldenMouth);
+      });
+    });
+    document.querySelectorAll('[data-golden-fine]').forEach((btn) => {
+      btn.addEventListener('click', () => this.engine?.fineGoldenMouth('__host__', btn.dataset.goldenFine));
+    });
+    document.getElementById('btn-dice')?.addEventListener('click', () => {
+      if (this.role === 'player') this._act('ROLL_DICE');
+    });
+    document.querySelectorAll('[data-q-effect]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        this.engine?.setQuestionEffect('__host__', btn.dataset.qEffect);
+      });
+    });
+    document.getElementById('btn-divine-curse')?.addEventListener('click', () => {
+      this.engine?.divineCurse('__host__');
+    });
+    document.getElementById('btn-swap-scores')?.addEventListener('click', () => {
+      const a = document.getElementById('swap-a')?.value;
+      const b = document.getElementById('swap-b')?.value;
+      this.engine?.swapScores('__host__', a, b);
+    });
 
     document.querySelectorAll('[data-zero-player]').forEach((btn) => {
       btn.addEventListener('click', () => {
@@ -6700,4 +6795,5 @@ class SvoyaIgraApp {
 
 window.addEventListener('DOMContentLoaded', () => {
   window.__svoyaIgraApp = new SvoyaIgraApp();
+  startSnow();
 });

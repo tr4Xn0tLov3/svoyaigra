@@ -47,16 +47,17 @@ test('после передачи получатель стреляет сраз
   const before = totalShots(engine);
   drainPlayers(engine);
   const hostTotal = engine.state.categoryAmmoTotalByPlayer.__host__;
+  const selectedBeforePass = cs.selectedThemeIndexes.length;
   assert.equal(engine.passCategoryShot('__host__', 'p2'), true);
   assert.equal(engine._getActiveCategoryShooter(cs), 'p2', 'получатель стреляет сразу');
   assert.equal(engine.state.categoryAmmoTotalByPlayer.__host__, hostTotal - 1, 'у ведущего патрон ушёл');
   assert.equal(engine.state.categoryAmmoUsedByPlayer.__host__, 0, 'ведущий не стрелял');
   assert.equal(totalShots(engine), before, 'сумма патронов раунда не меняется');
-  assert.equal(cs.selectedThemeIndexes.length, before - hostTotal, 'передача не добавляет тему в выбор');
+  assert.equal(cs.selectedThemeIndexes.length, selectedBeforePass, 'передача не добавляет тему в выбор');
   const free = cs.candidateThemeIndexes.find((index) => !cs.selectedThemeIndexes.includes(index));
   engine.shootCategory('p2', free);
-  assert.equal(cs.selectedThemeIndexes.length, cs.requiredCount, 'выстрелы раунда заполняют лимит');
-  assert.equal(engine.state.categoryAmmoUsedByPlayer.p2, engine.state.categoryAmmoTotalByPlayer.p2, 'магазин получателя пуст');
+  assert.equal(cs.selectedThemeIndexes.length, selectedBeforePass + 1, 'выстрел получателя добавляет одну тему');
+  assert.equal(engine.state.categoryAmmoUsedByPlayer.p2, 2, 'один выстрел в круге и один по переданному патрону');
 });
 
 test('отмена передачи возвращает патрон ведущему и забирает у получателя', (t) => {
@@ -100,6 +101,8 @@ test('после передачи у ведущего нет патронов, �
   engine.passCategoryShot('__host__', 'p1');
   const free = cs.candidateThemeIndexes.find((index) => !cs.selectedThemeIndexes.includes(index));
   engine.shootCategory('p1', free);
-  assert.equal(engine._getActiveCategoryShooter(cs), null);
+  // По кругу дальше стреляет p2, ведущий больше не стреляет: его патрон передан.
+  assert.equal(engine._getActiveCategoryShooter(cs), 'p2');
+  assert.notEqual(engine._getActiveCategoryShooter(cs), '__host__');
   assert.equal(engine.passCategoryShot('__host__', 'p2'), false, 'второй передачи нет: патрон один');
 });
