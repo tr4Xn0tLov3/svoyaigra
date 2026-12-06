@@ -498,6 +498,36 @@ export class GameEngine {
   }
 
   // Пакости в квадрате 3×3 вокруг вопроса (сам вопрос не входит), до WARD_REVEAL_LIMIT.
+  // Квадрат 3×3 вокруг вопроса (row-major, центр — сам вопрос).
+  // В клетках те же пакости, что и в списке items (тот же лимит WARD_REVEAL_LIMIT).
+  _wardRevealGrid(rIdx, themeIndex, qIndex) {
+    const round = this.pack?.rounds?.[rIdx];
+    const mods = this.state.runtimeModifiers?.[rIdx] || [];
+    const grid = [];
+    let used = 0;
+    for (let dt = -1; dt <= 1; dt += 1) {
+      for (let dq = -1; dq <= 1; dq += 1) {
+        if (!dt && !dq) { grid.push({ center: true }); continue; }
+        const t = themeIndex + dt;
+        const q = qIndex + dq;
+        const theme = round?.themes?.[t];
+        const question = theme?.questions?.[q];
+        const kind = mods[t]?.[q] || null;
+        const valid = question && kind && !HIDDEN_MODIFIER_IDS.has(kind) && MODIFIER_CATALOG[kind];
+        if (!valid || used >= WARD_REVEAL_LIMIT) { grid.push(null); continue; }
+        used += 1;
+        grid.push({
+          themeName: theme.name,
+          cost: this._getEffectiveCellCost(rIdx, q, question.cost),
+          modifierId: kind,
+          icon: MODIFIER_CATALOG[kind].icon,
+          title: MODIFIER_CATALOG[kind].shortName || MODIFIER_CATALOG[kind].title
+        });
+      }
+    }
+    return grid;
+  }
+
   _wardRevealItems(rIdx, themeIndex, qIndex) {
     const round = this.pack?.rounds?.[rIdx];
     const mods = this.state.runtimeModifiers?.[rIdx] || [];
@@ -1468,6 +1498,7 @@ export class GameEngine {
     this.state.wardReveal = {
       actorId: cell.pickedBy || this.state.chooserId || '__host__',
       items: this._wardRevealItems(cell.roundIndex, cell.themeIndex, cell.qIndex),
+      grid: this._wardRevealGrid(cell.roundIndex, cell.themeIndex, cell.qIndex),
       seq: (this.state.wardReveal?.seq || 0) + 1
     };
     this._banner('👁️ Вард: рядом с вопросом есть пакости', 'amber');

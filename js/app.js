@@ -2756,6 +2756,12 @@ class SvoyaIgraApp {
       this._bindRoomEvents();
     }
 
+    // Переход между экранами: только при смене экрана или фазы игры, а не на каждой перерисовке.
+    const screenKey = !this.role ? `home:${this.homeView || 'menu'}` : `room:${this.role}:${this.view?.phase || '-'}`;
+    const screenChanged = this._lastScreenKey !== undefined && this._lastScreenKey !== screenKey;
+    this._lastScreenKey = screenKey;
+    if (screenChanged) this._playScreenTransition();
+
     this._animateScoreValues();
     this._syncPlayerAvatarStages();
     fitPodiumFrameRunners(this.root);
@@ -2781,6 +2787,16 @@ class SvoyaIgraApp {
         }
       }
     }
+  }
+
+  _playScreenTransition() {
+    const target = this.role ? this.root?.querySelector('.studio-stage') : this.root?.firstElementChild;
+    if (!target) return;
+    clearTimeout(this._screenFxTimer);
+    target.classList.remove('fx-screen-in');
+    void target.offsetWidth;
+    target.classList.add('fx-screen-in');
+    this._screenFxTimer = setTimeout(() => target.classList.remove('fx-screen-in'), 800);
   }
 
   _syncMudOverlay() {
@@ -4349,7 +4365,17 @@ class SvoyaIgraApp {
     } else if (items.length === 0) {
       body = '<p class="muted-sm">Рядом с этим вопросом пакостей нет.</p>';
     } else {
-      body = `<ul class="ward-list">${items.map((it) => `
+      const grid = Array.isArray(wr.grid) ? wr.grid : null;
+      const tiles = grid ? `<div class="ward-grid" role="img" aria-label="Квадрат 3 на 3 вокруг вопроса">${(() => {
+        let k = 0;
+        return grid.map((cell) => {
+          if (cell?.center) return '<div class="ward-tile is-center"><span class="ward-tile-icon">?</span><small>вопрос</small></div>';
+          if (!cell) return '<div class="ward-tile is-empty"></div>';
+          const delay = k++ * 110;
+          return `<div class="ward-tile has-mod" style="animation-delay:${delay + 180}ms" title="${escapeHtml(cell.title)} · ${escapeHtml(cell.themeName)} · ${formatScore(cell.cost)}"><span class="ward-tile-icon" aria-hidden="true">${escapeHtml(cell.icon || '😈')}</span><small>${escapeHtml(cell.title)}</small></div>`;
+        }).join('');
+      })()}</div>` : '';
+      body = `${tiles}<ul class="ward-list">${items.map((it) => `
         <li><span class="ward-icon" aria-hidden="true">${escapeHtml(it.icon || '😈')}</span>
           <span><strong>${escapeHtml(it.title)}</strong> · ${escapeHtml(it.themeName)} · ${formatScore(it.cost)}</span></li>`).join('')}</ul>`;
     }

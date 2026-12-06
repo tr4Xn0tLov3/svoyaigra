@@ -114,3 +114,22 @@ test('ведущий не может стать стартером, пока у 
   assert.equal(engine.setCategoryStarter('__host__', 'p2'), true);
   assert.deepEqual(engine.state.categorySelection.turnPlayerIds, ['p2', 'p1', '__host__']);
 });
+
+test('варды: квадрат 3×3 совпадает со списком, центр — сам вопрос', (t) => {
+  const engine = makeEngine(t);
+  const rIdx = 0;
+  engine.state.runtimeModifiers[rIdx] = engine.state.runtimeModifiers[rIdx].map((row) => row.map(() => null));
+  engine.state.runtimeModifiers[rIdx][0][0] = 'mud_screen';
+  engine.state.runtimeModifiers[rIdx][1][2] = 'upside_down';
+  engine.state.runtimeModifiers[rIdx][2][1] = 'score_steal';
+  engine.state.runtimeModifiers[rIdx][1][1] = 'cursed_mark';
+  const grid = engine._wardRevealGrid(rIdx, 1, 1);
+  assert.equal(grid.length, 9);
+  assert.equal(grid[4].center, true);
+  const kinds = grid.filter((c) => c && !c.center).map((c) => c.modifierId).sort();
+  assert.deepEqual(kinds, ['mud_screen', 'score_steal', 'upside_down'].sort());
+  // Позиции: (0,0) — верхний левый, (1,2) — правый средний, (2,1) — нижний средний.
+  assert.equal(grid[0].modifierId, 'mud_screen');
+  assert.equal(grid[5].modifierId, 'upside_down');
+  assert.equal(grid[7].modifierId, 'score_steal');
+});

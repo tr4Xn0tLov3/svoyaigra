@@ -398,11 +398,171 @@ html.theme-newyear h2 > span {
   background-image: linear-gradient(100deg, #9fb6d4 0%, #eef5ff 32%, #ffe7a8 50%, #eef5ff 68%, #9fb6d4 100%);
 }
 
+/* Вард: квадрат 3×3 вокруг вопроса */
+.ward-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  width: min(330px, 100%);
+  margin: 14px auto 16px;
+}
+.ward-tile {
+  aspect-ratio: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 6px;
+  border-radius: 8px;
+  text-align: center;
+  background: linear-gradient(180deg, rgba(40, 45, 55, 0.9), rgba(16, 18, 23, 0.95));
+  border: 1px solid rgba(217, 164, 65, 0.14);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05);
+  min-width: 0;
+}
+.ward-tile small {
+  font-size: 0.66rem;
+  line-height: 1.15;
+  color: var(--text-muted);
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+.ward-tile-icon {
+  font-size: 1.7rem;
+  line-height: 1;
+}
+.ward-tile.is-center {
+  background: linear-gradient(180deg, #f3cd72, #b9822a);
+  border-color: rgba(255, 240, 200, 0.5);
+  color: #17110a;
+}
+.ward-tile.is-center .ward-tile-icon { font-weight: 900; font-size: 1.6rem; }
+.ward-tile.is-center small { color: #2a1d08; }
+.ward-tile.has-mod {
+  border-color: rgba(227, 178, 87, 0.5);
+  box-shadow: inset 0 0 0 1px rgba(227, 178, 87, 0.12), 0 0 14px rgba(227, 178, 87, 0.12);
+  animation: fxZoomIn 0.45s cubic-bezier(0.2, 0.9, 0.25, 1.1) both;
+}
+.ward-tile.is-empty {
+  opacity: 0.28;
+  background: transparent;
+  border-style: dashed;
+}
+
+/* Переход между экранами: сцена въезжает справа и проявляется */
+@keyframes fxScreenIn {
+  from { opacity: 0; transform: translate3d(34px, 0, 0) scale(0.985); filter: blur(4px); }
+  to { opacity: 1; transform: none; filter: none; }
+}
+.fx-screen-in {
+  animation: fxScreenIn 0.55s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+/* Кнопка-ссылка на редактор пака: текст переносится, не выходит за колонку */
+.menu-builder-link {
+  white-space: normal;
+  text-align: center;
+  line-height: 1.25;
+  max-width: 100%;
+  letter-spacing: 0.02em;
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .modal-backdrop, .modal-backdrop .modal-card, .lightbox-backdrop, .lightbox-img,
+  .fx-screen-in, .modal-backdrop, .modal-backdrop .modal-card, .lightbox-backdrop, .lightbox-img,
   .brand-logo h1, h2:has(> span), h2 > span, .fx-ripple {
     animation: none !important;
   }
   .fx-ripple { display: none; }
   h2 > span { color: #f3c96e; background: none; }
+}
+
+/* ==========================================================================
+   КНОПКИ: стекло (выбрано). Полупрозрачная заливка, размытие фона за кнопкой,
+   тонкая светлая рамка. Без срезов и металла. Цвета статусов (верно/неверно)
+   не трогаем: у них свой фон в style.css, база .btn фон не задаёт.
+   ========================================================================== */
+.btn,
+html .btn {
+  clip-path: none;
+  border-radius: 14px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  backdrop-filter: blur(12px) saturate(140%);
+  -webkit-backdrop-filter: blur(12px) saturate(140%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16), 0 8px 24px rgba(0, 0, 0, 0.32);
+  text-shadow: none;
+  text-transform: none;
+  letter-spacing: 0.02em;
+  font-family: 'Montserrat', 'Rubik', sans-serif;
+  font-weight: 700;
+  font-size: 0.96rem;
+  color: var(--text-main);
+}
+.btn:hover:not(:disabled),
+html .btn:hover:not(:disabled) {
+  filter: none;
+  transform: translateY(-1px);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), 0 12px 30px rgba(0, 0, 0, 0.4);
+}
+.btn::before { display: none; }
+.btn::after {
+  background: linear-gradient(100deg, transparent, rgba(255, 255, 255, 0.18), transparent);
+}
+
+/* Основная: тёплое стекло с янтарным оттенком */
+.btn-gold,
+html .btn-gold,
+html.theme-newyear .btn-gold {
+  background: linear-gradient(180deg, rgba(243, 205, 114, 0.36), rgba(185, 130, 42, 0.2));
+  border-color: rgba(243, 205, 114, 0.5);
+  color: #fff3d0;
+  box-shadow: inset 0 1px 0 rgba(255, 250, 225, 0.32), 0 10px 30px rgba(227, 178, 87, 0.16);
+}
+.btn-gold:hover:not(:disabled),
+html.theme-newyear .btn-gold:hover:not(:disabled) {
+  background: linear-gradient(180deg, rgba(243, 205, 114, 0.5), rgba(185, 130, 42, 0.3));
+  border-color: rgba(255, 226, 150, 0.7);
+}
+
+/* Главная для ведущего: холодное стекло */
+.btn-primary,
+html .btn-primary,
+html.theme-newyear .btn-primary {
+  background: linear-gradient(180deg, rgba(150, 178, 215, 0.3), rgba(70, 95, 130, 0.18));
+  border-color: rgba(170, 195, 230, 0.42);
+  color: #f4f8ff;
+}
+.btn-primary:hover:not(:disabled),
+html.theme-newyear .btn-primary:hover:not(:disabled) {
+  background: linear-gradient(180deg, rgba(150, 178, 215, 0.45), rgba(70, 95, 130, 0.28));
+}
+
+/* Вторичная и без заливки */
+.btn-secondary,
+html .btn-secondary,
+html.theme-newyear .btn-secondary {
+  background: rgba(255, 255, 255, 0.06);
+  border-color: rgba(255, 255, 255, 0.16);
+  color: var(--text-main);
+}
+.btn-secondary:hover:not(:disabled),
+html.theme-newyear .btn-secondary:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.12);
+  border-color: rgba(255, 255, 255, 0.28);
+  color: #fff;
+}
+.btn-ghost,
+html .btn-ghost {
+  background: transparent;
+  border-color: rgba(255, 255, 255, 0.12);
+  box-shadow: none;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  color: var(--text-muted);
+}
+.btn-ghost:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.05);
+  color: var(--text-main);
 }
