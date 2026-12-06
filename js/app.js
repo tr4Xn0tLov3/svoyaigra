@@ -4247,6 +4247,22 @@ class SvoyaIgraApp {
     this.categoryShotTracker = { roundIndex, shotSeq, selectedCount };
   }
 
+  _renderWardSquarePanel(sq) {
+    let k = 0;
+    const tiles = sq.grid.map((cell) => {
+      if (cell?.center) return `<div class="ward-tile is-center"><span class="ward-tile-icon">?</span><small>${escapeHtml(sq.themeName)} · ${formatScore(sq.cost)}</small></div>`;
+      if (!cell) return '<div class="ward-tile is-empty"></div>';
+      const delay = k++ * 90;
+      return `<div class="ward-tile has-mod" style="animation-delay:${delay}ms" title="${escapeHtml(cell.title)} · ${escapeHtml(cell.themeName)} · ${formatScore(cell.cost)}"><span class="ward-tile-icon" aria-hidden="true">${escapeHtml(cell.icon || '😈')}</span><small>${escapeHtml(cell.title)} · ${formatScore(cell.cost)}</small></div>`;
+    }).join('');
+    const count = sq.grid.filter((c) => c && !c.center).length;
+    return `
+      <section class="ward-square-panel" aria-label="Квадрат варда">
+        <div class="ward-square-title">Ваш вард · ${count ? `пакостей рядом: ${count}` : 'рядом пакостей нет'}</div>
+        <div class="ward-grid">${tiles}</div>
+      </section>`;
+  }
+
   _renderBoardStage(v) {
     const b = v.board;
     if (!b) return '';
@@ -4256,9 +4272,12 @@ class SvoyaIgraApp {
     const chooser = v.players.find((p) => p.id === v.chooserId);
 
     const maxCols = Math.max(1, ...b.themes.map((t) => t.cells.length));
+    // Квадрат варда: отдельная панель 3×3, потому что на доске видны не все темы из квадрата
+    const wardPanel = b.wardSquare ? this._renderWardSquarePanel(b.wardSquare) : '';
 
     return `
       <div class="board-wrapper">
+        ${wardPanel}
         <div class="board-Prompt-bar">
           ${chooser
             ? (isMyChooseTurn
@@ -4389,7 +4408,7 @@ class SvoyaIgraApp {
       <div class="special-event-card ward-card tone-amber">
         <div class="panel-tag">👁️ ВАРД</div>
         <h2>Что рядом с этим вопросом</h2>
-        <p class="special-sub">Пакости в квадрате 3×3 вокруг вопроса, до 5 штук</p>
+        <p class="special-sub">Все пакости в квадрате 3×3 вокруг вопроса</p>
         ${body}
         ${action}
       </div>`;

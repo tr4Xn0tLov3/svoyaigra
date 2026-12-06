@@ -165,3 +165,38 @@ test('варды: квадрат остаётся на доске только �
   engine.state.roundIndex = 1;
   assert.equal(engine.buildViewFor('p1').board?.themes?.some((th) => th.cells.some((c) => c.wardIcon)) || false, false);
 });
+
+test('варды: игрок видит все пакости квадрата (без лимита 5), панель на доске, у других её нет', (t) => {
+  const engine = makeEngine(t);
+  engine.handlePlayerJoin('p3', { name: 'Игрок 3' });
+  const rIdx = 0;
+  engine.state.runtimeModifiers[rIdx] = engine.state.runtimeModifiers[rIdx].map((row) => row.map(() => null));
+  engine.state.runtimeWards[rIdx] = engine.state.runtimeWards[rIdx].map((row) => row.map(() => false));
+  // Все восемь клеток вокруг (1,1) с пакостями
+  const kinds = ['mud_screen', 'upside_down', 'score_steal', 'cursed_mark', 'voice_chipmunk', 'mud_screen', 'upside_down', 'score_steal'];
+  let k = 0;
+  for (let dt = -1; dt <= 1; dt += 1) for (let dq = -1; dq <= 1; dq += 1) {
+    if (!dt && !dq) continue;
+    engine.state.runtimeModifiers[rIdx][1 + dt][1 + dq] = kinds[k++];
+  }
+  engine.state.runtimeWards[rIdx][1][1] = true;
+  engine.state.roundIndex = rIdx;
+  engine.state.activeCell = { roundIndex: rIdx, themeIndex: 1, qIndex: 1, themeName: 'Т', nominalCost: 100, question: { cost: 100, text: 'Q', answer: 'A' }, pickedBy: 'p1' };
+  engine.state.wardReveal = {
+    actorId: 'p1',
+    items: engine._wardRevealItems(rIdx, 1, 1),
+    grid: engine._wardRevealGrid(rIdx, 1, 1),
+    square: { roundIndex: rIdx, themeIndex: 1, qIndex: 1 },
+    seq: 1
+  };
+  engine.state.phase = 'ward_reveal';
+  engine.ackWardReveal('p1');
+
+  const mine = engine.buildViewFor('p1');
+  assert.ok(mine.board.wardSquare, 'у вскрывшего есть панель квадрата');
+  const real = mine.board.wardSquare.grid.filter((c) => c && !c.center);
+  assert.equal(real.length, 8, 'все восемь пакостей, без лимита');
+  assert.equal(mine.wardReveal ?? null, null, 'сам вард после подтверждения закрыт');
+  assert.equal(engine.buildViewFor('p2').board.wardSquare ?? null, null, 'второй игрок панели не видит');
+  assert.equal(engine.buildViewFor('__host__').board.wardSquare ?? null, null, 'ведущему панель не нужна');
+});

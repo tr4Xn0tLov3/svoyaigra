@@ -7,7 +7,6 @@ const MAX_ROUND_THEMES = 25;
 // Варды: метки на вопросах. Игрок, открывший вопрос с вардом, видит до 5 пакостей
 // в квадрате 3×3 вокруг вопроса (сам вопрос в центре).
 const WARDS_PER_ROUND = 2;
-const WARD_REVEAL_LIMIT = 5;
 // Поле колеса в раунде может вмещать до 40 тем (пак растёт); выбор ведущего — по-прежнему до 25.
 const ROUND_THEME_LIMIT = 40;
 
@@ -498,9 +497,9 @@ export class GameEngine {
     });
   }
 
-  // Пакости в квадрате 3×3 вокруг вопроса (сам вопрос не входит), до WARD_REVEAL_LIMIT.
+  // Все пакости в квадрате 3×3 вокруг вопроса (сам вопрос не входит).
   // Квадрат 3×3 вокруг вопроса (row-major, центр — сам вопрос).
-  // В клетках те же пакости, что и в списке items (тот же лимит WARD_REVEAL_LIMIT).
+  // Все пакости квадрата, без ограничения.
   _wardRevealGrid(rIdx, themeIndex, qIndex) {
     const round = this.pack?.rounds?.[rIdx];
     const mods = this.state.runtimeModifiers?.[rIdx] || [];
@@ -515,7 +514,7 @@ export class GameEngine {
         const question = theme?.questions?.[q];
         const kind = mods[t]?.[q] || null;
         const valid = question && kind && !HIDDEN_MODIFIER_IDS.has(kind) && MODIFIER_CATALOG[kind];
-        if (!valid || used >= WARD_REVEAL_LIMIT) { grid.push(null); continue; }
+        if (!valid) { grid.push(null); continue; }
         used += 1;
         grid.push({
           themeName: theme.name,
@@ -568,7 +567,7 @@ export class GameEngine {
         });
       }
     }
-    return items.slice(0, WARD_REVEAL_LIMIT);
+    return items;
   }
 
   // Режим бойни: на выбранные темы приходятся две трети клеток с пакостями,
@@ -1532,7 +1531,7 @@ export class GameEngine {
     if (actorId !== '__host__' && actorId !== wr.actorId) return false;
     // Квадрат остаётся на доске у игрока, который вскрыл вард, до конца раунда. Ведущий и так видит всё.
     if (wr.actorId !== '__host__' && wr.grid && wr.square) {
-      this.state.wardSquare = { playerId: wr.actorId, ...wr.square, grid: wr.grid };
+      this.state.wardSquare = { playerId: wr.actorId, ...wr.square, grid: wr.grid, themeName: this.state.activeCell?.themeName || '', cost: Number(this.state.activeCell?.nominalCost) || 0 };
     }
     this.state.wardReveal = null;
     this._afterCellPreview(false);
@@ -3503,6 +3502,7 @@ export class GameEngine {
       const wardSq = this._wardSquareFor(viewerId);
       currentRoundBoard = {
         roundIndex: s.roundIndex,
+        wardSquare: wardSq ? { themeName: wardSq.themeName, cost: wardSq.cost, grid: wardSq.grid } : null,
         totalRounds: this.pack.rounds.length,
         name: r.name,
         themes: boardThemeIndexes.map((tIdx) => {

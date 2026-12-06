@@ -614,3 +614,28 @@ html.theme-newyear .panel-tag {
   object-fit: cover;
   filter: saturate(0.92);
 }
+
+/* Квадрат варда на доске у вскрывшего игрока: панель над табло, видна до конца раунда */
+.ward-square-panel {
+  width: min(420px, 100%);
+  margin: 0 auto 14px;
+  padding: 12px 14px 14px;
+  border-radius: 14px;
+  border: 1px solid rgba(227, 178, 87, 0.35);
+  background: linear-gradient(180deg, rgba(40, 38, 30, 0.7), rgba(16, 16, 18, 0.85));
+  box-shadow: 0 0 22px rgba(227, 178, 87, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+}
+.ward-square-title {
+  font-family: 'Montserrat', 'Rubik', sans-serif;
+  font-size: 0.78rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  color: var(--gold);
+  text-transform: uppercase;
+  text-align: center;
+  margin-bottom: 8px;
+}
+.ward-square-panel .ward-grid {
+  margin: 0 auto;
+  width: min(330px, 100%);
+}
