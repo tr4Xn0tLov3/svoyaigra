@@ -1,7 +1,7 @@
 // Синтезатор звуковых эффектов в стиле телестудии «Своя игра» (Web Audio API)
 
-// Темп песни вечеринки (packs/media/audio/party/oiia-psytrance-synth.mp3): 150 BPM.
-const PARTY_BEAT_MS = 400;
+// Темп песни вечеринки (packs/media/audio/party/party-trash-track.mp3): 160 BPM.
+const PARTY_BEAT_MS = 375;
 
 class StudioAudio {
   constructor() {
@@ -242,7 +242,7 @@ class StudioAudio {
       // Вечеринка играет полную песню из packs/media/audio/party (версия в адресе
       // сбрасывает кэш медиа в service worker), остальные — короткие эффекты.
       const url = kind === 'party'
-        ? new URL('../packs/media/audio/party/oiia-psytrance-synth.mp3?v=oiia-synth-2', import.meta.url).href
+        ? new URL('../packs/media/audio/party/party-trash-track.mp3?v=trash-2', import.meta.url).href
         : new URL(`../packs/media/audio/effects/modifiers/${file}`, import.meta.url).href;
       const clip = new Audio(url);
       clip.volume = Math.min(1, this.volume + 0.12); // эффекты чуть громче музыки
@@ -288,8 +288,8 @@ class StudioAudio {
     window.addEventListener('keydown', retry, true);
   }
 
-  // Сетка долей песни вечеринки: 150 BPM (доля 0.4 с). Первая доля — в самом
-  // начале файла, длина — ровно 96 долей (38.4 с), поэтому на повторе бит не сбивается. Возвращает миллисекунды от начала такта, фазу внутри
+  // Сетка долей песни вечеринки: 160 BPM (доля 0.375 с). Первая доля — в самом
+  // начале файла, длина — ровно 64 доли (24 с), поэтому на повторе бит не сбивается. Возвращает миллисекунды от начала такта, фазу внутри
   // доли (0..1) и длину доли.
   partyBeat() {
     if (this.partyBeatStart == null) this.partyBeatStart = performance.now();
