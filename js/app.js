@@ -4694,8 +4694,8 @@ class SvoyaIgraApp {
           </div>` : ''}
         ` : canDecide ? isSoloHostChoice ? `
           <div class="solo-modifier-skip">
-            <p class="muted-sm">Целей нет — пропустите модификатор и переходите к вопросу.</p>
-            <button type="button" class="btn btn-secondary btn-lg" data-np-target="__spare__">⏭️ Пропустить модификатор</button>
+            <p class="muted-sm">Целей нет — пропустите модификатор кнопкой ниже и переходите к вопросу.</p>
+            ${this.engine?.canSkipModifier?.('__host__') ? '' : '<button type="button" class="btn btn-secondary btn-lg" data-np-target="__spare__">⏭️ Пропустить модификатор</button>'}
           </div>
         ` : `
           ${isHostPick ? `
