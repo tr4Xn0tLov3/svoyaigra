@@ -6,7 +6,7 @@ import { HostNetwork, PlayerNetwork, generateRoomCode, generateHostToken } from 
 import { OUTFIT_SLOTS, OUTFIT_ITEMS, emptyLook, normalizeLook, outfitItem } from './avatar-outfits.js?v=outfit-16';
 import { decodeLookKey, exactLookKey, lookImageUrl, pickLookKey } from './avatar-looks.js?v=pig-looks-1';
 import { hostLookUrl } from './host-looks.js?v=host-looks-3';
-import { GameEngine, AVATARS, COLORS, MODIFIER_CATALOG, ACHIEVEMENTS, SCORE_ZERO_VFX_DURATION_MS, SCORE_ZERO_CHARGE_MS, SCORE_ZERO_PAUSE_MS } from './state.js?v=actions-log-1';
+import { GameEngine, AVATARS, COLORS, MODIFIER_CATALOG, ACHIEVEMENTS, SCORE_ZERO_VFX_DURATION_MS, SCORE_ZERO_CHARGE_MS, SCORE_ZERO_PAUSE_MS } from './state.js?v=ward-round-1';
 import { PackBuilderModal } from './editor.js';
 import { startSnow } from './seasonal.js?v=skin-1';
 import { initButtonFx } from './fx.js?v=fx-1';
@@ -2764,6 +2764,8 @@ class SvoyaIgraApp {
       if (this._isLobbyProfileVisible()) this.root.insertAdjacentHTML('beforeend', `<div class="lobby-profile-overlay">${this._renderProfileEditorPanel(true)}</div>`);
       this._bindRoomEvents();
     }
+    // Хаос вечеринки (фон, покачивание вопроса, прыгающая кнопка) живёт только пока открыт её вопрос.
+    document.body.classList.toggle('party-chaos-active', !!this.role && !!this.view?.questionView?.runtime?.effects?.party);
 
     // Переход между экранами: только при смене экрана или фазы игры, а не на каждой перерисовке.
     const screenKey = !this.role ? `home:${this.homeView || 'menu'}` : `room:${this.role}:${this.view?.phase || '-'}`;
@@ -3721,8 +3723,10 @@ class SvoyaIgraApp {
               <span>⏸ На паузе</span>
             </div>
           ` : ''}
-          ${this._renderMainStage(v)}
-          ${v.phase === 'board' || v.phase === 'cell_preview' ? '' : this._renderEventPanel(v, isHost)}
+          <div class="stage-main-col">
+            ${this._renderMainStage(v)}
+            ${v.phase === 'board' || v.phase === 'cell_preview' ? '' : `<div class="actions-row">${this._renderEventPanel(v, isHost)}</div>`}
+          </div>
         </main>
 
         ${this.soloMode ? '' : this._renderRoomChat()}
@@ -3774,7 +3778,8 @@ class SvoyaIgraApp {
     const ap = v.appeal;
     const judged = v.questionView?.runtime?.lastJudgment;
     const canAppeal = !isHost && !ap && judged && judged.playerId === this.playerId && !judged.appealed;
-    const appealBlock = ap ? `
+    // Апелляция стоит вне свёрнутого списка: игроку кнопка и ведущему запрос видны сразу.
+    const appealRow = ap ? `
       <div class="event-appeal">
         <strong>⚖️ Апелляция: ${escapeHtml(ap.name)}</strong>
         ${isHost ? `<div class="btn-row wrap">
@@ -3791,12 +3796,14 @@ class SvoyaIgraApp {
       <li><span class="${e.delta > 0 ? 'ev-plus' : 'ev-minus'}">${e.delta > 0 ? '+' : ''}${escapeHtml(String(e.delta))}</span>
         ${escapeHtml(e.name)} <span class="muted-sm">${escapeHtml(e.reason || '')}</span></li>`)).join('');
     return `
-      <details class="event-panel${inline ? ' event-panel-inline' : ''}" ${inline ? 'open' : ''}>
-        <summary>📋 Список действий${log.length ? ` · ${log.length}` : ''}</summary>
-        ${appealBlock}
-        ${diceButton}
-        <ul class="event-list">${rows || '<li class="muted-sm">Пока пусто</li>'}</ul>
-      </details>`;
+      <div class="event-wrap">
+        ${appealRow}
+        <details class="event-panel${inline ? ' event-panel-inline' : ''}" ${inline || ap ? 'open' : ''}>
+          <summary>📋 Список действий${log.length ? ` · ${log.length}` : ''}</summary>
+          ${diceButton}
+          <ul class="event-list">${rows || '<li class="muted-sm">Пока пусто</li>'}</ul>
+        </details>
+      </div>`;
   }
 
   _renderMainStage(v) {
@@ -4279,11 +4286,9 @@ class SvoyaIgraApp {
                 : `<span>Выбирает вопрос: <strong class="gold-text">👑 ${avatarMarkup(chooser.avatar, 'inline-player-avatar')} ${escapeHtml(chooser.name)}</strong></span>`)
             : `<span>Ведущий выбирает вопрос на табло</span>`
           }
-          <div class="board-actions">
-            ${isHost ? `<button class="btn btn-tiny-outline" id="btn-skip-round">Следующий этап →</button>` : ''}
-            ${this._renderEventPanel(v, isHost, true)}
-          </div>
+          ${isHost ? `<button class="btn btn-tiny-outline" id="btn-skip-round">Следующий этап →</button>` : ''}
         </div>
+        <div class="actions-row">${this._renderEventPanel(v, isHost, true)}</div>
 
         <div class="si-board-grid" style="--cols: ${maxCols}">
           ${b.themes.map((theme, tIdx) => `
@@ -6160,24 +6165,6 @@ class SvoyaIgraApp {
             <button class="btn-icon" id="btn-close-host-tools">✕</button>
           </div>
 
-          <div class="host-tools-section">
-            <h4>🎭 Эффекты текущего вопроса</h4>
-            <div class="hp-controls">
-              <button class="btn-tiny" data-q-effect="inversion" ${v.phase === 'question' ? '' : 'disabled'} title="Верный ответ отнимает очки, неверный даёт">🔄 Инверсия</button>
-              <button class="btn-tiny" data-q-effect="notProven" ${v.phase === 'question' ? '' : 'disabled'} title="Первый, кто нажмёт, теряет очки, вопрос закрыт">🙈 Не доказали</button>
-              <button class="btn-tiny" data-q-effect="party" ${v.phase === 'question' ? '' : 'disabled'} title="Текст вопроса плывёт и меняет цвета">🎉 Вечеринка</button>
-            </div>
-            <h4>⚡ Кара и обмен очками</h4>
-            <div class="hp-controls">
-              <button class="btn-tiny danger" id="btn-divine-curse" title="У всех с плюсом счёт минус 25%">⚡ Божественная кара (−25%)</button>
-            </div>
-            <div class="hp-controls">
-              <select id="swap-a" class="hp-select">${v.players.filter((p) => !p.isSpectator).map((p) => `<option value="${escapeHtml(p.id)}">${escapeHtml(p.name)}</option>`).join('')}</select>
-              <span aria-hidden="true">⇄</span>
-              <select id="swap-b" class="hp-select">${v.players.filter((p) => !p.isSpectator).map((p, i) => `<option value="${escapeHtml(p.id)}" ${i === 1 ? 'selected' : ''}>${escapeHtml(p.name)}</option>`).join('')}</select>
-              <button class="btn-tiny" id="btn-swap-scores">🔄 Обменять очки</button>
-            </div>
-          </div>
           <div class="host-tools-section">
             <h4>Игроки, баллы и право хода</h4>
             ${v.players.length === 0 ? `<p class="muted-sm">Пока нет подключённых игроков.</p>` : ''}

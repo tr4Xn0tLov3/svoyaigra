@@ -219,7 +219,12 @@ class StudioAudio {
       slot_machine: 'slot-machine.mp3',       // щелчки барабана, остановка и звон монет
       nothing_personal: 'nothing-personal-growl.mp3', // рык: «ничего личного»
       runaway_buzzer: 'runaway-laugh.mp3',    // кнопка ржёт и уворачивается
-      score_steal: 'steal-coins.mp3'          // монеты пересыпаются в карман
+      score_steal: 'steal-coins.mp3',         // монеты пересыпаются в карман
+      inversion: 'modifier-inversion.mp3',    // свип вверх и вниз — мир перевернулся
+      not_proven: 'modifier-not-proven.mp3',  // два глухих удара: «не доказали»
+      party: 'modifier-party.mp3',            // восходящий арпеджио
+      divine_curse: 'modifier-divine-curse.mp3', // низкий гул и нисходящая нота
+      swap_scores: 'modifier-swap.mp3'        // два свипа навстречу друг другу
     };
     const file = files[kind];
     if (!file) return;

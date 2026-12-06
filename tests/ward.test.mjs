@@ -200,3 +200,23 @@ test('варды: игрок видит все пакости квадрата (
   assert.equal(engine.buildViewFor('p2').board.wardSquare ?? null, null, 'второй игрок панели не видит');
   assert.equal(engine.buildViewFor('__host__').board.wardSquare ?? null, null, 'ведущему панель не нужна');
 });
+
+test('варды: квадрат берёт соседей по доске, а не по паку — пакости всех соседних выбранных тем видны на доске', (t) => {
+  const engine = makeEngine(t);
+  const r = 0;
+  // Раскладка доски: выбраны не все темы, соседи по паку (1 и 3) на доске не стоят.
+  engine.state.selectedThemeIndexesByRound[r] = [0, 2, 4, 5, 7, 8];
+  const mods = engine.state.runtimeModifiers[r];
+  for (const row of mods) row.fill(null);
+  for (const tIdx of [0, 1, 2, 3, 4]) for (const qIdx of [1, 2, 3]) mods[tIdx][qIdx] = 'nothing_personal';
+  const columns = engine._wardColumns(r, 2);
+  assert.deepEqual(columns, [0, 2, 4], 'колонки квадрата — соседи на доске');
+  const grid = engine._wardRevealGrid(r, 2, 2);
+  const inSquare = grid.filter((c) => c && !c.center).length;
+  assert.equal(inSquare, 8, 'в квадрате восемь соседних клеток: две в своей колонке и по три у соседних колонок доски');
+  engine.state.wardSquare = { playerId: 'p1', roundIndex: r, themeIndex: 2, qIndex: 2, themeName: 'Т', cost: 100, grid, columns };
+  const view = engine.buildViewFor('p1');
+  const shown = view.board.themes.flatMap((th) => th.cells.filter((c) => c.wardIcon)).length;
+  assert.equal(shown, inSquare, 'игрок видит на доске все пакости квадрата, а не только свою колонку');
+  engine._stopTimer();
+});

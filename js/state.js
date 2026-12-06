@@ -201,8 +201,64 @@ export const MODIFIER_CATALOG = {
     cta: '💣 Повесить проклятую метку ×2!',
     allowSelf: true,
     tone: 'amber'
+  },
+  // Пакости на вопросе, которые срабатывают сами (без пульта ведущего).
+  // auto: 'flag' — эффект вопроса; 'curse' — божественная кара; 'swap' — обмен лидера и последнего.
+  inversion: {
+    id: 'inversion',
+    icon: '🔄',
+    badge: '🔄 ИНВЕРСИЯ',
+    shortName: 'Инверсия',
+    title: 'Инверсия: верный ответ отнимает очки, неверный даёт',
+    desc: 'Верный ответ отнимает очки, неверный — начисляет.',
+    tone: 'purple',
+    auto: 'flag'
+  },
+  not_proven: {
+    id: 'not_proven',
+    icon: '🙈',
+    badge: '🙈 НЕ ДОКАЗАЛИ',
+    shortName: 'Не доказали',
+    title: '«Не доказали»: первый, кто нажмёт, теряет очки, вопрос закрыт',
+    desc: 'Первый, кто нажмёт кнопку, теряет очки, вопрос закрывается.',
+    tone: 'red',
+    auto: 'flag'
+  },
+  party: {
+    id: 'party',
+    icon: '🎉',
+    badge: '🎉 ВЕЧЕРИНКА',
+    shortName: 'Вечеринка',
+    title: 'Вечеринка: текст вопроса плывёт и меняет цвета',
+    desc: 'Текст вопроса плывёт и меняет цвета.',
+    tone: 'amber',
+    auto: 'flag'
+  },
+  divine_curse: {
+    id: 'divine_curse',
+    icon: '⚡',
+    badge: '⚡ КАРА',
+    shortName: 'Божественная кара',
+    title: 'Божественная кара: у всех игроков минус 25% очков',
+    desc: 'У всех игроков со счётом сгорает четверть очков.',
+    tone: 'red',
+    auto: 'curse'
+  },
+  swap_scores: {
+    id: 'swap_scores',
+    icon: '🔁',
+    badge: '🔁 ОБМЕН',
+    shortName: 'Обмен очками',
+    title: 'Обмен: лидер и последний меняются очками',
+    desc: 'Лидер и последний игрок меняются счётом.',
+    tone: 'purple',
+    auto: 'swap'
   }
 };
+
+export const AUTO_MODIFIER_IDS = new Set(['inversion', 'not_proven', 'party', 'divine_curse', 'swap_scores']);
+// Какой флаг вопроса включает пакость (rt.effects).
+const AUTO_FLAG_BY_MODIFIER = { inversion: 'inversion', not_proven: 'notProven', party: 'party' };
 
 // Модификаторы, которые временно не выпадают в игре. Код и каталог остаются:
 // чтобы вернуть, достаточно убрать id из набора.
@@ -415,7 +471,7 @@ export class GameEngine {
     );
 
     const mode = this.settings.nothingPersonalMode;
-    const pool = ['nothing_personal', 'mute_player', 'upside_down', 'mud_screen', 'runaway_buzzer', 'score_steal', 'voice_chipmunk', 'cursed_mark', 'shuffler'];
+    const pool = ['nothing_personal', 'mute_player', 'upside_down', 'mud_screen', 'runaway_buzzer', 'score_steal', 'voice_chipmunk', 'cursed_mark', 'shuffler', 'inversion', 'not_proven', 'party', 'divine_curse', 'swap_scores'];
 
     this.state.runtimeModifiers = this.pack.rounds.map((r) => {
       const grid = r.themes.map((t) =>
@@ -476,25 +532,48 @@ export class GameEngine {
 
       return grid;
     });
-    this.state.runtimeWards = this._placeWards();
+    // Варды ставятся после выбора тем (см. _placeWardsForSelection): до этого поля нет.
+    this.state.runtimeWards = this.pack.rounds.map((r) => r.themes.map((t) => t.questions.map(() => false)));
   }
 
-  // Варды ставятся на обычные вопросы без пакости, по WARDS_PER_ROUND на раунд.
-  _placeWards() {
-    return this.pack.rounds.map((r, rIdx) => {
-      const grid = r.themes.map((t) => t.questions.map(() => false));
-      const mods = this.state.runtimeModifiers?.[rIdx] || [];
-      const cells = [];
-      r.themes.forEach((t, tIdx) => t.questions.forEach((q, qIdx) => {
-        if (!mods[tIdx]?.[qIdx] && q.type === 'normal') cells.push([tIdx, qIdx]);
-      }));
-      for (let i = cells.length - 1; i > 0; i -= 1) {
+  // Варды на табло: ровно WARDS_PER_ROUND меток на выбранных темах каждого раунда.
+  // Сначала обычные вопросы без пакости, потом с пакостью, потом любые — чтобы метки всегда были.
+  _placeWardsForSelection(roundIndex, themeIndexes) {
+    const round = this.pack?.rounds?.[roundIndex];
+    if (!round) return;
+    const mods = this.state.runtimeModifiers?.[roundIndex] || [];
+    const grid = round.themes.map((t) => t.questions.map(() => false));
+    const candidates = [];
+    for (const ti of themeIndexes) {
+      (round.themes[ti]?.questions || []).forEach((q, qi) => candidates.push([ti, qi, q]));
+    }
+    const tiers = [
+      (ti, qi, q) => q.type === 'normal' && !mods[ti]?.[qi],
+      (ti, qi, q) => q.type === 'normal',
+      () => true,
+    ];
+    let count = 0;
+    for (const accept of tiers) {
+      const pool = candidates.filter(([ti, qi, q]) => accept(ti, qi, q) && !grid[ti][qi]);
+      for (let i = pool.length - 1; i > 0; i -= 1) {
         const j = Math.floor(Math.random() * (i + 1));
-        [cells[i], cells[j]] = [cells[j], cells[i]];
+        [pool[i], pool[j]] = [pool[j], pool[i]];
       }
-      for (const [ti, qi] of cells.slice(0, WARDS_PER_ROUND)) grid[ti][qi] = true;
-      return grid;
-    });
+      for (const [ti, qi] of pool) {
+        if (count >= WARDS_PER_ROUND) break;
+        grid[ti][qi] = true;
+        count += 1;
+      }
+      if (count >= WARDS_PER_ROUND) break;
+    }
+    this.state.runtimeWards ||= [];
+    this.state.runtimeWards[roundIndex] = grid;
+  }
+
+  // Выбор тем подтверждён: бойня пакостей, затем варды на итоговом табло.
+  _settleBoardForSelection(roundIndex, themeIndexes) {
+    this._applyMassacreForSelection(roundIndex, themeIndexes);
+    this._placeWardsForSelection(roundIndex, themeIndexes);
   }
 
   // Все пакости в квадрате 3×3 вокруг вопроса (сам вопрос не входит).
@@ -503,12 +582,13 @@ export class GameEngine {
   _wardRevealGrid(rIdx, themeIndex, qIndex) {
     const round = this.pack?.rounds?.[rIdx];
     const mods = this.state.runtimeModifiers?.[rIdx] || [];
+    const cols = this._wardColumns(rIdx, themeIndex);
     const grid = [];
     let used = 0;
     for (let dt = -1; dt <= 1; dt += 1) {
       for (let dq = -1; dq <= 1; dq += 1) {
         if (!dt && !dq) { grid.push({ center: true }); continue; }
-        const t = themeIndex + dt;
+        const t = cols[dt + 1];
         const q = qIndex + dq;
         const theme = round?.themes?.[t];
         const question = theme?.questions?.[q];
@@ -528,6 +608,22 @@ export class GameEngine {
     return grid;
   }
 
+  // Порядок тем, которые реально стоят на доске раунда (как в _renderBoard / buildViewFor).
+  _boardThemeOrder(rIdx) {
+    const picked = this.state.selectedThemeIndexesByRound?.[rIdx];
+    if (Array.isArray(picked) && picked.length) return picked;
+    return (this.pack?.rounds?.[rIdx]?.themes || []).map((_, index) => index);
+  }
+
+  // Колонки квадрата варда: [левая тема, центральная, правая] — соседи по доске, а не по паку.
+  // Если соседней темы на доске нет, её колонка null: пакости из неё не попадают в квадрат.
+  _wardColumns(rIdx, themeIndex) {
+    const order = this._boardThemeOrder(rIdx);
+    const pos = order.indexOf(themeIndex);
+    if (pos < 0) return [null, themeIndex, null];
+    return [order[pos - 1] ?? null, themeIndex, order[pos + 1] ?? null];
+  }
+
   // Квадрат варда, который видит именно этот игрок на доске (только в текущем раунде).
   _wardSquareFor(viewerId) {
     const sq = this.state.wardSquare;
@@ -538,9 +634,12 @@ export class GameEngine {
   // Отметка варда для клетки доски (только для вскрывшего игрока). Центр — сам вопрос, его не отмечаем.
   _wardMarkFor(sq, tIdx, qIdx) {
     if (!sq) return null;
-    const dt = tIdx - sq.themeIndex;
+    const cols = sq.columns || [sq.themeIndex - 1, sq.themeIndex, sq.themeIndex + 1];
+    const col = cols.indexOf(tIdx);
+    if (col < 0) return null;
+    const dt = col - 1;
     const dq = qIdx - sq.qIndex;
-    if (Math.abs(dt) > 1 || Math.abs(dq) > 1 || (!dt && !dq)) return null;
+    if (Math.abs(dq) > 1 || (!dt && !dq)) return null;
     const entry = sq.grid[(dt + 1) * 3 + (dq + 1)];
     return entry && !entry.center ? entry : null;
   }
@@ -548,11 +647,12 @@ export class GameEngine {
   _wardRevealItems(rIdx, themeIndex, qIndex) {
     const round = this.pack?.rounds?.[rIdx];
     const mods = this.state.runtimeModifiers?.[rIdx] || [];
+    const cols = this._wardColumns(rIdx, themeIndex);
     const items = [];
     for (let dt = -1; dt <= 1; dt += 1) {
       for (let dq = -1; dq <= 1; dq += 1) {
         if (!dt && !dq) continue;
-        const t = themeIndex + dt;
+        const t = cols[dt + 1];
         const q = qIndex + dq;
         const theme = round?.themes?.[t];
         const question = theme?.questions?.[q];
@@ -575,7 +675,7 @@ export class GameEngine {
   _assignMassacre(grid, round, themeIndexes) {
     const share = 2 / 3;
     const minNothingPersonal = 3;
-    const pool = ['nothing_personal', 'mute_player', 'upside_down', 'mud_screen', 'runaway_buzzer', 'score_steal', 'voice_chipmunk', 'cursed_mark', 'shuffler'];
+    const pool = ['nothing_personal', 'mute_player', 'upside_down', 'mud_screen', 'runaway_buzzer', 'score_steal', 'voice_chipmunk', 'cursed_mark', 'shuffler', 'inversion', 'not_proven', 'party', 'divine_curse', 'swap_scores'];
     const cells = [];
     let total = 0;
     let authored = 0;
@@ -881,7 +981,8 @@ export class GameEngine {
     };
     if (!titles[kind]) return false;
     rt.effects = { ...(rt.effects || {}), [kind]: true };
-    this._banner(titles[kind], 'purple');
+    const shortTitles = { inversion: '🔄 Инверсия', notProven: '🙈 Не доказали', party: '🎉 Вечеринка' };
+    this._banner(titles[kind], 'purple', shortTitles[kind]);
     this._emit();
     return true;
   }
@@ -1358,7 +1459,7 @@ export class GameEngine {
     this.state.selectedThemeIndexesByRound[cs.roundIndex] = filled;
     const roundName = this.pack?.rounds?.[cs.roundIndex]?.name || `Раунд ${cs.roundIndex + 1}`;
     this.state.categorySelection = null;
-    this._applyMassacreForSelection(cs.roundIndex, filled);
+    this._settleBoardForSelection(cs.roundIndex, filled);
     this.state.phase = 'board';
     this._banner(`${roundName} — пропуск выбора: все ${filled.length} подтем добавлены на табло`, 'gold');
     this._sound('roundStart');
@@ -1425,7 +1526,7 @@ export class GameEngine {
     this.state.selectedThemeIndexesByRound[cs.roundIndex] = [...cs.selectedThemeIndexes];
     const roundName = this.pack?.rounds?.[cs.roundIndex]?.name || `Раунд ${cs.roundIndex + 1}`;
     this.state.categorySelection = null;
-    this._applyMassacreForSelection(cs.roundIndex, cs.selectedThemeIndexes);
+    this._settleBoardForSelection(cs.roundIndex, cs.selectedThemeIndexes);
     this.state.phase = 'board';
     this._banner(`${roundName} — играем с ${cs.selectedThemeIndexes.length} категориями!`, 'gold');
     this._sound('roundStart');
@@ -1503,9 +1604,33 @@ export class GameEngine {
       return;
     }
     const cellModifier = cell.modifier;
+    // Автоматические пакости не требуют выбора жертвы: сработают, когда вопрос откроется.
+    if (AUTO_MODIFIER_IDS.has(cellModifier)) {
+      this._proceedToCellQuestion();
+      return;
+    }
     // Если на вопросе висит пакость — сначала разыгрываем выбор жертвы.
     if (cellModifier && MODIFIER_CATALOG[cellModifier] && !HIDDEN_MODIFIER_IDS.has(cellModifier)) this._enterModifierPhase(cellModifier);
     else this._proceedToCellQuestion();
+  }
+
+  // Автоматическая пакость: кара и обмен меняют очки сразу, флаги вопроса ставятся при его создании.
+  _runAutoModifier(kind) {
+    const meta = MODIFIER_CATALOG[kind];
+    if (!meta) return;
+    this._sound(`modifier:${kind}`);
+    if (meta.auto === 'curse') {
+      this.divineCurse('__host__');
+      return;
+    }
+    if (meta.auto === 'swap') {
+      const active = this.state.players.filter((p) => !p.isSpectator);
+      if (active.length < 2) return;
+      const ranked = [...active].sort((a, b) => (Number(b.score) || 0) - (Number(a.score) || 0));
+      this.swapScores('__host__', ranked[0].id, ranked[ranked.length - 1].id);
+      return;
+    }
+    this._banner(meta.title, meta.tone, meta.badge);
   }
 
   _enterWardReveal() {
@@ -1517,7 +1642,7 @@ export class GameEngine {
       actorId: cell.pickedBy || this.state.chooserId || '__host__',
       items: this._wardRevealItems(cell.roundIndex, cell.themeIndex, cell.qIndex),
       grid: this._wardRevealGrid(cell.roundIndex, cell.themeIndex, cell.qIndex),
-      square: { roundIndex: cell.roundIndex, themeIndex: cell.themeIndex, qIndex: cell.qIndex },
+      square: { roundIndex: cell.roundIndex, themeIndex: cell.themeIndex, qIndex: cell.qIndex, columns: this._wardColumns(cell.roundIndex, cell.themeIndex) },
       seq: (this.state.wardReveal?.seq || 0) + 1
     };
     this._banner('👁️ Вард: рядом с вопросом есть пакости', 'amber');
@@ -1698,7 +1823,7 @@ export class GameEngine {
    * `state.shuffleDeck` позволяет тестам и повторным прогонам задать порядок.
    */
   drawShufflerCard() {
-    const deck = (this.shufflerDeck?.() || MODIFIER_IDS.filter((id) => id !== 'shuffler' && id !== 'nothing_personal' && id !== 'slot_machine'))
+    const deck = (this.shufflerDeck?.() || MODIFIER_IDS.filter((id) => id !== 'shuffler' && id !== 'nothing_personal' && id !== 'slot_machine' && !AUTO_MODIFIER_IDS.has(id)))
       .filter((id) => id !== 'shuffler' && id !== 'slot_machine' && MODIFIER_CATALOG[id]);
     if (!deck.length) return null;
     const index = Math.floor(Math.random() * deck.length);
@@ -2015,6 +2140,13 @@ export class GameEngine {
     }
     // Блокировка слот-машины живёт только до входа в вопрос.
     this.state.slotLockedPlayerId = null;
+    // Автопакость срабатывает, когда обычный вопрос уже открыт; один раз на клетку.
+    const cell = this.state.activeCell;
+    const isNormal = !['cat', 'auction', 'noRisk'].includes(question.type);
+    if (cell && isNormal && AUTO_MODIFIER_IDS.has(cell.modifier) && this.state.phase === 'question' && !cell.autoFired) {
+      cell.autoFired = true;
+      this._runAutoModifier(cell.modifier);
+    }
   }
 
   _enterNormalQuestion(skipOpenSound = false) {
@@ -2061,6 +2193,8 @@ export class GameEngine {
       shieldChoiceBy: [],
       npShieldUsedBy: []
     };
+    const autoFlag = AUTO_FLAG_BY_MODIFIER[this.state.activeCell?.modifier];
+    if (autoFlag) this.state.questionRuntime.effects = { ...(this.state.questionRuntime.effects || {}), [autoFlag]: true };
 
     if (!skipOpenSound) this._sound('cellOpen');
     this._startTimer('reading', previewDelayMs);
@@ -3417,10 +3551,11 @@ export class GameEngine {
 
   // --- События и анти-спойлер проекция состояния для игроков ---
 
-  _banner(text, tone = 'gold') {
+  _banner(text, tone = 'gold', logText) {
     this.state.eventBanner = { text, tone, ts: Date.now() };
     // Тот же текст, что видят все, попадает и в «Список действий» (модификаторы, эффекты, кубики, вард).
-    this._logAction(text);
+    // logText — короткая запись для журнала, если баннер длинный.
+    this._logAction(logText ?? text);
   }
 
   _logAction(text) {

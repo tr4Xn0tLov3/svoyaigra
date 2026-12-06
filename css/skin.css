@@ -643,20 +643,76 @@ html.theme-newyear .panel-tag {
   width: min(330px, 100%);
 }
 
-/* Список действий в строке доски, справа от «Следующий этап» */
-.board-actions {
+/* Колонка сцены: окно вопроса/доска и строка действий идут одним блоком, а не боком в строке сцены */
+.stage-main-col {
   display: flex;
-  align-items: center;
+  flex-direction: column;
   gap: 10px;
-  margin-left: auto;
+  width: 100%;
   min-width: 0;
 }
-.board-Prompt-bar .event-panel-inline {
-  margin: 0;
-  width: min(340px, 60vw);
+
+/* Список действий: отдельная строка справа (на доске и при вопросе) */
+.actions-row {
+  display: flex;
+  justify-content: flex-end;
+  margin: 10px 0 0;
+  width: 100%;
 }
-.board-Prompt-bar .event-panel-inline .event-list {
+.actions-row > .event-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: min(380px, 100%);
+}
+.actions-row .event-panel {
+  margin: 0;
+  width: 100%;
+}
+.actions-row .event-appeal {
+  margin: 0;
+}
+.actions-row #btn-appeal {
+  align-self: flex-end;
+}
+.actions-row .event-list {
   max-height: 240px;
   overflow: auto;
 }
 .ev-action { color: var(--text-muted, #8f9bb0); }
+
+/* Вечеринка: хаос на экране. Работает только пока открыт вопрос с модификатором (body.party-chaos-active). */
+body.party-chaos-active::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: 998;
+  pointer-events: none;
+  mix-blend-mode: screen;
+  opacity: .28;
+  background:
+    radial-gradient(ellipse at 12% 18%, rgba(43, 218, 255, .22), transparent 34%),
+    radial-gradient(ellipse at 88% 22%, rgba(255, 51, 184, .18), transparent 36%),
+    radial-gradient(ellipse at 73% 88%, rgba(154, 68, 255, .2), transparent 38%),
+    radial-gradient(circle, rgba(255, 255, 255, .56) 0 1px, transparent 1.8px) 0 0 / 57px 61px;
+  animation: disco-screen-pulse 2.2s ease-in-out infinite alternate, disco-screen-hue 6s linear infinite;
+}
+body.party-chaos-active .question-body {
+  animation: partyWobble 2.8s ease-in-out infinite alternate;
+}
+body.party-chaos-active #btn-big-buzzer {
+  animation: partyHop 0.7s ease-in-out infinite alternate;
+}
+@keyframes partyWobble {
+  from { rotate: -6deg; translate: 0 -4px; }
+  to { rotate: 6deg; translate: 0 4px; }
+}
+@keyframes partyHop {
+  from { translate: 0 0; rotate: -4deg; }
+  to { translate: 0 -12px; rotate: 4deg; }
+}
+@media (prefers-reduced-motion: reduce) {
+  body.party-chaos-active::after,
+  body.party-chaos-active .question-body,
+  body.party-chaos-active #btn-big-buzzer { animation: none !important; }
+}
