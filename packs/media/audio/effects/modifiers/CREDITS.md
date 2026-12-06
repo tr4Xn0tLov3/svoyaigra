@@ -50,4 +50,4 @@
   сгенерированы скриптом (numpy + soundfile), без сторонних записей.
 
 ## Музыка вечеринки
-- Вечеринка теперь играет песню владельца проекта «Вечеринка — треш-трек»: packs/media/audio/party/party-trash-track.mp3 (24 с = ровно 64 доли при 160 BPM, повторяется, пока открыт вопрос с вечеринкой; громкость выровнена loudnorm −15 LUFS, 128 kbps стерео). modifier-party.mp3 — прежний 12-секундный фрагмент «Dubstep Restoration» (Mystified, Public Domain Mark 1.0), оставлен как запасной файл.
+- Вечеринка теперь играет песню владельца проекта «Oiiaioooooiai — psytrance (синтез)»: packs/media/audio/party/oiia-psytrance-synth.mp3 (38.4 с = ровно 96 долей при 150 BPM, повторяется, пока открыт вопрос с вечеринкой; громкость выровнена loudnorm −15 LUFS, 128 kbps стерео). modifier-party.mp3 — прежний 12-секундный фрагмент «Dubstep Restoration» (Mystified, Public Domain Mark 1.0), оставлен как запасной файл.

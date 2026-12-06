@@ -116,8 +116,27 @@ test('audio files stay small enough for a slow mobile connection', () => {
 });
 
 test('the party prank plays the full party song on loop', () => {
-  const song = new URL('../packs/media/audio/party/party-trash-track.mp3', import.meta.url).pathname;
+  const song = new URL('../packs/media/audio/party/oiia-psytrance-synth.mp3', import.meta.url).pathname;
   assert.ok(fs.existsSync(song), 'песня вечеринки лежит в packs/media/audio/party/');
   const source = fs.readFileSync(new URL('../js/audio.js', import.meta.url).pathname, 'utf8');
-  assert.match(source, /packs\/media\/audio\/party\/party-trash-track\.mp3/);
+  assert.match(source, /packs\/media\/audio\/party\/oiia-psytrance-synth\.mp3/);
+});
+
+test('party music reaches players: the view sent after the auto prank carries its sound', (t) => {
+  const views = [];
+  const engine = new GameEngine({ roomCode: 'PARTYNET', onSound() {}, onChange: () => views.push(engine.buildViewFor('p1')) });
+  t.after(() => engine.destroy());
+  engine.handlePlayerJoin('p1', { name: 'Игрок' });
+  engine.handlePlayerJoin('p2', { name: 'Игрок 2' });
+  engine.state.chooserId = 'p1';
+  engine.state.activeCell = {
+    roundIndex: 0, themeIndex: 0, qIndex: 0, themeName: 'Тема', nominalCost: 100, modifier: 'party',
+    question: { cost: 100, text: 'Вопрос', answer: 'Ответ' }
+  };
+  engine._proceedToCellQuestion();
+  const last = views.at(-1);
+  assert.ok(last, 'после открытия вопроса игрокам ушло состояние');
+  assert.equal(last.questionView?.runtime?.effects?.party, true);
+  assert.equal(last.lastSound?.name, 'modifier:party', 'последняя рассылка несёт звук вечеринки');
+  assert.deepEqual(last.recentSounds.map((item) => item.name).slice(-2), ['cellOpen', 'modifier:party']);
 });

@@ -2177,6 +2177,9 @@ export class GameEngine {
     if (cell && isNormal && AUTO_MODIFIER_IDS.has(cell.modifier) && this.state.phase === 'question' && !cell.autoFired) {
       cell.autoFired = true;
       this._runAutoModifier(cell.modifier);
+      // Вопрос уже разослан игрокам до автопакости — рассылаем ещё раз, иначе её звук
+      // (музыка вечеринки) и баннер доходят только до ведущего.
+      this._emit();
     }
   }
 
@@ -3598,6 +3601,9 @@ export class GameEngine {
   _sound(name) {
     this.state.soundSeq += 1;
     this.state.lastSound = { name, seq: this.state.soundSeq };
+    // Несколько звуков между рассылками не должны теряться: игроки проигрывают
+    // все, что новее последнего услышанного.
+    this.state.recentSounds = [...(this.state.recentSounds || []), this.state.lastSound].slice(-6);
     this.onSound(name);
   }
 
@@ -3928,7 +3934,8 @@ export class GameEngine {
         running: s.timer.running
       },
       eventBanner: s.eventBanner,
-      lastSound: s.lastSound
+      lastSound: s.lastSound,
+      recentSounds: [...(s.recentSounds || [])]
     };
   }
 }

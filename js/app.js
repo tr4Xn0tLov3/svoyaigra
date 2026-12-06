@@ -1,12 +1,12 @@
 // Главный контроллер интерфейса «Своя Игра Онлайн» (Ведущий + Игрок + Зритель)
 
-import { sound } from './audio.js?v=trash-1';
+import { sound } from './audio.js?v=party-all-1';
 import { selectUniqueImageQuestions } from './question-frame-rotation.js?v=frame-mixer-deezer-vfx-v2';
 import { HostNetwork, PlayerNetwork, generateRoomCode, generateHostToken } from './network.js?v=host-recovery-20261128';
 import { OUTFIT_SLOTS, OUTFIT_ITEMS, emptyLook, normalizeLook, outfitItem } from './avatar-outfits.js?v=outfit-16';
 import { decodeLookKey, exactLookKey, lookImageUrl, pickLookKey } from './avatar-looks.js?v=pig-looks-1';
 import { hostLookUrl } from './host-looks.js?v=host-looks-3';
-import { GameEngine, AVATARS, COLORS, MODIFIER_CATALOG, ACHIEVEMENTS, SCORE_ZERO_VFX_DURATION_MS, SCORE_ZERO_CHARGE_MS, SCORE_ZERO_PAUSE_MS } from './state.js?v=conveyor-random-1';
+import { GameEngine, AVATARS, COLORS, MODIFIER_CATALOG, ACHIEVEMENTS, SCORE_ZERO_VFX_DURATION_MS, SCORE_ZERO_CHARGE_MS, SCORE_ZERO_PAUSE_MS } from './state.js?v=party-all-1';
 import { PackBuilderModal } from './editor.js';
 import { startSnow } from './seasonal.js?v=skin-1';
 import { initButtonFx } from './fx.js?v=fx-1';
@@ -2302,8 +2302,15 @@ class SvoyaIgraApp {
     }
 
     if (payload.lastSound && payload.lastSound.seq !== this.lastPlayedSoundSeq) {
+      const lastHeard = Number(this.lastPlayedSoundSeq);
+      const queue = Array.isArray(payload.recentSounds) ? payload.recentSounds : [];
+      // Все звуки, пришедшие между рассылками (например, открытие вопроса и сразу
+      // пакость). При первом подключении или после сброса счётчика — только последний.
+      const fresh = Number.isFinite(lastHeard) && lastHeard < payload.lastSound.seq
+        ? queue.filter((item) => item && item.seq > lastHeard)
+        : [];
       this.lastPlayedSoundSeq = payload.lastSound.seq;
-      this._playSoundByName(payload.lastSound.name);
+      (fresh.length ? fresh : [payload.lastSound]).forEach((item) => this._playSoundByName(item.name));
     }
 
     if (payload.eventBanner && payload.eventBanner.ts !== this.lastBannerTs) {
@@ -2772,6 +2779,9 @@ class SvoyaIgraApp {
       document.body.style.removeProperty('--tdur');
       return;
     }
+    // Музыка вечеринки играет у всех, кто видит вечеринку: и у игроков, и у
+    // переподключившихся посреди вопроса, — даже если сигнал звука не дошёл.
+    sound.ensurePartyClip();
     if (!fog) {
       fog = document.createElement('div');
       fog.id = 'party-fog';
@@ -2782,7 +2792,7 @@ class SvoyaIgraApp {
     // Окна верхнего уровня; кнопки подсказок летают отдельно, даже внутри карточки вопроса.
     const nodes = [...this.root.querySelectorAll(sel)].filter((el) => !el.parentElement?.closest(sel));
     nodes.push(...this.root.querySelectorAll('.btn-lifeline'));
-    // Всё движение привязано к сетке долей песни (0.375 с): поворотные точки окон и смена света — на долях.
+    // Всё движение привязано к сетке долей песни (0.4 с): поворотные точки окон и смена света — на долях.
     const beat = sound.partyBeat();
     const BEAT = beat.beatMs / 1000;
     const GLOW = 4 * BEAT;   // половина цикла свечения (alternate) — 4 доли
@@ -2794,7 +2804,7 @@ class SvoyaIgraApp {
         const x = Math.sin(i * 12.9898 + k * 78.233) * 43758.5453;
         return x - Math.floor(x);
       };
-      // Полный цикл — 6, 9, 12 или 15 долей (2.25–5.6 с); треть цикла тоже на доле.
+      // Полный цикл — 6, 9, 12 или 15 долей (2.4–6 с); треть цикла тоже на доле.
       const dur = (6 + Math.floor(rnd(0) * 4) * 3) * BEAT;
       el.classList.add('party-flight');
       el.style.setProperty('--fd', `${dur.toFixed(2)}s`);

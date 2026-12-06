@@ -1,7 +1,7 @@
 // Синтезатор звуковых эффектов в стиле телестудии «Своя игра» (Web Audio API)
 
-// Темп песни вечеринки (packs/media/audio/party/party-trash-track.mp3): 160 BPM.
-const PARTY_BEAT_MS = 375;
+// Темп песни вечеринки (packs/media/audio/party/oiia-psytrance-synth.mp3): 150 BPM.
+const PARTY_BEAT_MS = 400;
 
 class StudioAudio {
   constructor() {
@@ -30,6 +30,9 @@ class StudioAudio {
   toggleMute() {
     this.muted = !this.muted;
     localStorage.setItem('si_muted', this.muted ? '1' : '0');
+    // Выключили звук посреди вечеринки — песня замолкает; включили — её снова
+    // запустит перерисовка экрана (ensurePartyClip).
+    if (this.muted) this.stopPartyClip();
     if (!this.muted) {
       this.init();
       this.playTick();
@@ -211,6 +214,8 @@ class StudioAudio {
   // Каждая пакость звучит по-своему, чтобы игрок узнавал её до того, как
   // увидит картинку. Файлы выровнены по громкости (−16 LUFS).
   playModifierSound(kind) {
+    // Песня уже играет (её запустила перерисовка экрана вечеринки) — не перезапускаем.
+    if (kind === 'party' && this._partyClip) return;
     // Такт вечеринки отсчитывается от запуска пакости, даже если звук выключен.
     if (kind === 'party') this.partyBeatStart = performance.now();
     if (this.muted || typeof Audio === 'undefined') return;
@@ -237,7 +242,7 @@ class StudioAudio {
       // Вечеринка играет полную песню из packs/media/audio/party (версия в адресе
       // сбрасывает кэш медиа в service worker), остальные — короткие эффекты.
       const url = kind === 'party'
-        ? new URL('../packs/media/audio/party/party-trash-track.mp3?v=trash-1', import.meta.url).href
+        ? new URL('../packs/media/audio/party/oiia-psytrance-synth.mp3?v=oiia-synth-2', import.meta.url).href
         : new URL(`../packs/media/audio/effects/modifiers/${file}`, import.meta.url).href;
       const clip = new Audio(url);
       clip.volume = Math.min(1, this.volume + 0.12); // эффекты чуть громче музыки
@@ -252,12 +257,39 @@ class StudioAudio {
           if (this._partyClip === clip) this.partyBeatStart = performance.now() - clip.currentTime * 1000;
         }, { once: true });
       }
-      clip.play().catch(() => {});
+      clip.play().catch(() => {
+        // Браузер не дал включить звук без нажатия (игрок ещё ничего не трогал на
+        // странице) — запускаем песню при первом касании.
+        if (kind === 'party') this._retryPartyOnGesture(clip);
+      });
     } catch (_) {}
   }
 
-  // Сетка долей песни вечеринки: 160 BPM (доля 0.375 с). Первая доля — в самом
-  // начале файла, длина — ровно 64 доли (24 с), поэтому на повторе бит не сбивается. Возвращает миллисекунды от начала такта, фазу внутри
+  // Песня вечеринки должна играть, пока вечеринка на экране. Вызывается при каждой
+  // перерисовке: если песни нет (сигнал не дошёл, игрок переподключился, звук
+  // только что включили) — запускает её.
+  ensurePartyClip() {
+    if (this._partyClip) return;
+    if (this.muted || typeof Audio === 'undefined') {
+      if (this.partyBeatStart == null) this.partyBeatStart = performance.now();
+      return;
+    }
+    this.playModifierSound('party');
+  }
+
+  _retryPartyOnGesture(clip) {
+    if (typeof window === 'undefined') return;
+    const retry = () => {
+      window.removeEventListener('pointerdown', retry, true);
+      window.removeEventListener('keydown', retry, true);
+      if (this._partyClip === clip && clip.paused && !this.muted) clip.play().catch(() => {});
+    };
+    window.addEventListener('pointerdown', retry, true);
+    window.addEventListener('keydown', retry, true);
+  }
+
+  // Сетка долей песни вечеринки: 150 BPM (доля 0.4 с). Первая доля — в самом
+  // начале файла, длина — ровно 96 долей (38.4 с), поэтому на повторе бит не сбивается. Возвращает миллисекунды от начала такта, фазу внутри
   // доли (0..1) и длину доли.
   partyBeat() {
     if (this.partyBeatStart == null) this.partyBeatStart = performance.now();
