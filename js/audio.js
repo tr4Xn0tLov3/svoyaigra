@@ -231,7 +231,9 @@ class StudioAudio {
     const file = files[kind];
     if (!file) return;
     try {
-      const url = new URL(`../packs/media/audio/effects/modifiers/${file}`, import.meta.url).href;
+      // Версия в адресе сбрасывает кэш браузера: старый клип Bumblebee не должен играть после замены.
+      const version = kind === 'party' ? '?v=party-track-2' : '';
+      const url = new URL(`../packs/media/audio/effects/modifiers/${file}${version}`, import.meta.url).href;
       const clip = new Audio(url);
       clip.volume = Math.min(1, this.volume + 0.12); // эффекты чуть громче музыки
       if (kind === 'party') {
