@@ -50,4 +50,4 @@
   сгенерированы скриптом (numpy + soundfile), без сторонних записей.
 
 ## Музыка вечеринки
-- modifier-party.mp3 — 12-секундный фрагмент (с 40-й секунды) трека «Dubstep Restoration» из альбома «Mystified – Dubstep Odyssey» (треки Treetrunk Netlabels, 2013), [Internet Archive](https://archive.org/details/Dubstep_Odyssey). Лицензия: **Public Domain Mark 1.0** (общественное достояние), указание автора не требуется. Повторяется, пока открыт вопрос с вечеринкой. Обрезан до 12 кГц, моно, 32 kbps, с плавным входом и выходом.
+- Вечеринка теперь играет песню владельца проекта: packs/media/audio/party/party-song.mp3 (~37.6 с, обрезана ровно по 94 долям при 150 BPM, повторяется, пока открыт вопрос с вечеринкой; громкость выровнена loudnorm −15 LUFS, 128 kbps стерео). modifier-party.mp3 — прежний 12-секундный фрагмент «Dubstep Restoration» (Mystified, Public Domain Mark 1.0), оставлен как запасной файл.

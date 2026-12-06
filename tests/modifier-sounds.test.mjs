@@ -114,3 +114,10 @@ test('audio files stay small enough for a slow mobile connection', () => {
     assert.ok(size < 60 * 1024, `${file} весит ${Math.round(size / 1024)} КБ — слишком много для эффекта`);
   }
 });
+
+test('the party prank plays the full party song on loop', () => {
+  const song = new URL('../packs/media/audio/party/party-song.mp3', import.meta.url).pathname;
+  assert.ok(fs.existsSync(song), 'песня вечеринки лежит в packs/media/audio/party/');
+  const source = fs.readFileSync(new URL('../js/audio.js', import.meta.url).pathname, 'utf8');
+  assert.match(source, /packs\/media\/audio\/party\/party-song\.mp3/);
+});

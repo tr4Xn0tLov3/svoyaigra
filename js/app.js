@@ -1,6 +1,6 @@
 // Главный контроллер интерфейса «Своя Игра Онлайн» (Ведущий + Игрок + Зритель)
 
-import { sound } from './audio.js?v=party-beat-2';
+import { sound } from './audio.js?v=party-song-2';
 import { selectUniqueImageQuestions } from './question-frame-rotation.js?v=frame-mixer-deezer-vfx-v2';
 import { HostNetwork, PlayerNetwork, generateRoomCode, generateHostToken } from './network.js?v=host-recovery-20261128';
 import { OUTFIT_SLOTS, OUTFIT_ITEMS, emptyLook, normalizeLook, outfitItem } from './avatar-outfits.js?v=outfit-16';
@@ -2769,6 +2769,7 @@ class SvoyaIgraApp {
       sound.stopPartyClip();
       sound.resetPartyBeat();
       document.body.style.removeProperty('--tdelay');
+      document.body.style.removeProperty('--tdur');
       return;
     }
     if (!fog) {
@@ -2781,21 +2782,26 @@ class SvoyaIgraApp {
     // Окна верхнего уровня; кнопки подсказок летают отдельно, даже внутри карточки вопроса.
     const nodes = [...this.root.querySelectorAll(sel)].filter((el) => !el.parentElement?.closest(sel));
     nodes.push(...this.root.querySelectorAll('.btn-lifeline'));
-    // Всё движение привязано к сетке долей (0.5 с): поворотные точки окон и смена света — на долях.
-    const BEAT = 0.5;
+    // Всё движение привязано к сетке долей песни (0.4 с): поворотные точки окон и смена света — на долях.
+    const beat = sound.partyBeat();
+    const BEAT = beat.beatMs / 1000;
+    const GLOW = 4 * BEAT;   // половина цикла свечения (alternate) — 4 доли
+    const TILT = 28 * BEAT;  // половина цикла наклона сцены — 28 долей
     const mod = (a, b) => ((a % b) + b) % b;
-    const beatS = sound.partyBeat().ms / 1000;
+    const beatS = beat.ms / 1000;
     nodes.forEach((el, i) => {
       const rnd = (k) => {
         const x = Math.sin(i * 12.9898 + k * 78.233) * 43758.5453;
         return x - Math.floor(x);
       };
-      // Полный цикл — 6, 9, 12 или 15 долей (3–7.5 с); треть цикла тоже на доле.
+      // Полный цикл — 6, 9, 12 или 15 долей (2.4–6 с); треть цикла тоже на доле.
       const dur = (6 + Math.floor(rnd(0) * 4) * 3) * BEAT;
       el.classList.add('party-flight');
       el.style.setProperty('--fd', `${dur.toFixed(2)}s`);
       el.style.setProperty('--fdelay', `-${mod(beatS, dur).toFixed(3)}s`);
-      el.style.setProperty('--gdelay', `-${mod(beatS, 2).toFixed(3)}s`);
+      el.style.setProperty('--kbeat', `${BEAT.toFixed(3)}s`);
+      el.style.setProperty('--gdur', `${GLOW.toFixed(3)}s`);
+      el.style.setProperty('--gdelay', `-${mod(beatS, 2 * GLOW).toFixed(3)}s`);
       el.style.setProperty('--kdelay', `-${mod(beatS, BEAT).toFixed(3)}s`);
       for (let k = 0; k < 3; k += 1) {
         el.style.setProperty(`--fx${k}`, `${((rnd(1 + k * 2) - 0.5) * 18).toFixed(2)}vw`);
@@ -2803,7 +2809,8 @@ class SvoyaIgraApp {
         el.style.setProperty(`--fr${k}`, `${((rnd(9 + k) - 0.5) * 16).toFixed(2)}deg`);
       }
     });
-    document.body.style.setProperty('--tdelay', `-${mod(beatS, 14).toFixed(3)}s`);
+    document.body.style.setProperty('--tdur', `${TILT.toFixed(3)}s`);
+    document.body.style.setProperty('--tdelay', `-${mod(beatS, 2 * TILT).toFixed(3)}s`);
   }
 
   render() {

@@ -1,5 +1,8 @@
 // Синтезатор звуковых эффектов в стиле телестудии «Своя игра» (Web Audio API)
 
+// Темп песни вечеринки (packs/media/audio/party/party-song.mp3): 150 BPM.
+const PARTY_BEAT_MS = 400;
+
 class StudioAudio {
   constructor() {
     this.ctx = null;
@@ -224,16 +227,18 @@ class StudioAudio {
       score_steal: 'steal-coins.mp3',         // монеты пересыпаются в карман
       inversion: 'modifier-inversion.mp3',    // свип вверх и вниз — мир перевернулся
       not_proven: 'modifier-not-proven.mp3',  // два глухих удара: «не доказали»
-      party: 'modifier-party.mp3',            // восходящий арпеджио
+      party: 'modifier-party.mp3',            // запасной клип; сама песня вечеринки — PARTY_SONG
       divine_curse: 'modifier-divine-curse.mp3', // низкий гул и нисходящая нота
       swap_scores: 'modifier-swap.mp3'        // два свипа навстречу друг другу
     };
     const file = files[kind];
     if (!file) return;
     try {
-      // Версия в адресе сбрасывает кэш браузера: старый клип Bumblebee не должен играть после замены.
-      const version = kind === 'party' ? '?v=party-track-2' : '';
-      const url = new URL(`../packs/media/audio/effects/modifiers/${file}${version}`, import.meta.url).href;
+      // Вечеринка играет полную песню из packs/media/audio/party (версия в адресе
+      // сбрасывает кэш медиа в service worker), остальные — короткие эффекты.
+      const url = kind === 'party'
+        ? new URL('../packs/media/audio/party/party-song.mp3?v=user-song-1', import.meta.url).href
+        : new URL(`../packs/media/audio/effects/modifiers/${file}`, import.meta.url).href;
       const clip = new Audio(url);
       clip.volume = Math.min(1, this.volume + 0.12); // эффекты чуть громче музыки
       if (kind === 'party') {
@@ -241,20 +246,27 @@ class StudioAudio {
         this.stopPartyClip();
         clip.loop = true;
         this._partyClip = clip;
+        // Песня грузится не мгновенно: такт отсчитываем от реального старта звука,
+        // чтобы удары окон совпали с битом.
+        clip.addEventListener('playing', () => {
+          if (this._partyClip === clip) this.partyBeatStart = performance.now() - clip.currentTime * 1000;
+        }, { once: true });
       }
       clip.play().catch(() => {});
     } catch (_) {}
   }
 
-  // Сетка долей клипа вечеринки: 120 BPM, 24 доли на 12 секунд (петля совпадает с тактом).
-  // Возвращает миллисекунды от начала такта и фазу внутри доли (0..1).
+  // Сетка долей песни вечеринки: 150 BPM (доля 0.4 с). Файл обрезан так, что
+  // первая доля — в самом начале, а длина — ровно 94 доли, поэтому на повторе
+  // бит не сбивается. Возвращает миллисекунды от начала такта, фазу внутри
+  // доли (0..1) и длину доли.
   partyBeat() {
     if (this.partyBeatStart == null) this.partyBeatStart = performance.now();
-    const beatMs = 500;
+    const beatMs = PARTY_BEAT_MS;
     const latencyMs = 50; // задержка вывода звука, чтобы вспышка совпала с ударом
     const ms = performance.now() - this.partyBeatStart - latencyMs;
     const phase = (((ms % beatMs) + beatMs) % beatMs) / beatMs;
-    return { ms, phase };
+    return { ms, phase, beatMs };
   }
 
   resetPartyBeat() {
