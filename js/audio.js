@@ -208,6 +208,8 @@ class StudioAudio {
   // Каждая пакость звучит по-своему, чтобы игрок узнавал её до того, как
   // увидит картинку. Файлы выровнены по громкости (−16 LUFS).
   playModifierSound(kind) {
+    // Такт вечеринки отсчитывается от запуска пакости, даже если звук выключен.
+    if (kind === 'party') this.partyBeatStart = performance.now();
     if (this.muted || typeof Audio === 'undefined') return;
     const files = {
       mute_player: 'mute-shh.mp3',            // «ш-ш-ш» — рот заклеен
@@ -240,6 +242,21 @@ class StudioAudio {
       }
       clip.play().catch(() => {});
     } catch (_) {}
+  }
+
+  // Сетка долей клипа вечеринки: 120 BPM, 24 доли на 12 секунд (петля совпадает с тактом).
+  // Возвращает миллисекунды от начала такта и фазу внутри доли (0..1).
+  partyBeat() {
+    if (this.partyBeatStart == null) this.partyBeatStart = performance.now();
+    const beatMs = 500;
+    const latencyMs = 50; // задержка вывода звука, чтобы вспышка совпала с ударом
+    const ms = performance.now() - this.partyBeatStart - latencyMs;
+    const phase = (((ms % beatMs) + beatMs) % beatMs) / beatMs;
+    return { ms, phase };
+  }
+
+  resetPartyBeat() {
+    this.partyBeatStart = null;
   }
 
   stopPartyClip() {
