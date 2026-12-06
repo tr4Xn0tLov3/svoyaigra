@@ -716,3 +716,43 @@ body.party-chaos-active #btn-big-buzzer {
   body.party-chaos-active .question-body,
   body.party-chaos-active #btn-big-buzzer { animation: none !important; }
 }
+
+/* Вечеринка: окна летают по экрану (translate, позиции задаёт app.js), поверх — туман. */
+html body.party-chaos-active .party-flight.party-flight {
+  animation: partyFly var(--fd, 8s) ease-in-out infinite;
+  animation-delay: var(--fdelay, 0s);
+  filter: blur(0.35px) saturate(1.15);
+  opacity: 0.94;
+}
+@keyframes partyFly {
+  0% { translate: var(--fx0, 0) var(--fy0, 0); }
+  33% { translate: var(--fx1, 0) var(--fy1, 0); }
+  66% { translate: var(--fx2, 0) var(--fy2, 0); }
+  100% { translate: var(--fx0, 0) var(--fy0, 0); }
+}
+#party-fog {
+  position: fixed;
+  inset: -10%;
+  z-index: 997;
+  pointer-events: none;
+  backdrop-filter: blur(1.4px);
+  -webkit-backdrop-filter: blur(1.4px);
+  background:
+    radial-gradient(ellipse at 28% 38%, rgba(214, 224, 240, 0.16), transparent 58%),
+    radial-gradient(ellipse at 74% 66%, rgba(190, 200, 222, 0.14), transparent 55%),
+    radial-gradient(ellipse at 50% 92%, rgba(170, 180, 205, 0.18), transparent 60%);
+  background-size: 160% 160%;
+  animation: partyFogDrift 11s ease-in-out infinite alternate, partyFogBreath 7s ease-in-out infinite alternate;
+}
+@keyframes partyFogDrift {
+  from { background-position: 0% 0%; }
+  to { background-position: 100% 100%; }
+}
+@keyframes partyFogBreath {
+  from { opacity: 0.55; }
+  to { opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html body.party-chaos-active .party-flight.party-flight,
+  #party-fog { animation: none !important; }
+}

@@ -2726,6 +2726,40 @@ class SvoyaIgraApp {
   // РЕНДЕРИНГ ИНТЕРФЕЙСА
   // =========================================================================
 
+  // Хаос вечеринки: все окна летают по экрану, поверх — туман. Позиции зависят от индекса окна
+  // и глобального времени, поэтому частая перерисовка не сбрасывает движение.
+  _applyPartyFlight() {
+    const on = document.body.classList.contains('party-chaos-active');
+    let fog = document.getElementById('party-fog');
+    if (!on) {
+      fog?.remove();
+      return;
+    }
+    if (!fog) {
+      fog = document.createElement('div');
+      fog.id = 'party-fog';
+      fog.setAttribute('aria-hidden', 'true');
+      document.body.appendChild(fog);
+    }
+    const sel = '.studio-topbar, .player-podium, .question-card, .studio-audio-card, .buzzer-zone, .actions-row, .event-panel, .voice-bar, .dock-extras, .question-hints-zone, .room-chat';
+    const nodes = [...this.root.querySelectorAll(sel)].filter((el) => !el.parentElement?.closest(sel));
+    const now = Date.now() / 1000;
+    nodes.forEach((el, i) => {
+      const rnd = (k) => {
+        const x = Math.sin(i * 12.9898 + k * 78.233) * 43758.5453;
+        return x - Math.floor(x);
+      };
+      const dur = 6 + rnd(0) * 6;
+      el.classList.add('party-flight');
+      el.style.setProperty('--fd', `${dur.toFixed(2)}s`);
+      el.style.setProperty('--fdelay', `-${(now % dur).toFixed(2)}s`);
+      for (let k = 0; k < 3; k += 1) {
+        el.style.setProperty(`--fx${k}`, `${((rnd(1 + k * 2) - 0.5) * 16).toFixed(2)}vw`);
+        el.style.setProperty(`--fy${k}`, `${((rnd(2 + k * 2) - 0.5) * 12).toFixed(2)}vh`);
+      }
+    });
+  }
+
   render() {
     // Карточка вопроса перерисовывается целиком — кэш узлов кольца устаревает.
     this._dialVfxRing = this._dialVfxDial = this._dialVfxLabel = this._dialVfxCaption = this._dialVfxSpark = null;
@@ -2746,6 +2780,7 @@ class SvoyaIgraApp {
     }
     // Хаос вечеринки (фон, покачивание вопроса, прыгающая кнопка) живёт только пока открыт её вопрос.
     document.body.classList.toggle('party-chaos-active', !!this.role && !!this.view?.questionView?.runtime?.effects?.party);
+    this._applyPartyFlight();
 
     // Переход между экранами: только при смене экрана или фазы игры, а не на каждой перерисовке.
     const screenKey = !this.role ? `home:${this.homeView || 'menu'}` : `room:${this.role}:${this.view?.phase || '-'}`;
