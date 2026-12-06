@@ -172,16 +172,16 @@ html:root.theme-newyear .panel-tag {
    яркое золото снизу слева, мягкий тёплый отсвет. Главная — литое золото
    с сильным ореолом. Форма — пилюля. */
 :root {
-  --bb-btn-fill: radial-gradient(55% 140% at 0% 70%, rgba(255, 150, 50, 0.12), transparent 65%), linear-gradient(180deg, rgba(24, 20, 26, 0.95) 0%, rgba(12, 10, 16, 0.97) 100%);
-  --bb-btn-fill-hi: radial-gradient(60% 150% at 0% 70%, rgba(255, 160, 60, 0.2), transparent 65%), linear-gradient(180deg, rgba(34, 28, 34, 0.96) 0%, rgba(16, 13, 19, 0.97) 100%);
-  --bb-btn-edge: linear-gradient(205deg, rgba(175, 155, 165, 0.42) 0%, rgba(214, 160, 100, 0.5) 40%, #ffa93a 82%, #ffc864 100%);
-  --bb-btn-edge-hi: linear-gradient(205deg, rgba(230, 210, 215, 0.6) 0%, rgba(240, 185, 110, 0.75) 40%, #ffb340 80%, #ffd27a 100%);
-  --bb-btn-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05), inset 4px -2px 10px -4px rgba(255, 160, 50, 0.35), -5px 0 16px -6px rgba(255, 150, 40, 0.75), 0 6px 14px -8px rgba(255, 160, 50, 0.6), 0 10px 24px rgba(0, 0, 0, 0.5);
-  --bb-btn-shadow-hi: inset 0 1px 0 rgba(255, 255, 255, 0.08), inset 5px -2px 14px -4px rgba(255, 170, 60, 0.5), -6px 0 22px -6px rgba(255, 160, 50, 0.95), 0 7px 18px -8px rgba(255, 170, 60, 0.85), 0 0 18px rgba(255, 176, 64, 0.18), 0 12px 26px rgba(0, 0, 0, 0.55);
-  --bb-gold-fill: radial-gradient(40px 60% at 12px 50%, rgba(255, 245, 210, 0.55), transparent 70%), linear-gradient(180deg, #ffdc7e 0%, #fdc862 30%, #f9b850 50%, #eda048 56%, #e49444 100%);
-  --bb-gold-edge: linear-gradient(180deg, #fffbe8 0%, #ffeab0 50%, #ffd27c 100%);
-  --bb-gold-shadow: inset 0 0 8px rgba(255, 246, 220, 0.55), inset 0 -8px 14px -6px rgba(180, 90, 20, 0.45), 0 0 0 3px rgba(70, 34, 8, 0.92), 0 0 0 4.5px rgba(255, 172, 60, 0.9), 0 0 16px 4px rgba(255, 150, 40, 0.6), 0 0 46px 6px rgba(255, 130, 30, 0.32), 0 12px 26px rgba(0, 0, 0, 0.45);
-  --bb-gold-shadow-hi: inset 0 0 10px rgba(255, 250, 230, 0.7), inset 0 -8px 14px -6px rgba(180, 90, 20, 0.4), 0 0 0 3px rgba(70, 34, 8, 0.92), 0 0 0 4.5px rgba(255, 190, 80, 1), 0 0 22px 6px rgba(255, 160, 50, 0.75), 0 0 64px 10px rgba(255, 130, 30, 0.38), 0 14px 30px rgba(0, 0, 0, 0.5);
+  --bb-btn-fill: radial-gradient(70px 140% at 0% 60%, rgba(255, 140, 50, 0.38), rgba(230, 120, 45, 0.12) 55%, transparent 100%), linear-gradient(180deg, rgba(38, 32, 40, 0.96) 0%, rgba(24, 20, 28, 0.97) 45%, rgba(17, 14, 20, 0.98) 100%);
+  --bb-btn-fill-hi: radial-gradient(48px 130% at 0% 55%, rgba(255, 160, 70, 0.42), rgba(255, 140, 50, 0.12) 60%, transparent 100%), linear-gradient(180deg, rgba(46, 38, 46, 0.97) 0%, rgba(28, 23, 32, 0.98) 45%, rgba(19, 15, 22, 0.98) 100%);
+  --bb-btn-edge: radial-gradient(90px 150% at 0% 65%, #ffbf62 0%, rgba(240, 170, 85, 0.85) 45%, transparent 100%), linear-gradient(0deg, #e2ad55 0%, rgba(226, 173, 85, 0.55) 18%, rgba(226, 173, 85, 0) 34%), linear-gradient(90deg, rgba(90, 70, 70, 0.45) 0%, rgba(70, 58, 68, 0.4) 60%, rgba(125, 104, 116, 0.6) 100%);
+  --bb-btn-edge-hi: radial-gradient(90px 140% at 0% 60%, #ffc76a 0%, rgba(245, 175, 90, 0.85) 45%, transparent 100%), linear-gradient(0deg, rgba(240, 185, 95, 1) 0%, rgba(240, 185, 95, 0) 26%), linear-gradient(90deg, rgba(120, 95, 90, 0.6) 0%, rgba(110, 92, 104, 0.55) 60%, rgba(160, 138, 150, 0.7) 100%);
+  --bb-btn-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04), inset 0 -3px 6px -3px rgba(255, 180, 80, 0.35), -6px 0 16px -5px rgba(255, 140, 45, 0.7), 0 10px 24px rgba(0, 0, 0, 0.5);
+  --bb-btn-shadow-hi: inset 0 1px 0 rgba(255, 255, 255, 0.06), -5px 0 18px -4px rgba(255, 160, 60, 0.8), 0 6px 14px -7px rgba(255, 180, 80, 0.9), 0 12px 26px rgba(0, 0, 0, 0.55);
+  --bb-gold-fill: linear-gradient(180deg, #fdbf54 0%, #f9b651 16%, #f3ae51 40%, #e9a14a 50%, #d98c36 60%, #da9240 76%, #eea447 90%, #f7ac48 100%);
+  --bb-gold-edge: linear-gradient(180deg, #fff6d2 0%, #ffe7a6 50%, #fbe2a4 100%);
+  --bb-gold-shadow: inset 0 0 0 1px rgba(255, 220, 140, 0.25), inset 0 2px 6px rgba(255, 250, 225, 0.35), 0 0 4px 1px rgba(255, 195, 95, 1), 0 0 14px 5px rgba(245, 150, 45, 0.65), 0 0 32px 10px rgba(215, 120, 35, 0.36), 0 0 64px 16px rgba(180, 95, 30, 0.18);
+  --bb-gold-shadow-hi: inset 0 0 0 1px rgba(255, 230, 160, 0.35), inset 0 2px 8px rgba(255, 252, 235, 0.45), 0 0 5px 1px rgba(255, 205, 110, 1), 0 0 16px 5px rgba(250, 160, 55, 0.75), 0 0 36px 10px rgba(220, 125, 40, 0.4), 0 0 70px 16px rgba(190, 100, 30, 0.2);
 }
 
 html:root .btn {
@@ -201,10 +201,10 @@ html:root .btn-primary,
 html:root.theme-newyear .btn-primary {
   background: var(--bb-gold-fill) padding-box, var(--bb-gold-edge) border-box;
   border: 2px solid transparent;
-  color: #1a1108;
-  font-family: 'Montserrat', 'Rubik', sans-serif;
-  font-weight: 800;
-  text-shadow: 0 1px 0 rgba(255, 240, 200, 0.45);
+  color: #1d1712;
+  font-family: 'Rubik', 'Montserrat', sans-serif;
+  font-weight: 700;
+  text-shadow: 0 1px 0 rgba(255, 236, 190, 0.35);
   box-shadow: var(--bb-gold-shadow);
   backdrop-filter: none;
   -webkit-backdrop-filter: none;
@@ -213,7 +213,7 @@ html:root .btn-gold:hover:not(:disabled),
 html:root.theme-newyear .btn-gold:hover:not(:disabled),
 html:root .btn-primary:hover:not(:disabled),
 html:root.theme-newyear .btn-primary:hover:not(:disabled) {
-  background: radial-gradient(44px 65% at 12px 50%, rgba(255, 250, 225, 0.7), transparent 70%) padding-box, linear-gradient(180deg, #ffe592 0%, #ffd06e 30%, #ffc25a 50%, #f5aa50 56%, #ec9c4a 100%) padding-box, var(--bb-gold-edge) border-box;
+  background: linear-gradient(180deg, #ffc95e 0%, #fdc05b 16%, #f8b75a 40%, #f0aa52 50%, #e2963e 60%, #e39c48 76%, #f4ad50 90%, #fcb652 100%) padding-box, var(--bb-gold-edge) border-box;
   border-color: transparent;
   color: #1a1108;
   box-shadow: var(--bb-gold-shadow-hi);
@@ -233,7 +233,7 @@ html .timer-audio-toggle:not(.is-vfx),
 html .home-back-button {
   background: var(--bb-btn-fill) padding-box, var(--bb-btn-edge) border-box;
   border: 1.5px solid transparent;
-  color: #ece8ec;
+  color: #d4d1d6;
   font-weight: 400;
   box-shadow: var(--bb-btn-shadow);
 }
@@ -429,11 +429,11 @@ html:root .menu-play-button {
   min-height: 70px;
   margin: 0;
   padding: 0 34px;
-  font-family: 'Montserrat', sans-serif;
-  font-size: 1.45rem;
-  font-weight: 900;
+  font-family: 'Rubik', sans-serif;
+  font-size: 1.5rem;
+  font-weight: 700;
 }
-.menu-play-button .play-icon { width: 30px; height: 30px; }
+.menu-play-button .play-icon { width: 34px; height: 34px; }
 .menu-play-button .arrow-icon { width: 26px; height: 26px; margin-left: 6px; opacity: 0.75; }
 html:root .menu-play-button { padding: 0 30px 0 36px; }
 html:root .menu-builder-link {
