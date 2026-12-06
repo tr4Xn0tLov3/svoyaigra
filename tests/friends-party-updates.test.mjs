@@ -229,14 +229,14 @@ test('friends-party selects distinct image frames across meme, film, and game-sc
   }
 });
 
-test('category selection: board 2N+1 and each player N+1 shots (пункт 11)', (t) => {
+test('category selection: conveyor has one theme more than shots, each player N+1 shots (пункт 11)', (t) => {
   const engine = makeEngine(4);
   t.after(() => { engine._stopTimer(); clearInterval(engine._tickInterval); });
   const selection = engine.state.categorySelection;
-  // N=5: у игрока N+1=6 патронов, доска 2·6−1=11, выбирается 6.
+  // N=5: у игрока N+1=6 патронов, на конвейере 6+1=7 тем, выбирается 6.
   assert.equal(selection.requiredCount, 6);
-  assert.equal(selection.candidateThemeIndexes.length, 11);
-  assert.equal(new Set(selection.candidateThemeIndexes).size, 11);
+  assert.equal(selection.candidateThemeIndexes.length, 7);
+  assert.equal(new Set(selection.candidateThemeIndexes).size, 7);
   assert.equal(engine.state.categoryAmmoTotalByPlayer.__host__, 1);
   const playerBudgets = Object.entries(engine.state.categoryAmmoTotalByPlayer)
     .filter(([id]) => id !== '__host__').map(([, count]) => count).sort((a, b) => a - b);
@@ -500,8 +500,8 @@ test('the wheel shows exactly as many themes as the host picked, without sub-top
   const perFamily = new Map();
   for (const name of chosen) perFamily.set(family(name), (perFamily.get(family(name)) || 0) + 1);
 
-  // N=5: доска 2·(N+1)−1 = 11 мишеней.
-  assert.equal(chosen.length, 11);
+  // N=5: 6 патронов — на конвейере 7 тем.
+  assert.equal(chosen.length, 7);
   assert.equal(engine.state.categorySelection.fieldPool.length, round.themes.length);
   assert.ok(
     Math.max(...perFamily.values()) <= 2,
@@ -509,15 +509,16 @@ test('the wheel shows exactly as many themes as the host picked, without sub-top
   );
   assert.ok(
     perFamily.size >= 6,
-    `на колесе всего ${perFamily.size} разных тем из 11 мишеней`
+    `на конвейере всего ${perFamily.size} разных тем из 7 мишеней`
   );
   // Меньше выборка — меньше колесо: уменьшаем лимит и проверяем, что мишени ужались.
+  // N=2 → у игрока 3 патрона, на конвейере 4 темы; N=13 → 14 патронов, 15 тем.
   engine.updateSettings({ subtopicsPerRound: 2 });
-  assert.equal(engine.state.categorySelection.candidateThemeIndexes.length, 2);
-  assert.equal(engine.state.categorySelection.requiredCount, 2);
-  engine.updateSettings({ subtopicsPerRound: 15 });
-  assert.equal(engine.state.categorySelection.candidateThemeIndexes.length, 15);
-  assert.equal(engine.state.categorySelection.requiredCount, 15);
+  assert.equal(engine.state.categorySelection.candidateThemeIndexes.length, 4);
+  assert.equal(engine.state.categorySelection.requiredCount, 3);
+  engine.updateSettings({ subtopicsPerRound: 13 });
+  assert.equal(engine.state.categorySelection.candidateThemeIndexes.length, Math.min(15, round.themes.length));
+  assert.equal(engine.state.categorySelection.requiredCount, 14);
 });
 
 test('video clips with a separate voice track are wired to it and have the file', () => {
@@ -571,4 +572,29 @@ test('every meme video question points at a clip that actually has an audio trac
   // После пересборки каждый клип стоит ровно один раз: один мем = одна плитка.
   assert.equal(questions.length, new Set(questions.map((q) => q.answerVideo)).size, 'клип не должен повторяться');
   assert.equal(answers.size, 20, `expected 20 distinct memes, got ${answers.size}`);
+});
+
+test('conveyor: one theme more than shots, random order, every theme its own tile', (t) => {
+  const engine = new GameEngine({ roomCode: 'CONVEYOR', onChange() {}, onSound() {} });
+  engine.setPack(pack);
+  engine.handlePlayerJoin('p1', { name: 'Игрок 1' });
+  engine.handlePlayerJoin('p2', { name: 'Игрок 2' });
+  engine.updateSettings({ subtopicsPerRound: 4 });
+  t.after(() => { engine._stopTimer(); clearInterval(engine._tickInterval); });
+  engine.startGame();
+  engine.distributeCategoryAmmo('__host__');
+  const selection = engine.state.categorySelection;
+  // 5 патронов у игрока — 6 тем на выбор, и каждая тема — отдельная плитка.
+  assert.equal(engine.state.categoryAmmoTotalByPlayer.p1, 5);
+  assert.equal(selection.requiredCount, 5);
+  assert.equal(selection.candidateThemeIndexes.length, 6);
+  assert.equal(engine.buildViewFor('p1').categorySelection.themeGroups.length, 6);
+  // Порядок случайный: за несколько перетасовок хотя бы раз не по возрастанию.
+  let shuffled = false;
+  for (let i = 0; i < 20 && !shuffled; i += 1) {
+    engine.updateSettings({ subtopicsPerRound: 4 });
+    const order = engine.state.categorySelection.candidateThemeIndexes;
+    shuffled = order.some((value, index) => index > 0 && value < order[index - 1]);
+  }
+  assert.ok(shuffled, 'темы на конвейере идут в случайном порядке');
 });

@@ -19,15 +19,26 @@ function normalizeVersus(v) {
   };
 }
 
-// Перемешивает пул тем и оставляет на колесе ровно count плиток.
-function pickWheelThemes(pool, count) {
+// Перемешивает пул тем и оставляет на конвейере ровно count плиток в случайном
+// порядке. Если передан familyOf, сначала берём по одной теме из разных семейств
+// («Мемы: …» и «Мемы: …» склеиваются в одну плитку), чтобы плиток было ровно count.
+function pickWheelThemes(pool, count, familyOf = null) {
   const shuffled = [...pool];
   for (let i = shuffled.length - 1; i > 0; i -= 1) {
     const j = Math.floor(Math.random() * (i + 1));
     [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
   }
   const size = Math.max(1, Math.min(count, shuffled.length));
-  return shuffled.slice(0, size).sort((a, b) => a - b);
+  if (!familyOf) return shuffled.slice(0, size);
+  const seen = new Set();
+  const unique = [];
+  const twins = [];
+  for (const index of shuffled) {
+    const family = familyOf(index);
+    if (seen.has(family)) twins.push(index);
+    else { seen.add(family); unique.push(index); }
+  }
+  return [...unique, ...twins].slice(0, size);
 }
 
 export const AVATARS = [
@@ -69,12 +80,13 @@ export const ACHIEVEMENTS = {
   five_wrong: { icon: '🥴', title: 'Пять ошибок — щит выдан' },
   catch_up: { icon: '📈', title: 'Камбэк: бонус отстающему' }
 };
-// Пункт 11: патронов у игрока N+1, категорий на доске 2·патроны−1, выбирается половина (патроны).
+// Пункт 11: патронов у игрока N+1. На конвейере тем на одну больше, чем патронов:
+// 5 патронов — 6 тем на выбор.
 export function playerShotsPerPlayer(subtopicsPerRound) {
   return Math.max(1, Math.floor(Number(subtopicsPerRound) || 5)) + 1;
 }
 export function wheelBoardSize(subtopicsPerRound) {
-  return 2 * playerShotsPerPlayer(subtopicsPerRound) - 1;
+  return playerShotsPerPlayer(subtopicsPerRound) + 1;
 }
 export const CATCH_UP_BONUS = 0.5;
 // Пять ошибок подряд не нужны: счётчик копится, на пятой даётся щит и обнуляется.
@@ -812,13 +824,13 @@ export class GameEngine {
         && selection.selectedThemeIndexes.length === 0) {
         // Меньше выборка — меньше мишеней на колесе: пересобираем поле из пула
         // раунда и раздаём под него боезапас. Уже выбранные темы не трогаем.
-        selection.requiredCount = this.settings.subtopicsPerRound;
+        selection.requiredCount = this._categoryRequiredCount();
         selection.battleStarted = false;
         const fieldPool = selection.fieldPool
           || this.pack?.rounds?.[selection.roundIndex]?.themes?.map((_, index) => index)
           || [];
         selection.fieldPool = fieldPool;
-        selection.candidateThemeIndexes = pickWheelThemes(fieldPool, selection.requiredCount);
+        selection.candidateThemeIndexes = this._pickConveyorThemes(selection.roundIndex, fieldPool, selection.requiredCount);
       }
     }
     if (((partial.nothingPersonalMode !== undefined && partial.nothingPersonalMode !== prevNP) || partial.modifiersPerRound !== undefined) && this.state.phase === 'lobby') {
@@ -1066,6 +1078,22 @@ export class GameEngine {
 
   // --- Старт и ход игры ---
 
+  // Сколько тем выбирается в раунде: с игроками — по числу патронов у игрока (N+1),
+  // в соло — N (весь боезапас у ведущего).
+  _categoryRequiredCount() {
+    const n = Math.max(1, Math.min(MAX_ROUND_THEMES, Math.floor(Number(this.settings.subtopicsPerRound) || 5)));
+    const playersPresent = this.state.players.some((p) => !p.isSpectator);
+    return playersPresent ? Math.min(MAX_ROUND_THEMES, playerShotsPerPlayer(n)) : n;
+  }
+
+  // Конвейер: на одну тему больше, чем патронов, в случайном порядке и по
+  // возможности из разных семейств, чтобы каждая плитка была отдельной темой.
+  _pickConveyorThemes(roundIndex, pool, requiredCount) {
+    const themes = this.pack?.rounds?.[roundIndex]?.themes || [];
+    const familyOf = (index) => String(themes[index]?.name || '').split(':')[0].trim().toLowerCase() || `theme-${index}`;
+    return pickWheelThemes(pool, Math.min(requiredCount + 1, pool.length), familyOf);
+  }
+
   _allocateCategoryAmmo({ soloHost = false } = {}) {
     const playerIds = this.state.players.filter((player) => !player.isSpectator).map((player) => player.id);
     const subtopicsPerRound = Math.max(1, Math.min(MAX_ROUND_THEMES, Math.floor(Number(this.settings.subtopicsPerRound) || 5)));
@@ -1273,8 +1301,6 @@ export class GameEngine {
     // в этом раунде. Весь подходящий пул лежит в fieldPool, а колесо каждый раз
     // перемешивает его заново — так уменьшение выборки сразу уменьшает колесо,
     // и при этом темы не залипают на одни и те же позиции.
-    const playersPresent = this.state.players.some((p) => !p.isSpectator);
-    const boardSize = playersPresent ? wheelBoardSize(this.settings.subtopicsPerRound) : null;
     const wheelTarget = Math.max(1, Math.min(ROUND_THEME_LIMIT, themes.length));
     const spread = [];
     const takenPerFamily = new Map();
@@ -1298,13 +1324,11 @@ export class GameEngine {
       ...spread,
       ...leftovers.slice(0, Math.max(0, wheelTarget - priorityThemeIndexes.length - spread.length))
     ].sort((a, b) => a - b);
-    const requiredCount = playersPresent
-      ? Math.max(1, Math.min(MAX_ROUND_THEMES, playerShotsPerPlayer(this.settings.subtopicsPerRound)))
-      : Math.max(1, Math.min(MAX_ROUND_THEMES, Math.floor(Number(this.settings.subtopicsPerRound) || 5)));
-    // Пул для колеса: всё, что подходит раунду. Колесо берёт из него 
-    // requiredCount штук и перемешивает при каждой настройке.
+    const requiredCount = this._categoryRequiredCount();
+    // Пул для конвейера: всё, что подходит раунду. Конвейер берёт из него
+    // на одну тему больше, чем патронов, и перемешивает при каждой настройке.
     const fieldPool = candidateThemeIndexes;
-    candidateThemeIndexes = pickWheelThemes(fieldPool, Math.min(boardSize || requiredCount, fieldPool.length));
+    candidateThemeIndexes = this._pickConveyorThemes(roundIndex, fieldPool, requiredCount);
     const playerIds = this.state.players.filter((p) => !p.isSpectator).map((p) => p.id);
     const shooters = [...playerIds, '__host__'];
     this.state.categoryAmmoDistributed = false;

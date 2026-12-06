@@ -6,7 +6,7 @@ import { HostNetwork, PlayerNetwork, generateRoomCode, generateHostToken } from 
 import { OUTFIT_SLOTS, OUTFIT_ITEMS, emptyLook, normalizeLook, outfitItem } from './avatar-outfits.js?v=outfit-16';
 import { decodeLookKey, exactLookKey, lookImageUrl, pickLookKey } from './avatar-looks.js?v=pig-looks-1';
 import { hostLookUrl } from './host-looks.js?v=host-looks-3';
-import { GameEngine, AVATARS, COLORS, MODIFIER_CATALOG, ACHIEVEMENTS, SCORE_ZERO_VFX_DURATION_MS, SCORE_ZERO_CHARGE_MS, SCORE_ZERO_PAUSE_MS } from './state.js?v=host-pick-2';
+import { GameEngine, AVATARS, COLORS, MODIFIER_CATALOG, ACHIEVEMENTS, SCORE_ZERO_VFX_DURATION_MS, SCORE_ZERO_CHARGE_MS, SCORE_ZERO_PAUSE_MS } from './state.js?v=conveyor-random-1';
 import { PackBuilderModal } from './editor.js';
 import { startSnow } from './seasonal.js?v=skin-1';
 import { initButtonFx } from './fx.js?v=fx-1';
@@ -25,18 +25,51 @@ function escapeHtml(str) {
 // Каждая лента — бесконечная петля: набор плиток повторяется, пока его хватает
 // на ширину экрана, и удваивается для бесшовного прокручивания.
 const CONVEYOR_SLOT_PX = 192;      // ширина плитки + зазор
-const CONVEYOR_MIN_PER_LOOP = 7;   // столько плиток в одной петле, чтобы лента не пустела
+const CONVEYOR_MIN_PER_LOOP = 12;  // столько плиток в одной петле, чтобы лента не пустела
 function conveyorLanes(tiles) {
   const laneCount = tiles.length <= 7 ? 1 : tiles.length <= 15 ? 2 : 3;
   const lanes = Array.from({ length: laneCount }, () => []);
   tiles.forEach((tile, index) => lanes[index % laneCount].push({ tile, index }));
+  // Порядок одинаковый у всех игроков: генератор засевается набором тем на ленте.
+  const seedOf = (items) => items.reduce((acc, { index, tile }) => {
+    const key = `${index}:${tile?.name || ''}`;
+    for (let i = 0; i < key.length; i += 1) acc = Math.imul(acc ^ key.charCodeAt(i), 16777619) >>> 0;
+    return acc;
+  }, 2166136261);
+  const shuffleWith = (items, rand) => {
+    const out = [...items];
+    for (let i = out.length - 1; i > 0; i -= 1) {
+      const j = Math.floor(rand() * (i + 1));
+      [out[i], out[j]] = [out[j], out[i]];
+    }
+    return out;
+  };
   return lanes.filter((lane) => lane.length).map((items, laneIndex) => {
     const repeats = Math.max(1, Math.ceil(CONVEYOR_MIN_PER_LOOP / items.length));
-    const loop = Array.from({ length: repeats }, () => items).flat();
+    let state = seedOf(items) + laneIndex * 7919;
+    const rand = () => {
+      state = (state + 0x6D2B79F5) >>> 0;
+      let t = state;
+      t = Math.imul(t ^ (t >>> 15), t | 1);
+      t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+    // Каждый круг ленты — свой случайный порядок тем, без одной и той же темы подряд.
+    const loop = [];
+    for (let r = 0; r < repeats; r += 1) {
+      let round = shuffleWith(items, rand);
+      for (let tries = 0; tries < 6 && items.length > 1
+        && (round[0].index === loop.at(-1)?.index || (r === repeats - 1 && round.at(-1).index === loop[0]?.index)); tries += 1) {
+        round = shuffleWith(items, rand);
+      }
+      loop.push(...round);
+    }
     // Ленты едут в разные стороны и с разной скоростью — как цеховые конвейеры.
     const speed = [58, 50, 66][laneIndex % 3];
     const loopPx = loop.length * CONVEYOR_SLOT_PX;
-    return { laneIndex, loop, unique: items.length, loopPx, speed, duration: loopPx / speed, reverse: laneIndex % 2 === 1 };
+    const firstAt = new Map();
+    loop.forEach((item, i) => { if (!firstAt.has(item.index)) firstAt.set(item.index, i); });
+    return { laneIndex, loop, firstAt, loopPx, speed, duration: loopPx / speed, reverse: laneIndex % 2 === 1 };
   });
 }
 
@@ -4043,6 +4076,7 @@ class SvoyaIgraApp {
     const hasPlayers = v.players.some((player) => !player.isSpectator);
     const soloMode = !hasPlayers;
     const canConfigureAmmo = isHost && selection.roundIndex === 0 && !ammoDistributed;
+    const hasShooters = v.players.some((player) => !player.isSpectator);
     const canDistributeAmmo = canConfigureAmmo && hasPlayers;
     const canStartSolo = canConfigureAmmo && soloMode;
     const activeShooterId = selection.activeShooterId;
@@ -4102,9 +4136,9 @@ class SvoyaIgraApp {
             <div class="category-hit-counter"><strong>${count}</strong><span>из ${required}</span></div>
             ${canConfigureAmmo ? `
               <div class="subtopic-slider-setting category-select-ammo-setup">
-                <label for="set-subtopics-per-round">🎯 Тем на конвейере в раунде</label>
-                <input type="range" class="subtopic-count-range" id="set-subtopics-per-round" min="1" max="25" step="1" value="${required}" aria-label="Сколько тем пустить на конвейер в этом раунде">
-                <small>На конвейере будет <output id="set-subtopics-per-round-value">${required}</output> плиток из 25: меньше выборка — меньше мишеней. Боезапас раздаётся на каждый раунд отдельно.</small>
+                <label for="set-subtopics-per-round">🔫 Патронов в раунде: <output id="set-subtopics-per-round-value">${required}</output></label>
+                <input type="range" class="subtopic-count-range" id="set-subtopics-per-round" min="${hasShooters ? 2 : 1}" max="25" step="1" value="${required}" data-shot-offset="${hasShooters ? 1 : 0}" aria-label="Сколько патронов (выбираемых тем) в этом раунде">
+                <small>На конвейере будет <output id="set-conveyor-size-value">${required + 1}</output> тем — на одну больше, чем патронов. Темы каждый раз случайные. Боезапас раздаётся на каждый раунд отдельно.</small>
                 ${soloMode
                   ? `<button type="button" class="btn btn-gold" id="btn-start-category-battle" ${canStartSolo ? '' : 'disabled'}>🎮 Играть соло</button><small class="muted-sm">Весь боезапас этого раунда автоматически достанется ведущему.</small>`
                   : `<button type="button" class="btn btn-gold" id="btn-distribute-ammo" ${canDistributeAmmo ? '' : 'disabled'}>🔫 Раздать патроны</button><small class="muted-sm">Сначала подключите игроков, затем раздайте боезапас.</small>`}
@@ -4158,7 +4192,7 @@ class SvoyaIgraApp {
                 <span class="conveyor-roller left" aria-hidden="true"></span>
                 <div class="conveyor-belt">
                   <div class="conveyor-strip">
-                    ${lane.loop.map((item, i) => renderTile(item, i >= lane.unique)).join('')}
+                    ${lane.loop.map((item, i) => renderTile(item, lane.firstAt.get(item.index) !== i)).join('')}
                     ${lane.loop.map((item) => renderTile(item, true)).join('')}
                   </div>
                 </div>
@@ -6341,9 +6375,13 @@ class SvoyaIgraApp {
     document.getElementById('set-subtopics-per-round')?.addEventListener('input', (e) => {
       const output = document.getElementById('set-subtopics-per-round-value') || document.getElementById('subtopics-per-round-value');
       if (output) output.textContent = String(e.target.value);
+      const size = document.getElementById('set-conveyor-size-value');
+      if (size) size.textContent = String(Number(e.target.value) + 1);
     });
     document.getElementById('set-subtopics-per-round')?.addEventListener('change', (e) => {
-      this.engine?.updateSettings({ subtopicsPerRound: Number(e.target.value) });
+      // Ползунок — в патронах. С игроками у каждого N+1 патрон, поэтому в настройку уходит N.
+      const offset = Number(e.target.dataset.shotOffset) || 0;
+      this.engine?.updateSettings({ subtopicsPerRound: Math.max(1, Number(e.target.value) - offset) });
     });
     document.getElementById('btn-distribute-ammo')?.addEventListener('click', () => {
       this.engine?.distributeCategoryAmmo('__host__');
