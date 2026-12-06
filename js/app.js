@@ -1,6 +1,6 @@
 // Главный контроллер интерфейса «Своя Игра Онлайн» (Ведущий + Игрок + Зритель)
 
-import { sound } from './audio.js?v=oiia-synth-1';
+import { sound } from './audio.js?v=trash-1';
 import { selectUniqueImageQuestions } from './question-frame-rotation.js?v=frame-mixer-deezer-vfx-v2';
 import { HostNetwork, PlayerNetwork, generateRoomCode, generateHostToken } from './network.js?v=host-recovery-20261128';
 import { OUTFIT_SLOTS, OUTFIT_ITEMS, emptyLook, normalizeLook, outfitItem } from './avatar-outfits.js?v=outfit-16';
@@ -2782,7 +2782,7 @@ class SvoyaIgraApp {
     // Окна верхнего уровня; кнопки подсказок летают отдельно, даже внутри карточки вопроса.
     const nodes = [...this.root.querySelectorAll(sel)].filter((el) => !el.parentElement?.closest(sel));
     nodes.push(...this.root.querySelectorAll('.btn-lifeline'));
-    // Всё движение привязано к сетке долей песни (0.4 с): поворотные точки окон и смена света — на долях.
+    // Всё движение привязано к сетке долей песни (0.375 с): поворотные точки окон и смена света — на долях.
     const beat = sound.partyBeat();
     const BEAT = beat.beatMs / 1000;
     const GLOW = 4 * BEAT;   // половина цикла свечения (alternate) — 4 доли
@@ -2794,7 +2794,7 @@ class SvoyaIgraApp {
         const x = Math.sin(i * 12.9898 + k * 78.233) * 43758.5453;
         return x - Math.floor(x);
       };
-      // Полный цикл — 6, 9, 12 или 15 долей (2.4–6 с); треть цикла тоже на доле.
+      // Полный цикл — 6, 9, 12 или 15 долей (2.25–5.6 с); треть цикла тоже на доле.
       const dur = (6 + Math.floor(rnd(0) * 4) * 3) * BEAT;
       el.classList.add('party-flight');
       el.style.setProperty('--fd', `${dur.toFixed(2)}s`);

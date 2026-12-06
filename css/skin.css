@@ -719,12 +719,12 @@ body.party-chaos-active #btn-big-buzzer {
 
 /* Вечеринка: окна летают по экрану (translate, позиции задаёт app.js), поверх — туман. */
 html body.party-chaos-active .party-flight.party-flight {
-  animation: partyFly var(--fd, 4s) ease-in-out infinite, partyGlow var(--gdur, 1.6s) ease-in-out infinite alternate, partyKick var(--kbeat, 0.4s) ease-out infinite;
+  animation: partyFly var(--fd, 4s) ease-in-out infinite, partyGlow var(--gdur, 1.5s) ease-in-out infinite alternate, partyKick var(--kbeat, 0.375s) ease-out infinite;
   animation-delay: var(--fdelay, 0s), var(--gdelay, 0s), var(--kdelay, 0s);
   filter: blur(0.3px) saturate(1.2);
   opacity: 0.95;
 }
-/* Удар на каждой доле песни (0.4 с = 150 BPM, задаёт app.js): окно чуть приподнимается и опадает. */
+/* Удар на каждой доле песни (0.375 с = 160 BPM, задаёт app.js): окно чуть приподнимается и опадает. */
 @keyframes partyKick {
   0% { scale: 1.035; }
   100% { scale: 1; }
@@ -743,7 +743,7 @@ html body.party-chaos-active .party-flight.party-flight {
 }
 /* Игровая область медленно поворачивается; чат и фиксированные окна не трогаем. */
 html body.party-chaos-active .studio-stage {
-  animation: partyTilt var(--tdur, 11.2s) ease-in-out infinite alternate;
+  animation: partyTilt var(--tdur, 10.5s) ease-in-out infinite alternate;
   animation-delay: var(--tdelay, 0s);
   transform-origin: 50% 40%;
 }
