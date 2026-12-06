@@ -1,0 +1,116 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { GameEngine, MODIFIER_CATALOG, HIDDEN_MODIFIER_IDS } from '../js/state.js';
+
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const pack = JSON.parse(fs.readFileSync(path.join(root, 'packs/friends-party.json'), 'utf8'));
+
+function makeEngine(t) {
+  const engine = new GameEngine({ roomCode: 'TEST', onChange() {}, onSound() {} });
+  engine.setPack(pack);
+  engine.handlePlayerJoin('p1', { name: 'Игрок 1' });
+  engine.handlePlayerJoin('p2', { name: 'Игрок 2' });
+  t.after(() => { engine._stopTimer(); clearInterval(engine._tickInterval); clearTimeout(engine._cellPreviewTimeout); });
+  engine.startGame();
+  engine.state.chooserId = 'p1';
+  engine.state.phase = 'board';
+  return engine;
+}
+
+test('варды: по два на раунд, не на ячейках с пакостью и не на тематических', (t) => {
+  const engine = makeEngine(t);
+  engine.state.runtimeWards.forEach((grid, rIdx) => {
+    let count = 0;
+    grid.forEach((row, tIdx) => row.forEach((isWard, qIdx) => {
+      if (!isWard) return;
+      count += 1;
+      assert.equal(engine.state.runtimeModifiers[rIdx][tIdx][qIdx], null, 'на ячейке варда нет пакости');
+      assert.equal(engine.pack.rounds[rIdx].themes[tIdx].questions[qIdx].type, 'normal');
+    }));
+    assert.ok(count <= 2, `в раунде не больше двух вардов (найдено ${count})`);
+  });
+});
+
+test('варды: показывают пакости только из квадрата 3×3, без самой ячейки, до 5 штук', (t) => {
+  const engine = makeEngine(t);
+  const rIdx = 0;
+  // Очищаем раунд и расставляем пакости вокруг (1,1)
+  engine.state.runtimeModifiers[rIdx] = engine.state.runtimeModifiers[rIdx].map((row) => row.map(() => null));
+  engine.state.runtimeModifiers[rIdx][0][0] = 'mud_screen';
+  engine.state.runtimeModifiers[rIdx][1][2] = 'upside_down';
+  engine.state.runtimeModifiers[rIdx][2][1] = 'score_steal';
+  engine.state.runtimeModifiers[rIdx][1][1] = 'cursed_mark'; // сама ячейка: не показываем
+  engine.state.runtimeModifiers[rIdx][4][4] = 'voice_chipmunk'; // далеко: не показываем
+  const items = engine._wardRevealItems(rIdx, 1, 1);
+  const kinds = items.map((it) => it.modifierId).sort();
+  assert.deepEqual(kinds, ['mud_screen', 'score_steal', 'upside_down'].sort());
+  assert.ok(items.every((it) => it.icon && it.title));
+  assert.ok(items.length <= 5);
+});
+
+test('варды: выбор вопроса с вардом ведёт в ward_reveal, а не сразу к вопросу', (t) => {
+  const engine = makeEngine(t);
+  const rIdx = 0;
+  engine.state.runtimeModifiers[rIdx] = engine.state.runtimeModifiers[rIdx].map((row) => row.map(() => null));
+  engine.state.runtimeWards[rIdx] = engine.state.runtimeWards[rIdx].map((row) => row.map(() => false));
+  engine.state.runtimeWards[rIdx][1][1] = true;
+  engine.state.runtimeModifiers[rIdx][0][1] = 'upside_down';
+  engine.selectCell('p1', 1, 1);
+  assert.equal(engine.state.phase, 'cell_preview');
+  engine._afterCellPreview(true);
+  assert.equal(engine.state.phase, 'ward_reveal');
+  assert.equal(engine.state.wardReveal.actorId, 'p1');
+  assert.equal(engine.state.wardReveal.items.length, 1);
+  // Другой игрок не может подтвердить
+  assert.equal(engine.ackWardReveal('p2'), false);
+  assert.equal(engine.state.phase, 'ward_reveal');
+  // Выбравший подтверждает — дальше вопрос (с пакостью — сначала её выбор)
+  assert.equal(engine.ackWardReveal('p1'), true);
+  assert.notEqual(engine.state.phase, 'ward_reveal');
+  assert.equal(engine.state.wardReveal, null);
+});
+
+test('варды: игрок видит список только себе, остальные — что смотрят', (t) => {
+  const engine = makeEngine(t);
+  engine.state.phase = 'ward_reveal';
+  engine.state.wardReveal = { actorId: 'p1', items: [{ icon: '🍄', title: 'Грязь', themeName: 'Т', cost: 100, modifierId: 'mud_screen' }], seq: 1 };
+  const own = engine.buildViewFor('p1');
+  const other = engine.buildViewFor('p2');
+  const host = engine.buildViewFor('__host__');
+  assert.equal(own.wardReveal.items.length, 1);
+  assert.equal(host.wardReveal.items.length, 1);
+  assert.equal(other.wardReveal.items, null, 'чужой игрок список не видит');
+  assert.equal(other.wardReveal.actorId, 'p1');
+});
+
+test('варды: метка на доске видна только ведущему (игроки узнают о ней по клику)', (t) => {
+  const engine = makeEngine(t);
+  engine.state.runtimeWards[0][0][0] = true;
+  const hostView = engine.buildViewFor('__host__');
+  const playerView = engine.buildViewFor('p2');
+  assert.equal(hostView.board.themes[0].cells[0].ward, true);
+  assert.equal(playerView.board.themes[0].cells[0].ward, undefined);
+});
+
+test('ведущий стреляет последним: порядок после старта и смены стартера', (t) => {
+  const engine = makeEngine(t);
+  const order = ['p1', 'p2', '__host__'];
+  assert.deepEqual(engine._orderShooters(order, 'p2'), ['p2', 'p1', '__host__'], 'ведущий в конце после поворота');
+  assert.deepEqual(engine._orderShooters(order, 'p1'), ['p1', 'p2', '__host__']);
+  assert.deepEqual(engine._orderShooters(['__host__'], '__host__'), ['__host__'], 'соло: только ведущий');
+});
+
+test('ведущий не может стать стартером, пока у игроков есть патроны', (t) => {
+  const engine = makeEngine(t);
+  engine.state.phase = 'category_select';
+  engine.state.categorySelection = { turnPlayerIds: ['p1', 'p2', '__host__'], starterPlayerId: 'p1', battleStarted: false, roundIndex: 0, selectedThemeIndexes: [], candidateThemeIndexes: [0, 1, 2], requiredCount: 3 };
+  engine.state.categoryAmmoDistributed = true;
+  engine.state.categoryAmmoTotalByPlayer = { p1: 2, p2: 2, __host__: 1 };
+  engine.state.categoryAmmoUsedByPlayer = { p1: 0, p2: 0, __host__: 0 };
+  assert.equal(engine.setCategoryStarter('__host__', '__host__'), false);
+  assert.equal(engine.setCategoryStarter('__host__', 'p2'), true);
+  assert.deepEqual(engine.state.categorySelection.turnPlayerIds, ['p2', 'p1', '__host__']);
+});

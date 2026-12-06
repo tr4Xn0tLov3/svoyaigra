@@ -366,14 +366,16 @@ test('each shooter spends their full per-round magazine before the next shooter 
   assert.equal(engine._getActiveCategoryShooter(selection), 'p2');
   engine.shootCategory('p2', selection.candidateThemeIndexes[0]);
   engine.shootCategory('p2', selection.candidateThemeIndexes[1]);
-  assert.equal(engine._getActiveCategoryShooter(selection), '__host__');
-  engine.shootCategory('__host__', selection.candidateThemeIndexes[2]);
+  // Ведущий стреляет последним: после игроков очередь у p1, ведущий в конце.
   assert.equal(engine._getActiveCategoryShooter(selection), 'p1');
+  engine.shootCategory('p1', selection.candidateThemeIndexes[2]);
   engine.shootCategory('p1', selection.candidateThemeIndexes[3]);
-  assert.equal(selection.selectedThemeIndexes.length, 4);
+  assert.equal(engine._getActiveCategoryShooter(selection), '__host__');
+  engine.shootCategory('__host__', selection.candidateThemeIndexes[4]);
+  assert.equal(selection.selectedThemeIndexes.length, 5);
   engine.confirmCategorySelection('__host__');
   assert.equal(engine.state.phase, 'board');
-  assert.equal(engine.state.selectedThemeIndexesByRound[1].length, 4);
+  assert.equal(engine.state.selectedThemeIndexesByRound[1].length, 5);
 
   engine._beginCategorySelection(2);
   selection = engine.state.categorySelection;

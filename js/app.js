@@ -234,6 +234,7 @@ class SvoyaIgraApp {
     this.chatBubbles = new Map();
     this.chatBubbleTimers = new Map();
     this.categorySkipChoiceOpen = false;
+    this.categoryPassChoiceOpen = false;
 
     this.view = null;
     // Голос отсчёта предзагружаем на старте: к первому вопросу файлы уже в кэше.
@@ -1883,6 +1884,9 @@ class SvoyaIgraApp {
         break;
       case 'WIPE_MUD_SCREEN':
         this.engine.wipeMudScreen(playerId, Number(msg.erasedPercent));
+        break;
+      case 'WARD_ACK':
+        this.engine.ackWardReveal(playerId);
         break;
       case 'SLOT_ACTION':
         this.engine.slotAction(playerId, String(msg.slotAction || ''), Number(msg.amount));
@@ -3723,7 +3727,7 @@ class SvoyaIgraApp {
   _getStageTitle(v) {
     if (v.phase === 'lobby') return `Лобби · ${v.packMeta?.title || 'Ожидание'}`;
     if (v.phase === 'category_select') return `Выбор подтем · ${v.categorySelection?.roundName || 'Раунд'}`;
-    if (v.phase === 'board' || v.phase === 'cell_preview' || v.phase === 'question' || v.phase === 'cat_select' || v.phase === 'auction' || v.phase === 'nothing_personal' || v.phase === 'slot_machine') {
+    if (v.phase === 'board' || v.phase === 'cell_preview' || v.phase === 'question' || v.phase === 'cat_select' || v.phase === 'auction' || v.phase === 'nothing_personal' || v.phase === 'slot_machine' || v.phase === 'ward_reveal') {
       return v.board?.name || 'Раунд';
     }
     if (v.phase.startsWith('final_')) return 'ФИНАЛЬНЫЙ РАУНД';
@@ -3755,6 +3759,8 @@ class SvoyaIgraApp {
         return this._renderNothingPersonalStage(v);
       case 'slot_machine':
         return this._renderSlotMachineStage(v);
+      case 'ward_reveal':
+        return this._renderWardRevealStage(v);
       case 'cat_select':
         return this._renderCatSelectStage(v);
       case 'auction':
@@ -3968,7 +3974,9 @@ class SvoyaIgraApp {
       const player = id === '__host__' ? { name: 'Ведущий' } : v.players.find((item) => item.id === id);
       return player ? `<option value="${escapeHtml(id)}" ${id === selectedStarterId ? 'selected' : ''}>${escapeHtml(player.name)}</option>` : '';
     }).join('');
-    const canUndo = isHost && selection.battleStarted && count > 0;
+    const canUndo = isHost && selection.battleStarted && (count > 0 || (Number(selection.undoCount) || 0) > 0);
+    const canPassShot = isHost && selection.battleStarted && activeShooterId === '__host__' && count < required
+      && v.players.some((player) => !player.isSpectator);
     const canStart = isHost && selection.battleStarted && count >= 1;
     const canSkip = isHost && selection.battleStarted && count < required;
     const hostAmmo = Number(v.categoryAmmoTotalByPlayer?.__host__) || 0;
@@ -4069,6 +4077,7 @@ class SvoyaIgraApp {
           <div class="category-select-note">${!selection.battleStarted ? 'Выбор начнётся после раздачи патронов.' : count === 0 ? 'Выберите хотя бы одну подтему, чтобы начать.' : `Выбрано ${count} из ${required} · можно начать в любой момент.`}</div>
           ${isHost ? selection.battleStarted ? `
             <div class="category-action-buttons">
+              ${canPassShot ? '<button type="button" class="btn btn-secondary" id="btn-pass-category-shot">🎁 Передать свой патрон</button>' : ''}
               <button type="button" class="btn btn-secondary" id="btn-undo-category-shot" ${canUndo ? '' : 'disabled'}>↶ Отменить последний выстрел</button>
               ${canSkip ? '<button type="button" class="btn btn-secondary" id="btn-skip-category-select">⏭️ Пропустить</button>' : ''}
               <button type="button" class="btn btn-gold btn-lg" id="btn-confirm-categories" ${canStart ? '' : 'disabled'}>Начать раунд${count ? ` · ${count} ${count === 1 ? 'подтема' : count < 5 ? 'подтемы' : 'подтем'}` : ''} →</button>
@@ -4086,6 +4095,19 @@ class SvoyaIgraApp {
                   : `<p class="category-starter-picker">Первым стреляет: <strong>${escapeHtml(selectedStarterName)}</strong>.</p>`}
                 <button type="button" class="btn btn-gold btn-lg full-w" id="btn-start-category-battle">⚔️ Начать битву</button>
               ` : '<div class="waiting-note">Ждём сигнала ведущего…</div>'}
+            </section>
+          </div>
+        ` : ''}
+        ${isHost && this.categoryPassChoiceOpen ? `
+          <div class="modal-backdrop" id="category-pass-backdrop">
+            <section class="modal-card" role="dialog" aria-modal="true" aria-labelledby="category-pass-title">
+              <div class="modal-header"><h3 id="category-pass-title">🎁 Кому отдать свой патрон?</h3></div>
+              <p class="muted-sm">Получатель стреляет сразу, один дополнительный выстрел. Общее число выстрелов раунда не меняется.</p>
+              <div class="btn-row wrap">
+                ${v.players.filter((player) => !player.isSpectator && (selection.turnPlayerIds || []).includes(player.id)).map((player) => `
+                  <button type="button" class="btn btn-gold" data-pass-shot-to="${escapeHtml(player.id)}">${escapeHtml(player.name)}</button>`).join('')}
+                <button type="button" class="btn btn-ghost" id="btn-pass-cancel">Отмена</button>
+              </div>
             </section>
           </div>
         ` : ''}
@@ -4210,6 +4232,7 @@ class SvoyaIgraApp {
                 else if (cell.hostHintType === 'auction') secretIcons += '🔨';
                 else if (cell.hostHintType === 'noRisk') secretIcons += '🛡️';
               }
+              if (cell.ward) secretIcons += '👁️';
               return `
                 <button type="button"
                   class="si-price-cell ${cell.selected ? 'selected-preview' : ''} ${canClickCells && !cell.selected ? 'clickable' : 'readonly'}"
@@ -4276,6 +4299,36 @@ class SvoyaIgraApp {
 
   // Барабан слот-машины: три колонки символов. Анимация прокрутки — только при
   // первом показе результата (по seq), чтобы повторные перерисовки не дёргали барабан.
+  _renderWardRevealStage(v) {
+    const wr = v.wardReveal;
+    if (!wr) return '';
+    const actor = v.players.find((p) => p.id === wr.actorId);
+    const name = actor ? actor.name : 'Ведущий';
+    const canAct = this.role === 'host' || (this.role === 'player' && !this.isSpectator && wr.actorId === this.playerId);
+    const items = Array.isArray(wr.items) ? wr.items : null;
+    let body;
+    if (!items) {
+      body = `<p class="waiting-note">${escapeHtml(name)} смотрит пакости рядом с вопросом…</p>`;
+    } else if (items.length === 0) {
+      body = '<p class="muted-sm">Рядом с этим вопросом пакостей нет.</p>';
+    } else {
+      body = `<ul class="ward-list">${items.map((it) => `
+        <li><span class="ward-icon" aria-hidden="true">${escapeHtml(it.icon || '😈')}</span>
+          <span><strong>${escapeHtml(it.title)}</strong> · ${escapeHtml(it.themeName)} · ${formatScore(it.cost)}</span></li>`).join('')}</ul>`;
+    }
+    const action = canAct && items
+      ? '<div class="slot-actions"><button class="btn btn-gold btn-lg" data-ward-ack>👁️ Понятно, к вопросу</button></div>'
+      : (canAct ? '' : `<p class="waiting-note">Ждём, пока ${escapeHtml(name)} посмотрит…</p>`);
+    return `
+      <div class="special-event-card ward-card tone-amber">
+        <div class="panel-tag">👁️ ВАРД</div>
+        <h2>Что рядом с этим вопросом</h2>
+        <p class="special-sub">Пакости в квадрате 3×3 вокруг вопроса, до 5 штук</p>
+        ${body}
+        ${action}
+      </div>`;
+  }
+
   _renderSlotMachineStage(v) {
     const ss = v.slotState;
     if (!ss) return '';
@@ -6227,6 +6280,20 @@ class SvoyaIgraApp {
     document.getElementById('btn-undo-category-shot')?.addEventListener('click', () => {
       this.engine?.undoLastCategoryShot('__host__');
     });
+    document.getElementById('btn-pass-category-shot')?.addEventListener('click', () => {
+      this.categoryPassChoiceOpen = true;
+      this.render();
+    });
+    document.getElementById('btn-pass-cancel')?.addEventListener('click', () => {
+      this.categoryPassChoiceOpen = false;
+      this.render();
+    });
+    document.querySelectorAll('[data-pass-shot-to]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        this.categoryPassChoiceOpen = false;
+        this.engine?.passCategoryShot('__host__', btn.dataset.passShotTo);
+      });
+    });
     document.getElementById('btn-skip-category-select')?.addEventListener('click', () => {
       this.categorySkipChoiceOpen = true;
       this.render();
@@ -6340,6 +6407,14 @@ class SvoyaIgraApp {
 
     document.querySelectorAll('[data-skip-modifier]').forEach((btn) => {
       btn.addEventListener('click', () => { this.engine?.skipModifier('__host__'); });
+    });
+
+    // Вард: подтверждает выбравший вопрос (или ведущий)
+    document.querySelectorAll('[data-ward-ack]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        if (this.role === 'host') this.engine?.ackWardReveal('__host__');
+        else this._act('WARD_ACK');
+      });
     });
 
     // Слот-машина: ставку, прокрутку и отказ шлёт только выбравший

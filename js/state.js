@@ -4,6 +4,10 @@ import { normalizeLook } from './avatar-outfits.js?v=outfit-16';
 
 // Максимум тем в раунде: пак может отдавать 25 плиток на колесо.
 const MAX_ROUND_THEMES = 25;
+// Варды: метки на вопросах. Игрок, открывший вопрос с вардом, видит до 5 пакостей
+// в квадрате 3×3 вокруг вопроса (сам вопрос в центре).
+const WARDS_PER_ROUND = 2;
+const WARD_REVEAL_LIMIT = 5;
 // Поле колеса в раунде может вмещать до 40 тем (пак растёт); выбор ведущего — по-прежнему до 25.
 const ROUND_THEME_LIMIT = 40;
 
@@ -226,6 +230,8 @@ export class GameEngine {
       selectedThemeIndexesByRound: [],
       playedCells: [],
       runtimeModifiers: [], // [roundIdx][themeIdx][qIdx] = null | 'nothing_personal'
+      runtimeWards: [], // [roundIdx][themeIdx][qIdx] = true | false
+      wardReveal: null, // { actorId, items, seq } на фазе ward_reveal
       players: [],
       spectatorsCount: 0,
       chooserId: null,
@@ -440,6 +446,51 @@ export class GameEngine {
 
       return grid;
     });
+    this.state.runtimeWards = this._placeWards();
+  }
+
+  // Варды ставятся на обычные вопросы без пакости, по WARDS_PER_ROUND на раунд.
+  _placeWards() {
+    return this.pack.rounds.map((r, rIdx) => {
+      const grid = r.themes.map((t) => t.questions.map(() => false));
+      const mods = this.state.runtimeModifiers?.[rIdx] || [];
+      const cells = [];
+      r.themes.forEach((t, tIdx) => t.questions.forEach((q, qIdx) => {
+        if (!mods[tIdx]?.[qIdx] && q.type === 'normal') cells.push([tIdx, qIdx]);
+      }));
+      for (let i = cells.length - 1; i > 0; i -= 1) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [cells[i], cells[j]] = [cells[j], cells[i]];
+      }
+      for (const [ti, qi] of cells.slice(0, WARDS_PER_ROUND)) grid[ti][qi] = true;
+      return grid;
+    });
+  }
+
+  // Пакости в квадрате 3×3 вокруг вопроса (сам вопрос не входит), до WARD_REVEAL_LIMIT.
+  _wardRevealItems(rIdx, themeIndex, qIndex) {
+    const round = this.pack?.rounds?.[rIdx];
+    const mods = this.state.runtimeModifiers?.[rIdx] || [];
+    const items = [];
+    for (let dt = -1; dt <= 1; dt += 1) {
+      for (let dq = -1; dq <= 1; dq += 1) {
+        if (!dt && !dq) continue;
+        const t = themeIndex + dt;
+        const q = qIndex + dq;
+        const theme = round?.themes?.[t];
+        const question = theme?.questions?.[q];
+        const kind = mods[t]?.[q] || null;
+        if (!question || !kind || HIDDEN_MODIFIER_IDS.has(kind) || !MODIFIER_CATALOG[kind]) continue;
+        items.push({
+          themeName: theme.name,
+          cost: this._getEffectiveCellCost(rIdx, q, question.cost),
+          modifierId: kind,
+          icon: MODIFIER_CATALOG[kind].icon,
+          title: MODIFIER_CATALOG[kind].shortName || MODIFIER_CATALOG[kind].title
+        });
+      }
+    }
+    return items.slice(0, WARD_REVEAL_LIMIT);
   }
 
   // Режим бойни: на выбранные темы приходятся две трети клеток с пакостями,
@@ -789,12 +840,16 @@ export class GameEngine {
     if (!this.state.categoryAmmoDistributed) return false;
     const eligibleStarter = (id) => (Number(this.state.categoryAmmoTotalByPlayer[id]) || 0)
       > (Number(this.state.categoryAmmoUsedByPlayer[id]) || 0);
-    const starterId = eligibleStarter(cs.starterPlayerId)
+    let starterId = eligibleStarter(cs.starterPlayerId)
       ? cs.starterPlayerId
       : (cs.turnPlayerIds || []).find(eligibleStarter);
+    // Если стартером выбран ведущий, а у игроков есть патроны, начинает первый игрок.
+    if (starterId === '__host__') {
+      const playerStarter = (cs.turnPlayerIds || []).find((id) => id !== '__host__' && eligibleStarter(id));
+      if (playerStarter) starterId = playerStarter;
+    }
     if (!starterId) return false;
-    const starterIndex = cs.turnPlayerIds.indexOf(starterId);
-    if (starterIndex > 0) cs.turnPlayerIds = [...cs.turnPlayerIds.slice(starterIndex), ...cs.turnPlayerIds.slice(0, starterIndex)];
+    cs.turnPlayerIds = this._orderShooters(cs.turnPlayerIds || [], starterId);
     cs.starterPlayerId = starterId;
     cs.battleStarted = true;
     this._banner(hasPlayers ? '⚔️ Патроны заряжены. Да начнётся битва!' : '🕹️ Соло-режим: весь боезапас у ведущего. Да начнётся битва!', 'gold');
@@ -912,6 +967,7 @@ export class GameEngine {
       round.themes.push(copy);
       this.state.playedCells[roundIndex].push(copy.questions.map(() => false));
       this.state.runtimeModifiers[roundIndex].push(copy.questions.map((q) => q.modifier || null));
+      this.state.runtimeWards?.[roundIndex]?.push(copy.questions.map(() => false));
     }
     const themes = round.themes;
     let candidateThemeIndexes = themes.map((_, index) => index);
@@ -988,6 +1044,7 @@ export class GameEngine {
       shotsByPlayer,
       ammoTotalByPlayer: Object.fromEntries(shooters.map((id) => [id, Number(this.state.categoryAmmoTotalByPlayer[id]) || 0])),
       shotActorIds: [],
+      undoStack: [], // 'shot' | 'pass' — порядок действий ведущего для отмены
       lastShotThemeIndex: null,
       shotSeq: 0,
       turnPlayerIds: shooters,
@@ -1002,6 +1059,14 @@ export class GameEngine {
     }
   }
 
+  // Ведущий стреляет последним: игроки идут по кругу от стартера, ведущий в конце.
+  _orderShooters(order, starterId) {
+    const players = order.filter((id) => id !== '__host__');
+    const index = players.indexOf(starterId);
+    const rotated = index > 0 ? [...players.slice(index), ...players.slice(0, index)] : players;
+    return order.includes('__host__') ? [...rotated, '__host__'] : rotated;
+  }
+
   setCategoryStarter(actorId, starterId) {
     const cs = this.state.categorySelection;
     if (actorId !== '__host__' || this.state.phase !== 'category_select' || !cs || cs.battleStarted) return false;
@@ -1009,7 +1074,10 @@ export class GameEngine {
     const index = order.indexOf(starterId);
     if (index < 0 || (Number(this.state.categoryAmmoTotalByPlayer?.[starterId]) || 0)
       <= (Number(this.state.categoryAmmoUsedByPlayer?.[starterId]) || 0)) return false;
-    cs.turnPlayerIds = [...order.slice(index), ...order.slice(0, index)];
+    // Ведущий не может стартовать, пока у игроков есть патроны.
+    if (starterId === '__host__' && order.some((id) => id !== '__host__'
+      && (Number(this.state.categoryAmmoTotalByPlayer?.[id]) || 0) > (Number(this.state.categoryAmmoUsedByPlayer?.[id]) || 0))) return false;
+    cs.turnPlayerIds = this._orderShooters(order, starterId);
     cs.starterPlayerId = starterId;
     this._emit();
     return true;
@@ -1080,6 +1148,8 @@ export class GameEngine {
     cs.shotsByPlayer[actorId] = ammoUsed + 1;
     cs.shotActorIds ||= [];
     cs.shotActorIds.push(actorId);
+    cs.undoStack ||= [];
+    cs.undoStack.push('shot');
     cs.lastShotThemeIndex = target;
     cs.shotSeq += 1;
     this._sound('categoryShot');
@@ -1112,7 +1182,21 @@ export class GameEngine {
 
   undoLastCategoryShot(actorId) {
     const cs = this.state.categorySelection;
-    if (actorId !== '__host__' || this.state.phase !== 'category_select' || !cs || !cs.selectedThemeIndexes.length) return;
+    if (actorId !== '__host__' || this.state.phase !== 'category_select' || !cs) return;
+    cs.undoStack ||= [];
+    const last = cs.undoStack.pop();
+    if (last === 'pass') {
+      // Отмена передачи: патрон возвращается ведущему, у получателя его забираем.
+      const targetId = cs.passTargetIds?.pop();
+      if (targetId) {
+        this.state.categoryAmmoTotalByPlayer[targetId] = Math.max(0, (Number(this.state.categoryAmmoTotalByPlayer[targetId]) || 0) - 1);
+        this.state.categoryAmmoTotalByPlayer.__host__ = (Number(this.state.categoryAmmoTotalByPlayer.__host__) || 0) + 1;
+      }
+      cs.shotSeq += 1;
+      this._emit();
+      return;
+    }
+    if (last !== 'shot' || !cs.selectedThemeIndexes.length) return;
     cs.selectedThemeIndexes.pop();
     const shooterId = cs.shotActorIds?.pop();
     if (shooterId) {
@@ -1122,6 +1206,32 @@ export class GameEngine {
     cs.lastShotThemeIndex = cs.selectedThemeIndexes.at(-1) ?? null;
     cs.shotSeq += 1;
     this._emit();
+  }
+
+  // Ведущий, когда очередь дошла до него, может отдать свой патрон игроку вместо выстрела.
+  // Получатель получает +1 патрон и стреляет сразу; общее число выстрелов раунда не меняется.
+  passCategoryShot(actorId, targetId) {
+    const cs = this.state.categorySelection;
+    if (actorId !== '__host__' || this.state.phase !== 'category_select' || !cs || !cs.battleStarted || !this.state.categoryAmmoDistributed) return false;
+    if (this._getActiveCategoryShooter(cs) !== '__host__') return false;
+    if (cs.selectedThemeIndexes.length >= cs.requiredCount) return false;
+    if (targetId === '__host__' || !(cs.turnPlayerIds || []).includes(targetId)) return false;
+    const target = this.state.players.find((player) => player.id === targetId && !player.isSpectator);
+    if (!target) return false;
+    const hostRemaining = (Number(this.state.categoryAmmoTotalByPlayer.__host__) || 0)
+      - (Number(this.state.categoryAmmoUsedByPlayer.__host__) || 0);
+    if (hostRemaining <= 0) return false;
+    // Патрон переносится: у ведущего магазин уменьшается, у получателя растёт; сумма не меняется.
+    this.state.categoryAmmoTotalByPlayer.__host__ -= 1;
+    this.state.categoryAmmoTotalByPlayer[targetId] = (Number(this.state.categoryAmmoTotalByPlayer[targetId]) || 0) + 1;
+    cs.passTargetIds ||= [];
+    cs.passTargetIds.push(targetId);
+    cs.undoStack ||= [];
+    cs.undoStack.push('pass');
+    cs.shotSeq += 1;
+    this._banner(`🎁 Ведущий отдал свой патрон: ${target.name} стреляет ещё раз`, 'gold');
+    this._emit();
+    return true;
   }
 
   confirmCategorySelection(actorId) {
@@ -1183,8 +1293,10 @@ export class GameEngine {
       themeName: theme.name,
       nominalCost: effectiveCellCost,
       question,
-      modifier: cellModifier
+      modifier: cellModifier,
+      pickedBy: actorId
     };
+    const hasWard = Boolean(this.state.runtimeWards?.[rIdx]?.[themeIndex]?.[qIndex]);
 
     // Короткая пауза на табло: подсвечиваем выбранную ячейку, не показывая таймеров/индикаторов.
     this._stopTimer();
@@ -1194,10 +1306,46 @@ export class GameEngine {
     clearTimeout(this._cellPreviewTimeout);
     this._cellPreviewTimeout = setTimeout(() => {
       if (this.state.phase !== 'cell_preview' || this.state.activeCell !== activeCell) return;
-      // Если на вопросе висит пакость — сначала разыгрываем выбор жертвы.
-      if (cellModifier && MODIFIER_CATALOG[cellModifier] && !HIDDEN_MODIFIER_IDS.has(cellModifier)) this._enterModifierPhase(cellModifier);
-      else this._proceedToCellQuestion();
+      this._afterCellPreview(hasWard);
     }, 850);
+  }
+
+  _afterCellPreview(hasWard) {
+    const cell = this.state.activeCell;
+    if (!cell) return;
+    // Вард: сначала показываем пакости рядом, потом всё остальное.
+    if (hasWard) {
+      this._enterWardReveal();
+      return;
+    }
+    const cellModifier = cell.modifier;
+    // Если на вопросе висит пакость — сначала разыгрываем выбор жертвы.
+    if (cellModifier && MODIFIER_CATALOG[cellModifier] && !HIDDEN_MODIFIER_IDS.has(cellModifier)) this._enterModifierPhase(cellModifier);
+    else this._proceedToCellQuestion();
+  }
+
+  _enterWardReveal() {
+    const cell = this.state.activeCell;
+    if (!cell) return;
+    this._stopTimer();
+    this.state.phase = 'ward_reveal';
+    this.state.wardReveal = {
+      actorId: cell.pickedBy || this.state.chooserId || '__host__',
+      items: this._wardRevealItems(cell.roundIndex, cell.themeIndex, cell.qIndex),
+      seq: (this.state.wardReveal?.seq || 0) + 1
+    };
+    this._banner('👁️ Вард: рядом с вопросом есть пакости', 'amber');
+    this._emit();
+  }
+
+  // Выбравший вопрос (или ведущий) смотрит пакости и переходит к вопросу.
+  ackWardReveal(actorId) {
+    const wr = this.state.wardReveal;
+    if (this.state.phase !== 'ward_reveal' || !wr) return false;
+    if (actorId !== '__host__' && actorId !== wr.actorId) return false;
+    this.state.wardReveal = null;
+    this._afterCellPreview(false);
+    return true;
   }
 
   // --- Весёлые пакостные модификаторы («Ничего личного», «Кляп», «Грязь», «Перевёртыш» и др.) ---
@@ -3017,7 +3165,8 @@ export class GameEngine {
                 played: Boolean(s.playedCells[s.roundIndex]?.[tIdx]?.[qIdx]),
                 selected: s.phase === 'cell_preview' && s.activeCell?.roundIndex === s.roundIndex && s.activeCell?.themeIndex === tIdx && s.activeCell?.qIndex === qIdx,
                 hostHintType: isHost ? q.type : undefined,
-                hostHintModifier: isHost ? mod : undefined
+                hostHintModifier: isHost ? mod : undefined,
+                ward: isHost ? Boolean(s.runtimeWards?.[s.roundIndex]?.[tIdx]?.[qIdx]) : undefined
               };
             })
           };
@@ -3199,6 +3348,7 @@ export class GameEngine {
         shotSeq: s.categorySelection.shotSeq,
         turnPlayerIds: [...(s.categorySelection.turnPlayerIds || [])],
         shotsByPlayer: { ...(s.categorySelection.shotsByPlayer || {}) },
+        undoCount: (s.categorySelection.undoStack || []).length,
         ammoTotalByPlayer: Object.fromEntries((s.categorySelection.turnPlayerIds || []).map((id) => [id, Number(s.categoryAmmoTotalByPlayer?.[id]) || 0])),
         ammoUsedByPlayer: Object.fromEntries((s.categorySelection.turnPlayerIds || []).map((id) => [id, Number(s.categoryAmmoUsedByPlayer?.[id]) || 0])),
         ammoRemainingByPlayer: Object.fromEntries((s.categorySelection.turnPlayerIds || []).map((id) => [id, Math.max(0, (Number(s.categoryAmmoTotalByPlayer?.[id]) || 0) - (Number(s.categoryAmmoUsedByPlayer?.[id]) || 0))])),
@@ -3227,6 +3377,9 @@ export class GameEngine {
       board: currentRoundBoard,
       modifierState: s.modifierState,
       slotState: s.slotState ? { ...s.slotState } : null,
+      wardReveal: s.wardReveal ? (viewerId === '__host__' || viewerId === s.wardReveal.actorId
+        ? { ...s.wardReveal }
+        : { actorId: s.wardReveal.actorId, items: null, seq: s.wardReveal.seq }) : null,
       cursedMark: s.cursedMark ? { ...s.cursedMark } : null,
       activeCurse: s.activeCurse ? {
         ...s.activeCurse,
