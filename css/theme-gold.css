@@ -695,21 +695,13 @@ html .btn-lifeline.used-now {
 }
 html .btn-lifeline:disabled { box-shadow: none; filter: saturate(0.4); }
 
-/* Новогодний фон: еловые ветки с золотыми игрушками и огоньками по углам,
-   тёмная середина под интерфейс. Классическая тема остаётся с волнами. */
+/* Новогодний фон (от пользователя): ночная снежная глушь, луна, горы,
+   ели и уютный домик. Картинка уже тёмная, поэтому затемнение не нужно. */
 html:root.theme-newyear,
 html:root.theme-newyear body {
-  background: #0a0706 url('../assets/skin/newyear-gold-bg.jpg') center / cover no-repeat fixed;
+  background: #0b0a14 url('../assets/skin/newyear-cabin-bg.jpg') center bottom / cover no-repeat fixed;
 }
-/* Мягкая виньетка к центру, чтобы панели читались поверх веток */
-html:root.theme-newyear body::before {
-  background:
-    radial-gradient(ellipse 34% 20% at 18% 7%, rgba(8, 6, 5, 0.78), transparent 100%),
-    radial-gradient(ellipse 22% 14% at 86% 7%, rgba(8, 6, 5, 0.6), transparent 100%),
-    radial-gradient(ellipse 55% 50% at 50% 48%, rgba(10, 7, 6, 0.55), transparent 75%),
-    radial-gradient(closest-side, rgba(255, 176, 64, 0.07), transparent) 12% 88% / 50vmax 50vmax no-repeat,
-    radial-gradient(closest-side, rgba(255, 176, 64, 0.06), transparent) 92% 12% / 44vmax 44vmax no-repeat;
-}
+html:root.theme-newyear body::before { background: none; animation: none; }
 html:root.theme-newyear .brand-logo h1,
 html:root.theme-newyear .brand-logo .subtitle {
   text-shadow: 0 2px 4px rgba(0, 0, 0, 0.95), 0 0 18px rgba(0, 0, 0, 0.9), 0 0 36px rgba(0, 0, 0, 0.7);
