@@ -8,7 +8,7 @@ import { decodeLookKey, exactLookKey, lookImageUrl, pickLookKey } from './avatar
 import { hostLookUrl } from './host-looks.js?v=host-looks-3';
 import { GameEngine, AVATARS, COLORS, MODIFIER_CATALOG, ACHIEVEMENTS, SCORE_ZERO_VFX_DURATION_MS, SCORE_ZERO_CHARGE_MS, SCORE_ZERO_PAUSE_MS } from './state.js?v=party-all-1';
 import { PackBuilderModal } from './editor.js';
-import { startSnow } from './seasonal.js?v=skin-1';
+import { startSnow, startLiveScene } from './seasonal.js?v=live-2';
 import { initButtonFx } from './fx.js?v=fx-1';
 import { REALTIME_WS_URL } from './config.js';
 import { VoiceMesh, VoiceRoom, isSupported as voiceSupported, unsupportedReason as voiceUnsupportedReason } from './voice.js?v=voice-fix-2';
@@ -6944,5 +6944,6 @@ class SvoyaIgraApp {
 window.addEventListener('DOMContentLoaded', () => {
   window.__svoyaIgraApp = new SvoyaIgraApp();
   startSnow();
+  startLiveScene(); // встаёт перед снегом: снег падает поверх сцены
   initButtonFx();
 });

@@ -73,3 +73,52 @@ export function startSnow(count = 90) {
   };
   requestAnimationFrame(frame);
 }
+
+// Живой новогодний фон: картинка с домиком плюс анимированные слои поверх —
+// свечение луны, дым из трубы, мерцающие окна, туман, звёзды и падающие звёзды.
+// Слои лежат внутри сцены того же размера, что и картинка (cover, прижата к низу),
+// поэтому всегда совпадают с нарисованными луной, трубой и окнами.
+const NY_WINDOWS = [
+  // x, y — центр окна в % от картинки; w, h — размер свечения; d — задержка мерцания
+  [12.0, 62.2, 2.0, 3.4, 0.0], [14.1, 61.8, 1.5, 2.9, 1.3], [19.0, 61.8, 1.5, 2.9, 0.6],
+  [23.4, 61.8, 1.5, 2.9, 2.1], [22.1, 63.4, 1.5, 4.0, 0.9], [12.4, 56.5, 1.3, 2.6, 1.7],
+  [22.7, 55.8, 1.3, 2.6, 0.3]
+];
+
+export function startLiveScene() {
+  const root = document.documentElement;
+  if (root.dataset.liveScene === 'on') return;
+  if (!root.classList.contains('theme-newyear')) return;
+  root.dataset.liveScene = 'on';
+
+  const scene = document.createElement('div');
+  scene.className = 'ny-scene';
+  scene.setAttribute('aria-hidden', 'true');
+
+  const stars = [];
+  // Звёзды только в небе: левая треть (кроме луны) и центр над горами.
+  let seed = 7;
+  const rnd = () => ((seed = (seed * 9301 + 49297) % 233280) / 233280);
+  for (let i = 0; i < 34; i++) {
+    let x, y;
+    do { x = 2 + rnd() * 96; y = 1 + rnd() * 30; }
+    while ((x < 26 && y < 26) || (x > 64 && x < 96 && y > 16));
+    const size = rnd() < 0.18 ? 3 : (rnd() < 0.5 ? 2 : 1.4);
+    stars.push(`<i style="left:${x.toFixed(2)}%;top:${y.toFixed(2)}%;--s:${size}px;--d:${(rnd() * 6).toFixed(2)}s;--t:${(2.6 + rnd() * 3.4).toFixed(2)}s"></i>`);
+  }
+
+  scene.innerHTML = `
+    <div class="ny-scene-inner">
+      <span class="ny-stars">${stars.join('')}</span>
+      <span class="ny-shooting ny-shooting-1"></span>
+      <span class="ny-shooting ny-shooting-2"></span>
+      <span class="ny-moon-glow"></span>
+      <span class="ny-fog ny-fog-mountain"></span>
+      <span class="ny-fog ny-fog-mountain ny-fog-b"></span>
+      <span class="ny-smoke">${'<i></i>'.repeat(8)}</span>
+      ${NY_WINDOWS.map(([x, y, w, h, d]) => `<span class="ny-window" style="left:${x}%;top:${y}%;width:${w}%;height:${h}%;--d:${d}s"></span>`).join('')}
+      <span class="ny-cabin-glow"></span>
+      <span class="ny-fog ny-fog-ground"></span>
+    </div>`;
+  document.body.prepend(scene);
+}
