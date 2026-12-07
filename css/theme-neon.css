@@ -354,3 +354,24 @@ html:root .toast {
   box-shadow: -8px 4px 20px -10px rgba(255, 50, 70, 0.41), 0 12px 30px rgba(0, 0, 0, 0.5);
 }
 html:root .modal-backdrop { background: rgba(6, 5, 9, 0.74); }
+
+/* ---------- Лобби и игровые сцены: стекло, прозрачность ~70% ---------- */
+html:root .players-top-dock {
+  background:
+    radial-gradient(60% 140% at 0% 100%, rgba(239, 59, 75, 0.05), transparent 60%),
+    radial-gradient(60% 140% at 100% 0%, rgba(93, 114, 255, 0.05), transparent 60%),
+    linear-gradient(180deg, rgba(31, 28, 37, 0.3), rgba(23, 21, 26, 0.3));
+  backdrop-filter: blur(14px) saturate(130%);
+  -webkit-backdrop-filter: blur(14px) saturate(130%);
+}
+html:root .lobby-stage-card,
+html:root .special-event-card,
+html:root .final-stage-card,
+html:root .podium-stage-card {
+  background:
+    radial-gradient(90% 70% at 0% 100%, rgba(239, 59, 75, 0.06), transparent 60%),
+    radial-gradient(90% 70% at 100% 0%, rgba(93, 114, 255, 0.06), transparent 60%),
+    linear-gradient(180deg, rgba(34, 30, 42, 0.3), rgba(17, 15, 22, 0.3));
+  backdrop-filter: blur(16px) saturate(130%);
+  -webkit-backdrop-filter: blur(16px) saturate(130%);
+}
