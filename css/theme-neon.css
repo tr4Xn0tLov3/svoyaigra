@@ -343,14 +343,27 @@ html .si-price-cell.clickable:hover {
     linear-gradient(180deg, #1e1a25, #141219) padding-box,
     linear-gradient(90deg, rgba(240, 85, 100, 0.6) 0%, rgba(140, 125, 180, 0.35) 55%, rgba(120, 135, 255, 0.55) 100%) border-box;
   border-color: transparent;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05), -4px 0 12px -6px rgba(255, 60, 76, 0.4), 4px 0 12px -6px rgba(110, 125, 255, 0.35), 0 8px 18px rgba(0, 0, 0, 0.45);
-  color: #f0606d;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05), 0 6px 16px rgba(0, 0, 0, 0.4);
+  color: #e35c69;
+  text-shadow: 0 2px 6px rgba(0, 0, 0, 0.7);
 }
 html .si-price-cell.played {
   background: rgba(10, 9, 12, 0.6);
   border: 1px solid rgba(255, 255, 255, 0.04);
   box-shadow: inset 0 3px 10px rgba(0, 0, 0, 0.6);
 }
+/* Без свечения: выбранная клетка и клетка с вардом выделяются рамкой и заливкой, без ореола и пульса */
+html .si-price-cell.selected-preview,
+html .si-price-cell.selected-preview:disabled {
+  animation: none;
+  border: 2px solid #d2414f;
+  background: linear-gradient(160deg, #2a1a26, #1a1520);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05), 0 6px 16px rgba(0, 0, 0, 0.4);
+  color: #f2eef8;
+  text-shadow: 0 2px 6px rgba(0, 0, 0, 0.7);
+}
+html .si-price-cell.has-ward { box-shadow: inset 0 0 0 1px rgba(227, 87, 99, 0.45), 0 6px 16px rgba(0, 0, 0, 0.4); }
+html .si-price-cell .ward-cell-mark { filter: none; }
 html:root .si-theme-cell { border-left-color: var(--nn-red); }
 
 /* ---------- Поля ---------- */
