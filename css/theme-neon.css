@@ -38,39 +38,26 @@ html.theme-newyear body {
   --text-main: #ecebf2;
   --text-muted: #9a96a8;
 
-  /* Тёмные кнопки: чёрное стекло, рамка серо-лавандовая */
-  --bb-btn-fill: linear-gradient(180deg, #1c1923 0%, #100e15 100%);
-  --bb-btn-fill-hi: linear-gradient(180deg, #252130 0%, #15131c 100%);
-  --bb-btn-edge: linear-gradient(100deg, rgba(175, 165, 210, 0.34) 0%, rgba(120, 112, 160, 0.2) 50%, rgba(160, 150, 210, 0.36) 100%);
-  --bb-btn-edge-hi: linear-gradient(100deg, rgba(255, 90, 104, 0.6) 0%, rgba(160, 130, 220, 0.4) 50%, rgba(110, 125, 255, 0.65) 100%);
-  --bb-btn-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05), 0 8px 22px rgba(0, 0, 0, 0.45);
-  --bb-btn-shadow-hi: inset 0 1px 0 rgba(255, 255, 255, 0.07), -6px 4px 16px -8px rgba(255, 60, 80, 0.55), 6px -2px 16px -8px rgba(90, 110, 255, 0.55), 0 10px 24px rgba(0, 0, 0, 0.5);
+  /* Тёмные кнопки: стекло + сияние как в прошлом дизайне (красный слева, синий справа) */
+  --bb-sheen: linear-gradient(180deg, rgba(255, 255, 255, 0.11) 0%, rgba(255, 255, 255, 0.035) 48%, rgba(255, 255, 255, 0) 52%, rgba(255, 255, 255, 0.025) 100%);
+  --bb-btn-fill: var(--bb-sheen), radial-gradient(70px 140% at 0% 60%, rgba(255, 50, 67, 0.34), rgba(230, 45, 60, 0.1) 55%, transparent 100%), radial-gradient(60px 130% at 100% 40%, rgba(100, 115, 255, 0.16), transparent 100%), linear-gradient(180deg, rgba(30, 26, 40, 0.86) 0%, rgba(14, 12, 20, 0.9) 100%);
+  --bb-btn-fill-hi: var(--bb-sheen), radial-gradient(56px 130% at 0% 55%, rgba(255, 70, 85, 0.42), rgba(255, 50, 67, 0.12) 60%, transparent 100%), radial-gradient(60px 130% at 100% 40%, rgba(110, 125, 255, 0.24), transparent 100%), linear-gradient(180deg, rgba(40, 34, 52, 0.88) 0%, rgba(18, 15, 26, 0.92) 100%);
+  --bb-btn-ring: radial-gradient(90px 150% at 0% 65%, #ff5260 0%, rgba(240, 85, 98, 0.85) 45%, transparent 100%), radial-gradient(80px 150% at 100% 35%, #6f80ff 0%, rgba(110, 125, 255, 0.7) 45%, transparent 100%), linear-gradient(0deg, rgba(226, 85, 97, 0.9) 0%, rgba(226, 85, 97, 0.35) 18%, rgba(226, 85, 97, 0) 34%), linear-gradient(180deg, rgba(255, 255, 255, 0.28) 0%, rgba(255, 255, 255, 0) 40%), linear-gradient(90deg, rgba(120, 100, 130, 0.35) 0%, rgba(110, 105, 150, 0.3) 60%, rgba(130, 135, 200, 0.45) 100%);
+  --bb-btn-ring-hi: radial-gradient(90px 140% at 0% 60%, #ff5a68 0%, rgba(255, 90, 104, 0.9) 45%, transparent 100%), radial-gradient(80px 140% at 100% 35%, #8190ff 0%, rgba(125, 140, 255, 0.8) 45%, transparent 100%), linear-gradient(0deg, #f05f6b 0%, rgba(240, 95, 107, 0) 26%), linear-gradient(180deg, rgba(255, 255, 255, 0.4) 0%, rgba(255, 255, 255, 0) 40%), linear-gradient(90deg, rgba(150, 120, 140, 0.5) 0%, rgba(130, 125, 175, 0.45) 60%, rgba(150, 160, 230, 0.6) 100%);
+  --bb-btn-edge: var(--bb-btn-ring);
+  --bb-btn-edge-hi: var(--bb-btn-ring-hi);
+  --bb-btn-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06), inset 0 -3px 6px -3px rgba(255, 80, 95, 0.28), -6px 0 15px -5px rgba(255, 45, 62, 0.52), 6px 0 15px -6px rgba(95, 110, 255, 0.42), 0 10px 24px rgba(0, 0, 0, 0.5);
+  --bb-btn-shadow-hi: inset 0 1px 0 rgba(255, 255, 255, 0.09), -5px 0 17px -4px rgba(255, 60, 76, 0.62), 5px 0 17px -5px rgba(110, 125, 255, 0.55), 0 6px 14px -7px rgba(255, 80, 95, 0.7), 0 12px 26px rgba(0, 0, 0, 0.55);
 
-  /* Главная кнопка: тёмно-красное стекло, рамка красный → фиолетовый */
-  --bb-gold-fill: linear-gradient(90deg, #4a111b 0%, #2a0f16 45%, #1a1222 100%);
-  --bb-gold-edge: linear-gradient(90deg, #ff4655 0%, rgba(255, 85, 105, 0.6) 35%, rgba(170, 115, 230, 0.55) 75%, #a77dff 100%);
-  --bb-gold-shadow: inset 0 1px 0 rgba(255, 200, 210, 0.12), -10px 8px 24px -12px rgba(255, 50, 70, 0.75), 0 0 16px rgba(255, 60, 80, 0.2), 0 10px 24px rgba(0, 0, 0, 0.45);
-  --bb-gold-shadow-hi: inset 0 1px 0 rgba(255, 210, 220, 0.18), -12px 8px 30px -10px rgba(255, 60, 80, 0.9), 10px -4px 24px -12px rgba(150, 110, 255, 0.6), 0 0 22px rgba(255, 60, 80, 0.3), 0 12px 28px rgba(0, 0, 0, 0.5);
+  /* Главная: красное стекло с сильным ореолом (как прошлый «литой» вариант), уходит в фиолетовый справа */
+  --bb-gold-sheen: linear-gradient(180deg, rgba(255, 255, 255, 0.22) 0%, rgba(255, 255, 255, 0.07) 46%, rgba(255, 255, 255, 0) 52%, rgba(255, 255, 255, 0.04) 100%);
+  --bb-gold-fill: var(--bb-gold-sheen), linear-gradient(90deg, rgba(232, 44, 62, 0.62) 0%, rgba(176, 30, 58, 0.55) 52%, rgba(112, 56, 196, 0.55) 100%);
+  --bb-gold-fill-hi: var(--bb-gold-sheen), linear-gradient(90deg, rgba(248, 58, 76, 0.74) 0%, rgba(196, 38, 70, 0.66) 52%, rgba(128, 70, 220, 0.66) 100%);
+  --bb-gold-ring: linear-gradient(180deg, rgba(255, 255, 255, 0.55) 0%, rgba(255, 255, 255, 0) 45%), linear-gradient(90deg, #ff5a68 0%, #ff8c9b 38%, #c19bff 74%, #8a8cff 100%);
+  --bb-gold-edge: var(--bb-gold-ring);
+  --bb-gold-shadow: inset 0 1px 0 rgba(255, 225, 232, 0.4), inset 0 0 14px rgba(255, 110, 130, 0.22), 0 0 4px 1px rgba(255, 82, 96, 0.8), -4px 0 14px 3px rgba(245, 45, 62, 0.5), 6px 0 16px 1px rgba(130, 100, 255, 0.4), 0 0 28px 8px rgba(215, 35, 50, 0.24), 0 0 56px 12px rgba(160, 40, 90, 0.12);
+  --bb-gold-shadow-hi: inset 0 1px 0 rgba(255, 235, 240, 0.5), inset 0 0 16px rgba(255, 120, 140, 0.3), 0 0 5px 1px rgba(255, 82, 96, 0.9), -5px 0 16px 4px rgba(250, 55, 71, 0.6), 7px 0 18px 2px rgba(140, 110, 255, 0.5), 0 0 32px 9px rgba(220, 40, 55, 0.3), 0 0 62px 14px rgba(170, 40, 100, 0.15);
 }
-
-/* ---------- Фон ---------- */
-html:root,
-html:root body {
-  background: #0a090d url('../assets/skin/neon-waves-bg.jpg') center / cover no-repeat fixed;
-}
-html:root body::before {
-  background:
-    radial-gradient(closest-side, rgba(239, 59, 75, 0.08), transparent) 8% 85% / 50vmax 50vmax no-repeat,
-    radial-gradient(closest-side, rgba(93, 114, 255, 0.08), transparent) 94% 12% / 46vmax 46vmax no-repeat,
-    radial-gradient(ellipse at 50% 40%, rgba(10, 9, 13, 0) 0%, rgba(10, 9, 13, 0.35) 70%, rgba(10, 9, 13, 0.7) 100%);
-}
-/* Новогодняя тема оставляет выбранный пользователем фон с домиком */
-html:root.theme-newyear,
-html:root.theme-newyear body {
-  background: #0b0a14 url('../assets/skin/newyear-cabin-bg.jpg') center bottom / cover no-repeat fixed;
-}
-html:root.theme-newyear[data-live-scene="on"] body { background: #0b0a14; }
-html:root.theme-newyear body::before { background: none; }
 
 /* ---------- Текст ---------- */
 html:root .brand-logo h1 { color: #f3f2f8; }
@@ -139,50 +126,102 @@ html:root.theme-newyear .panel-tag {
 }
 .hero-chip .ui-icon { color: var(--nn-red-hi); }
 
-/* ---------- Кнопки ---------- */
+/* ---------- Кнопки: стекло ----------
+   Заливка полупрозрачная с бликом и размытием фона, рамка — отдельным
+   кольцом ::before (маска), чтобы градиент рамки не просвечивал сквозь стекло. */
+html:root .btn { isolation: isolate; }
+html:root .btn-secondary,
+html:root.theme-newyear .btn-secondary,
+html:root .btn-ghost,
+html:root .btn-tiny-outline,
+html:root .btn-icon,
 html:root .btn-gold,
 html:root.theme-newyear .btn-gold,
 html:root .btn-primary,
-html:root.theme-newyear .btn-primary,
-html .buzzer-btn.ready:not(.gagged-buzzer),
-html .btn-tiny.gold-active,
-html .tab-chip.active,
-html .btn-lifeline.used-now {
-  color: #fff;
-  text-shadow: none;
+html:root.theme-newyear .btn-primary {
+  border: 0;
+  backdrop-filter: blur(14px) saturate(140%);
+  -webkit-backdrop-filter: blur(14px) saturate(140%);
 }
-html:root .btn-gold:hover:not(:disabled),
-html:root.theme-newyear .btn-gold:hover:not(:disabled),
-html:root .btn-primary:hover:not(:disabled),
-html:root.theme-newyear .btn-primary:hover:not(:disabled) {
-  background: linear-gradient(90deg, #5e1522 0%, #35121c 45%, #22172e 100%) padding-box, var(--bb-gold-edge) border-box;
+html:root .btn-secondary,
+html:root.theme-newyear .btn-secondary,
+html:root .btn-ghost,
+html:root .btn-tiny-outline,
+html:root .btn-icon {
+  background: var(--bb-btn-fill) padding-box;
+  color: #dcd9e8;
+  box-shadow: var(--bb-btn-shadow);
+}
+html:root .btn-secondary:hover:not(:disabled),
+html:root.theme-newyear .btn-secondary:hover:not(:disabled),
+html:root .btn-ghost:hover:not(:disabled),
+html:root .btn-tiny-outline:hover:not(:disabled),
+html:root .btn-icon:hover:not(:disabled) {
+  background: var(--bb-btn-fill-hi) padding-box;
   color: #fff;
+  box-shadow: var(--bb-btn-shadow-hi);
 }
 html:root .btn-gold,
 html:root.theme-newyear .btn-gold,
 html:root .btn-primary,
 html:root.theme-newyear .btn-primary {
-  font-weight: 600;
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
+  background: var(--bb-gold-fill) padding-box;
+  color: #fff;
+  text-shadow: 0 1px 2px rgba(60, 0, 12, 0.45);
+  box-shadow: var(--bb-gold-shadow);
 }
+html:root .btn-gold:hover:not(:disabled),
+html:root.theme-newyear .btn-gold:hover:not(:disabled),
+html:root .btn-primary:hover:not(:disabled),
+html:root.theme-newyear .btn-primary:hover:not(:disabled) {
+  background: var(--bb-gold-fill-hi) padding-box;
+  color: #fff;
+  box-shadow: var(--bb-gold-shadow-hi);
+}
+/* Кольцо-рамка */
+html:root .btn-secondary::before,
+html:root .btn-ghost::before,
+html:root .btn-tiny-outline::before,
+html:root .btn-icon::before,
+html:root .btn-gold::before,
+html:root .btn-primary::before {
+  content: '';
+  display: block;
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  padding: var(--bb-ring-w, 1.5px);
+  background: var(--bb-btn-ring);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  pointer-events: none;
+  transition: opacity 0.16s ease;
+}
+html:root .btn-gold::before,
+html:root .btn-primary::before { --bb-ring-w: 2px; background: var(--bb-gold-ring); }
+html:root .btn-secondary:hover:not(:disabled)::before,
+html:root .btn-ghost:hover:not(:disabled)::before,
+html:root .btn-tiny-outline:hover:not(:disabled)::before,
+html:root .btn-icon:hover:not(:disabled)::before { background: var(--bb-btn-ring-hi); }
+html:root .btn:disabled::before { opacity: 0.5; }
+
 html:root .menu-play-button { font-weight: 600; font-size: 1.25rem; }
-.menu-play-button .play-icon { color: var(--nn-pink); width: 26px !important; height: 26px !important; }
+.menu-play-button .play-icon { color: var(--nn-pink); width: 26px !important; height: 26px !important; filter: drop-shadow(0 0 6px rgba(255, 140, 170, 0.6)); }
 .menu-play-button .arrow-icon { display: none !important; }
 .menu-builder-link .dice-icon svg rect { fill: #b8adf0; }
 .menu-builder-link .dice-icon svg circle { fill: #2a2246; }
 
-html:root .btn-secondary,
-html:root.theme-newyear .btn-secondary,
-html:root .btn-ghost,
-html:root .btn-icon,
+html .btn-tiny.gold-active,
+html .tab-chip.active,
+html .buzzer-btn.ready:not(.gagged-buzzer),
+html .btn-lifeline.used-now { color: #fff; text-shadow: 0 1px 2px rgba(60, 0, 12, 0.45); }
 html .btn-tiny:not(.gold-active),
 html .room-code-btn,
 html .tab-chip:not(.active),
 html .room-chat-toggle,
-html .home-back-button {
-  color: #dcd9e8;
-}
+html .home-back-button { color: #dcd9e8; }
 html:root .btn-tiny-outline { color: var(--nn-red-hi); }
 html:root .btn-link { color: var(--nn-red-hi); }
 

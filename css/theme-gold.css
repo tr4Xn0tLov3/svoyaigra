@@ -44,15 +44,15 @@ html.theme-newyear body {
 /* ---------- Фон: чёрный бархат с золотыми волнами ---------- */
 html:root,
 html:root body {
-  background: #070608 url('../assets/skin/gold-waves-bg.jpg') center / cover no-repeat fixed;
+  background: #090605 url('../assets/skin/gold-waves-bg.jpg') center / cover no-repeat fixed;
   color: var(--bb-text);
 }
 html:root body::before {
   inset: 0;
   background:
-    radial-gradient(closest-side, rgba(255, 64, 80, 0.09), transparent) 12% 88% / 50vmax 50vmax no-repeat,
-    radial-gradient(closest-side, rgba(255, 64, 80, 0.07), transparent) 92% 12% / 44vmax 44vmax no-repeat,
-    radial-gradient(ellipse at 50% 40%, rgba(7, 6, 8, 0) 0%, rgba(7, 6, 8, 0.35) 70%, rgba(7, 6, 8, 0.7) 100%);
+    radial-gradient(closest-side, rgba(255, 176, 64, 0.09), transparent) 12% 88% / 50vmax 50vmax no-repeat,
+    radial-gradient(closest-side, rgba(255, 176, 64, 0.07), transparent) 92% 12% / 44vmax 44vmax no-repeat,
+    radial-gradient(ellipse at 50% 40%, rgba(9, 6, 5, 0) 0%, rgba(9, 6, 5, 0.35) 70%, rgba(9, 6, 5, 0.7) 100%);
   animation: bbGlowDrift 30s ease-in-out infinite alternate;
 }
 @keyframes bbGlowDrift {
