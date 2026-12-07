@@ -107,50 +107,17 @@ export function startLiveScene() {
     stars.push(`<i style="left:${x.toFixed(2)}%;top:${y.toFixed(2)}%;--s:${size}px;--d:${(rnd() * 6).toFixed(2)}s;--t:${(2.6 + rnd() * 3.4).toFixed(2)}s"></i>`);
   }
 
-  // Блёстки на снегу: нижняя часть картинки (сугробы).
-  const glints = [];
-  for (let i = 0; i < 26; i++) {
-    const x = 2 + rnd() * 96;
-    const y = 72 + rnd() * 26;
-    glints.push(`<i style="left:${x.toFixed(2)}%;top:${y.toFixed(2)}%;--d:${(rnd() * 9).toFixed(2)}s;--t:${(4 + rnd() * 5).toFixed(2)}s;--s:${(0.5 + rnd() * 0.6).toFixed(2)}"></i>`);
-  }
-  // Гирлянда по карнизу домика: разноцветные лампочки, мигают волной.
-  const bulbColors = ['#ffcf5a', '#ff5a5a', '#5ad1ff', '#7dff8a', '#ff9df0'];
-  const bulbs = [];
-  const BULBS = 22;
-  for (let i = 0; i < BULBS; i++) {
-    const t = i / (BULBS - 1);
-    const x = 8.7 + t * (26.0 - 8.7);
-    const y = 58.95 + Math.sin(t * Math.PI * 6) * 0.25; // лёгкий провис между крючками
-    bulbs.push(`<i style="left:${x.toFixed(2)}%;top:${y.toFixed(2)}%;--c:${bulbColors[i % bulbColors.length]};--d:${(i * 0.18).toFixed(2)}s"></i>`);
-  }
-  // Облака: полупрозрачные клубы плывут по небу, часть проходит перед луной.
-  const clouds = [
-    // top %, ширина % сцены, длительность s, начальная фаза (0..1), прозрачность, тип формы
-    [9, 26, 140, 0.18, 0.75, 'a'],
-    [15, 20, 110, 0.62, 0.6, 'b'],
-    [4, 30, 170, 0.45, 0.5, 'b'],
-    [22, 24, 125, 0.9, 0.45, 'a'],
-    [12, 18, 95, 0.05, 0.55, 'c']
-  ].map(([top, w, dur, phase, op, kind]) => `<span class="ny-cloud-track" style="top:${top}%;--dur:${dur}s;--delay:${(-dur * phase).toFixed(1)}s"><i class="ny-cloud ny-cloud-${kind}" style="width:${w}%;--op:${op}"></i></span>`).join('');
-
   scene.innerHTML = `
     <div class="ny-scene-inner">
       <span class="ny-stars">${stars.join('')}</span>
       <span class="ny-shooting ny-shooting-1"></span>
       <span class="ny-shooting ny-shooting-2"></span>
-      <span class="ny-moon-rays"></span>
       <span class="ny-moon-glow"></span>
-      <span class="ny-moon-halo"></span>
-      <span class="ny-sleigh"></span>
-      ${clouds}
       <span class="ny-fog ny-fog-mountain"></span>
       <span class="ny-fog ny-fog-mountain ny-fog-b"></span>
       <span class="ny-smoke">${'<i></i>'.repeat(8)}</span>
       ${NY_WINDOWS.map(([x, y, w, h, d]) => `<span class="ny-window" style="left:${x}%;top:${y}%;width:${w}%;height:${h}%;--d:${d}s"></span>`).join('')}
       <span class="ny-cabin-glow"></span>
-      <span class="ny-garland">${bulbs.join('')}</span>
-      <span class="ny-glints">${glints.join('')}</span>
       <span class="ny-fog ny-fog-ground"></span>
     </div>`;
   document.body.prepend(scene);
