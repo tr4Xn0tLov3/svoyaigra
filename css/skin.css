@@ -32,7 +32,7 @@
 html, body {
   background:
     var(--steel-noise),
-    linear-gradient(180deg, #191511 0%, #080604 100%);
+    linear-gradient(180deg, #151317 0%, #060507 100%);
   background-attachment: fixed;
 }
 
@@ -44,9 +44,9 @@ body::before {
   z-index: 0;
   pointer-events: none;
   background:
-    radial-gradient(closest-side, rgba(227, 178, 87, 0.13), transparent) 30% 40% / 46vmax 46vmax no-repeat,
-    radial-gradient(closest-side, rgba(187,164,123, 0.11), transparent) 72% 62% / 52vmax 52vmax no-repeat,
-    radial-gradient(closest-side, rgba(227, 178, 87, 0.06), transparent) 55% 92% / 38vmax 38vmax no-repeat;
+    radial-gradient(closest-side, rgba(227, 87, 99, 0.13), transparent) 30% 40% / 46vmax 46vmax no-repeat,
+    radial-gradient(closest-side, rgba(217, 93, 103, 0.11), transparent) 72% 62% / 52vmax 52vmax no-repeat,
+    radial-gradient(closest-side, rgba(227, 87, 99, 0.06), transparent) 55% 92% / 38vmax 38vmax no-repeat;
   animation: skinDrift 42s ease-in-out infinite alternate;
   will-change: transform;
 }
@@ -101,7 +101,7 @@ h1, h2, .brand-logo h1, .glass-panel h2 {
   background:
     var(--steel-noise),
     linear-gradient(180deg, rgba(50,44,38, 0.97), rgba(24,20,17, 0.98));
-  border: 1px solid rgba(217, 164, 65, 0.16);
+  border: 1px solid rgba(217, 65, 78, 0.16);
   border-radius: var(--radius-lg);
   box-shadow: var(--shadow-studio);
 }
@@ -109,7 +109,7 @@ h1, h2, .brand-logo h1, .glass-panel h2 {
   content: '';
   position: absolute;
   inset: 5px;
-  border: 1px solid rgba(217, 164, 65, 0.07);
+  border: 1px solid rgba(217, 65, 78, 0.07);
   border-radius: calc(var(--radius-lg) - 5px);
   pointer-events: none;
   background:
@@ -125,8 +125,8 @@ h1, h2, .brand-logo h1, .glass-panel h2 {
   font-weight: 800;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: #17110a;
-  background: linear-gradient(180deg, #f1cb7c, #c48a31);
+  color: #100e13;
+  background: linear-gradient(180deg, #ee626e, #c62f3b);
   border: 0;
   border-radius: 2px;
   padding: 3px 12px;
@@ -166,12 +166,12 @@ h1, h2, .brand-logo h1, .glass-panel h2 {
 
 /* Основная кнопка: латунь */
 .btn-gold {
-  background: linear-gradient(180deg, #f3cf82 0%, #d9a04a 100%);
-  color: #17110a;
+  background: linear-gradient(180deg, #f0616d 0%, #d94a56 100%);
+  color: #100e13;
   text-shadow: none;
-  box-shadow: inset 0 2px 0 rgba(255, 250, 225, 0.55), inset 0 -3px 0 rgba(90, 55, 12, 0.5);
+  box-shadow: inset 0 2px 0 rgba(234, 232, 248, 0.55), inset 0 -3px 0 rgba(47, 35, 67, 0.5);
 }
-.btn-gold:hover:not(:disabled) { background: linear-gradient(180deg, #f8d990 0%, #e2ab57 100%); }
+.btn-gold:hover:not(:disabled) { background: linear-gradient(180deg, #f55c69 0%, #e25763 100%); }
 
 /* Вторичная: тёмная сталь */
 .btn-secondary {
@@ -179,24 +179,24 @@ h1, h2, .brand-logo h1, .glass-panel h2 {
   color: var(--text-main);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1), inset 0 -2px 0 rgba(0, 0, 0, 0.4);
 }
-.btn-secondary:hover:not(:disabled) { color: #ffe2a0; }
+.btn-secondary:hover:not(:disabled) { color: #beb5ea; }
 
 .btn-primary {
-  background: linear-gradient(180deg, #72654f, #3e3327);
-  color: #fcf9f5;
+  background: linear-gradient(180deg, #9c252f, #312d38);
+  color: #f7f7fa;
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), inset 0 -2px 0 rgba(0, 0, 0, 0.4);
 }
 
 .btn-ghost {
   background: transparent;
   color: var(--text-muted);
-  box-shadow: inset 0 0 0 1px rgba(217, 164, 65, 0.25);
+  box-shadow: inset 0 0 0 1px rgba(217, 65, 78, 0.25);
 }
 
 /* --- Поля ввода --- */
 input, textarea, select {
-  background: #110e0b;
-  border: 1px solid rgba(217, 164, 65, 0.2);
+  background: #0e0d0f;
+  border: 1px solid rgba(217, 65, 78, 0.2);
   border-radius: var(--radius-sm);
   color: var(--text-main);
   box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.5);
@@ -204,13 +204,13 @@ input, textarea, select {
 input:focus, textarea:focus, select:focus {
   outline: none;
   border-color: var(--gold);
-  box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.5), 0 0 0 2px rgba(227, 178, 87, 0.16);
+  box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.5), 0 0 0 2px rgba(227, 87, 99, 0.16);
 }
 
-::selection { background: rgba(227, 178, 87, 0.35); color: #fff; }
+::selection { background: rgba(227, 87, 99, 0.35); color: #fff; }
 ::-webkit-scrollbar { width: 10px; height: 10px; }
-::-webkit-scrollbar-track { background: #0b0907; }
-::-webkit-scrollbar-thumb { background: linear-gradient(#5a4a2c, #2f2715); border-radius: 6px; border: 2px solid #0b0907; }
+::-webkit-scrollbar-track { background: #09080a; }
+::-webkit-scrollbar-thumb { background: linear-gradient(#6d1920, #201c28); border-radius: 6px; border: 2px solid #09080a; }
 
 /* ==========================================================================
    НОВОГОДНЯЯ ТЕМА: полночный лес, иней, тёплые огоньки гирлянды, снег.
@@ -219,15 +219,15 @@ input:focus, textarea:focus, select:focus {
 
 html.theme-newyear,
 html.theme-newyear body {
-  --bg-deep: #0a0806;
-  --bg-studio: #16120d;
-  --cell-border: rgba(239,230,215, 0.2);
-  --gold: #f2c46b;
-  --gold-strong: #b98530;
-  --gold-glow: rgba(242, 196, 107, 0.2);
+  --bg-deep: #080709;
+  --bg-studio: #110f14;
+  --cell-border: rgba(223, 220, 234, 0.2);
+  --gold: #f1606c;
+  --gold-strong: #bd2c38;
+  --gold-glow: rgba(241, 96, 108, 0.2);
   --emerald: #6fd1a0;
   --crimson: #e06a5f;
-  --text-main: #f9f5ee;
+  --text-main: #f1f0f7;
   --text-muted: #afa490;
 }
 
@@ -235,9 +235,9 @@ html.theme-newyear body {
 html.theme-newyear body::before {
   inset: 0;
   background:
-    radial-gradient(closest-side, rgba(242, 196, 107, 0.10), transparent) 22% 30% / 44vmax 44vmax no-repeat,
-    radial-gradient(closest-side, rgba(228,207,172, 0.10), transparent) 78% 70% / 50vmax 50vmax no-repeat,
-    linear-gradient(180deg, rgba(10,8,6, 0.55) 0%, rgba(10,8,6, 0.9) 75%, #080605 100%),
+    radial-gradient(closest-side, rgba(241, 96, 108, 0.10), transparent) 22% 30% / 44vmax 44vmax no-repeat,
+    radial-gradient(closest-side, rgba(222, 115, 124, 0.10), transparent) 78% 70% / 50vmax 50vmax no-repeat,
+    linear-gradient(180deg, rgba(8, 7, 9, 0.55) 0%, rgba(8, 7, 9, 0.9) 75%, #060607 100%),
     url('../assets/skin/newyear-bg.jpg') center top / cover no-repeat;
   animation: skinKenBurns 60s ease-in-out infinite alternate;
 }
@@ -250,12 +250,12 @@ html.theme-newyear body::after { opacity: 0.4; }
 html.theme-newyear .glass-panel {
   background:
     var(--steel-noise),
-    linear-gradient(180deg, rgba(45,35,25, 0.94), rgba(19,14,10, 0.97));
-  border-color: rgba(239,230,215, 0.16);
+    linear-gradient(180deg, rgba(34, 31, 40, 0.94), rgba(14, 12, 17, 0.97));
+  border-color: rgba(223, 220, 234, 0.16);
   box-shadow: 0 24px 60px rgba(0, 0, 0, 0.72), inset 0 1px 0 rgba(255, 255, 255, 0.06);
 }
 html.theme-newyear .glass-panel::before {
-  border-color: rgba(239,230,215, 0.07);
+  border-color: rgba(223, 220, 234, 0.07);
   background:
     linear-gradient(var(--gold), var(--gold)) top left / 18px 2px no-repeat,
     linear-gradient(var(--gold), var(--gold)) top left / 2px 18px no-repeat,
@@ -287,22 +287,22 @@ html.theme-newyear .glass-panel::after {
 }
 
 html.theme-newyear .btn-gold {
-  background: linear-gradient(180deg, #f6d487 0%, #d9a040 100%);
-  color: #14100a;
-  box-shadow: inset 0 2px 0 rgba(255, 250, 225, 0.6), inset 0 -3px 0 #8a5a16;
+  background: linear-gradient(180deg, #f35e6a 0%, #d9404d 100%);
+  color: #0e0d11;
+  box-shadow: inset 0 2px 0 rgba(234, 232, 248, 0.6), inset 0 -3px 0 #8a1620;
 }
 html.theme-newyear .btn-primary {
-  background: linear-gradient(180deg, #aa946d, #685636);
-  color: #fffbf5;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2), inset 0 -3px 0 rgba(26,20,14, 0.6);
+  background: linear-gradient(180deg, #d34450, #801e26);
+  color: #f8f7fd;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2), inset 0 -3px 0 rgba(19, 17, 23, 0.6);
 }
 html.theme-newyear .btn-secondary {
-  background: linear-gradient(180deg, #4e3d2c, #2a2118);
+  background: linear-gradient(180deg, #3b3545, #201d25);
   border: 0;
-  box-shadow: inset 0 1px 0 rgba(239,230,215, 0.12), inset 0 -2px 0 rgba(0, 0, 0, 0.45);
+  box-shadow: inset 0 1px 0 rgba(223, 220, 234, 0.12), inset 0 -2px 0 rgba(0, 0, 0, 0.45);
 }
 html.theme-newyear .panel-tag {
-  background: linear-gradient(180deg, #f6d487, #d09a3a);
+  background: linear-gradient(180deg, #f35e6a, #d13946);
 }
 
 /* Снег: canvas на весь экран, не мешает кликам */
@@ -391,14 +391,14 @@ h2:has(> span) {
   animation: fxFloat 7s ease-in-out infinite;
 }
 h2 > span {
-  background: linear-gradient(100deg, #b98530 0%, #f6d487 32%, #fff4cf 50%, #f6d487 68%, #b98530 100%) 0 0 / 260% 100%;
+  background: linear-gradient(100deg, #bd2c38 0%, #f35e6a 32%, #dedaf4 50%, #f35e6a 68%, #bd2c38 100%) 0 0 / 260% 100%;
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
   animation: fxShimmer 6s linear infinite;
 }
 html.theme-newyear h2 > span {
-  background-image: linear-gradient(100deg, #d2c0a1 0%, #fef9ef 32%, #ffe7a8 50%, #fef9ef 68%, #d2c0a1 100%);
+  background-image: linear-gradient(100deg, #de737c 0%, #f4f2fb 32%, #c4bceb 50%, #f4f2fb 68%, #de737c 100%);
 }
 
 /* Вард: квадрат 3×3 вокруг вопроса */
@@ -420,7 +420,7 @@ html.theme-newyear h2 > span {
   border-radius: 8px;
   text-align: center;
   background: linear-gradient(180deg, rgba(54,48,41, 0.9), rgba(23,20,16, 0.95));
-  border: 1px solid rgba(217, 164, 65, 0.14);
+  border: 1px solid rgba(217, 65, 78, 0.14);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05);
   min-width: 0;
 }
@@ -438,15 +438,15 @@ html.theme-newyear h2 > span {
   line-height: 1;
 }
 .ward-tile.is-center {
-  background: linear-gradient(180deg, #f3cd72, #b9822a);
-  border-color: rgba(255, 240, 200, 0.5);
-  color: #17110a;
+  background: linear-gradient(180deg, #f15f6b, #b92a36);
+  border-color: rgba(217, 212, 243, 0.5);
+  color: #100e13;
 }
 .ward-tile.is-center .ward-tile-icon { font-weight: 900; font-size: 1.6rem; }
-.ward-tile.is-center small { color: #2a1d08; }
+.ward-tile.is-center small { color: #171121; }
 .ward-tile.has-mod {
-  border-color: rgba(227, 178, 87, 0.5);
-  box-shadow: inset 0 0 0 1px rgba(227, 178, 87, 0.12), 0 0 14px rgba(227, 178, 87, 0.12);
+  border-color: rgba(227, 87, 99, 0.5);
+  box-shadow: inset 0 0 0 1px rgba(227, 87, 99, 0.12), 0 0 14px rgba(227, 87, 99, 0.12);
   animation: fxZoomIn 0.45s cubic-bezier(0.2, 0.9, 0.25, 1.1) both;
 }
 .ward-tile.is-empty {
@@ -480,7 +480,7 @@ html.theme-newyear h2 > span {
   }
   .fx-ripple { display: none; }
   html.theme-newyear .glass-panel::after { animation: none; }
-  h2 > span { color: #f3c96e; background: none; }
+  h2 > span { color: #f25f6b; background: none; }
 }
 
 /* ==========================================================================
@@ -519,28 +519,28 @@ html .btn:hover:not(:disabled) {
 .btn-gold,
 html .btn-gold,
 html.theme-newyear .btn-gold {
-  background: linear-gradient(180deg, rgba(243, 205, 114, 0.36), rgba(185, 130, 42, 0.2));
-  border-color: rgba(243, 205, 114, 0.5);
-  color: #fff3d0;
-  box-shadow: inset 0 1px 0 rgba(255, 250, 225, 0.32), 0 10px 30px rgba(227, 178, 87, 0.16);
+  background: linear-gradient(180deg, rgba(241, 95, 107, 0.36), rgba(185, 42, 54, 0.2));
+  border-color: rgba(241, 95, 107, 0.5);
+  color: #dfdbf4;
+  box-shadow: inset 0 1px 0 rgba(234, 232, 248, 0.32), 0 10px 30px rgba(227, 87, 99, 0.16);
 }
 .btn-gold:hover:not(:disabled),
 html.theme-newyear .btn-gold:hover:not(:disabled) {
-  background: linear-gradient(180deg, rgba(243, 205, 114, 0.5), rgba(185, 130, 42, 0.3));
-  border-color: rgba(255, 226, 150, 0.7);
+  background: linear-gradient(180deg, rgba(241, 95, 107, 0.5), rgba(185, 42, 54, 0.3));
+  border-color: rgba(255, 82, 96, 0.7);
 }
 
 /* Главная для ведущего: холодное стекло */
 .btn-primary,
 html .btn-primary,
 html.theme-newyear .btn-primary {
-  background: linear-gradient(180deg, rgba(212,190,153, 0.3), rgba(128,107,72, 0.18));
-  border-color: rgba(228,207,172, 0.42);
-  color: #fffbf4;
+  background: linear-gradient(180deg, rgba(222, 115, 124, 0.3), rgba(162, 38, 48, 0.18));
+  border-color: rgba(222, 115, 124, 0.42);
+  color: #f7f6fd;
 }
 .btn-primary:hover:not(:disabled),
 html.theme-newyear .btn-primary:hover:not(:disabled) {
-  background: linear-gradient(180deg, rgba(212,190,153, 0.45), rgba(128,107,72, 0.28));
+  background: linear-gradient(180deg, rgba(222, 115, 124, 0.45), rgba(162, 38, 48, 0.28));
 }
 
 /* Вторичная и без заливки */
@@ -576,7 +576,7 @@ html .btn-ghost {
    ========================================================================== */
 .si-price-cell.has-ward {
   position: relative;
-  box-shadow: inset 0 0 0 1px rgba(227, 178, 87, 0.55), 0 0 12px rgba(227, 178, 87, 0.14);
+  box-shadow: inset 0 0 0 1px rgba(227, 87, 99, 0.55), 0 0 12px rgba(227, 87, 99, 0.14);
 }
 .ward-cell-mark {
   position: absolute;
@@ -585,7 +585,7 @@ html .btn-ghost {
   font-size: 0.95rem;
   line-height: 1;
   pointer-events: none;
-  filter: drop-shadow(0 0 4px rgba(227, 178, 87, 0.8));
+  filter: drop-shadow(0 0 4px rgba(227, 87, 99, 0.8));
 }
 
 /* ==========================================================================
@@ -594,7 +594,7 @@ html .btn-ghost {
 html .panel-tag,
 html.theme-newyear .panel-tag {
   background: rgba(255, 255, 255, 0.06);
-  border: 1px solid rgba(227, 178, 87, 0.38);
+  border: 1px solid rgba(227, 87, 99, 0.38);
   border-radius: 999px;
   color: var(--gold);
   box-shadow: none;
@@ -624,9 +624,9 @@ html.theme-newyear .panel-tag {
   margin: 0 auto 14px;
   padding: 12px 14px 14px;
   border-radius: 14px;
-  border: 1px solid rgba(227, 178, 87, 0.35);
+  border: 1px solid rgba(227, 87, 99, 0.35);
   background: linear-gradient(180deg, rgba(40, 38, 30, 0.7), rgba(16, 16, 18, 0.85));
-  box-shadow: 0 0 22px rgba(227, 178, 87, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  box-shadow: 0 0 22px rgba(227, 87, 99, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.06);
 }
 .ward-square-title {
   font-family: 'Montserrat', 'Rubik', sans-serif;

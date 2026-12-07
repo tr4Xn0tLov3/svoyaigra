@@ -1,0 +1,282 @@
+/* ==========================================================================
+   BROKEN BRAIN — «Красный неон + синий» (по макету пользователя).
+   Подключается последним: перекрашивает золото из theme-gold.css.
+   Почти чёрная база с фиолетовым оттенком, красный акцент слева,
+   сине-фиолетовый справа, рамки-градиенты красный → синий.
+   ========================================================================== */
+:root,
+html.theme-newyear,
+html.theme-newyear body {
+  --nn-red: #ef3b4b;
+  --bg-deep: #0a090d;
+  --bg-studio: #121016;
+  --bg-card: linear-gradient(180deg, rgba(34, 30, 42, 0.96), rgba(17, 15, 22, 0.97));
+  --bg-card-solid: #1a1720;
+  --cell-gray-top: #2a2632;
+  --cell-gray-bot: #16141c;
+  --cell-border: rgba(239, 59, 75, 0.24);
+  --nn-red-hi: #ff5a68;
+  --nn-red-deep: #b5212f;
+  --nn-pink: #f4a3b8;
+  --nn-violet: #9b7bff;
+  --nn-blue: #5d72ff;
+  --nn-lav: #a9a2d8;
+  --nn-text: #ecebf2;
+  --nn-muted: #9a96a8;
+
+  --bb-gold: #ff4d5c;
+  --bb-gold-hi: #ff7a86;
+  --bb-gold-lo: #c92a38;
+  --bb-gold-line: rgba(239, 59, 75, 0.5);
+  --bb-gold-soft: rgba(239, 59, 75, 0.2);
+  --bb-gold-glow: rgba(239, 59, 75, 0.3);
+  --bb-text: #ecebf2;
+  --bb-muted: #9a96a8;
+  --gold: #ff4d5c;
+  --gold-strong: #c92a38;
+  --gold-glow: rgba(239, 59, 75, 0.24);
+  --text-main: #ecebf2;
+  --text-muted: #9a96a8;
+
+  /* Тёмные кнопки: чёрное стекло, рамка серо-лавандовая */
+  --bb-btn-fill: linear-gradient(180deg, #1c1923 0%, #100e15 100%);
+  --bb-btn-fill-hi: linear-gradient(180deg, #252130 0%, #15131c 100%);
+  --bb-btn-edge: linear-gradient(100deg, rgba(175, 165, 210, 0.34) 0%, rgba(120, 112, 160, 0.2) 50%, rgba(160, 150, 210, 0.36) 100%);
+  --bb-btn-edge-hi: linear-gradient(100deg, rgba(255, 90, 104, 0.6) 0%, rgba(160, 130, 220, 0.4) 50%, rgba(110, 125, 255, 0.65) 100%);
+  --bb-btn-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05), 0 8px 22px rgba(0, 0, 0, 0.45);
+  --bb-btn-shadow-hi: inset 0 1px 0 rgba(255, 255, 255, 0.07), -6px 4px 16px -8px rgba(255, 60, 80, 0.55), 6px -2px 16px -8px rgba(90, 110, 255, 0.55), 0 10px 24px rgba(0, 0, 0, 0.5);
+
+  /* Главная кнопка: тёмно-красное стекло, рамка красный → фиолетовый */
+  --bb-gold-fill: linear-gradient(90deg, #4a111b 0%, #2a0f16 45%, #1a1222 100%);
+  --bb-gold-edge: linear-gradient(90deg, #ff4655 0%, rgba(255, 85, 105, 0.6) 35%, rgba(170, 115, 230, 0.55) 75%, #a77dff 100%);
+  --bb-gold-shadow: inset 0 1px 0 rgba(255, 200, 210, 0.12), -10px 8px 24px -12px rgba(255, 50, 70, 0.75), 0 0 16px rgba(255, 60, 80, 0.2), 0 10px 24px rgba(0, 0, 0, 0.45);
+  --bb-gold-shadow-hi: inset 0 1px 0 rgba(255, 210, 220, 0.18), -12px 8px 30px -10px rgba(255, 60, 80, 0.9), 10px -4px 24px -12px rgba(150, 110, 255, 0.6), 0 0 22px rgba(255, 60, 80, 0.3), 0 12px 28px rgba(0, 0, 0, 0.5);
+}
+
+/* ---------- Фон ---------- */
+html:root,
+html:root body {
+  background: #0a090d url('../assets/skin/neon-waves-bg.jpg') center / cover no-repeat fixed;
+}
+html:root body::before {
+  background:
+    radial-gradient(closest-side, rgba(239, 59, 75, 0.08), transparent) 8% 85% / 50vmax 50vmax no-repeat,
+    radial-gradient(closest-side, rgba(93, 114, 255, 0.08), transparent) 94% 12% / 46vmax 46vmax no-repeat,
+    radial-gradient(ellipse at 50% 40%, rgba(10, 9, 13, 0) 0%, rgba(10, 9, 13, 0.35) 70%, rgba(10, 9, 13, 0.7) 100%);
+}
+/* Новогодняя тема оставляет выбранный пользователем фон с домиком */
+html:root.theme-newyear,
+html:root.theme-newyear body {
+  background: #0b0a14 url('../assets/skin/newyear-cabin-bg.jpg') center bottom / cover no-repeat fixed;
+}
+html:root.theme-newyear[data-live-scene="on"] body { background: #0b0a14; }
+html:root.theme-newyear body::before { background: none; }
+
+/* ---------- Текст ---------- */
+html:root .brand-logo h1 { color: #f3f2f8; }
+html:root .brand-logo .subtitle { color: #b9b5c6; }
+html:root .game-menu-copy h2 {
+  background: linear-gradient(180deg, #f6f5fa 0%, #cfccdb 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  text-shadow: none;
+}
+html:root h2 > span,
+html:root.theme-newyear h2 > span {
+  background: linear-gradient(100deg, #d9303e 0%, #f04452 35%, #ff6170 50%, #f04452 65%, #d9303e 100%) 0 0 / 260% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 4px 20px rgba(239, 59, 75, 0.3));
+}
+html:root .game-menu-copy .panel-desc { color: #b3afbf; }
+html:root .panel-desc,
+html:root .muted-sm { color: var(--nn-muted); }
+
+/* ---------- Панели: рамка красная слева → синяя справа ---------- */
+html:root .glass-panel,
+html:root.theme-newyear .glass-panel,
+html:root .modal-card {
+  background:
+    radial-gradient(90% 70% at 0% 100%, rgba(239, 59, 75, 0.07), transparent 60%),
+    radial-gradient(90% 70% at 100% 0%, rgba(93, 114, 255, 0.07), transparent 60%),
+    linear-gradient(160deg, rgba(18, 16, 22, 0.9), rgba(10, 9, 13, 0.93));
+  border: 1px solid rgba(140, 120, 180, 0.22);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.05),
+    -22px 14px 50px -26px rgba(255, 50, 70, 0.6),
+    22px -10px 50px -26px rgba(80, 100, 255, 0.55),
+    0 30px 70px rgba(0, 0, 0, 0.55);
+}
+html:root .glass-panel::before,
+html:root.theme-newyear .glass-panel::before {
+  padding: 1.5px;
+  background:
+    linear-gradient(100deg, #ff3b4b 0%, rgba(255, 59, 75, 0.55) 18%, rgba(130, 100, 170, 0.2) 45%, rgba(100, 110, 230, 0.3) 70%, #5d72ff 100%);
+  opacity: 0.95;
+}
+
+/* Волна над панелями (вместо гирлянды): красный → фиолетовый → синий */
+html:root.theme-newyear .glass-panel::after {
+  top: -24px;
+  height: 22px;
+  background: linear-gradient(90deg, #ff3b4b 0%, #c04aa0 45%, #6a6cff 75%, #5d72ff 100%);
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='22' viewBox='0 0 60 22'%3E%3Cpath d='M0 11 C10 3 20 3 30 11 S50 19 60 11' fill='none' stroke='%23000' stroke-width='1.6'/%3E%3C/svg%3E") 0 0 / 60px 22px repeat-x;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='22' viewBox='0 0 60 22'%3E%3Cpath d='M0 11 C10 3 20 3 30 11 S50 19 60 11' fill='none' stroke='%23000' stroke-width='1.6'/%3E%3C/svg%3E") 0 0 / 60px 22px repeat-x;
+  filter: drop-shadow(0 0 4px rgba(200, 80, 160, 0.8));
+  animation: nnWave 3.5s ease-in-out infinite alternate;
+}
+@keyframes nnWave { from { opacity: 0.7; } to { opacity: 1; } }
+
+/* ---------- Чип «Выбери свою роль» ---------- */
+html:root .panel-tag,
+html:root.theme-newyear .panel-tag {
+  background: linear-gradient(#220e14, #1a0d13) padding-box, linear-gradient(90deg, rgba(239, 59, 75, 0.7), rgba(239, 59, 75, 0.45)) border-box;
+  border: 1px solid transparent;
+  color: var(--nn-red-hi);
+  box-shadow: 0 0 14px rgba(239, 59, 75, 0.16);
+}
+.hero-chip .ui-icon { color: var(--nn-red-hi); }
+
+/* ---------- Кнопки ---------- */
+html:root .btn-gold,
+html:root.theme-newyear .btn-gold,
+html:root .btn-primary,
+html:root.theme-newyear .btn-primary,
+html .buzzer-btn.ready:not(.gagged-buzzer),
+html .btn-tiny.gold-active,
+html .tab-chip.active,
+html .btn-lifeline.used-now {
+  color: #fff;
+  text-shadow: none;
+}
+html:root .btn-gold:hover:not(:disabled),
+html:root.theme-newyear .btn-gold:hover:not(:disabled),
+html:root .btn-primary:hover:not(:disabled),
+html:root.theme-newyear .btn-primary:hover:not(:disabled) {
+  background: linear-gradient(90deg, #5e1522 0%, #35121c 45%, #22172e 100%) padding-box, var(--bb-gold-edge) border-box;
+  color: #fff;
+}
+html:root .btn-gold,
+html:root.theme-newyear .btn-gold,
+html:root .btn-primary,
+html:root.theme-newyear .btn-primary {
+  font-weight: 600;
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+html:root .menu-play-button { font-weight: 600; font-size: 1.25rem; }
+.menu-play-button .play-icon { color: var(--nn-pink); width: 26px !important; height: 26px !important; }
+.menu-play-button .arrow-icon { display: none !important; }
+.menu-builder-link .dice-icon svg rect { fill: #b8adf0; }
+.menu-builder-link .dice-icon svg circle { fill: #2a2246; }
+
+html:root .btn-secondary,
+html:root.theme-newyear .btn-secondary,
+html:root .btn-ghost,
+html:root .btn-icon,
+html .btn-tiny:not(.gold-active),
+html .room-code-btn,
+html .tab-chip:not(.active),
+html .room-chat-toggle,
+html .home-back-button {
+  color: #dcd9e8;
+}
+html:root .btn-tiny-outline { color: var(--nn-red-hi); }
+html:root .btn-link { color: var(--nn-red-hi); }
+
+/* ---------- Шапка ---------- */
+html:root .site-online-pill,
+html:root .site-online-pill.connected {
+  background: linear-gradient(#17131c, #121016) padding-box, linear-gradient(90deg, rgba(239, 59, 75, 0.45), rgba(150, 120, 200, 0.25)) border-box;
+  color: #e6e3ee;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.4);
+}
+html:root .site-online-pill.connected::before {
+  background: var(--nn-red);
+  box-shadow: 0 0 10px var(--nn-red);
+  animation: nnPulse 2.2s ease-in-out infinite;
+}
+@keyframes nnPulse { 50% { box-shadow: 0 0 2px var(--nn-red); opacity: 0.7; } }
+
+/* ---------- Плашка «Комната ведущего сохранена» ---------- */
+html:root .host-recovery-callout {
+  background: linear-gradient(100deg, #2a0f17, #141118 40%, #121423) padding-box,
+    linear-gradient(90deg, #ff3b4b 0%, rgba(255, 59, 75, 0.35) 30%, rgba(120, 110, 180, 0.25) 65%, #5d72ff 100%) border-box;
+  border: 1px solid transparent;
+  box-shadow: -14px 6px 30px -16px rgba(255, 50, 70, 0.55), 14px -4px 30px -16px rgba(80, 100, 255, 0.5);
+}
+html:root .host-recovery-callout .recovery-icon { color: var(--nn-lav); }
+
+/* ---------- Карточка «Команда хаоса» ---------- */
+html:root .game-menu-art {
+  border: 1.5px solid transparent;
+  background: linear-gradient(#120e16, #120e16) padding-box, linear-gradient(160deg, #c47be6 0%, rgba(160, 110, 230, 0.45) 45%, rgba(110, 120, 255, 0.55) 80%, #7b86ff 100%) border-box;
+  box-shadow: 0 0 24px rgba(170, 110, 240, 0.32), 0 0 60px rgba(120, 90, 255, 0.12), 0 24px 50px rgba(0, 0, 0, 0.5);
+}
+html:root .game-menu-art::after {
+  background: linear-gradient(180deg, transparent 55%, rgba(12, 9, 16, 0.6) 74%, rgba(10, 8, 14, 0.95) 100%);
+}
+html:root .game-menu-art-badge strong { font-family: 'JetBrains Mono', monospace; font-weight: 800; letter-spacing: 0.08em; }
+html:root .art-badge-row span,
+.art-badge-row .ui-icon { color: var(--nn-red-hi); }
+
+html:root .menu-feature-list { color: #8e8a9c; }
+.menu-feature-list .ui-icon,
+.menu-feature-list .feat-bolt,
+.menu-feature-list .feat-crown { color: var(--nn-lav); }
+.menu-feature-list .feat-dice svg rect { fill: #b8adf0; }
+.menu-feature-list .feat-dice svg circle { fill: #2a2246; }
+
+/* ---------- Подвал ---------- */
+html:root .rules-pills span {
+  background: linear-gradient(#16131c, #110f15) padding-box, linear-gradient(90deg, rgba(239, 59, 75, 0.4), rgba(140, 120, 200, 0.3)) border-box;
+  color: #d8d5e2;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.4);
+}
+.rules-pills .ui-icon { color: var(--nn-violet); }
+.rules-pills span:first-child .ui-icon { color: #c77bdc; }
+
+/* ---------- Карточки выбора ---------- */
+html .pack-card.selected {
+  background: radial-gradient(80% 140% at 0% 80%, rgba(239, 59, 75, 0.18), transparent 70%) padding-box, linear-gradient(170deg, #1e141e, #0e0c12) padding-box, linear-gradient(100deg, #ff4655, rgba(170, 115, 230, 0.6) 60%, #7b86ff) border-box;
+  box-shadow: -10px 6px 24px -12px rgba(255, 50, 70, 0.6), 10px -4px 24px -12px rgba(90, 110, 255, 0.5), 0 10px 24px rgba(0, 0, 0, 0.5);
+}
+html:root .role-choice-card b,
+html:root .pack-card strong { color: var(--nn-red-hi); }
+html:root .pack-badge { background: rgba(239, 59, 75, 0.14); color: var(--nn-red-hi); border-color: rgba(239, 59, 75, 0.35); }
+
+/* ---------- Табло ---------- */
+html .si-price-cell {
+  color: #ff5a68;
+  text-shadow: 0 0 14px rgba(239, 59, 75, 0.4), 0 2px 8px rgba(0, 0, 0, 0.8);
+}
+html:root .si-theme-cell { border-left-color: var(--nn-red); }
+
+/* ---------- Поля ---------- */
+html:root input:not([type="range"]):not([type="checkbox"]):not([type="radio"]):not([type="color"]),
+html:root textarea,
+html:root select {
+  background: rgba(12, 10, 16, 0.85);
+  border-color: rgba(150, 140, 190, 0.26);
+}
+html:root input:focus,
+html:root textarea:focus,
+html:root select:focus {
+  border-color: var(--nn-red);
+  box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.5), 0 0 0 3px rgba(239, 59, 75, 0.18), 0 0 16px rgba(239, 59, 75, 0.2);
+}
+html:root input[type="range"],
+html:root input[type="checkbox"],
+html:root input[type="radio"] { accent-color: var(--nn-red); }
+html:root ::selection { background: rgba(239, 59, 75, 0.4); color: #fff; }
+html:root ::-webkit-scrollbar-thumb { background: linear-gradient(#7a2633, #2c1a3a); }
+
+/* ---------- Окна и уведомления ---------- */
+html:root .toast {
+  border-color: rgba(239, 59, 75, 0.45);
+  background: rgba(16, 14, 20, 0.94);
+  box-shadow: -8px 4px 20px -10px rgba(255, 50, 70, 0.5), 0 12px 30px rgba(0, 0, 0, 0.5);
+}
+html:root .modal-backdrop { background: rgba(6, 5, 9, 0.74); }

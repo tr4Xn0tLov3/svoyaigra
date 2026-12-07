@@ -9,50 +9,50 @@
 :root,
 html.theme-newyear,
 html.theme-newyear body {
-  --bb-bg: #090605;
-  --bb-panel: rgba(20, 15, 13, 0.78);
-  --bb-panel-solid: #15100d;
-  --bb-panel-2: rgba(30, 23, 19, 0.82);
-  --bb-gold: #f7c65a;
-  --bb-gold-hi: #ffe39a;
-  --bb-gold-lo: #e09a2c;
-  --bb-gold-line: rgba(247, 198, 90, 0.55);
-  --bb-gold-soft: rgba(247, 198, 90, 0.22);
-  --bb-gold-glow: rgba(255, 176, 64, 0.32);
-  --bb-text: #f6f1ea;
+  --bb-bg: #070608;
+  --bb-panel: rgba(16, 15, 18, 0.78);
+  --bb-panel-solid: #110f13;
+  --bb-panel-2: rgba(24, 22, 27, 0.82);
+  --bb-gold: #f75a67;
+  --bb-gold-hi: #bab1e8;
+  --bb-gold-lo: #e02c3b;
+  --bb-gold-line: rgba(247, 90, 103, 0.55);
+  --bb-gold-soft: rgba(247, 90, 103, 0.22);
+  --bb-gold-glow: rgba(255, 64, 80, 0.32);
+  --bb-text: #eeedf3;
   --bb-muted: #b3a89c;
   --bb-radius: 26px;
 
-  --bg-deep: #090605;
-  --bg-studio: #0e0a08;
-  --bg-card: linear-gradient(180deg, rgba(30, 23, 19, 0.92), rgba(14, 10, 8, 0.95));
-  --bg-card-solid: #17110e;
-  --cell-gray-top: #2a211b;
-  --cell-gray-bot: #120d0b;
-  --cell-border: rgba(247, 198, 90, 0.24);
-  --gold: #f7c65a;
-  --gold-strong: #d99a30;
-  --gold-glow: rgba(247, 198, 90, 0.24);
-  --text-main: #f6f1ea;
+  --bg-deep: #070608;
+  --bg-studio: #0b0a0c;
+  --bg-card: linear-gradient(180deg, rgba(24, 22, 27, 0.92), rgba(11, 10, 12, 0.95));
+  --bg-card-solid: #121015;
+  --cell-gray-top: #221f26;
+  --cell-gray-bot: #0e0d10;
+  --cell-border: rgba(247, 90, 103, 0.24);
+  --gold: #f75a67;
+  --gold-strong: #d9303e;
+  --gold-glow: rgba(247, 90, 103, 0.24);
+  --text-main: #eeedf3;
   --text-muted: #b3a89c;
   --radius-lg: 22px;
   --radius-md: 14px;
   --radius-sm: 10px;
-  --shadow-studio: 0 24px 60px rgba(0, 0, 0, 0.6), 0 0 28px rgba(255, 176, 64, 0.1);
+  --shadow-studio: 0 24px 60px rgba(0, 0, 0, 0.6), 0 0 28px rgba(255, 64, 80, 0.1);
 }
 
 /* ---------- Фон: чёрный бархат с золотыми волнами ---------- */
 html:root,
 html:root body {
-  background: #090605 url('../assets/skin/gold-waves-bg.jpg') center / cover no-repeat fixed;
+  background: #070608 url('../assets/skin/gold-waves-bg.jpg') center / cover no-repeat fixed;
   color: var(--bb-text);
 }
 html:root body::before {
   inset: 0;
   background:
-    radial-gradient(closest-side, rgba(255, 176, 64, 0.09), transparent) 12% 88% / 50vmax 50vmax no-repeat,
-    radial-gradient(closest-side, rgba(255, 176, 64, 0.07), transparent) 92% 12% / 44vmax 44vmax no-repeat,
-    radial-gradient(ellipse at 50% 40%, rgba(9, 6, 5, 0) 0%, rgba(9, 6, 5, 0.35) 70%, rgba(9, 6, 5, 0.7) 100%);
+    radial-gradient(closest-side, rgba(255, 64, 80, 0.09), transparent) 12% 88% / 50vmax 50vmax no-repeat,
+    radial-gradient(closest-side, rgba(255, 64, 80, 0.07), transparent) 92% 12% / 44vmax 44vmax no-repeat,
+    radial-gradient(ellipse at 50% 40%, rgba(7, 6, 8, 0) 0%, rgba(7, 6, 8, 0.35) 70%, rgba(7, 6, 8, 0.7) 100%);
   animation: bbGlowDrift 30s ease-in-out infinite alternate;
 }
 @keyframes bbGlowDrift {
@@ -72,7 +72,7 @@ html:root .glass-panel h2 {
   letter-spacing: -0.025em;
 }
 html:root .brand-logo h1 {
-  color: #fffaf3;
+  color: #f7f6fc;
   font-size: clamp(1.9rem, 3.2vw, 2.6rem);
   text-shadow: 0 2px 18px rgba(0, 0, 0, 0.7);
 }
@@ -80,12 +80,12 @@ html:root .brand-logo h1::after { display: none; }
 html:root .brand-logo .subtitle { color: #cfc6bb; font-size: 1rem; }
 html:root h2 > span,
 html:root.theme-newyear h2 > span {
-  background: linear-gradient(100deg, #f0ae3c 0%, #ffcc5c 30%, #ffe08a 50%, #ffcc5c 70%, #f0ae3c 100%) 0 0 / 260% 100%;
+  background: linear-gradient(100deg, #f03c4b 0%, #ff5260 30%, #ff5260 50%, #ff5260 70%, #f03c4b 100%) 0 0 / 260% 100%;
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
   text-shadow: none;
-  filter: drop-shadow(0 4px 18px rgba(255, 176, 64, 0.28));
+  filter: drop-shadow(0 4px 18px rgba(255, 64, 80, 0.28));
 }
 html:root .panel-desc,
 html:root .muted-sm { color: var(--bb-muted); }
@@ -109,16 +109,16 @@ html:root .glass-panel,
 html:root.theme-newyear .glass-panel,
 html:root .modal-card {
   background:
-    radial-gradient(120% 80% at 0% 0%, rgba(255, 190, 90, 0.07), transparent 55%),
-    radial-gradient(120% 90% at 100% 100%, rgba(255, 170, 60, 0.07), transparent 55%),
-    linear-gradient(160deg, rgba(26, 20, 17, 0.86), rgba(12, 9, 8, 0.9));
+    radial-gradient(120% 80% at 0% 0%, rgba(255, 82, 96, 0.07), transparent 55%),
+    radial-gradient(120% 90% at 100% 100%, rgba(255, 60, 76, 0.07), transparent 55%),
+    linear-gradient(160deg, rgba(21, 19, 24, 0.86), rgba(10, 9, 11, 0.9));
   border: 1px solid var(--bb-gold-line);
   border-radius: var(--bb-radius);
   box-shadow:
-    0 0 0 1px rgba(255, 220, 140, 0.05) inset,
-    0 1px 0 rgba(255, 236, 190, 0.12) inset,
-    0 0 22px rgba(255, 176, 64, 0.22),
-    0 0 70px rgba(255, 176, 64, 0.08),
+    0 0 0 1px rgba(255, 82, 96, 0.05) inset,
+    0 1px 0 rgba(211, 205, 240, 0.12) inset,
+    0 0 22px rgba(255, 64, 80, 0.22),
+    0 0 70px rgba(255, 64, 80, 0.08),
     0 30px 70px rgba(0, 0, 0, 0.55);
   backdrop-filter: blur(14px) saturate(120%);
   -webkit-backdrop-filter: blur(14px) saturate(120%);
@@ -132,10 +132,10 @@ html:root.theme-newyear .glass-panel::before {
   padding: 1.5px;
   opacity: 1;
   background:
-    radial-gradient(40% 55% at 0% 100%, rgba(255, 214, 120, 0.95), transparent 70%),
-    radial-gradient(40% 55% at 100% 100%, rgba(255, 214, 120, 0.85), transparent 70%),
-    radial-gradient(30% 45% at 0% 0%, rgba(255, 214, 120, 0.7), transparent 70%),
-    radial-gradient(30% 45% at 100% 0%, rgba(255, 214, 120, 0.45), transparent 70%);
+    radial-gradient(40% 55% at 0% 100%, rgba(255, 82, 96, 0.95), transparent 70%),
+    radial-gradient(40% 55% at 100% 100%, rgba(255, 82, 96, 0.85), transparent 70%),
+    radial-gradient(30% 45% at 0% 0%, rgba(255, 82, 96, 0.7), transparent 70%),
+    radial-gradient(30% 45% at 100% 0%, rgba(255, 82, 96, 0.45), transparent 70%);
   -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
   -webkit-mask-composite: xor;
   mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
@@ -157,13 +157,13 @@ html:root.theme-newyear .panel-tag {
   padding: 7px 16px;
   border: 1px solid var(--bb-gold-line);
   border-radius: 999px;
-  background: rgba(30, 22, 16, 0.75);
+  background: rgba(22, 20, 26, 0.75);
   color: var(--bb-gold);
   font-family: 'Montserrat', 'Rubik', sans-serif;
   font-size: 0.78rem;
   font-weight: 800;
   letter-spacing: 0.04em;
-  box-shadow: 0 0 14px rgba(255, 176, 64, 0.14), inset 0 1px 0 rgba(255, 236, 190, 0.1);
+  box-shadow: 0 0 14px rgba(255, 64, 80, 0.14), inset 0 1px 0 rgba(211, 205, 240, 0.1);
 }
 .hero-chip .ui-icon { width: 1.15em; height: 1.15em; color: var(--bb-gold); }
 
@@ -172,16 +172,16 @@ html:root.theme-newyear .panel-tag {
    яркое золото снизу слева, мягкий тёплый отсвет. Главная — литое золото
    с сильным ореолом. Форма — пилюля. */
 :root {
-  --bb-btn-fill: radial-gradient(70px 140% at 0% 60%, rgba(255, 140, 50, 0.38), rgba(230, 120, 45, 0.12) 55%, transparent 100%), linear-gradient(180deg, rgba(38, 32, 40, 0.96) 0%, rgba(24, 20, 28, 0.97) 45%, rgba(17, 14, 20, 0.98) 100%);
-  --bb-btn-fill-hi: radial-gradient(48px 130% at 0% 55%, rgba(255, 160, 70, 0.42), rgba(255, 140, 50, 0.12) 60%, transparent 100%), linear-gradient(180deg, rgba(46, 38, 46, 0.97) 0%, rgba(28, 23, 32, 0.98) 45%, rgba(19, 15, 22, 0.98) 100%);
-  --bb-btn-edge: radial-gradient(90px 150% at 0% 65%, #ffbf62 0%, rgba(240, 170, 85, 0.85) 45%, transparent 100%), linear-gradient(0deg, #e2ad55 0%, rgba(226, 173, 85, 0.55) 18%, rgba(226, 173, 85, 0) 34%), linear-gradient(90deg, rgba(90, 70, 70, 0.45) 0%, rgba(70, 58, 68, 0.4) 60%, rgba(125, 104, 116, 0.6) 100%);
-  --bb-btn-edge-hi: radial-gradient(90px 140% at 0% 60%, #ffc76a 0%, rgba(245, 175, 90, 0.85) 45%, transparent 100%), linear-gradient(0deg, rgba(240, 185, 95, 1) 0%, rgba(240, 185, 95, 0) 26%), linear-gradient(90deg, rgba(120, 95, 90, 0.6) 0%, rgba(110, 92, 104, 0.55) 60%, rgba(160, 138, 150, 0.7) 100%);
-  --bb-btn-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04), inset 0 -3px 6px -3px rgba(255, 180, 80, 0.28), -6px 0 15px -5px rgba(255, 140, 45, 0.52), 0 10px 24px rgba(0, 0, 0, 0.5);
-  --bb-btn-shadow-hi: inset 0 1px 0 rgba(255, 255, 255, 0.06), -5px 0 17px -4px rgba(255, 160, 60, 0.62), 0 6px 14px -7px rgba(255, 180, 80, 0.7), 0 12px 26px rgba(0, 0, 0, 0.55);
-  --bb-gold-fill: linear-gradient(180deg, #fdbf54 0%, #f9b651 16%, #f3ae51 40%, #e9a14a 50%, #d98c36 60%, #da9240 76%, #eea447 90%, #f7ac48 100%);
-  --bb-gold-edge: linear-gradient(180deg, #fff6d2 0%, #ffe7a6 50%, #fbe2a4 100%);
-  --bb-gold-shadow: inset 0 0 0 1px rgba(255, 220, 140, 0.25), inset 0 2px 6px rgba(255, 250, 225, 0.35), 0 0 4px 1px rgba(255, 195, 95, 0.85), 0 0 13px 4px rgba(245, 150, 45, 0.5), 0 0 28px 8px rgba(215, 120, 35, 0.26), 0 0 56px 12px rgba(180, 95, 30, 0.12);
-  --bb-gold-shadow-hi: inset 0 0 0 1px rgba(255, 230, 160, 0.35), inset 0 2px 8px rgba(255, 252, 235, 0.45), 0 0 5px 1px rgba(255, 205, 110, 0.9), 0 0 15px 5px rgba(250, 160, 55, 0.6), 0 0 32px 9px rgba(220, 125, 40, 0.3), 0 0 62px 14px rgba(190, 100, 30, 0.15);
+  --bb-btn-fill: radial-gradient(70px 140% at 0% 60%, rgba(255, 50, 67, 0.38), rgba(230, 45, 60, 0.12) 55%, transparent 100%), linear-gradient(180deg, rgba(38, 32, 40, 0.96) 0%, rgba(24, 20, 28, 0.97) 45%, rgba(17, 14, 20, 0.98) 100%);
+  --bb-btn-fill-hi: radial-gradient(48px 130% at 0% 55%, rgba(255, 70, 85, 0.42), rgba(255, 50, 67, 0.12) 60%, transparent 100%), linear-gradient(180deg, rgba(46, 38, 46, 0.97) 0%, rgba(28, 23, 32, 0.98) 45%, rgba(19, 15, 22, 0.98) 100%);
+  --bb-btn-edge: radial-gradient(90px 150% at 0% 65%, #ff5260 0%, rgba(240, 85, 98, 0.85) 45%, transparent 100%), linear-gradient(0deg, #e25561 0%, rgba(226, 85, 97, 0.55) 18%, rgba(226, 85, 97, 0) 34%), linear-gradient(90deg, rgba(90, 70, 70, 0.45) 0%, rgba(70, 58, 68, 0.4) 60%, rgba(125, 104, 116, 0.6) 100%);
+  --bb-btn-edge-hi: radial-gradient(90px 140% at 0% 60%, #ff5260 0%, rgba(245, 90, 103, 0.85) 45%, transparent 100%), linear-gradient(0deg, rgba(240, 95, 107, 1) 0%, rgba(240, 95, 107, 0) 26%), linear-gradient(90deg, rgba(120, 95, 90, 0.6) 0%, rgba(110, 92, 104, 0.55) 60%, rgba(160, 138, 150, 0.7) 100%);
+  --bb-btn-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04), inset 0 -3px 6px -3px rgba(255, 80, 95, 0.28), -6px 0 15px -5px rgba(255, 45, 62, 0.52), 0 10px 24px rgba(0, 0, 0, 0.5);
+  --bb-btn-shadow-hi: inset 0 1px 0 rgba(255, 255, 255, 0.06), -5px 0 17px -4px rgba(255, 60, 76, 0.62), 0 6px 14px -7px rgba(255, 80, 95, 0.7), 0 12px 26px rgba(0, 0, 0, 0.55);
+  --bb-gold-fill: linear-gradient(180deg, #fd5462 0%, #f9515f 16%, #f3515e 40%, #e94a57 50%, #d93644 60%, #da404d 76%, #ee4755 90%, #f74857 100%);
+  --bb-gold-edge: linear-gradient(180deg, #e0dcf5 0%, #c2baeb 50%, #c0b8e7 100%);
+  --bb-gold-shadow: inset 0 0 0 1px rgba(255, 82, 96, 0.25), inset 0 2px 6px rgba(234, 232, 248, 0.35), 0 0 4px 1px rgba(255, 82, 96, 0.85), 0 0 13px 4px rgba(245, 45, 62, 0.5), 0 0 28px 8px rgba(215, 35, 50, 0.26), 0 0 56px 12px rgba(180, 30, 42, 0.12);
+  --bb-gold-shadow-hi: inset 0 0 0 1px rgba(190, 181, 234, 0.35), inset 0 2px 8px rgba(241, 239, 250, 0.45), 0 0 5px 1px rgba(255, 82, 96, 0.9), 0 0 15px 5px rgba(250, 55, 71, 0.6), 0 0 32px 9px rgba(220, 40, 55, 0.3), 0 0 62px 14px rgba(190, 30, 43, 0.15);
 }
 
 html:root .btn {
@@ -201,10 +201,10 @@ html:root .btn-primary,
 html:root.theme-newyear .btn-primary {
   background: var(--bb-gold-fill) padding-box, var(--bb-gold-edge) border-box;
   border: 2px solid transparent;
-  color: #1d1712;
+  color: #17151a;
   font-family: 'Rubik', 'Montserrat', sans-serif;
   font-weight: 700;
-  text-shadow: 0 1px 0 rgba(255, 236, 190, 0.35);
+  text-shadow: 0 1px 0 rgba(211, 205, 240, 0.35);
   box-shadow: var(--bb-gold-shadow);
   backdrop-filter: none;
   -webkit-backdrop-filter: none;
@@ -213,9 +213,9 @@ html:root .btn-gold:hover:not(:disabled),
 html:root.theme-newyear .btn-gold:hover:not(:disabled),
 html:root .btn-primary:hover:not(:disabled),
 html:root.theme-newyear .btn-primary:hover:not(:disabled) {
-  background: linear-gradient(180deg, #ffc95e 0%, #fdc05b 16%, #f8b75a 40%, #f0aa52 50%, #e2963e 60%, #e39c48 76%, #f4ad50 90%, #fcb652 100%) padding-box, var(--bb-gold-edge) border-box;
+  background: linear-gradient(180deg, #ff5260 0%, #fd5462 16%, #f85966 40%, #f0525f 50%, #e23e4c 60%, #e34855 76%, #f4505e 90%, #fc5260 100%) padding-box, var(--bb-gold-edge) border-box;
   border-color: transparent;
-  color: #1a1108;
+  color: #100d15;
   box-shadow: var(--bb-gold-shadow-hi);
 }
 
@@ -260,8 +260,8 @@ html .tab-chip.active {
   background: var(--bb-gold-fill) padding-box, var(--bb-gold-edge) border-box;
   border: 1px solid transparent;
   border-radius: 999px;
-  color: #1a1108;
-  box-shadow: 0 0 14px rgba(255, 160, 40, 0.45);
+  color: #100d15;
+  box-shadow: 0 0 14px rgba(255, 40, 58, 0.45);
 }
 
 /* Квадратная иконка (звук и т.п.) — скруглённый квадрат, как на макете */
@@ -319,8 +319,8 @@ html:root.theme-newyear .panel-tag {
 html:root input:not([type="range"]):not([type="checkbox"]):not([type="radio"]):not([type="color"]),
 html:root textarea,
 html:root select {
-  background: rgba(12, 9, 8, 0.82);
-  border: 1px solid rgba(247, 198, 90, 0.26);
+  background: rgba(10, 9, 11, 0.82);
+  border: 1px solid rgba(247, 90, 103, 0.26);
   border-radius: 12px;
   color: var(--bb-text);
   box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.5);
@@ -329,14 +329,14 @@ html:root input:focus,
 html:root textarea:focus,
 html:root select:focus {
   border-color: var(--bb-gold);
-  box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.5), 0 0 0 3px rgba(247, 198, 90, 0.18), 0 0 16px rgba(255, 176, 64, 0.2);
+  box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.5), 0 0 0 3px rgba(247, 90, 103, 0.18), 0 0 16px rgba(255, 64, 80, 0.2);
 }
 html:root input[type="range"],
 html:root input[type="checkbox"],
 html:root input[type="radio"] { accent-color: var(--bb-gold); }
-html:root ::selection { background: rgba(247, 198, 90, 0.38); color: #fff; }
-html:root ::-webkit-scrollbar-track { background: #0b0807; }
-html:root ::-webkit-scrollbar-thumb { background: linear-gradient(#7a5a26, #3a2a12); border-color: #0b0807; }
+html:root ::selection { background: rgba(247, 90, 103, 0.38); color: #fff; }
+html:root ::-webkit-scrollbar-track { background: #09080a; }
+html:root ::-webkit-scrollbar-thumb { background: linear-gradient(#821e27, #241d2f); border-color: #09080a; }
 
 /* ==========================================================================
    ГЛАВНЫЙ ЭКРАН
@@ -386,14 +386,14 @@ html:root .host-recovery-callout {
   padding: 16px 22px;
   border: 1px solid var(--bb-gold-line);
   border-radius: 24px;
-  background: linear-gradient(100deg, rgba(48, 34, 20, 0.72), rgba(18, 13, 11, 0.86) 45%, rgba(18, 13, 11, 0.86));
-  box-shadow: 0 0 24px rgba(255, 176, 64, 0.22), inset 0 1px 0 rgba(255, 236, 190, 0.1);
+  background: linear-gradient(100deg, rgba(32, 28, 40, 0.72), rgba(14, 13, 16, 0.86) 45%, rgba(14, 13, 16, 0.86));
+  box-shadow: 0 0 24px rgba(255, 64, 80, 0.22), inset 0 1px 0 rgba(211, 205, 240, 0.1);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
 }
 html:root .host-recovery-callout > div { flex: 1 1 auto; }
 html:root .host-recovery-callout strong { color: #fff; font-family: 'Montserrat', sans-serif; font-weight: 800; }
-html:root .host-recovery-callout .recovery-icon { width: 34px; height: 34px; color: #f2b48a; }
+html:root .host-recovery-callout .recovery-icon { width: 34px; height: 34px; color: #ee636e; }
 
 /* Герой */
 html:root .game-menu-hero {
@@ -408,7 +408,7 @@ html:root .game-menu-copy h2 {
   white-space: nowrap;
   line-height: 0.95;
   letter-spacing: -0.035em;
-  color: #fbf7f2;
+  color: #f5f4f9;
   text-shadow: 0 6px 30px rgba(0, 0, 0, 0.5);
 }
 html:root .game-menu-copy .panel-desc { color: #cdc3b8; font-size: 1.12rem; line-height: 1.5; max-width: 540px; }
@@ -453,13 +453,13 @@ html:root .menu-builder-link {
 html:root .game-menu-side { max-width: 420px; gap: 18px; }
 html:root .game-menu-art {
   min-height: 480px;
-  border: 1.5px solid rgba(255, 214, 120, 0.75);
+  border: 1.5px solid rgba(255, 82, 96, 0.75);
   border-radius: 28px;
-  background: #1a120c;
-  box-shadow: 0 0 26px rgba(255, 176, 64, 0.38), 0 0 70px rgba(255, 176, 64, 0.12), 0 24px 50px rgba(0, 0, 0, 0.5);
+  background: #121016;
+  box-shadow: 0 0 26px rgba(255, 64, 80, 0.38), 0 0 70px rgba(255, 64, 80, 0.12), 0 24px 50px rgba(0, 0, 0, 0.5);
 }
 html:root .game-menu-art::after {
-  background: linear-gradient(180deg, transparent 52%, rgba(14, 9, 6, 0.55) 72%, rgba(12, 8, 5, 0.95) 100%);
+  background: linear-gradient(180deg, transparent 52%, rgba(10, 8, 12, 0.55) 72%, rgba(8, 7, 10, 0.95) 100%);
 }
 html:root .game-menu-art img { min-height: 480px; object-position: center 22%; filter: saturate(1.05) contrast(1.03); }
 html:root .game-menu-art-badge {
@@ -491,8 +491,8 @@ html:root .art-badge-row span {
 html:root .menu-feature-list { gap: 12px; padding: 4px 6px; color: #cfc6bb; font-size: 0.95rem; }
 html:root .menu-feature-list span { display: flex; align-items: flex-start; gap: 14px; line-height: 1.4; }
 .menu-feature-list .ui-icon { width: 26px; height: 26px; color: var(--bb-gold); }
-.menu-feature-list .feat-bolt { color: #ffcc33; }
-.menu-feature-list .feat-crown { color: #f5b82e; }
+.menu-feature-list .feat-bolt { color: #ff3344; }
+.menu-feature-list .feat-crown { color: #f52e3f; }
 
 /* Подвал: пилюли с иконками */
 html:root .home-footer { padding-top: 26px; }
@@ -503,7 +503,7 @@ html:root .rules-pills span {
   gap: 12px;
   padding: 12px 22px;
   border-radius: 999px;
-  color: #ece6df;
+  color: #e3e2e9;
   font-size: 0.9rem;
 }
 .rules-pills .ui-icon { width: 24px; height: 24px; color: var(--bb-gold); }
@@ -512,24 +512,24 @@ html:root .rules-pills span {
 html:root .solo-lobby-card,
 html:root .custom-pack-active-card,
 html:root .readonly-rules-summary {
-  background: linear-gradient(160deg, rgba(36, 27, 21, 0.8), rgba(14, 10, 8, 0.86));
-  border: 1px solid rgba(247, 198, 90, 0.3);
+  background: linear-gradient(160deg, rgba(28, 25, 32, 0.8), rgba(11, 10, 12, 0.86));
+  border: 1px solid rgba(247, 90, 103, 0.3);
   border-radius: 20px;
   color: var(--bb-text);
-  box-shadow: inset 0 1px 0 rgba(255, 236, 190, 0.07), 0 10px 28px rgba(0, 0, 0, 0.35);
+  box-shadow: inset 0 1px 0 rgba(211, 205, 240, 0.07), 0 10px 28px rgba(0, 0, 0, 0.35);
 }
 
 html:root .role-choice-card b,
 html:root .pack-card strong { color: var(--bb-gold); }
-html:root .pack-badge { background: rgba(247, 198, 90, 0.16); color: var(--bb-gold); border-color: rgba(247, 198, 90, 0.35); }
+html:root .pack-badge { background: rgba(247, 90, 103, 0.16); color: var(--bb-gold); border-color: rgba(247, 90, 103, 0.35); }
 html:root .profile-preview-frame {
-  background: linear-gradient(150deg, rgba(36, 27, 21, 0.9), rgba(14, 10, 8, 0.92));
+  background: linear-gradient(150deg, rgba(28, 25, 32, 0.9), rgba(11, 10, 12, 0.92));
   border-radius: 22px;
 }
 html:root .invite-banner {
   border-color: var(--bb-gold-line);
-  background: rgba(247, 198, 90, 0.12);
-  color: #fff1cf;
+  background: rgba(247, 90, 103, 0.12);
+  color: #dedaf4;
   border-radius: 16px;
 }
 
@@ -543,48 +543,48 @@ html:root .room-chat,
 html:root .room-chat-panel,
 html:root .category-select-screen,
 html:root .ward-square-panel {
-  background: linear-gradient(160deg, rgba(26, 20, 17, 0.86), rgba(12, 9, 8, 0.9));
-  border-color: rgba(247, 198, 90, 0.4);
-  box-shadow: 0 0 20px rgba(255, 176, 64, 0.14), 0 20px 50px rgba(0, 0, 0, 0.45);
+  background: linear-gradient(160deg, rgba(21, 19, 24, 0.86), rgba(10, 9, 11, 0.9));
+  border-color: rgba(247, 90, 103, 0.4);
+  box-shadow: 0 0 20px rgba(255, 64, 80, 0.14), 0 20px 50px rgba(0, 0, 0, 0.45);
 }
 html:root .category-select-screen { border-radius: var(--bb-radius); }
 html:root .category-select-ammo-setup,
 html:root .category-ammo-summary,
 html:root .category-hit-counter,
 html:root .magazine-chip {
-  background: rgba(20, 15, 12, 0.8);
-  border-color: rgba(247, 198, 90, 0.3);
+  background: rgba(16, 14, 18, 0.8);
+  border-color: rgba(247, 90, 103, 0.3);
 }
 html:root .category-conveyor {
-  border-color: rgba(247, 198, 90, 0.3);
+  border-color: rgba(247, 90, 103, 0.3);
   background:
-    repeating-linear-gradient(135deg, rgba(247, 198, 90, 0.08) 0 14px, transparent 14px 28px) top / 100% 8px no-repeat,
-    repeating-linear-gradient(135deg, rgba(247, 198, 90, 0.08) 0 14px, transparent 14px 28px) bottom / 100% 8px no-repeat,
-    radial-gradient(ellipse at center, rgba(255, 176, 64, 0.08), rgba(8, 6, 5, 0.9) 75%);
+    repeating-linear-gradient(135deg, rgba(247, 90, 103, 0.08) 0 14px, transparent 14px 28px) top / 100% 8px no-repeat,
+    repeating-linear-gradient(135deg, rgba(247, 90, 103, 0.08) 0 14px, transparent 14px 28px) bottom / 100% 8px no-repeat,
+    radial-gradient(ellipse at center, rgba(255, 64, 80, 0.08), rgba(6, 6, 7, 0.9) 75%);
 }
 html:root .category-target {
-  border-color: rgba(247, 198, 90, 0.42);
-  background: linear-gradient(160deg, rgba(44, 33, 25, 0.98), rgba(16, 12, 10, 0.98));
+  border-color: rgba(247, 90, 103, 0.42);
+  background: linear-gradient(160deg, rgba(33, 30, 39, 0.98), rgba(13, 12, 14, 0.98));
 }
-html:root .category-target:not(:disabled):hover { box-shadow: 0 0 20px rgba(255, 176, 64, 0.4); }
+html:root .category-target:not(:disabled):hover { box-shadow: 0 0 20px rgba(255, 64, 80, 0.4); }
 
 /* Доска вопросов */
 
 html:root .si-theme-name,
 html:root .si-theme-cell {
-  border-color: rgba(247, 198, 90, 0.26);
+  border-color: rgba(247, 90, 103, 0.26);
 }
 
 /* Окна */
-html:root .modal-backdrop { background: rgba(6, 4, 3, 0.72); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
-html:root .modal-header { border-color: rgba(247, 198, 90, 0.2); }
+html:root .modal-backdrop { background: rgba(4, 4, 5, 0.72); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
+html:root .modal-header { border-color: rgba(247, 90, 103, 0.2); }
 
 /* Всплывающие уведомления */
 html:root .toast {
   border-radius: 16px;
   border: 1px solid var(--bb-gold-line);
-  background: rgba(20, 15, 12, 0.92);
-  box-shadow: 0 0 18px rgba(255, 176, 64, 0.2), 0 12px 30px rgba(0, 0, 0, 0.5);
+  background: rgba(16, 14, 18, 0.92);
+  box-shadow: 0 0 18px rgba(255, 64, 80, 0.2), 0 12px 30px rgba(0, 0, 0, 0.5);
 }
 
 /* ==========================================================================
@@ -617,7 +617,7 @@ html:root .toast {
 html .role-choice-card,
 html .pack-card,
 html .target-player-btn {
-  background: radial-gradient(60% 120% at 0% 80%, rgba(255, 150, 50, 0.1), transparent 65%) padding-box, linear-gradient(170deg, rgba(26, 21, 26, 0.94), rgba(11, 9, 14, 0.96)) padding-box, var(--bb-btn-edge) border-box;
+  background: radial-gradient(60% 120% at 0% 80%, rgba(255, 50, 67, 0.1), transparent 65%) padding-box, linear-gradient(170deg, rgba(26, 21, 26, 0.94), rgba(11, 9, 14, 0.96)) padding-box, var(--bb-btn-edge) border-box;
   border: 1.5px solid transparent;
   box-shadow: var(--bb-btn-shadow);
 }
@@ -625,14 +625,14 @@ html .role-choice-card:hover,
 html .pack-card:hover,
 html .pack-card.selected,
 html .target-player-btn:hover:not(:disabled) {
-  background: radial-gradient(60% 120% at 0% 80%, rgba(255, 160, 60, 0.18), transparent 65%) padding-box, linear-gradient(170deg, rgba(36, 29, 34, 0.95), rgba(15, 12, 18, 0.97)) padding-box, var(--bb-btn-edge-hi) border-box;
+  background: radial-gradient(60% 120% at 0% 80%, rgba(255, 60, 76, 0.18), transparent 65%) padding-box, linear-gradient(170deg, rgba(36, 29, 34, 0.95), rgba(15, 12, 18, 0.97)) padding-box, var(--bb-btn-edge-hi) border-box;
   border-color: transparent;
   box-shadow: var(--bb-btn-shadow-hi);
 }
 html .pack-card.selected {
-  background: radial-gradient(80% 140% at 0% 80%, rgba(255, 170, 60, 0.2), transparent 70%) padding-box, linear-gradient(170deg, rgba(48, 36, 26, 0.95), rgba(18, 13, 12, 0.97)) padding-box, linear-gradient(205deg, #ffe7a8, #ffb340 60%, #ffcf70) border-box;
+  background: radial-gradient(80% 140% at 0% 80%, rgba(255, 60, 76, 0.2), transparent 70%) padding-box, linear-gradient(170deg, rgba(36, 32, 42, 0.95), rgba(18, 13, 12, 0.97)) padding-box, linear-gradient(205deg, #c4bceb, #ff4050 60%, #ff5260) border-box;
   border: 2px solid transparent;
-  box-shadow: 0 0 0 1px rgba(255, 190, 80, 0.25), 0 0 22px rgba(255, 160, 50, 0.45), 0 10px 24px rgba(0, 0, 0, 0.5);
+  box-shadow: 0 0 0 1px rgba(255, 80, 95, 0.25), 0 0 22px rgba(255, 50, 67, 0.45), 0 10px 24px rgba(0, 0, 0, 0.5);
 }
 
 /* Клетки табло — тоже кнопки в материале макета */
@@ -642,7 +642,7 @@ html .si-price-cell {
   border-radius: 14px;
   box-shadow: var(--bb-btn-shadow);
   color: var(--bb-gold);
-  text-shadow: 0 0 14px rgba(255, 176, 64, 0.35), 0 2px 8px rgba(0, 0, 0, 0.8);
+  text-shadow: 0 0 14px rgba(255, 64, 80, 0.35), 0 2px 8px rgba(0, 0, 0, 0.8);
 }
 html .si-price-cell.clickable:hover {
   background: var(--bb-btn-fill-hi) padding-box, var(--bb-btn-edge-hi) border-box;
@@ -661,7 +661,7 @@ html .buzzer-btn.ready:not(.gagged-buzzer) {
   background: var(--bb-gold-fill) padding-box, var(--bb-gold-edge) border-box;
   border: 2px solid transparent;
   border-radius: 28px;
-  color: #1a1108;
+  color: #100d15;
   box-shadow: var(--bb-gold-shadow);
 }
 html .buzzer-btn.ready:not(.gagged-buzzer):hover { box-shadow: var(--bb-gold-shadow-hi); }
@@ -669,7 +669,7 @@ html .buzzer-btn.armed-wait {
   background: var(--bb-btn-fill) padding-box, var(--bb-btn-edge) border-box;
   border: 1.5px solid transparent;
   border-radius: 28px;
-  color: #fce3b8;
+  color: #cec7ed;
   box-shadow: var(--bb-btn-shadow);
 }
 
@@ -690,8 +690,8 @@ html .btn-lifeline:hover:not(:disabled) {
 }
 html .btn-lifeline.used-now {
   background: var(--bb-gold-fill) padding-box, var(--bb-gold-edge) border-box;
-  color: #1a1108;
-  box-shadow: 0 0 14px rgba(255, 160, 40, 0.45);
+  color: #100d15;
+  box-shadow: 0 0 14px rgba(255, 40, 58, 0.45);
 }
 html .btn-lifeline:disabled { box-shadow: none; filter: saturate(0.4); }
 
@@ -745,7 +745,7 @@ html.theme-newyear .ny-scene {
   width: 22%; aspect-ratio: 1;
   transform: translate(-50%, -50%);
   border-radius: 50%;
-  background: radial-gradient(circle, rgba(255, 236, 190, 0.26) 0%, rgba(255, 220, 160, 0.12) 24%, rgba(200, 190, 255, 0.05) 45%, transparent 68%);
+  background: radial-gradient(circle, rgba(211, 205, 240, 0.26) 0%, rgba(190, 181, 234, 0.12) 24%, rgba(200, 190, 255, 0.05) 45%, transparent 68%);
   mix-blend-mode: screen;
   animation: nyMoon 7s ease-in-out infinite alternate;
 }
@@ -767,9 +767,9 @@ html.theme-newyear .ny-scene {
 /* Падающие звёзды — редко, по диагонали */
 .ny-shooting {
   width: 9%; height: 2px;
-  background: linear-gradient(90deg, rgba(255, 255, 255, 0), rgba(255, 250, 235, 0.95));
+  background: linear-gradient(90deg, rgba(255, 255, 255, 0), rgba(241, 239, 250, 0.95));
   border-radius: 2px;
-  filter: drop-shadow(0 0 4px rgba(255, 240, 210, 0.9));
+  filter: drop-shadow(0 0 4px rgba(224, 220, 245, 0.9));
   opacity: 0;
   transform-origin: 100% 50%;
 }
@@ -812,7 +812,7 @@ html.theme-newyear .ny-scene {
 .ny-window {
   transform: translate(-50%, -50%);
   border-radius: 35%;
-  background: radial-gradient(ellipse closest-side, rgba(255, 196, 100, 0.5) 0%, rgba(255, 160, 60, 0.26) 55%, rgba(255, 140, 50, 0.08) 85%, transparent 100%);
+  background: radial-gradient(ellipse closest-side, rgba(255, 82, 96, 0.5) 0%, rgba(255, 60, 76, 0.26) 55%, rgba(255, 50, 67, 0.08) 85%, transparent 100%);
   filter: blur(1px);
   mix-blend-mode: screen;
   animation: nyFlicker 3.4s steps(1, end) var(--d) infinite, nyWarm 5s ease-in-out var(--d) infinite alternate;
@@ -828,7 +828,7 @@ html.theme-newyear .ny-scene {
   width: 22%; height: 9%;
   transform: translate(-50%, -50%);
   border-radius: 50%;
-  background: radial-gradient(ellipse, rgba(255, 170, 80, 0.16), transparent 70%);
+  background: radial-gradient(ellipse, rgba(255, 80, 95, 0.16), transparent 70%);
   mix-blend-mode: screen;
   animation: nyWarm 4s ease-in-out infinite alternate;
 }
