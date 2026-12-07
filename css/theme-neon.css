@@ -46,8 +46,8 @@ html.theme-newyear body {
   --bb-btn-ring-hi: radial-gradient(90px 140% at 0% 60%, #ff5a68 0%, rgba(255, 90, 104, 0.9) 45%, transparent 100%), radial-gradient(80px 140% at 100% 35%, #8190ff 0%, rgba(125, 140, 255, 0.8) 45%, transparent 100%), linear-gradient(0deg, #f05f6b 0%, rgba(240, 95, 107, 0) 26%), linear-gradient(180deg, rgba(255, 255, 255, 0.4) 0%, rgba(255, 255, 255, 0) 40%), linear-gradient(90deg, rgba(150, 120, 140, 0.5) 0%, rgba(130, 125, 175, 0.45) 60%, rgba(150, 160, 230, 0.6) 100%);
   --bb-btn-edge: var(--bb-btn-ring);
   --bb-btn-edge-hi: var(--bb-btn-ring-hi);
-  --bb-btn-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06), inset 0 -3px 6px -3px rgba(255, 80, 95, 0.28), -6px 0 15px -5px rgba(255, 45, 62, 0.52), 6px 0 15px -6px rgba(95, 110, 255, 0.42), 0 10px 24px rgba(0, 0, 0, 0.5);
-  --bb-btn-shadow-hi: inset 0 1px 0 rgba(255, 255, 255, 0.09), -5px 0 17px -4px rgba(255, 60, 76, 0.62), 5px 0 17px -5px rgba(110, 125, 255, 0.55), 0 6px 14px -7px rgba(255, 80, 95, 0.7), 0 12px 26px rgba(0, 0, 0, 0.55);
+  --bb-btn-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06), inset 0 -3px 6px -3px rgba(255, 80, 95, 0.23), -6px 0 15px -5px rgba(255, 45, 62, 0.43), 6px 0 15px -6px rgba(95, 110, 255, 0.34), 0 10px 24px rgba(0, 0, 0, 0.5);
+  --bb-btn-shadow-hi: inset 0 1px 0 rgba(255, 255, 255, 0.09), -5px 0 17px -4px rgba(255, 60, 76, 0.51), 5px 0 17px -5px rgba(110, 125, 255, 0.45), 0 6px 14px -7px rgba(255, 80, 95, 0.57), 0 12px 26px rgba(0, 0, 0, 0.55);
 
   /* Главная: красное стекло с сильным ореолом (как прошлый «литой» вариант), уходит в фиолетовый справа */
   --bb-gold-sheen: linear-gradient(180deg, rgba(255, 255, 255, 0.22) 0%, rgba(255, 255, 255, 0.07) 46%, rgba(255, 255, 255, 0) 52%, rgba(255, 255, 255, 0.04) 100%);
@@ -55,8 +55,8 @@ html.theme-newyear body {
   --bb-gold-fill-hi: var(--bb-gold-sheen), linear-gradient(90deg, rgba(248, 58, 76, 0.74) 0%, rgba(196, 38, 70, 0.66) 52%, rgba(128, 70, 220, 0.66) 100%);
   --bb-gold-ring: linear-gradient(180deg, rgba(255, 255, 255, 0.55) 0%, rgba(255, 255, 255, 0) 45%), linear-gradient(90deg, #ff5a68 0%, #ff8c9b 38%, #c19bff 74%, #8a8cff 100%);
   --bb-gold-edge: var(--bb-gold-ring);
-  --bb-gold-shadow: inset 0 1px 0 rgba(255, 225, 232, 0.4), inset 0 0 14px rgba(255, 110, 130, 0.22), 0 0 4px 1px rgba(255, 82, 96, 0.8), -4px 0 14px 3px rgba(245, 45, 62, 0.5), 6px 0 16px 1px rgba(130, 100, 255, 0.4), 0 0 28px 8px rgba(215, 35, 50, 0.24), 0 0 56px 12px rgba(160, 40, 90, 0.12);
-  --bb-gold-shadow-hi: inset 0 1px 0 rgba(255, 235, 240, 0.5), inset 0 0 16px rgba(255, 120, 140, 0.3), 0 0 5px 1px rgba(255, 82, 96, 0.9), -5px 0 16px 4px rgba(250, 55, 71, 0.6), 7px 0 18px 2px rgba(140, 110, 255, 0.5), 0 0 32px 9px rgba(220, 40, 55, 0.3), 0 0 62px 14px rgba(170, 40, 100, 0.15);
+  --bb-gold-shadow: inset 0 1px 0 rgba(255, 225, 232, 0.4), inset 0 0 14px rgba(255, 110, 130, 0.18), 0 0 4px 1px rgba(255, 82, 96, 0.66), -4px 0 14px 3px rgba(245, 45, 62, 0.41), 6px 0 16px 1px rgba(130, 100, 255, 0.33), 0 0 28px 8px rgba(215, 35, 50, 0.2), 0 0 56px 12px rgba(160, 40, 90, 0.1);
+  --bb-gold-shadow-hi: inset 0 1px 0 rgba(255, 235, 240, 0.5), inset 0 0 16px rgba(255, 120, 140, 0.25), 0 0 5px 1px rgba(255, 82, 96, 0.74), -5px 0 16px 4px rgba(250, 55, 71, 0.49), 7px 0 18px 2px rgba(140, 110, 255, 0.41), 0 0 32px 9px rgba(220, 40, 55, 0.25), 0 0 62px 14px rgba(170, 40, 100, 0.12);
 }
 
 /* ---------- Текст ---------- */
@@ -75,7 +75,7 @@ html:root.theme-newyear h2 > span {
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
-  filter: drop-shadow(0 4px 20px rgba(239, 59, 75, 0.3));
+  filter: drop-shadow(0 4px 20px rgba(239, 59, 75, 0.25));
 }
 html:root .game-menu-copy .panel-desc { color: #b3afbf; }
 html:root .panel-desc,
@@ -84,6 +84,29 @@ html:root .muted-sm { color: var(--nn-muted); }
 /* ---------- Панели: рамка красная слева → синяя справа ---------- */
 html:root .glass-panel,
 html:root.theme-newyear .glass-panel,
+html:root .host-recovery-callout,
+html:root .studio-header,
+html:root .studio-topbar,
+html:root .event-panel,
+html:root .room-chat,
+html:root .room-chat-panel,
+html:root .category-select-screen,
+html:root .ward-square-panel {
+  /* стекло: прозрачность ~80% (непрозрачность 20%) + размытие того, что позади */
+  background:
+    radial-gradient(90% 70% at 0% 100%, rgba(239, 59, 75, 0.06), transparent 60%),
+    radial-gradient(90% 70% at 100% 0%, rgba(93, 114, 255, 0.06), transparent 60%),
+    linear-gradient(160deg, rgba(18, 16, 22, 0.2), rgba(10, 9, 13, 0.2));
+  backdrop-filter: blur(16px) saturate(130%);
+  -webkit-backdrop-filter: blur(16px) saturate(130%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.06),
+    -22px 14px 50px -26px rgba(255, 50, 70, 0.49),
+    22px -10px 50px -26px rgba(80, 100, 255, 0.45),
+    0 30px 70px rgba(0, 0, 0, 0.4);
+}
+html:root .glass-panel,
+html:root.theme-newyear .glass-panel { border: 1px solid rgba(140, 120, 180, 0.22); }
 html:root .modal-card {
   background:
     radial-gradient(90% 70% at 0% 100%, rgba(239, 59, 75, 0.07), transparent 60%),
@@ -92,8 +115,8 @@ html:root .modal-card {
   border: 1px solid rgba(140, 120, 180, 0.22);
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.05),
-    -22px 14px 50px -26px rgba(255, 50, 70, 0.6),
-    22px -10px 50px -26px rgba(80, 100, 255, 0.55),
+    -22px 14px 50px -26px rgba(255, 50, 70, 0.49),
+    22px -10px 50px -26px rgba(80, 100, 255, 0.45),
     0 30px 70px rgba(0, 0, 0, 0.55);
 }
 html:root .glass-panel::before,
@@ -111,7 +134,7 @@ html:root.theme-newyear .glass-panel::after {
   background: linear-gradient(90deg, #ff3b4b 0%, #c04aa0 45%, #6a6cff 75%, #5d72ff 100%);
   -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='22' viewBox='0 0 60 22'%3E%3Cpath d='M0 11 C10 3 20 3 30 11 S50 19 60 11' fill='none' stroke='%23000' stroke-width='1.6'/%3E%3C/svg%3E") 0 0 / 60px 22px repeat-x;
   mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='22' viewBox='0 0 60 22'%3E%3Cpath d='M0 11 C10 3 20 3 30 11 S50 19 60 11' fill='none' stroke='%23000' stroke-width='1.6'/%3E%3C/svg%3E") 0 0 / 60px 22px repeat-x;
-  filter: drop-shadow(0 0 4px rgba(200, 80, 160, 0.8));
+  filter: drop-shadow(0 0 4px rgba(200, 80, 160, 0.66));
   animation: nnWave 3.5s ease-in-out infinite alternate;
 }
 @keyframes nnWave { from { opacity: 0.7; } to { opacity: 1; } }
@@ -122,7 +145,7 @@ html:root.theme-newyear .panel-tag {
   background: linear-gradient(#220e14, #1a0d13) padding-box, linear-gradient(90deg, rgba(239, 59, 75, 0.7), rgba(239, 59, 75, 0.45)) border-box;
   border: 1px solid transparent;
   color: var(--nn-red-hi);
-  box-shadow: 0 0 14px rgba(239, 59, 75, 0.16);
+  box-shadow: 0 0 14px rgba(239, 59, 75, 0.13);
 }
 .hero-chip .ui-icon { color: var(--nn-red-hi); }
 
@@ -208,7 +231,7 @@ html:root .btn-icon:hover:not(:disabled)::before { background: var(--bb-btn-ring
 html:root .btn:disabled::before { opacity: 0.5; }
 
 html:root .menu-play-button { font-weight: 600; font-size: 1.25rem; }
-.menu-play-button .play-icon { color: var(--nn-pink); width: 26px !important; height: 26px !important; filter: drop-shadow(0 0 6px rgba(255, 140, 170, 0.6)); }
+.menu-play-button .play-icon { color: var(--nn-pink); width: 26px !important; height: 26px !important; filter: drop-shadow(0 0 6px rgba(255, 140, 170, 0.49)); }
 .menu-play-button .arrow-icon { display: none !important; }
 .menu-builder-link .dice-icon svg rect { fill: #b8adf0; }
 .menu-builder-link .dice-icon svg circle { fill: #2a2246; }
@@ -241,10 +264,22 @@ html:root .site-online-pill.connected::before {
 
 /* ---------- Плашка «Комната ведущего сохранена» ---------- */
 html:root .host-recovery-callout {
-  background: linear-gradient(100deg, #2a0f17, #141118 40%, #121423) padding-box,
-    linear-gradient(90deg, #ff3b4b 0%, rgba(255, 59, 75, 0.35) 30%, rgba(120, 110, 180, 0.25) 65%, #5d72ff 100%) border-box;
+  position: relative;
+  background: linear-gradient(100deg, rgba(42, 15, 23, 0.2), rgba(20, 17, 24, 0.2) 40%, rgba(18, 20, 35, 0.2));
   border: 1px solid transparent;
-  box-shadow: -14px 6px 30px -16px rgba(255, 50, 70, 0.55), 14px -4px 30px -16px rgba(80, 100, 255, 0.5);
+  box-shadow: -14px 6px 30px -16px rgba(255, 50, 70, 0.45), 14px -4px 30px -16px rgba(80, 100, 255, 0.41);
+}
+html:root .host-recovery-callout::before {
+  content: '';
+  position: absolute;
+  inset: -1px;
+  border-radius: inherit;
+  padding: 1px;
+  background: linear-gradient(90deg, #ff3b4b 0%, rgba(255, 59, 75, 0.35) 30%, rgba(120, 110, 180, 0.25) 65%, #5d72ff 100%);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  pointer-events: none;
 }
 html:root .host-recovery-callout .recovery-icon { color: var(--nn-lav); }
 
@@ -252,7 +287,7 @@ html:root .host-recovery-callout .recovery-icon { color: var(--nn-lav); }
 html:root .game-menu-art {
   border: 1.5px solid transparent;
   background: linear-gradient(#120e16, #120e16) padding-box, linear-gradient(160deg, #c47be6 0%, rgba(160, 110, 230, 0.45) 45%, rgba(110, 120, 255, 0.55) 80%, #7b86ff 100%) border-box;
-  box-shadow: 0 0 24px rgba(170, 110, 240, 0.32), 0 0 60px rgba(120, 90, 255, 0.12), 0 24px 50px rgba(0, 0, 0, 0.5);
+  box-shadow: 0 0 24px rgba(170, 110, 240, 0.26), 0 0 60px rgba(120, 90, 255, 0.1), 0 24px 50px rgba(0, 0, 0, 0.5);
 }
 html:root .game-menu-art::after {
   background: linear-gradient(180deg, transparent 55%, rgba(12, 9, 16, 0.6) 74%, rgba(10, 8, 14, 0.95) 100%);
@@ -280,7 +315,7 @@ html:root .rules-pills span {
 /* ---------- Карточки выбора ---------- */
 html .pack-card.selected {
   background: radial-gradient(80% 140% at 0% 80%, rgba(239, 59, 75, 0.18), transparent 70%) padding-box, linear-gradient(170deg, #1e141e, #0e0c12) padding-box, linear-gradient(100deg, #ff4655, rgba(170, 115, 230, 0.6) 60%, #7b86ff) border-box;
-  box-shadow: -10px 6px 24px -12px rgba(255, 50, 70, 0.6), 10px -4px 24px -12px rgba(90, 110, 255, 0.5), 0 10px 24px rgba(0, 0, 0, 0.5);
+  box-shadow: -10px 6px 24px -12px rgba(255, 50, 70, 0.49), 10px -4px 24px -12px rgba(90, 110, 255, 0.41), 0 10px 24px rgba(0, 0, 0, 0.5);
 }
 html:root .role-choice-card b,
 html:root .pack-card strong { color: var(--nn-red-hi); }
@@ -289,7 +324,7 @@ html:root .pack-badge { background: rgba(239, 59, 75, 0.14); color: var(--nn-red
 /* ---------- Табло ---------- */
 html .si-price-cell {
   color: #ff5a68;
-  text-shadow: 0 0 14px rgba(239, 59, 75, 0.4), 0 2px 8px rgba(0, 0, 0, 0.8);
+  text-shadow: 0 0 14px rgba(239, 59, 75, 0.33), 0 2px 8px rgba(0, 0, 0, 0.8);
 }
 html:root .si-theme-cell { border-left-color: var(--nn-red); }
 
@@ -304,7 +339,7 @@ html:root input:focus,
 html:root textarea:focus,
 html:root select:focus {
   border-color: var(--nn-red);
-  box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.5), 0 0 0 3px rgba(239, 59, 75, 0.18), 0 0 16px rgba(239, 59, 75, 0.2);
+  box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.5), 0 0 0 3px rgba(239, 59, 75, 0.15), 0 0 16px rgba(239, 59, 75, 0.16);
 }
 html:root input[type="range"],
 html:root input[type="checkbox"],
@@ -316,6 +351,6 @@ html:root ::-webkit-scrollbar-thumb { background: linear-gradient(#7a2633, #2c1a
 html:root .toast {
   border-color: rgba(239, 59, 75, 0.45);
   background: rgba(16, 14, 20, 0.94);
-  box-shadow: -8px 4px 20px -10px rgba(255, 50, 70, 0.5), 0 12px 30px rgba(0, 0, 0, 0.5);
+  box-shadow: -8px 4px 20px -10px rgba(255, 50, 70, 0.41), 0 12px 30px rgba(0, 0, 0, 0.5);
 }
 html:root .modal-backdrop { background: rgba(6, 5, 9, 0.74); }
