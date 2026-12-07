@@ -745,7 +745,7 @@ html.theme-newyear .ny-scene {
   width: 22%; aspect-ratio: 1;
   transform: translate(-50%, -50%);
   border-radius: 50%;
-  background: radial-gradient(circle, rgba(211, 205, 240, 0.26) 0%, rgba(190, 181, 234, 0.12) 24%, rgba(200, 190, 255, 0.05) 45%, transparent 68%);
+  background: radial-gradient(circle, rgba(255, 236, 190, 0.26) 0%, rgba(255, 220, 160, 0.12) 24%, rgba(200, 190, 255, 0.05) 45%, transparent 68%);
   mix-blend-mode: screen;
   animation: nyMoon 7s ease-in-out infinite alternate;
 }
@@ -767,9 +767,9 @@ html.theme-newyear .ny-scene {
 /* Падающие звёзды — редко, по диагонали */
 .ny-shooting {
   width: 9%; height: 2px;
-  background: linear-gradient(90deg, rgba(255, 255, 255, 0), rgba(241, 239, 250, 0.95));
+  background: linear-gradient(90deg, rgba(255, 255, 255, 0), rgba(255, 250, 235, 0.95));
   border-radius: 2px;
-  filter: drop-shadow(0 0 4px rgba(224, 220, 245, 0.9));
+  filter: drop-shadow(0 0 4px rgba(255, 240, 210, 0.9));
   opacity: 0;
   transform-origin: 100% 50%;
 }
@@ -812,7 +812,7 @@ html.theme-newyear .ny-scene {
 .ny-window {
   transform: translate(-50%, -50%);
   border-radius: 35%;
-  background: radial-gradient(ellipse closest-side, rgba(255, 82, 96, 0.5) 0%, rgba(255, 60, 76, 0.26) 55%, rgba(255, 50, 67, 0.08) 85%, transparent 100%);
+  background: radial-gradient(ellipse closest-side, rgba(255, 196, 100, 0.5) 0%, rgba(255, 160, 60, 0.26) 55%, rgba(255, 140, 50, 0.08) 85%, transparent 100%);
   filter: blur(1px);
   mix-blend-mode: screen;
   animation: nyFlicker 3.4s steps(1, end) var(--d) infinite, nyWarm 5s ease-in-out var(--d) infinite alternate;
@@ -828,7 +828,7 @@ html.theme-newyear .ny-scene {
   width: 22%; height: 9%;
   transform: translate(-50%, -50%);
   border-radius: 50%;
-  background: radial-gradient(ellipse, rgba(255, 80, 95, 0.16), transparent 70%);
+  background: radial-gradient(ellipse, rgba(255, 170, 80, 0.16), transparent 70%);
   mix-blend-mode: screen;
   animation: nyWarm 4s ease-in-out infinite alternate;
 }
@@ -850,4 +850,34 @@ html.theme-newyear .ny-scene {
 @media (prefers-reduced-motion: reduce) {
   .ny-scene-inner, .ny-scene-inner > span, .ny-scene-inner i { animation: none !important; }
   .ny-shooting, .ny-smoke { display: none !important; }
+}
+
+/* Облака медленно плывут по небу (два слоя с разной скоростью) */
+.ny-clouds {
+  left: 0;
+  width: 200%;
+  background: url('../assets/skin/ny-clouds.webp') 0 0 / 50% 100% repeat-x;
+  will-change: transform;
+}
+.ny-clouds-a { top: 2%; height: 24%; opacity: 0.5; animation: nyClouds 150s linear infinite; }
+.ny-clouds-b { top: 12%; height: 18%; opacity: 0.3; background-position: 37% 0; animation: nyClouds 240s linear -90s infinite; }
+@keyframes nyClouds { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+
+/* Ёлки слегка покачиваются: копия верхушки поверх картинки, мягкие края,
+   поворот вокруг нижней точки — внизу неподвижно, верхушка ходит на пару пикселей */
+.ny-tree {
+  background-image: url('../assets/skin/newyear-cabin-bg.jpg');
+  background-repeat: no-repeat;
+  transform-origin: 50% 100%;
+  -webkit-mask: radial-gradient(ellipse 56% 62% at 50% 52%, #000 52%, transparent 100%);
+  mask: radial-gradient(ellipse 56% 62% at 50% 52%, #000 52%, transparent 100%);
+  animation: nySway var(--t) ease-in-out var(--d) infinite;
+  will-change: transform;
+}
+@keyframes nySway {
+  0%, 100% { transform: rotate(calc(var(--a) * -1)); }
+  50% { transform: rotate(var(--a)); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ny-clouds, .ny-tree { animation: none !important; }
 }

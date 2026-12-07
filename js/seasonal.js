@@ -85,6 +85,16 @@ const NY_WINDOWS = [
   [22.7, 55.8, 1.3, 2.6, 0.3]
 ];
 
+// Ёлки, которые слегка покачиваются: верхушки (в % от картинки 1672×941).
+// [left, top, width, height, амплитуда в градусах, период в секундах, задержка]
+const NY_TREES = [
+  [0, 24, 7.5, 31, 0.55, 7.5, 0],        // большая ёлка слева
+  [27, 45, 13, 19, 0.7, 6.2, -1.8],      // ёлки за домиком
+  [66, 38.5, 15.5, 25, 0.6, 8.4, -3.1],  // лес справа у гор
+  [84, 42, 9, 21, 0.6, 7.1, -2.4],       // средняя ёлка справа
+  [89, 26.5, 11, 43, 0.5, 7.1, -2.4],    // большая ёлка справа (в такт со средней)
+];
+
 export function startLiveScene() {
   const root = document.documentElement;
   if (root.dataset.liveScene === 'on') return;
@@ -109,10 +119,13 @@ export function startLiveScene() {
 
   scene.innerHTML = `
     <div class="ny-scene-inner">
+      ${NY_TREES.map(([x, y, w, h, a, t, d]) => `<span class="ny-tree" style="left:${x}%;top:${y}%;width:${w}%;height:${h}%;background-size:${(10000 / w).toFixed(3)}% ${(10000 / h).toFixed(3)}%;background-position:${w >= 100 ? 0 : (x / (100 - w) * 100).toFixed(3)}% ${(y / (100 - h) * 100).toFixed(3)}%;--a:${a}deg;--t:${t}s;--d:${d}s"></span>`).join('')}
       <span class="ny-stars">${stars.join('')}</span>
       <span class="ny-shooting ny-shooting-1"></span>
       <span class="ny-shooting ny-shooting-2"></span>
       <span class="ny-moon-glow"></span>
+      <span class="ny-clouds ny-clouds-a"></span>
+      <span class="ny-clouds ny-clouds-b"></span>
       <span class="ny-fog ny-fog-mountain"></span>
       <span class="ny-fog ny-fog-mountain ny-fog-b"></span>
       <span class="ny-smoke">${'<i></i>'.repeat(8)}</span>
